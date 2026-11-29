@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5jGOa9cqGnPpdAXWsEZa+vjqL7kFRTg90ln0Mis/V/0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SSD/z1zxDTCMqb23EwYKZVt5AZoksYrtNySJiCoGM5U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1076,8 +1076,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.36.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 109;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.36.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 110;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3188,7 +3188,62 @@ function askColorNames(){
     panel.dataset.auto = '1'; sheetOnDismiss = () => ({how:'auto', val:vals()});
   });
 }
-function growArea(el){ el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+/* build 110: a long note stays readable while it is edited. The 'auto' step made the page shorter for a moment,
+   so the phone jumped up on every letter; growArea() now puts the page back where it was. keepCaret() then
+   scrolls the line with the caret into the part of the screen that the keyboard, the header and the tab bar
+   leave free, with a line of room under it. It only scrolls when the caret would be hidden, so reading
+   further up while the keyboard is open is left alone until you type or move the caret. */
+function growArea(el){
+  const y = window.scrollY;
+  el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px';
+  if (window.scrollY !== y) window.scrollTo(0, y);
+}
+const CARET_CSS = ['boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'wordSpacing', 'textIndent', 'tabSize'];
+// where the caret is inside a text box: a hidden copy with the same width and text up to the caret
+function caretBox(ta){
+  const cs = getComputedStyle(ta), m = document.createElement('div'), s = document.createElement('span');
+  CARET_CSS.forEach(p => { m.style[p] = cs[p]; });
+  Object.assign(m.style, {position:'absolute', visibility:'hidden', top:'0', left:'-9999px', whiteSpace:'pre-wrap', overflowWrap:'break-word', wordBreak:cs.wordBreak, borderStyle:'solid', height:'auto', overflow:'hidden'});
+  m.textContent = ta.value.slice(0, ta.selectionEnd == null ? ta.value.length : ta.selectionEnd);
+  s.textContent = '​'; m.appendChild(s);
+  document.body.appendChild(m);
+  const y = s.offsetTop + (parseFloat(cs.borderTopWidth) || 0) - ta.scrollTop;
+  const h = s.offsetHeight || parseFloat(cs.lineHeight) || 24;
+  m.remove();
+  return {y, h};
+}
+function keepCaret(ta){
+  if (!ta || document.activeElement !== ta || !ta.isConnected) return;
+  const vv = window.visualViewport, c = caretBox(ta), r = ta.getBoundingClientRect();
+  const top = r.top + c.y, bot = top + c.h;   // the caret line, in page (layout viewport) terms
+  let vTop = vv ? vv.offsetTop : 0, vBot = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  const hdr = document.querySelector('header.top'), bar = document.querySelector('.tabbar');
+  if (hdr){ const hb = hdr.getBoundingClientRect().bottom; if (hb > vTop && hb < vBot) vTop = hb; }
+  if (bar){ const bt = bar.getBoundingClientRect().top; if (bt > vTop && bt < vBot) vBot = bt; }
+  const room = c.h + 12;   // one line of air below the caret (above it too, when there is space)
+  let dy = 0;
+  if (bot + room > vBot) dy = bot + room - vBot;
+  else if (top - 12 < vTop) dy = top - 12 - vTop;
+  if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
+}
+// the place in the note's text under a tap (the note body holds the text as one text node), or null
+function tapOffset(box, x, y){
+  let node = null, off = 0;
+  try {
+    if (document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(x, y); if (p){ node = p.offsetNode; off = p.offset; } }
+    else if (document.caretRangeFromPoint){ const r = document.caretRangeFromPoint(x, y); if (r){ node = r.startContainer; off = r.startOffset; } }
+  } catch(e){ return null; }
+  if (!node || node.nodeType !== 3 || node.parentNode !== box || box.childNodes.length !== 1) return null;
+  return off;
+}
+let caretRaf = 0;
+function keepCaretSoon(){
+  cancelAnimationFrame(caretRaf);
+  caretRaf = requestAnimationFrame(() => keepCaret($('neText')));
+}
+// the keyboard opening (or the phone turning) changes the free part of the screen
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { keepCaretSoon(); setTimeout(keepCaretSoon, 250); });
+document.addEventListener('selectionchange', () => { const tx = $('neText'); if (tx && document.activeElement === tx) keepCaretSoon(); });
 function renderNotes(){
   const T = t();
   $('listName').textContent = T.tabNotes;
@@ -3219,12 +3274,17 @@ function renderNotes(){
       const ti = $('neTitle'), tx = $('neText');
       ti.addEventListener('input', () => { noteEdit.title = ti.value; });
       ti.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); tx.focus(); } });
-      tx.addEventListener('input', () => { noteEdit.text = tx.value; growArea(tx); });
+      tx.addEventListener('input', () => { noteEdit.text = tx.value; growArea(tx); keepCaretSoon(); });
+      tx.addEventListener('focus', () => { keepCaretSoon(); setTimeout(keepCaretSoon, 350); });
       growArea(tx);
       if (noteEdit.focus){
         const f = noteEdit.focus === 'title' ? ti : tx; noteEdit.focus = null;
         // at once, inside the tap, so the phone also opens the keyboard
-        f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch(e){}
+        const at = f === tx && noteEdit.at != null ? Math.min(noteEdit.at, f.value.length) : f.value.length, atY = f === tx ? noteEdit.atY : null;
+        noteEdit.at = noteEdit.atY = null;
+        f.focus({preventScroll:true}); try { f.setSelectionRange(at, at); } catch(e){}
+        if (atY != null){ const c = caretBox(f); window.scrollBy(0, Math.round(f.getBoundingClientRect().top + c.y + c.h / 2 - atY)); }
+        else keepCaretSoon();
       }
       return;
     }
@@ -6488,7 +6548,10 @@ main.addEventListener('click', async e => {
     if (state.field) return;
     const n = noteView(state.notes.find(x => x.id === b.dataset.id) || {priv:1}); if (!n) return;
     if (window.getSelection && String(window.getSelection()).length) return;   // selecting text to copy is not a tap to edit
-    noteEdit = {id:n.id, title:n.title, text:n.text, c:n.c || 0, focus:b.dataset.f === 'title' ? 'title' : 'text'}; render(); return;
+    noteEdit = {id:n.id, title:n.title, text:n.text, c:n.c || 0, focus:b.dataset.f === 'title' ? 'title' : 'text'};
+    // build 110: a tap in the text puts the caret where you tapped, and that line stays where it was on the screen
+    if (noteEdit.focus === 'text' && e.clientY){ const at = tapOffset(b, e.clientX, e.clientY); if (at != null){ noteEdit.at = at; noteEdit.atY = e.clientY; } }
+    render(); return;
   }
   if (act === 'noteSave' || act === 'noteCancel'){
     const ed = noteEdit;
