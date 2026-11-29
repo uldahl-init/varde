@@ -4212,30 +4212,35 @@ test.describe('tilbake 0.27.2', () => {
   };
   const title = p => p.locator('#listName');
   const toStars = async p => { await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); };
-  for (const L of LANGS) test(`a tap on the sky view goes back to the compass, and the button follows (${L.lang})`, async ({browser}) => {
+  // build 112: the dial is one cycle, Kompass → Stjerner og planeter → Melkeveien nå → Kompass, in one history step above Kompass
+  for (const L of LANGS) test(`a tap on the dial goes round Kompass, Stjerner og planeter and Melkeveien nå, and the button follows (${L.lang})`, async ({browser}) => {
     const X = L.lang === 'no' ? {stars:'Stjerner og planeter', sky:'Melkeveien nå', see:'Se Melkeveien slik den står nå ›', back:'Tilbake til kompasset', compass:'Kompass'}
       : {stars:'Stars and planets', sky:'The Milky Way now', see:'See the Milky Way as it stands now ›', back:'Back to the compass', compass:'Compass'};
     const {ctx, p, err} = await open(browser, L.lang);
-    await toStars(p);
-    const btn = p.locator('#main .mwsky-go button'), rose = p.locator('#main svg.rose.big');
-    await expect(btn).toHaveText(X.see);
-    const tapRose = async () => { const b = await rose.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
-    // tap, tap: there and back; the button says where it goes each time
-    await tapRose(); await expect(title(p)).toHaveText(X.sky); await expect(btn).toHaveText(X.back);
-    await tapRose(); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.see);
-    // the button the same way
+    await goTab(p, 'compass');
+    const btn = p.locator('#main .mwsky-go button');
+    const tap = async sel => { await p.locator(sel).first().scrollIntoViewIfNeeded(); const b = await p.locator(sel).first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
+    const depth = () => p.evaluate(() => (history.state || {}).depth || 0);
+    const d0 = await depth();
+    // the whole round by taps on the dial
+    await tap('#main svg.rose'); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.see);
+    await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.sky); await expect(btn).toHaveText(X.back);
+    await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.compass);
+    expect(await depth()).toBe(d0);   // no steps left behind
+    // a tap outside the drawn compass (the corner of its square) does nothing
+    { const b = await p.locator('#main svg.rose').boundingBox(); await p.mouse.click(b.x + 6, b.y + 6); await expect(title(p)).toHaveText(X.compass); }
+    // the buttons take the same steps
+    await p.locator('#main [data-act="cStars"]').click(); await expect(title(p)).toHaveText(X.stars);
     await btn.click(); await expect(title(p)).toHaveText(X.sky);
-    await btn.click(); await expect(title(p)).toHaveText(X.stars);
-    // no extra steps: the phone's back from Stjerner og planeter goes straight to Kompass
+    await btn.click(); await expect(title(p)).toHaveText(X.compass);
+    // the phone's back from Stjerner og planeter or from Melkeveien nå goes to Kompass
+    await tap('#main svg.rose'); await expect(title(p)).toHaveText(X.stars); await p.goBack(); await expect(title(p)).toHaveText(X.compass);
+    await tap('#main svg.rose'); await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.sky);
     await p.goBack(); await expect(title(p)).toHaveText(X.compass);
-    // the phone's back from the sky view still goes to the compass
-    await p.locator('#main [data-act="cStars"]').click(); await tapRose(); await expect(title(p)).toHaveText(X.sky);
-    await p.goBack(); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.see);
-    // after a reload in the sky view, the tap still returns to the compass, and back then goes to Kompass
-    await tapRose(); await expect(title(p)).toHaveText(X.sky);
+    // after a reload in the sky view, the tap still goes on to Kompass
+    await tap('#main svg.rose'); await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.sky);
     await p.reload(); await expect(title(p)).toHaveText(X.sky);
-    await tapRose(); await expect(title(p)).toHaveText(X.stars);
-    await p.goBack(); await expect(title(p)).toHaveText(X.compass);
+    await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.compass);
     expect(err).toEqual([]);
     await ctx.close();
   });
@@ -4274,7 +4279,7 @@ test.describe('tilbake 0.27.2', () => {
     await check('Nattehimmelen → Melkeveien', inGuide('nightsky'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Retning om natta → Melkeveien', inGuide('nightdir'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Melkeveien → Stjerner og planeter', inGuide('milkyway'), () => unfold('#main details [data-act="cStars"]'));
-    await check('Vinterråd → Mat', inGuide('winter'), () => unfold('#main details .plan-link[data-tool="food"]'));
+    await check('Vinterråd → Mat', inGuide('winter'), () => unfold('#main details .wlink[data-tool="food"]'));   // build 112: a word link
     await check('guide → Innstillinger', inGuide('milkyway'), () => p.locator('#hdrSet').click());
     await check('Pakkliste → guide', async () => { await goTab(p, 'list'); }, async () => {
       const vis = p.locator('#main .link-btn[data-act="openGuide"]:visible');
@@ -4888,7 +4893,7 @@ test.describe('ordlenker 0.37', () => {
     for (const [, k, sec] of marks){
       const key = k + '#' + (sec || '');
       count[key] = (count[key] || 0) + 1;
-      if (k === '@compass') continue;
+      if (['@compass', '@stars', '@mwsky'].includes(k)) continue;
       expect(groups, `guide ${k} is in GUIDE_GROUPS`).toContain(`'${k}'`);
       if (sec) expect(SRC, `section ${k}#${sec} exists`).toMatch(new RegExp(`,\\s*\\\\?["']${sec}\\\\?["']\\]`));
     }
@@ -4898,6 +4903,10 @@ test.describe('ordlenker 0.37', () => {
     const guides = SRC.slice(SRC.indexOf('const GUIDE_TXT'), SRC.indexOf('const GUIDE_GROUPS'));
     const left = [...guides.matchAll(/data-act=\\?"openGuide\\?" data-guide=\\?"(\w+)/g)].map(m => m[1]);
     expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency'].includes(g)), left.join(',')).toBe(true);
+    // build 112: links to other places in the app (Kompass, Stjerner og planeter, Melkeveien nå, the calculators) too
+    expect(guides).not.toMatch(/data-act=\\?"(mwCompass|cStars|mwSkyGo|openPlan)\\?"/);
+    expect(SRC).not.toContain('[[plan:');
+    for (const [, k] of SRC.matchAll(/\[\[p:(\w+)\|/g)) expect(SRC, `calculator ${k}`).toContain(`  ${k}:'<`);
   });
 
   for (const L of [{lang:'no', loc:'nb-NO', ms:'Melkeveien'}, {lang:'en', loc:'en-GB', ms:'Milky Way'}]){
@@ -4960,6 +4969,61 @@ test.describe('ordlenker 0.37', () => {
     await p.goBack();
     await expect(p.locator('#main section.sky .moon-row .wlink')).toHaveClass(/glow/);
     expect(errors).toEqual([]);
+    await ctx.close();
+  });
+});
+
+// build 112 (0.38.0): word links to the calculators and Kompass pages, and the even sort switch
+test.describe('ordlenker 0.38', () => {
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  test('a calculator link in Vinterråd opens the calculator, and Back makes it glow', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no'});
+    await goTab(p, 'guide'); await openRow(p, 'winter');
+    await expect(p.locator('#main .plan-link')).toHaveCount(0);
+    const link = p.locator('#main .wlink[data-tool="wind"]');
+    await p.evaluate(() => { const d = document.querySelector('#main .wlink[data-tool="wind"]').closest('details'); d.open = true; });
+    await expect(link).toHaveText('Vind›');
+    await link.click();
+    await expect(p.locator('#listName')).toHaveText('Vindkjøling');
+    await p.goBack();
+    await expect(p.locator('#main .wlink[data-tool="wind"]')).toHaveClass(/glow/);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+  test('Retning om dagen and Melkeveien link to Kompass, Stjerner og planeter and Melkeveien nå in the text', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
+    await goTab(p, 'guide'); await openRow(p, 'daydir');
+    await p.evaluate(() => document.querySelector('#main details[data-sec="noon"]').open = true);
+    await p.locator('#main details[data-sec="noon"] .wlink[data-act="mwCompass"]').click();
+    await expect(p.locator('#listName')).toHaveText('Kompass');
+    await goTab(p, 'guide'); await openRow(p, 'milkyway');
+    await p.evaluate(() => document.querySelector('#main details[data-sec="when"]').open = true);
+    const when = p.locator('#main details[data-sec="when"]');
+    await expect(when.locator('.btn')).toHaveCount(0);
+    await when.locator('.wlink[data-act="cStars"]').click();
+    await expect(p.locator('#listName')).toHaveText('Stjerner og planeter');
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+  test('the sort switch is one even two-part control across the page', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
+    await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click();
+    const [a, b] = await p.locator('#main .st-sort button').all();
+    const ba = await a.boundingBox(), bb = await b.boundingBox(), box = await p.locator('#main .st-sort').boundingBox(), sec = await p.locator('#main .st-sort').evaluate(el => el.parentElement.getBoundingClientRect().width);
+    expect(Math.abs(ba.width - bb.width)).toBeLessThan(2);
+    expect(Math.abs(ba.y - bb.y)).toBeLessThan(1);
+    expect(box.width).toBeGreaterThan(sec - 2);
+    expect(ba.height).toBeGreaterThanOrEqual(44);
+    await b.click();
+    await expect(b).toHaveAttribute('aria-pressed', 'true');
+    await expect(a).toHaveAttribute('aria-pressed', 'false');
     await ctx.close();
   });
 });
