@@ -1562,9 +1562,9 @@ test.describe('stjerner 0.19', () => {
     await p.locator('#main [data-act="cStars"]').click();
   };
   const TX = {no:{mp:'Månen og planetene', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
-      help:'De to trekantene på ytterkanten peker dit Melkeveien møter horisonten', guide:'Hvorfor den går rundt hele himmelen:', comp:'Båndet inne i kompasset er Melkeveien'},
+      help:'De to trekantene på ytterkanten peker dit Melkeveien møter horisonten', guide:'Hvorfor den går rundt hele himmelen:', comp:'Båndet inne i kompasset er [[g:milkyway|Melkeveien]]'},
     en:{mp:'The moon and planets', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
-      help:'The two triangles on the outer edge point to where the Milky Way meets the horizon', guide:'Why it runs all round the sky:', comp:'The band inside the compass is the Milky Way'}};
+      help:'The two triangles on the outer edge point to where the Milky Way meets the horizon', guide:'Why it runs all round the sky:', comp:'The band inside the compass is the [[g:milkyway|Milky Way]]'}};
   const dotOf = (p, name) => p.evaluate(n => {
     const g = [...document.querySelectorAll('#skyStars .stl')].find(e => e.querySelector('text').textContent === n);
     if (!g) return null;
@@ -1843,8 +1843,9 @@ test.describe('månen 0.20', () => {
     await ctx.close();
   });
   test('Retning om natta links to Månen', async () => {
-    expect(HTML).toContain('data-guide=\\"nightsky\\" data-sec=\\"moon\\">Nattehimmelen: Månen ›');
-    expect(HTML).toContain('data-guide=\\"nightsky\\" data-sec=\\"moon\\">The night sky: The Moon ›');
+    // build 111: a word link, «Sigden» / «crescent»
+    expect(HTML).toContain('[[g:nightsky#moon|Sigden]] ligger ulikt');
+    expect(HTML).toContain('The [[g:nightsky#moon|crescent]] lies differently');
   });
 });
 
@@ -1883,8 +1884,8 @@ test.describe('månen 0.29', () => {
     expect(M.moonName(near('2026-05-31T09:00:00Z'))).toBe('Blue Moon');
     expect(M.fullMoonKind(near('2026-05-31T09:00:00Z'))).toBe('micro');
   });
-  const TX = {no:{tag:'supermåne', cap:'· supermåne · Beaver Moon', btn:'Nattehimmelen: Månen ›', q:'Supermåne og minimåne', names:'Navn på fullmånene'},
-    en:{tag:'supermoon', cap:'· supermoon · Beaver Moon', btn:'The night sky: The Moon ›', q:'Supermoon and micromoon', names:'Full moon names'}};
+  const TX = {no:{tag:'supermåne', cap:'· supermåne · Beaver Moon', q:'Supermåne og minimåne', names:'Navn på fullmånene'},
+    en:{tag:'supermoon', cap:'· supermoon · Beaver Moon', q:'Supermoon and micromoon', names:'Full moon names'}};
   for (const L of LANGS) test(`the tag on Kompass, the guide button and the caption (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
     const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -1900,9 +1901,9 @@ test.describe('månen 0.29', () => {
     await p.locator('#main input[data-sundate]').fill('2026-12-01');
     await p.locator('#main input[data-sundate]').dispatchEvent('change');
     await expect(p.locator('#main section.sky .moon-row b')).not.toContainText(X.tag);
-    // the guide button opens Nattehimmelen at Månen, where the caption names the full moon
-    const btn = p.locator('#main section.sky [data-act="openGuide"][data-sec="moon"]');
-    await expect(btn).toHaveText(X.btn);
+    // build 111: the moon line is the link; it opens Nattehimmelen at Månen, where the caption names the full moon
+    const btn = p.locator('#main section.sky .moon-row [data-act="openGuide"][data-sec="moon"]');
+    await expect(btn).toBeVisible();
     await btn.click();
     const sec = p.locator('#main details[data-sec="moon"]');
     await expect(sec).toHaveAttribute('open', '');
@@ -1919,8 +1920,8 @@ test.describe('månen 0.29', () => {
       [KEY, {lists:[], introDone:true, lang:'no'}]);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
-    const btn = p.locator('#main section.sky [data-act="openGuide"][data-sec="moon"]');
-    await expect(btn).toHaveText('Nattehimmelen: Månen ›');
+    const btn = p.locator('#main section.sky .moon-row [data-act="openGuide"][data-sec="moon"]');
+    await expect(btn).toContainText('opplyst');   // build 111: the moon line itself, also without a position
     await btn.click();
     // with reduce motion the first of four still rows is the next full moon, 24 Nov 2026
     const cap = p.locator('#main .moon-anim[data-anim="full"] .ma-cap').first();
@@ -1968,8 +1969,8 @@ test.describe('retning om dagen 0.30', () => {
     return {ctx, p, err};
   };
   const row = (p, label) => p.locator('#main section.sky details[data-fold="sky"] li', {hasText: label});
-  const TX = {no:{hi:'Sola høyest', lo:'Sola lavest', below:'under horisonten', btn:'Retning om dagen ›', title:'Retning om dagen', back:'Retning om natta ›', first:'Sola i sør'},
-    en:{hi:'Sun highest', lo:'Sun lowest', below:'below the horizon', btn:'Directions by day ›', title:'Directions by day', back:'Directions at night ›', first:'The sun in the south'}};
+  const TX = {no:{hi:'Sola høyest', lo:'Sola lavest', below:'under horisonten', title:'Retning om dagen', back:'Retning om natta', first:'Sola i sør'},
+    en:{hi:'Sun highest', lo:'Sun lowest', below:'below the horizon', title:'Directions by day', back:'Directions at night', first:'The sun in the south'}};
   for (const L of LANGS) test(`Kompass rows and the guide (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
     // Stavanger today: the sun highest at 12:23 in the south, 10° up; no lowest row
@@ -1977,12 +1978,13 @@ test.describe('retning om dagen 0.30', () => {
     await expect(row(p, X.hi)).toContainText('12:23');
     await expect(row(p, X.hi)).toContainText('· S · 10°');
     await expect(row(p, X.lo)).toHaveCount(0);
-    // the guide button, the sections and the way to Retning om natta
+    // the word link «Sola høyest», the sections and the way to Retning om natta
+    await expect(p.locator('#main section.sky .wlink[data-guide="daydir"]')).toHaveText(X.hi + '›');
     await p.locator('#main section.sky [data-act="openGuide"][data-guide="daydir"]').click();
     await expect(p.locator('#listName')).toHaveText(X.title);
     await expect(p.locator('#main details')).toHaveCount(6);
     await expect(p.locator('#main details summary').first()).toContainText(X.first);
-    await expect(p.locator('#main [data-act="openGuide"][data-guide="nightdir"]')).toHaveText(X.back);
+    await expect(p.locator('#main [data-act="openGuide"][data-guide="nightdir"]')).toHaveText(X.back + '›');
     expect(err).toEqual([]); await ctx.close();
     // Alta at midsummer: the midnight sun, lowest in the north at 00:28 the night before, 3° up
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-06-21T10:00:00Z', {lat:69.97, lon:23.27}));
@@ -1999,8 +2001,8 @@ test.describe('retning om dagen 0.30', () => {
     expect(err).toEqual([]); await ctx.close();
   });
   test('Retning om natta links to Retning om dagen, first in Himmelen', async () => {
-    expect(HTML).toContain('data-guide=\\"daydir\\">Retning om dagen ›');
-    expect(HTML).toContain('data-guide=\\"daydir\\">Directions by day ›');
+    expect(HTML).toContain('<p>[[g:daydir|Retning om dagen]]</p>');
+    expect(HTML).toContain('<p>[[g:daydir|Directions by day]]</p>');
     expect(HTML).toContain("items:['daydir', 'nightdir', 'nightsky',");   // 0.31.0 put Formørkelser after Nattehimmelen
   });
 });
@@ -2093,9 +2095,10 @@ test.describe('formørkelser 0.31', () => {
     ({ctx, p, err} = await open(browser, L, '2028-12-31T12:00:00Z', OSLO));
     await expect(p.locator('#main .ecl-day')).toHaveText(X.tonight);
     expect(err).toEqual([]); await ctx.close();
-    // no position: the guide asks for one, and the button is on the card
+    // no position: the guide asks for one (build 111: the link lives on the eclipse row, which needs a position, so go through Guider)
     ({ctx, p, err} = await open(browser, L, '2027-07-01T10:00:00Z', null));
-    await p.locator('#main section.sky [data-act="openGuide"][data-guide="eclipses"]').click();
+    await expect(p.locator('#main section.sky [data-guide="eclipses"]')).toHaveCount(0);
+    await goTab(p, 'guide'); await openRow(p, 'eclipses');
     await expect(p.locator('#main [data-ecl]')).toContainText(X.nopos);
     expect(err).toEqual([]); await ctx.close();
   });
@@ -4077,7 +4080,7 @@ test.describe('melkeveien guide 0.26', () => {
     // links: Stjerner og planeter (with a position), Nattehimmelen and Retning om natta lead here
     await goTab(p, 'compass');
     await p.locator('#main [data-act="cStars"]').click();
-    await p.locator('#stList [data-guide="milkyway"]').click();
+    await p.locator('#main .wlink[data-guide="milkyway"]').click();   // build 111: a word link in the note under the list
     await expect(p.locator('#listName')).toHaveText(X.title);
     for (const [g, s] of [['nightsky', 'milky'], ['nightdir', 'stories']]){
       await goTab(p, 'guide');
@@ -4263,9 +4266,10 @@ test.describe('tilbake 0.27.2', () => {
       if (!(await p.locator('#gsInput').count())){ await p.locator('#main [data-act="gsOpen"]').click(); await p.locator('#gsInput').fill(no ? 'Melkeveien' : 'Milky Way'); }
       await p.locator('#main .gs-hit').first().click();
     });
-    await check('Kompass → Kart og kompass', () => goTab(p, 'compass'), () => p.locator('#main [data-guide="mapcompass"]').click());
-    await check('Stjerner og planeter → Om Melkeveien', () => toStars(p), () => p.locator('#main .st-mwg [data-guide="milkyway"]').click());
-    await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => p.locator('#main .row-btns [data-guide="nightsky"]').click());
+    // build 111: word links (Kart og kompass in Om kompasset → Nøyaktighet; Melkeveien and stjernene in the note under the star list)
+    await check('Kompass → Kart og kompass', () => goTab(p, 'compass'), () => unfold('#main [data-guide="mapcompass"]'));
+    await check('Stjerner og planeter → Om Melkeveien', () => toStars(p), () => p.locator('#main .wlink[data-guide="milkyway"]').click());
+    await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => p.locator('#main .wlink[data-guide="nightsky"]').click());
     await check('Melkeveien nå → guide', async () => { await toStars(p); await p.locator('#main .mwsky-go button').click(); }, () => p.locator('#main .row-btns [data-guide="milkyway"]').click());
     await check('Nattehimmelen → Melkeveien', inGuide('nightsky'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Retning om natta → Melkeveien', inGuide('nightdir'), () => unfold('#main details [data-guide="milkyway"]'));
@@ -4385,15 +4389,12 @@ test.describe('melkeveien 0.28', () => {
     await ms.locator('> summary').click();
     expect(await ms.locator('p').count()).toBeLessThanOrEqual(2);
     await expect(ms).not.toContainText(X.gone[2]);
-    await expect(ms.locator('[data-guide="milkyway"]')).toHaveText(X.link);
-    // every link to the guide in the guides' own text uses the one label
-    const G = HTML.slice(HTML.indexOf('const GUIDE_TXT'), HTML.indexOf('const GUIDE_GROUPS'));
-    const labels = [...G.matchAll(/data-guide=\\"milkyway\\"[^>]*>([^<]*)</g)].map(m => m[1]);
-    expect(labels.length).toBe(4);
-    expect(new Set(labels)).toEqual(new Set(['Om Melkeveien ›', 'About the Milky Way ›']));
-    // and the two on Kompass: the star list and the sky view
+    // build 111: the section starts with the word link, and its button paragraph is gone
+    await expect(ms.locator('.wlink[data-guide="milkyway"]')).toHaveCount(1);
+    expect(await ms.locator('p').count()).toBe(1);
+    // on Kompass: a word link in the note under the star list, and the button on the sky view
     await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click();
-    await expect(p.locator('#stList [data-guide="milkyway"]')).toHaveText(X.link);
+    await expect(p.locator('#main .wlink[data-guide="milkyway"]')).toHaveCount(1);
     await p.locator('#main .mwsky-go button').click();
     await expect(p.locator('#main .row-btns [data-guide="milkyway"]')).toHaveText(X.link);
     // search: each moved part opens its new section
@@ -4554,10 +4555,10 @@ test.describe('fra testing 0.28.1', () => {
    verdict in bold, the buttons to Kart og kompass and Retning om dagen and back from Retning om dagen (under
    Skyggestokken). And the calendar file's text escape: a semicolon becomes \; as RFC 5545 asks (review of build 105). */
 test.describe('tegn i naturen 0.33', () => {
-  const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'Kart og kompass ›', back:'Tegn i naturen ›',
+  const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen ›',
       secs:['Snøen som smelter', 'Parabolantenner', 'Gamle kirker', 'Maurtua', 'Mose på trærne', 'Ring rundt sola eller månen', 'Fra fortellingene'],
       verdicts:['Ganske sikkert.', 'Sikkert der det er hus.', 'Ofte, men ikke alltid.', 'Delvis.', 'Lite sikkert.', 'Et værtegn, ikke et retningstegn.'], q:'maurtua'},
-    en:{title:'Signs in nature', day:'Directions by day', map:'Map and compass ›', back:'Signs in nature ›',
+    en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature ›',
       secs:['Melting snow', 'Satellite dishes', 'Old churches', 'The ant mound', 'Moss on trees', 'A ring around the sun or moon', 'From the stories'],
       verdicts:['Fairly reliable.', 'Reliable where there are houses.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits after Kart og kompass', () => {
@@ -4582,7 +4583,7 @@ test.describe('tegn i naturen 0.33', () => {
     expect(bolds).toEqual(X.verdicts);
     // to Retning om dagen, and back from Skyggestokken
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
-    await expect(p.locator('#main [data-act="openGuide"][data-guide="mapcompass"]')).toHaveText(X.map);
+    await expect(p.locator('#main [data-act="openGuide"][data-guide="mapcompass"]')).toHaveText(X.map + '›');   // build 111: a word link
     await p.locator('#main [data-act="openGuide"][data-guide="daydir"]').click();
     await expect(p.locator('#listName')).toHaveText(X.day);
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
@@ -4865,5 +4866,100 @@ test.describe('lange notater 0.36.1', () => {
     expect(w.bot).toBeLessThanOrEqual(w.end);
     expect(w.top).toBeGreaterThanOrEqual(w.free);
     expect(errors).toEqual([]);
+  });
+});
+
+// build 111 (0.37.0): the word in the text is the link (wordLink), with an afterglow on the way back
+test.describe('ordlenker 0.37', () => {
+  const fs = require('fs'), path = require('path');
+  const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const openGuidePage = async (p, k) => { await goTab(p, 'guide'); await openRow(p, k); };
+
+  test('every [[g:…]] marker points at a guide (and section) that exists, the same in both languages', () => {
+    const marks = [...SRC.matchAll(/\[\[g:(@?\w+)(?:#(\w+))?\|([^\]]+)\]\]/g)];
+    expect(marks.length).toBeGreaterThan(40);
+    const groups = SRC.slice(SRC.indexOf('const GUIDE_GROUPS'), SRC.indexOf('const ICO_HEALTH'));
+    const count = {};
+    for (const [, k, sec] of marks){
+      const key = k + '#' + (sec || '');
+      count[key] = (count[key] || 0) + 1;
+      if (k === '@compass') continue;
+      expect(groups, `guide ${k} is in GUIDE_GROUPS`).toContain(`'${k}'`);
+      if (sec) expect(SRC, `section ${k}#${sec} exists`).toMatch(new RegExp(`,\\s*\\\\?["']${sec}\\\\?["']\\]`));
+    }
+    // Norwegian and English carry the same links
+    for (const [key, n] of Object.entries(count)) expect(n % 2, `${key} appears in both languages`).toBe(0);
+    // the old in-text guide buttons are gone from the guides (Nødsituasjon and its links keep their buttons)
+    const guides = SRC.slice(SRC.indexOf('const GUIDE_TXT'), SRC.indexOf('const GUIDE_GROUPS'));
+    const left = [...guides.matchAll(/data-act=\\?"openGuide\\?" data-guide=\\?"(\w+)/g)].map(m => m[1]);
+    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency'].includes(g)), left.join(',')).toBe(true);
+  });
+
+  for (const L of [{lang:'no', loc:'nb-NO', ms:'Melkeveien'}, {lang:'en', loc:'en-GB', ms:'Milky Way'}]){
+    test(`a word link opens its guide, and Back makes it glow in its open section (${L.lang})`, async ({browser}) => {
+      const ctx = await browser.newContext({locale:L.loc, serviceWorkers:'block'}), p = await ctx.newPage();
+      const errors = watchErrors(p);
+      await start(p, {lists:[], hidePacked:false, introDone:true, lang:L.lang});
+      await openGuidePage(p, 'nightsky');
+      // no marker text anywhere on the page
+      await expect(p.locator('#main')).not.toContainText('[[g:');
+      const sec = p.locator('#main details[data-sec="milky"]');
+      await sec.locator('summary').click();
+      const link = sec.locator('.wlink[data-guide="milkyway"]');
+      await expect(link).toContainText(L.ms);
+      // style A: tinted, no frame, no icon
+      expect(await link.evaluate(el => getComputedStyle(el).borderTopWidth)).toBe('0px');
+      await expect(link.locator('.gh-ic')).toBeHidden();
+      await link.click();
+      await expect(p.locator('#main .g-toc')).toBeVisible();
+      await p.goBack();
+      const back = p.locator('#main details[data-sec="milky"] .wlink[data-guide="milkyway"]');
+      await expect(back).toBeVisible();
+      await expect(back).toHaveClass(/glow/);
+      await expect(back).toBeInViewport();
+      await expect(back).not.toHaveClass(/glow/, {timeout:5000});
+      expect(errors).toEqual([]);
+      await ctx.close();
+    });
+  }
+
+  test('Utemodus frames the link with its group icon and a larger target (style B)', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no'});
+    await p.locator('#main [data-act="fieldToggle"]').click();
+    await openGuidePage(p, 'nightdir');
+    await p.locator('#main details[data-sec="moon"] summary').click();
+    const link = p.locator('#main details[data-sec="moon"] .wlink[data-guide="nightsky"]');
+    await expect(link).toHaveText(/Sigden/);
+    await expect(link.locator('.gh-ic')).toBeVisible();
+    expect(parseFloat(await link.evaluate(el => getComputedStyle(el).borderTopWidth))).toBeGreaterThan(0);
+    const box = await link.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(30);
+    await link.click();
+    await expect(p.locator('#main details[data-sec="moon"]')).toHaveAttribute('open', '');
+    await ctx.close();
+  });
+
+  test('Kompass: no button rows for guides; the moon line, Sola høyest and Stjerner og planeter carry the links', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
+    const errors = watchErrors(p);
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
+    await goTab(p, 'compass');
+    await expect(p.locator('#main .row-btns [data-act="openGuide"]')).toHaveCount(0);
+    await expect(p.locator('#main section.sky .moon-row .wlink[data-guide="nightsky"][data-sec="moon"]')).toBeVisible();
+    await expect(p.locator('#main section.sky .wlink[data-guide="daydir"]')).toHaveText(/Sola høyest/);
+    // the Kart og kompass link sits in Nøyaktighet
+    await expect(p.locator('#main .wlink[data-guide="mapcompass"]')).toHaveCount(1);
+    await p.locator('#main section.sky .moon-row .wlink').click();
+    await expect(p.locator('#main details[data-sec="moon"]')).toHaveAttribute('open', '');
+    await p.goBack();
+    await expect(p.locator('#main section.sky .moon-row .wlink')).toHaveClass(/glow/);
+    expect(errors).toEqual([]);
+    await ctx.close();
   });
 });
