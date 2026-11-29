@@ -4779,3 +4779,91 @@ test.describe('mønster 0.36', () => {
     expect(block).not.toMatch(/href|<image|script|foreignObject/i);
   });
 });
+
+// build 110 (0.36.1): a long note stays readable while it is edited (the text used to go under the keyboard)
+test.describe('lange notater 0.36.1', () => {
+  test.use({locale:'nb-NO'});
+  const LONG = Array.from({length:70}, (_, i) => `Linje ${i + 1} med litt tekst om turen`).join('\n');
+  // the caret line in the page, and the free part of the screen (under the header, above the tab bar)
+  const where = p => p.evaluate(() => {
+    const tx = document.getElementById('neText'), r = tx.getBoundingClientRect(), cs = getComputedStyle(tx);
+    // the test's own measure: a hidden copy of the box with the text up to the caret
+    const m = document.createElement('div'), s = document.createElement('span');
+    ['boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderLeftWidth', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight'].forEach(k => { m.style[k] = cs[k]; });
+    Object.assign(m.style, {position:'absolute', visibility:'hidden', left:'-9999px', top:'0', whiteSpace:'pre-wrap', overflowWrap:'break-word', borderStyle:'solid'});
+    m.textContent = tx.value.slice(0, tx.selectionEnd); s.textContent = '\u200b'; m.appendChild(s); document.body.appendChild(m);
+    const c = {y:s.offsetTop + parseFloat(cs.borderTopWidth), h:s.offsetHeight}; m.remove();
+    const top = r.top + c.y, vv = window.visualViewport;
+    return {top, bot:top + c.h, free:document.querySelector('header.top').getBoundingClientRect().bottom,
+      end:Math.min(vv.offsetTop + vv.height, document.querySelector('.tabbar').getBoundingClientRect().top),
+      y:window.scrollY, sel:tx.selectionStart, focused:document.activeElement === tx};
+  });
+  async function longNote(p){
+    await openApp(p);
+    await goTab(p, 'notes');
+    await p.locator('#main [data-act="newNote"]').click();
+    await expect(p.locator('#noteTitle')).toBeFocused();
+    await p.locator('#noteTitle').fill('Lang');
+    await p.locator('#noteText').fill(LONG);
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#main .note-body')).toContainText('Linje 70');
+  }
+
+  test('a tap in the text puts the caret there and keeps the line in place', async ({page}) => {
+    const errors = watchErrors(page);
+    await longNote(page);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    const box = await page.locator('#main .note-body').boundingBox();
+    const y = 400;
+    await page.mouse.click(box.x + 40, y);
+    await expect(page.locator('#neText')).toBeFocused();
+    const w = await where(page);
+    // the caret is in the middle of the note, not at the end, and its line is still where the tap was
+    expect(w.sel).toBeGreaterThan(200);
+    expect(w.sel).toBeLessThan(LONG.length - 200);
+    expect(Math.abs((w.top + w.bot) / 2 - y)).toBeLessThan(40);
+    expect(errors).toEqual([]);
+  });
+
+  test('typing at the end of a long note keeps the caret on screen, and the page does not jump', async ({page}) => {
+    const errors = watchErrors(page);
+    await longNote(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const box = await page.locator('#main .note-body').boundingBox();
+    await page.mouse.click(box.x + 40, box.y + box.height - 8);
+    await expect(page.locator('#neText')).toBeFocused();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('\nNy linje nederst');
+    await page.waitForTimeout(100);
+    let w = await where(page);
+    expect(w.sel).toBe(LONG.length + 17);
+    expect(w.bot).toBeLessThanOrEqual(w.end);
+    expect(w.top).toBeGreaterThanOrEqual(w.free);
+    // a letter typed in the middle, with the caret already in view, leaves the page where it is
+    await page.evaluate(() => { const tx = document.getElementById('neText'); tx.setSelectionRange(900, 900); });
+    await page.waitForTimeout(100);
+    const before = (await where(page)).y;
+    await page.keyboard.type('x');
+    await page.waitForTimeout(100);
+    w = await where(page);
+    expect(Math.abs(w.y - before)).toBeLessThan(2);
+    expect(w.bot).toBeLessThanOrEqual(w.end);
+    expect(w.top).toBeGreaterThanOrEqual(w.free);
+    expect(errors).toEqual([]);
+  });
+
+  test('when the screen gets shorter (the keyboard opens), the caret line moves up into view', async ({page}) => {
+    const errors = watchErrors(page);
+    await longNote(page);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    const box = await page.locator('#main .note-body').boundingBox();
+    await page.mouse.click(box.x + 40, 650);
+    await expect(page.locator('#neText')).toBeFocused();
+    await page.setViewportSize({width:390, height:380});
+    await page.waitForTimeout(500);
+    const w = await where(page);
+    expect(w.bot).toBeLessThanOrEqual(w.end);
+    expect(w.top).toBeGreaterThanOrEqual(w.free);
+    expect(errors).toEqual([]);
+  });
+});
