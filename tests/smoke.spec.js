@@ -8,6 +8,8 @@ const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const SW = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const KEY = 'outdoor-lists-v1';
+// build 118: wait until a morph between the compass modes is over (the copy of the old dial is gone)
+const settled = p => p.waitForFunction(() => !document.querySelector('#main svg.c-was'));
 const APP_VERSION = (HTML.match(/const APP_VERSION\s*=\s*'([^']+)'/) || [])[1];
 const APP_BUILD = (HTML.match(/const APP_BUILD\s*=\s*(\d+)/) || [])[1];
 
@@ -1533,6 +1535,72 @@ test.describe('kompass', () => {
     await q.locator('#tabbar [data-tab="compass"]').click();
     expect(await q.locator('#main .c-read .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
     await c2.close();
+  });
+  /* ---------- From build 118 (0.41.0): the modes change into each other; the title keeps to one line on the compass pages ---------- */
+  test('morf 0.41: the dial changes between the modes, ends at the right size, and leaves no copy behind', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const fwd = p.locator('#main .c-nav .fwd'), back = p.locator('#main .c-nav button.back:not(.fwd)');
+    const vb = () => p.evaluate(() => document.querySelector('#main svg.rose:not(.c-was)').getAttribute('viewBox'));
+    const was = () => p.locator('#main svg.c-was').count();
+    const box = () => p.evaluate(() => { const b = document.querySelector('#main svg.rose:not(.c-was)').getBoundingClientRect(), r = document.querySelector('#main .c-read').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(r.top)]; });
+    const k = await box();
+    const step = async (go, title, end) => {
+      await go();
+      await expect(p.locator('#listName')).toHaveText(title);
+      expect(await was(), title + ': the old dial lies over the new one').toBe(1);
+      expect(await box(), title + ': the frame does not move').toEqual(k);
+      await settled(p);
+      expect(await vb(), title + ': the dial ends at its own size').toBe(end);
+      expect(await p.evaluate(() => { const s = document.querySelector('#main svg.rose'); return [s.style.opacity, ...[...s.querySelectorAll('.st-sky')].map(e => e.style.opacity)].join(''); })).toBe('');
+      expect(await box()).toEqual(k);
+    };
+    await step(() => fwd.click(), 'Stjerner og planeter', '-55 -55 430 430');
+    expect(await p.evaluate(() => getComputedStyle(document.getElementById('skyStars')).opacity)).toBe('1');
+    await step(() => fwd.click(), 'Melkeveien nå', '6 6 308 308');
+    await step(() => back.click(), 'Stjerner og planeter', '-55 -55 430 430');
+    await step(() => back.click(), 'Kompass', '6 6 308 308');
+    // a tap on the dial and the phone's back morph too
+    await step(async () => { const b = await p.locator('#main svg.rose').first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); }, 'Stjerner og planeter', '-55 -55 430 430');
+    await step(() => p.goBack(), 'Kompass', '6 6 308 308');
+    // the copy's ids are its own: the live dial is still the one $('dial') finds
+    await p.locator('#main [data-act="cStart"]').click(); await turn(p, 90);
+    expect(await p.evaluate(() => document.getElementById('dial').closest('svg').classList.contains('c-was'))).toBe(false);
+    expect(err).toEqual([]);
+    await ctx.close();
+    // with reduced motion: no morph
+    const c2 = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'}), q = await c2.newPage();
+    await start(q, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await q.locator('#tabbar [data-tab="compass"]').click();
+    await q.locator('#main .c-nav .fwd').click();
+    await expect(q.locator('#listName')).toHaveText('Stjerner og planeter');
+    expect(await q.locator('#main svg.c-was').count()).toBe(0);
+    expect(await q.evaluate(() => document.querySelector('#main svg.rose').getAttribute('viewBox'))).toBe('-55 -55 430 430');
+    await c2.close();
+  });
+  for (const w of [360, 390]) test(`morf 0.41: in Utemodus the title keeps to one line and the three modes line up (${w} px)`, async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:w, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {lists:[], introDone:true, lang:'no', field:true, pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const fwd = p.locator('#main .c-nav .fwd');
+    const look = () => p.evaluate(() => { const h = document.getElementById('listName'), b = h.getBoundingClientRect(); return {h:b.height, fits:h.scrollWidth <= h.clientWidth + 1, top:Math.round(document.querySelector('#main svg.rose').getBoundingClientRect().top + scrollY)}; });
+    const tops = [];
+    for (const title of ['Kompass', 'Stjerner og planeter', 'Melkeveien nå']){
+      if (title !== 'Kompass') await fwd.click();
+      await expect(p.locator('#listName')).toHaveText(title);
+      await settled(p);
+      const l = await look();
+      expect(l.h, title + ': one line').toBeLessThan(42);
+      expect(l.fits, title + ': the whole title shows').toBe(true);
+      tops.push(l.top);
+    }
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+    // outside the compass pages the title is as before
+    await p.locator('#tabbar [data-tab="list"]').click();
+    expect(await p.evaluate(() => { const h = document.getElementById('listName'); return h.classList.contains('one-line') || !!h.style.fontSize; })).toBe(false);
+    expect(err).toEqual([]);
+    await ctx.close();
   });
   test('the dial shows true north with a position, magnetic without', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -4321,7 +4389,7 @@ test.describe('tilbake 0.27.2', () => {
     await tap(); await expect(title(p)).toHaveText(X.compass);
     expect(await depth()).toBe(d0);   // no steps left behind
     // a tap outside the drawn compass (the corner of its square) does nothing
-    { const b = await p.locator('#main svg.rose').boundingBox(); await p.mouse.click(b.x + 6, b.y + 6); await expect(title(p)).toHaveText(X.compass); }
+    { await settled(p); const b = await p.locator('#main svg.rose').first().boundingBox(); await p.mouse.click(b.x + 6, b.y + 6); await expect(title(p)).toHaveText(X.compass); }
     // the phone's back walks in the same way: Melkeveien nå → Stjerner og planeter → Kompass
     await tap(); await tap(); await expect(title(p)).toHaveText(X.sky);
     await p.goBack(); await expect(title(p)).toHaveText(X.stars);
@@ -4345,7 +4413,7 @@ test.describe('tilbake 0.27.2', () => {
   test('the dial stands in the same place on Kompass, Stjerner og planeter and Melkeveien nå, and Kompass and Melkeveien nå draw it the same size', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'no');
     await goTab(p, 'compass');
-    const geo = () => p.evaluate(() => { const s = document.querySelector('#main svg.rose'), m = s.getScreenCTM(), o = new DOMPoint(160, 160).matrixTransform(m), e = new DOMPoint(310, 160).matrixTransform(m); return {x:o.x, y:o.y + scrollY, r:e.x - o.x}; });
+    const geo = async () => { await settled(p); return p.evaluate(() => { const s = document.querySelector('#main svg.rose'), m = s.getScreenCTM(), o = new DOMPoint(160, 160).matrixTransform(m), e = new DOMPoint(310, 160).matrixTransform(m); return {x:o.x, y:o.y + scrollY, r:e.x - o.x}; }); };
     const tap = async () => { const b = await p.locator('#main svg.rose').first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
     const k = await geo();
     await tap(); await expect(title(p)).toHaveText('Stjerner og planeter'); const s = await geo();
