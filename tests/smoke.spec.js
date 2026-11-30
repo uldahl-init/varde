@@ -1512,6 +1512,13 @@ test.describe('kompass', () => {
     await turn(p, 20);
     const after = await modes();
     close(before, after, 'before / after Start');
+    // 0.40.1: leave Kompass (which stops the compass) and come back: Start stands alone, no degrees or letter from the last run
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(p.locator('#main .c-read .c-go')).toBeVisible();
+    await expect(p.locator('#cDeg')).toHaveText(''); await expect(p.locator('#cDir')).toHaveText('');
+    close(before, await frame(), 'after coming back');
+    await p.locator('#main [data-act="cStart"]').click(); await turn(p, 20);
     // the degrees stand centred under the dial whatever the letter (N, NØ, V)
     for (const a of [17, 315, 90]){
       await turn(p, a);

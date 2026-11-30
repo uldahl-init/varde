@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wK3ahJlQXuzQ4/ovVZ03ag74oh96REliJtCxsuAfkbM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8/+nacg00QPvMBusGhoypGN54ep0ipcOcPH6f8l5BOQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1127,8 +1127,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.40.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 116;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.40.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 117;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3596,7 +3596,8 @@ function uprightMarks(){
 }
 function paintCompass(){
   const T = t(), dial = $('dial');
-  if (!dial || cHeading === null) return;
+  // 0.40.1: nothing from an earlier run once the compass is stopped (leaving Kompass stops it), so Start stands alone in the reading
+  if (!dial || cHeading === null || !cOn) return;
   dial.setAttribute('transform', `rotate(${-cHeading} 160 160)`);
   uprightMarks();
   $('cDeg').textContent = Math.round(cHeading) % 360 + '°';

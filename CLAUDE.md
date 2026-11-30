@@ -378,6 +378,10 @@ Wherever people type (a sheet with text fields, or a field on the page), leaving
 - Smoke test `mønster 0.36`; `sand 0.35` and `utseende 0.34` turn the switch on where they check the grain.
  Smoke test `utseende 0.34` (Snø last and chosen, the switch, Berg without grain on black, Nattlys over black, contrast in every skin with true black).
 
+## No old reading after the compass stops (build 117, 0.40.1)
+- Leaving Kompass stops the compass (`stopCompass()`: `cOn` false) but keeps `cHeading`. Coming back, `paintCompass()` wrote the last degrees and letter around «Start kompasset», so the letter stood under the button (Svein Atle 30 Nov). `paintCompass()` now does nothing while `cOn` is false: the dial stands north up and Start stands alone until the compass runs again.
+- `kompassramme 0.40` also leaves Kompass after Start and comes back: Start visible, no degrees or letter, the frame unchanged.
+
 ## One frame for the three compass modes (build 116, 0.40.0)
 - **Why (Svein Atle 30 Nov):** Kompass, Stjerner og planeter and Melkeveien nå should feel like one compass with three modes, and later morph into each other (build 117). So everything above the fold stands in the same place on all three, before and after Start: the arrow row, the dial box, the reading, «Hold retningen», «Holdt flatt» and the round buttons.
 - **Arrow row at the top** (`cNav()`, `.c-nav`): back to the mode before on the left (the ordinary back button, `backBtn()`), on to the next on the right (`.back.fwd`): Kompass `cStars`, Stjerner og planeter `mwSky` (goes out like the dial and sets `mwSeen`, so the there-and-back round still works), none on Melkeveien nå. Replaces Kompass's invisible back row (`.back-ghost`) and the buttons under the dials (`.st-open`, `.mwsky-go`, texts `skyBtn`/`skyBack` removed).
