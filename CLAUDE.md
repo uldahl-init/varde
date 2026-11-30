@@ -378,6 +378,10 @@ Wherever people type (a sheet with text fields, or a field on the page), leaving
 - Smoke test `mønster 0.36`; `sand 0.35` and `utseende 0.34` turn the switch on where they check the grain.
  Smoke test `utseende 0.34` (Snø last and chosen, the switch, Berg without grain on black, Nattlys over black, contrast in every skin with true black).
 
+## Holdt flatt under the buttons (build 114, 0.39.1)
+- On Kompass the line «Holdt flatt: viser retningen til toppen av mobilen» / «Holdt oppreist: viser retningen du ser» (`#cMode`) moved from under the reading to under the position line, after the buttons (Svein Atle 30 Nov), so «Hold retningen» sits right under the degrees and «Sann nord · misvisning» and is on the first screen at 390 × 780. It takes no room while the compass is off (`.compass.first > .c-mode:empty`). Stjerner og planeter and Melkeveien nå keep it under their reading.
+- Smoke test «Kompass: the held-flat line sits under the buttons …».
+
 ## The dial there and back, lined up (build 113, 0.39.0)
 - **There and back (Svein Atle 30 Nov):** a tap inside the drawn compass goes Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass. Each step out is `go()` (pushed), each step in is `goBack()`, so the phone's back walks the same way and a full round leaves no history steps. Stjerner og planeter writes `mwSeen:true` into its own history entry when it opens Melkeveien nå; its next dial tap then goes in to Kompass, and a fresh visit from Kompass starts without it. Where the page below is not the one the step goes to (Melkeveien nå opened from the guide, or after a reload), the step in replaces the page in the same history step instead (`stepIn()` in the `cCycle`/`mwSky` handler).
 - **Buttons under the dials:** «Se Melkeveien slik den står nå ›» always goes out; on Melkeveien nå the button is now «Tilbake til Stjerner og planeter» (`skyBack`) and goes in, like the dial. The back row there says «‹ Stjerner og planeter».
