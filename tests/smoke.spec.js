@@ -4212,35 +4212,56 @@ test.describe('tilbake 0.27.2', () => {
   };
   const title = p => p.locator('#listName');
   const toStars = async p => { await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); };
-  // build 112: the dial is one cycle, Kompass → Stjerner og planeter → Melkeveien nå → Kompass, in one history step above Kompass
-  for (const L of LANGS) test(`a tap on the dial goes round Kompass, Stjerner og planeter and Melkeveien nå, and the button follows (${L.lang})`, async ({browser}) => {
-    const X = L.lang === 'no' ? {stars:'Stjerner og planeter', sky:'Melkeveien nå', see:'Se Melkeveien slik den står nå ›', back:'Tilbake til kompasset', compass:'Kompass'}
-      : {stars:'Stars and planets', sky:'The Milky Way now', see:'See the Milky Way as it stands now ›', back:'Back to the compass', compass:'Compass'};
+  // build 113: the dial goes there and back, Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass
+  for (const L of LANGS) test(`a tap on the dial goes out to Melkeveien nå and back to Kompass, and the phone's back walks the same way (${L.lang})`, async ({browser}) => {
+    const X = L.lang === 'no' ? {stars:'Stjerner og planeter', sky:'Melkeveien nå', see:'Se Melkeveien slik den står nå ›', back:'Tilbake til Stjerner og planeter', compass:'Kompass'}
+      : {stars:'Stars and planets', sky:'The Milky Way now', see:'See the Milky Way as it stands now ›', back:'Back to Stars and planets', compass:'Compass'};
     const {ctx, p, err} = await open(browser, L.lang);
     await goTab(p, 'compass');
     const btn = p.locator('#main .mwsky-go button');
-    const tap = async sel => { await p.locator(sel).first().scrollIntoViewIfNeeded(); const b = await p.locator(sel).first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
+    const tap = async () => { const r = p.locator('#main svg.rose').first(); await r.scrollIntoViewIfNeeded(); const b = await r.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
     const depth = () => p.evaluate(() => (history.state || {}).depth || 0);
     const d0 = await depth();
-    // the whole round by taps on the dial
-    await tap('#main svg.rose'); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.see);
-    await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.sky); await expect(btn).toHaveText(X.back);
-    await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.compass);
+    // out and back by taps on the dial
+    await tap(); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.see);
+    await tap(); await expect(title(p)).toHaveText(X.sky); await expect(btn).toHaveText(X.back);
+    await expect(p.locator('#main button.back').first()).toContainText(X.stars);
+    await tap(); await expect(title(p)).toHaveText(X.stars);
+    await tap(); await expect(title(p)).toHaveText(X.compass);
     expect(await depth()).toBe(d0);   // no steps left behind
     // a tap outside the drawn compass (the corner of its square) does nothing
     { const b = await p.locator('#main svg.rose').boundingBox(); await p.mouse.click(b.x + 6, b.y + 6); await expect(title(p)).toHaveText(X.compass); }
-    // the buttons take the same steps
+    // the phone's back walks in the same way: Melkeveien nå → Stjerner og planeter → Kompass
+    await tap(); await tap(); await expect(title(p)).toHaveText(X.sky);
+    await p.goBack(); await expect(title(p)).toHaveText(X.stars);
+    await p.goBack(); await expect(title(p)).toHaveText(X.compass);
+    // the buttons: «Se Melkeveien …» always goes out, «Tilbake til Stjerner og planeter» goes in
     await p.locator('#main [data-act="cStars"]').click(); await expect(title(p)).toHaveText(X.stars);
     await btn.click(); await expect(title(p)).toHaveText(X.sky);
-    await btn.click(); await expect(title(p)).toHaveText(X.compass);
-    // the phone's back from Stjerner og planeter or from Melkeveien nå goes to Kompass
-    await tap('#main svg.rose'); await expect(title(p)).toHaveText(X.stars); await p.goBack(); await expect(title(p)).toHaveText(X.compass);
-    await tap('#main svg.rose'); await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.sky);
-    await p.goBack(); await expect(title(p)).toHaveText(X.compass);
-    // after a reload in the sky view, the tap still goes on to Kompass
-    await tap('#main svg.rose'); await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.sky);
+    await btn.click(); await expect(title(p)).toHaveText(X.stars);
+    await btn.click(); await expect(title(p)).toHaveText(X.sky);
+    await tap(); await expect(title(p)).toHaveText(X.stars);
+    await tap(); await expect(title(p)).toHaveText(X.compass);
+    expect(await depth()).toBe(d0);
+    // after a reload in Melkeveien nå, the taps still go in: Stjerner og planeter, then Kompass
+    await tap(); await tap(); await expect(title(p)).toHaveText(X.sky);
     await p.reload(); await expect(title(p)).toHaveText(X.sky);
-    await tap('#main svg.rose.big'); await expect(title(p)).toHaveText(X.compass);
+    await tap(); await expect(title(p)).toHaveText(X.stars);
+    await tap(); await expect(title(p)).toHaveText(X.compass);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+  test('the dial stands in the same place on Kompass, Stjerner og planeter and Melkeveien nå, and Kompass and Melkeveien nå draw it the same size', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await goTab(p, 'compass');
+    const geo = () => p.evaluate(() => { const s = document.querySelector('#main svg.rose'), m = s.getScreenCTM(), o = new DOMPoint(160, 160).matrixTransform(m), e = new DOMPoint(310, 160).matrixTransform(m); return {x:o.x, y:o.y + scrollY, r:e.x - o.x}; });
+    const tap = async () => { const b = await p.locator('#main svg.rose').first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
+    const k = await geo();
+    await tap(); await expect(title(p)).toHaveText('Stjerner og planeter'); const s = await geo();
+    await tap(); await expect(title(p)).toHaveText('Melkeveien nå'); const m = await geo();
+    for (const g of [s, m]){ expect(Math.abs(g.x - k.x)).toBeLessThan(1.5); expect(Math.abs(g.y - k.y)).toBeLessThan(1.5); }
+    expect(Math.abs(m.r - k.r)).toBeLessThan(1.5);
+    expect(s.r).toBeLessThan(k.r);   // the ring of stars needs room around it
     expect(err).toEqual([]);
     await ctx.close();
   });
