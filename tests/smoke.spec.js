@@ -1727,9 +1727,9 @@ test.describe('stjerner 0.19', () => {
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
   };
-  const TX = {no:{mp:'Månen og planetene', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
+  const TX = {no:{mp:'Månen og planetene', met:'Stjerneskudd', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
       help:'De to trekantene på ytterkanten peker dit Melkeveien møter horisonten', guide:'Hvorfor den går rundt hele himmelen:', comp:'Båndet inne i kompasset er [[g:milkyway|Melkeveien]]'},
-    en:{mp:'The moon and planets', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
+    en:{mp:'The moon and planets', met:'Meteor showers', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
       help:'The two triangles on the outer edge point to where the Milky Way meets the horizon', guide:'Why it runs all round the sky:', comp:'The band inside the compass is the [[g:milkyway|Milky Way]]'}};
   const dotOf = (p, name) => p.evaluate(n => {
     const g = [...document.querySelectorAll('#skyStars .stl')].find(e => e.querySelector('text').textContent === n);
@@ -1779,8 +1779,8 @@ test.describe('stjerner 0.19', () => {
     expect(chk.overlap).toBe(0);
     // the names sit under the dots: each name group comes before the dots in #skyStars
     expect(await p.evaluate(() => { const k = [...document.getElementById('skyStars').children]; const last = k.map(e => e.classList.contains('stl')).lastIndexOf(true); return k.slice(0, last + 1).every(e => e.classList.contains('stl')); })).toBe(true);
-    // three groups in order, and Rigel low
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st, X.mw]);
+    // the groups in order (0.42.0: the Leonids are on in November), and Rigel low
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st, X.mw]);
     const stars = p.locator('#stList ul[data-g="st"] .st-name');
     await expect(p.locator('#stList ul[data-g="st"] .st-row', {hasText: 'Rigel'}).locator('small')).toHaveText(X.low);
     const order = async () => (await stars.allTextContents());
@@ -1793,10 +1793,10 @@ test.describe('stjerner 0.19', () => {
     await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');
     o = await order();
     expect(o.indexOf('Deneb')).toBeLessThan(o.indexOf('Rigel'));
-    const alts = await p.locator('#stList ul[data-g="st"] .st-row small').allTextContents();
+    const alts = await p.locator('#stList ul[data-g="st"] .st-row .st-pos small').allTextContents();
     const num = alts.map(a => /^(\d+)°/.test(a) ? +a.match(/^(\d+)/)[1] : (a === X.low ? 0 : 90));
     expect(num).toEqual(num.slice().sort((a, b) => b - a));
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st, X.mw]);
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st, X.mw]);
     // the choice is kept after a reload
     await p.reload();
     await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');
@@ -1872,14 +1872,14 @@ test.describe('stjerner 0.25.2', () => {
     // Lysest først: by magnitude, so Vega before Capella before Deneb, and every step non-decreasing
     const keyOf = async () => {
       const N = await p.evaluate(() => [...document.querySelectorAll('#stList ul[data-g="st"] .st-name')].map(e => e.textContent));
-      return N.map(n => Object.keys(STAR_MAG).find(k => k === n.toLowerCase().replace('alfa centauri', 'acen').replace('alpha centauri', 'acen')) || n);
+      return N.map(n => /^Andromeda/.test(n) ? 'm31' : Object.keys(STAR_MAG).find(k => k === n.toLowerCase().replace('alfa centauri', 'acen').replace('alpha centauri', 'acen')) || n);
     };
     await expect(p.locator('#main [data-act="stSort"][data-v="bright"]')).toHaveAttribute('aria-pressed', 'true');
     let k = await keyOf();
     for (const s of ['vega', 'capella', 'deneb']) expect(k).toContain(s);
     expect(k.indexOf('vega')).toBeLessThan(k.indexOf('capella'));
     expect(k.indexOf('capella')).toBeLessThan(k.indexOf('deneb'));
-    const mags = k.map(x => STAR_MAG[x]);
+    const mags = k.map(x => x === 'm31' ? 3.4 : STAR_MAG[x]);   // 0.42.0: the Andromeda Galaxy among the stars
     expect(mags.every(m => typeof m === 'number')).toBe(true);
     expect(mags).toEqual(mags.slice().sort((a, b) => a - b));
     // Høyest først: the sorted list by height, Polaris still on its own line above it
@@ -2273,6 +2273,83 @@ test.describe('formørkelser 0.31', () => {
   });
 });
 
+/* ---------- From build 120 (0.42.0): meteor showers, the Andromeda Galaxy ----------
+   Peaks worked out from λ⊙ land on the IMO Meteor Shower Calendar 2026 dates (Oslo time); the Geminid radiant at Stavanger
+   on 14 Dec 2026 22:00 stands at 89° and 39° (Astronomy Engine: 88.7°, 38.7°) and the Andromeda Galaxy at 245°, 63°
+   (244.7°, 62.6°); the Moon at the Geminid peak is about 25 % lit. The line the day before and on the night of the peak,
+   for the four strong showers only; none outside a shower. */
+test.describe('stjerneskudd 0.42', () => {
+  const open = async (browser, lang, at) => {
+    const ctx = await browser.newContext({locale: lang === 'no' ? 'nb-NO' : 'en-GB', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date(at));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.parse(at)}}]);
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const stars = async p => { await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#stList')).toBeVisible(); };
+  test('the peaks land on the IMO 2026 dates', async ({browser}) => {
+    for (const [at, name, peak] of [['2026-01-02T20:00:00Z', 'Kvadrantidene', 'topp 3. jan.'], ['2026-04-21T20:00:00Z', 'Lyridene', 'topp 22. apr.'],
+        ['2026-05-05T20:00:00Z', 'Eta-akvaridene', 'topp 6. mai'], ['2026-08-12T20:00:00Z', 'Perseidene', 'topp 13. aug.'],
+        ['2026-10-20T20:00:00Z', 'Orionidene', 'topp 21. okt.'], ['2026-11-16T20:00:00Z', 'Leonidene', 'topp 18. nov.'],
+        ['2026-12-13T20:00:00Z', 'Geminidene', 'topp 14. des.'], ['2026-12-21T20:00:00Z', 'Ursidene', 'topp 22. des.']]){
+      const {ctx, p, err} = await open(browser, 'no', at);
+      await stars(p);
+      const row = p.locator('#stList .st-met', {hasText: name});
+      await expect(row, name).toHaveCount(1);
+      await expect(row.locator('.st-met-sub'), name).toContainText(peak);
+      expect(err).toEqual([]); await ctx.close();
+    }
+  });
+  for (const lang of ['no', 'en']) test(`the Geminids on the ring and in the list, and the Andromeda Galaxy (${lang})`, async ({browser}) => {
+    const X = lang === 'no' ? {gem:'Geminidene', m31:'Andromedagalaksen', ring:'Andromeda', grp:'Stjerneskudd', sub:/^topp 14\. des\. rundt kl\. 15:00 · opptil 150 i timen under helt mørk himmel · månen 2\d % opplyst ved toppen$/, e:'Ø', up:'opp', gal:'Galakse · 2,5 millioner lysår'}
+      : {gem:'Geminids', m31:'Andromeda Galaxy', ring:'Andromeda', grp:'Meteor showers', sub:/^peak 14 Dec around 15:00 · up to 150 an hour under a fully dark sky · Moon 2\d % lit at the peak$/, e:'E', up:'up', gal:'Galaxy · 2.5 million light-years'};
+    const {ctx, p, err} = await open(browser, lang, '2026-12-14T21:00:00Z');
+    await stars(p);
+    await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.gem + '$')})).toHaveCount(1);
+    await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.ring + '$')})).toHaveCount(1);
+    await expect(p.locator('#stList h3[data-g="mt"]')).toHaveText(X.grp);
+    const row = p.locator('#stList .st-met');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.st-name')).toHaveText(X.gem);
+    await expect(row.locator('.st-met-sub')).toHaveText(X.sub);
+    await expect(row.locator('.st-pos')).toContainText(new RegExp(X.e + ' · (88|89|90)°'));
+    await expect(row.locator('.st-pos small')).toContainText(new RegExp('^(38|39|40)° ' + X.up));
+    const m31 = p.locator('#stList .st-row', {hasText: X.m31});
+    await expect(m31).toHaveCount(1);
+    await expect(m31).toContainText(X.gal);
+    await expect(m31.locator('.st-pos')).toContainText(/(244|245|246)°/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('no showers in September: no group, nothing on the ring', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', '2026-09-15T21:00:00Z');
+    await stars(p);
+    await expect(p.locator('#stList h3[data-g="mt"]')).toHaveCount(0);
+    await expect(p.locator('#stList .st-met')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  for (const lang of ['no', 'en']) test(`the line the day before and on the night of the peak (${lang})`, async ({browser}) => {
+    const X = lang === 'no' ? {pre:/^Natt til tirsdag: Geminidene, opptil 150 stjerneskudd i timen under helt mørk himmel; månen er 2\d % opplyst\. ›$/, now:/^I natt: Geminidene/, per:/^I natt: Perseidene, opptil 100 stjerneskudd i timen under helt mørk himmel; ingen måne\. ›$/}
+      : {pre:/^Monday night: Geminids, up to 150 shooting stars an hour under a fully dark sky; the Moon is 2\d % lit\. ›$/, now:/^Tonight: Geminids/, per:/^Tonight: Perseids, up to 100 shooting stars an hour under a fully dark sky; no Moon\. ›$/};
+    const line = p => p.locator('#main .sky-note-txt');
+    let {ctx, p, err} = await open(browser, lang, '2026-12-13T10:00:00Z');
+    await expect(line(p)).toHaveText(X.pre);
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open(browser, lang, '2026-12-14T10:00:00Z'));
+    await expect(line(p)).toHaveText(X.now);
+    await line(p).click();   // the link opens Nattehimmelen at Stjerneskudd
+    await expect(p.locator('#main details[data-sec="meteors"]')).toHaveAttribute('open', '');
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open(browser, lang, '2026-08-12T10:00:00Z'));
+    await expect(line(p)).toHaveText(X.per);
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open(browser, lang, '2026-04-22T10:00:00Z'));   // the Lyrids are too weak for a line
+    await expect(line(p)).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
 /* ---------- From build 105 (0.32.0): sky events ahead, in a line and in the calendar ----------
    The line at the top of the first page, the day before and on the day: the supermoon of 24 Dec 2026 in Oslo (moonrise
    14:50 in the north-northeast by the app's Moon; Astronomy Engine has 14:56 and 28°), the partial solar eclipse of
@@ -2356,7 +2433,7 @@ test.describe('himmelvarsel 0.32', () => {
     expect(events.length).toBeGreaterThan(60);
     for (const e of events){
       expect((e.match(/BEGIN:VALARM/g) || []).length).toBe(2);
-      expect(e).toMatch(/UID:(super|sol|mane)-\d{4}-\d\d-\d\d@varde/);
+      expect(e).toMatch(/UID:(super|sol|mane|met-[a-z]+)-\d{4}-\d\d-\d\d@varde/);
       expect(e).toMatch(/DTSTART:\d{8}T\d{6}Z/);
     }
     expect(unf).toContain('UID:super-2026-12-24@varde\r\nDTSTAMP:20261223T100000Z\r\nDTSTART:20261224T135');
@@ -2366,6 +2443,8 @@ test.describe('himmelvarsel 0.32', () => {
     expect(unf).toContain('TRIGGER;VALUE=DATE-TIME:20261223T170000Z');
     expect(unf).toContain('UID:mane-2028-12-31@varde');
     expect(unf.match(/UID:sol-/g).length).toBeGreaterThanOrEqual(7);
+    expect(unf).toMatch(/UID:met-gem-2027-12-1[45]@varde/);   // 0.42.0: the strong meteor showers
+    expect(unf).toContain('SUMMARY:Geminidene: stjerneskudd');
     expect(unf.lastIndexOf('DTSTART:2040')).toBeGreaterThan(0);
     expect(unf.indexOf('DTSTART:2041')).toBe(-1);
     expect(err).toEqual([]); await ctx.close();
