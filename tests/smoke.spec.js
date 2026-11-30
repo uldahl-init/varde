@@ -1443,6 +1443,26 @@ test.describe('kompass', () => {
   };
   const turn = (p, alpha) => p.evaluate(a => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:a, beta:0, gamma:0, absolute:true})), alpha);
 
+  // build 114: on Kompass «Holdt flatt …» stands under the buttons, so Hold retningen comes right after the reading
+  test('Kompass: the held-flat line sits under the buttons, the true-north line under the reading', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(p.locator('#cMode')).toBeHidden();   // empty until the compass runs: takes no room
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    await turn(p, 20);
+    await expect(p.locator('#cMode')).toHaveText('Holdt flatt: viser retningen til toppen av mobilen');
+    const y = async sel => (await p.locator(sel).boundingBox()).y;
+    expect(await y('#cNorth')).toBeLessThan(await y('#main [data-act="cHold"]'));
+    expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cMode'));
+    expect(await y('#cPosLine')).toBeLessThan(await y('#cMode'));
+    // Hold retningen is on the first screen at 390 × 780
+    const hb = await p.locator('#main [data-act="cHold"]').boundingBox(), tb = await p.locator('#tabbar').boundingBox();
+    expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
   test('the dial shows true north with a position, magnetic without', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:69.97, lon:23.27, t:Date.now()}});

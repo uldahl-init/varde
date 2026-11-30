@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QkYnYbGrCKpRS6nTmvB5Rw8UnUIcoX3AcKcmgswvzJw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zMwsHEMYVQFg4y81wthBTxflE605xbr3ogEZ4OI/Ke8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -597,6 +597,9 @@ body.night .chip.field-on,body.night .btn.primary{color:#000}
 .c-deg{font-family:var(--head);font-weight:600;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
 .c-dir{font-family:var(--head);font-weight:600;font-size:1.6rem;color:var(--red)}
 .c-mode{color:var(--muted);font-size:.95rem;margin-top:4px;min-height:1.4em}
+/* build 114: on Kompass «Holdt flatt …» stands under the buttons, so Hold retningen sits right under the reading */
+.compass.first > .c-mode{min-height:0;margin:0 0 6px;font-size:.9rem;text-align:center}
+.compass.first > .c-mode:empty{display:none}
 /* 0.16.0: which north, and Stjerner og planeter (a larger compass with an outer ring for the sky) */
 .c-north{color:var(--muted);font-size:.9rem;margin-top:2px;min-height:1.3em}
 .st-open{display:inline-flex;align-items:center;gap:10px;padding:12px 18px}
@@ -1101,8 +1104,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.39.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 113;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.39.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 114;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3519,7 +3522,7 @@ function renderCompass(){
         <line x1="160" y1="70" x2="160" y2="250" stroke="var(--line)" stroke-width="1"/>
         <circle cx="160" cy="160" r="4" fill="var(--ink)"/>
       </svg>
-      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : `<div class="c-idle">${T.cIdle}</div>`}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-mode" id="cMode"></div><div class="c-north" id="cNorth">${northLine()}</div></div>
+      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : `<div class="c-idle">${T.cIdle}</div>`}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-north" id="cNorth">${northLine()}</div></div>
       <div class="c-btns">${cOn
         ? `<button class="chip" data-act="cHold" aria-pressed="${cHeld}">${cHeld ? T.cRelease : T.cHold}</button>`
         : `<button class="chip field-on" data-act="cStart">${T.cStart}</button>`}</div>
@@ -3529,6 +3532,7 @@ function renderCompass(){
         <button class="chip ico c-pos${posOld() ? ' old' : ''}" data-act="getPos" aria-label="${state.pos ? T.updPos : T.getPos}" title="${state.pos ? T.updPos : T.getPos}"${posBusy ? ' aria-busy="true"' : ''}>${ICO_POS}</button>
       </div>
       <p class="c-pos-line${posOld() && !posBusy ? ' old' : ''}" id="cPosLine">${posLine()}</p>
+      <p class="c-mode" id="cMode"></p>
       <div class="c-btns"><button class="chip st-open" data-nav data-act="cStars">${ICO_STARS}<span>${T.cStars}</span></button></div>
       <p class="c-msg" id="cMsg"></p>
     </div>
