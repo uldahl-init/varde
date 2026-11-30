@@ -1602,6 +1602,13 @@ test.describe('kompass', () => {
     expect(err).toEqual([]);
     await ctx.close();
   });
+  // build 119 (0.41.1): the review nits of 30 Nov, and the GPS point in Nordlys
+  test(`0.41.1: the copy's url(#…) rewrite is global, gLinks() is marked for the app's own text only, and Nordlys warns about GPS`, () => {
+    expect(HTML).toContain("replace(/url\\(#([^)]+)\\)/g,");
+    expect(HTML).toContain('never run this on user text');
+    expect(HTML).toContain('Under sterkt nordlys kan GPS-en på mobilen bli mindre nøyaktig en stund. Ha [[g:mapcompass|kart og kompass]] som reserve.');
+    expect(HTML).toContain("Under strong aurora, the phone's GPS can be less accurate for a while. Keep a [[g:mapcompass|map and compass]] as a backup.");
+  });
   test('the dial shows true north with a position, magnetic without', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:69.97, lon:23.27, t:Date.now()}});
