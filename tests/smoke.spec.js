@@ -1457,6 +1457,11 @@ test.describe('kompass', () => {
     expect(await y('#cNorth')).toBeLessThan(await y('#main [data-act="cHold"]'));
     expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cMode'));
     expect(await y('#cPosLine')).toBeLessThan(await y('#cMode'));
+    // build 115: the degrees and the direction letter on one line, the degrees at the smaller size
+    const dg = await p.locator('#cDeg').boundingBox(), dr = await p.locator('#cDir').boundingBox();
+    expect(dr.x).toBeGreaterThan(dg.x + dg.width - 1);
+    expect(Math.abs((dg.y + dg.height) - (dr.y + dr.height))).toBeLessThan(12);
+    expect(parseFloat(await p.locator('#cDeg').evaluate(el => getComputedStyle(el).fontSize))).toBeLessThan(45);
     // Hold retningen is on the first screen at 390 × 780
     const hb = await p.locator('#main [data-act="cHold"]').boundingBox(), tb = await p.locator('#tabbar').boundingBox();
     expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y);

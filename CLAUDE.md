@@ -378,6 +378,10 @@ Wherever people type (a sheet with text fields, or a field on the page), leaving
 - Smoke test `mønster 0.36`; `sand 0.35` and `utseende 0.34` turn the switch on where they check the grain.
  Smoke test `utseende 0.34` (Snø last and chosen, the switch, Berg without grain on black, Nattlys over black, contrast in every skin with true black).
 
+## Degrees and direction on one line (build 115, 0.39.2)
+- The compass reading shows the degrees and the direction letter on one line («343° N»), the degrees at 2.6 rem (was 3.4 rem on Kompass), on all three pages (Svein Atle 30 Nov). `.c-read` is a wrapping flex row; `.c-deg` and `.c-dir` share the first line (the letter has a minimum width so the number does not jump between N and NØ), and every other line in the reading (not started, held flat, which north) keeps its own line. Saves about 45 px on Kompass.
+- The Kompass test for the line order also checks that the degrees and the letter share a line and the smaller size.
+
 ## Holdt flatt under the buttons (build 114, 0.39.1)
 - On Kompass the line «Holdt flatt: viser retningen til toppen av mobilen» / «Holdt oppreist: viser retningen du ser» (`#cMode`) moved from under the reading to under the position line, after the buttons (Svein Atle 30 Nov), so «Hold retningen» sits right under the degrees and «Sann nord · misvisning» and is on the first screen at 390 × 780. It takes no room while the compass is off (`.compass.first > .c-mode:empty`). Stjerner og planeter and Melkeveien nå keep it under their reading.
 - Smoke test «Kompass: the held-flat line sits under the buttons …».

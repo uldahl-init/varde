@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zMwsHEMYVQFg4y81wthBTxflE605xbr3ogEZ4OI/Ke8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2UQP3LfeNVwukOjWtgGOgn6+LcqtC458yMKROv+THAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -596,6 +596,14 @@ body.night .chip.field-on,body.night .btn.primary{color:#000}
 .c-read{margin-top:10px;text-align:center}
 .c-deg{font-family:var(--head);font-weight:600;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
 .c-dir{font-family:var(--head);font-weight:600;font-size:1.6rem;color:var(--red)}
+/* build 115: the degrees and the direction letter on one line, the degrees smaller (as on Stjerner og planeter), on all three pages;
+   the other lines in the reading (not started, held flat, which north) each keep a line of their own */
+.c-read{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.35em}
+.c-read > *{flex-basis:100%}
+.c-read > .c-deg, .c-read > .c-dir{flex-basis:auto}
+.c-read > .c-deg{font-size:2.6rem}
+.c-read > .c-dir{font-size:1.9rem;min-width:1.6em;text-align:left}
+.c-read > .c-deg:empty, .c-read > .c-dir:empty{display:none}
 .c-mode{color:var(--muted);font-size:.95rem;margin-top:4px;min-height:1.4em}
 /* build 114: on Kompass «Holdt flatt …» stands under the buttons, so Hold retningen sits right under the reading */
 .compass.first > .c-mode{min-height:0;margin:0 0 6px;font-size:.9rem;text-align:center}
@@ -1104,8 +1112,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.39.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 114;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.39.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 115;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
