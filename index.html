@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2UQP3LfeNVwukOjWtgGOgn6+LcqtC458yMKROv+THAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wK3ahJlQXuzQ4/ovVZ03ag74oh96REliJtCxsuAfkbM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -593,11 +593,10 @@ body.night .chip.field-on,body.night .btn.primary{color:#000}
 .compass{display:flex;flex-direction:column;align-items:center;margin-top:12px}
 .rose{width:min(80vw,320px);height:min(80vw,320px)}
 .rose .dial{transition:transform .08s linear}
-.c-read{margin-top:10px;text-align:center}
+.c-read{text-align:center}
 .c-deg{font-family:var(--head);font-weight:600;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
 .c-dir{font-family:var(--head);font-weight:600;font-size:1.6rem;color:var(--red)}
-/* build 115: the degrees and the direction letter on one line, the degrees smaller (as on Stjerner og planeter), on all three pages;
-   the other lines in the reading (not started, held flat, which north) each keep a line of their own */
+/* build 115: the degrees and the direction letter on one line, the degrees smaller; laid out as a grid from build 116 (below) */
 .c-read{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.35em}
 .c-read > *{flex-basis:100%}
 .c-read > .c-deg, .c-read > .c-dir{flex-basis:auto}
@@ -605,21 +604,39 @@ body.night .chip.field-on,body.night .btn.primary{color:#000}
 .c-read > .c-dir{font-size:1.9rem;min-width:1.6em;text-align:left}
 .c-read > .c-deg:empty, .c-read > .c-dir:empty{display:none}
 .c-mode{color:var(--muted);font-size:.95rem;margin-top:4px;min-height:1.4em}
-/* build 114: on Kompass «Holdt flatt …» stands under the buttons, so Hold retningen sits right under the reading */
-.compass.first > .c-mode{min-height:0;margin:0 0 6px;font-size:.9rem;text-align:center}
-.compass.first > .c-mode:empty{display:none}
 /* 0.16.0: which north, and Stjerner og planeter (a larger compass with an outer ring for the sky) */
 .c-north{color:var(--muted);font-size:.9rem;margin-top:2px;min-height:1.3em}
-.st-open{display:inline-flex;align-items:center;gap:10px;padding:12px 18px}
-.st-open svg{width:24px;height:24px;flex:none}
 .rose.big{width:min(96vw,62vh,520px);height:min(96vw,62vh,520px)}
 .compass.stars{margin-top:4px}
-/* build 113: Kompass lines up with Stjerner og planeter and Melkeveien nå (same top, same box as Melkeveien nå) */
-.back-ghost{visibility:hidden;pointer-events:none}
-.back-ghost + .compass.pg-sec.first{margin-top:4px}
 .rose.main{width:min(96vw,62vh,520px);height:min(96vw,62vh,520px)}
-.compass.stars .c-read{margin-top:4px}
-.compass.stars .c-deg{font-size:2.6rem}
+/* build 116 (0.40.0): one frame for the three compass modes. The same box, gaps and lines on Kompass, Stjerner og planeter and
+   Melkeveien nå, so nothing moves when you switch mode or press Start: an arrow row at the top, the reading with Start in its place,
+   Hold retningen (kept free before start), Holdt flatt, then the round buttons with the position in the middle */
+.c-nav{display:flex;align-items:center;justify-content:space-between;min-height:50px}
+.c-nav .back{margin-top:14px}
+.c-nav .back.fwd{margin-left:auto}
+.c-nav + .compass.compass{margin-top:4px}
+/* the degrees stand centred under the dial, the direction letter follows to the right, so nothing moves sideways when the letter changes */
+.compass .rose + .c-read{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:0}
+.compass .rose + .c-read > *{grid-column:1 / -1}
+.compass .rose + .c-read > .c-deg{grid-column:2}
+.compass .rose + .c-read > .c-dir{grid-column:3;justify-self:start;padding-left:.2em;min-width:0}
+.compass .rose + .c-read > .c-go{grid-column:1 / -1;justify-self:center}
+.compass .rose + .c-read{margin-top:16px;min-height:66px;align-content:flex-start}
+/* Start kompasset stands where the reading will be, as tall as the line «343° N», with a light running slowly round its edge */
+.compass > .c-mode{min-height:21px;line-height:21px;margin:6px 0 0;font-size:.9rem;text-align:center}
+.compass .c-north{line-height:21px;min-height:21px}
+.c-hold-ph{visibility:hidden}
+.c-sky .chip.c-off{visibility:hidden}
+@property --c-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.c-read > .c-go{position:relative;flex-basis:auto;font-size:1.15rem;height:48px;margin:0 0 -1px;padding:0 28px;border:4px solid transparent;--c-lit:#fff6cf;
+  background:linear-gradient(var(--red),var(--red)) padding-box,conic-gradient(from var(--c-a),var(--red) 0 40%,var(--c-lit) 58% 72%,var(--red) 90%) border-box;
+  background-color:var(--red);animation:c-run 2.8s linear infinite}
+.c-read > .c-go::after{content:"";position:absolute;inset:-9px;z-index:-1;border-radius:999px;pointer-events:none;
+  background:conic-gradient(from var(--c-a),transparent 0 42%,var(--c-lit) 58% 72%,transparent 88%);filter:blur(7px);opacity:.9;animation:c-run 2.8s linear infinite}
+body.night .c-read > .c-go{--c-lit:#ff7a5c}
+@keyframes c-run{to{--c-a:360deg}}
+@media (prefers-reduced-motion: reduce){.c-read > .c-go,.c-read > .c-go::after{animation:none}.c-read > .c-go{background:linear-gradient(var(--red),var(--red)) padding-box,linear-gradient(var(--c-lit),var(--c-lit)) border-box;background-color:var(--red)}.c-read > .c-go::after{display:none}}
 .st-say{margin:12px auto 0;max-width:460px;text-align:center;color:var(--muted)}
 .st-list{list-style:none;margin:8px 0 0;padding:0}
 .st-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -704,7 +721,6 @@ body.night .mwm-hl{stroke:var(--ink)}
 body.night .mwsky .dial text:not([fill="var(--red)"]){fill:var(--ink)}
 body.night .mwsky .dial line{stroke:var(--ink)}
 .mwsky-when{font-weight:600}
-.mwsky-go{margin:10px 0 0;text-align:center}
 .g-toc{margin:4px 0 14px;padding:10px 14px 6px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .g-toc-h{margin:0 0 2px;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .g-toc ol{margin:0;padding:0;list-style:none;counter-reset:toc}
@@ -1022,7 +1038,6 @@ body{--link:#1F5F99}
 body.night{--link:var(--ink)}
 .sug-row{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .sug-row .btn{align-self:flex-start}
-.c-idle{color:var(--muted);font-size:.95rem}
 
 .add-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 
@@ -1112,8 +1127,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.39.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 115;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.40.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 116;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1157,7 +1172,7 @@ const UI = {
     sunrise:'Sunrise', sunset:'Sunset', twilight:'Twilight', daylight:'Daylight', dusk:'Light until', golden:'Golden hour',
     untilSet:d=>`Sunset in ${d}`, untilRise:d=>`Sunrise in ${d}`, sunDown:'The sun has set', midnightSun:'Midnight sun: the sun does not set this day.', polarNight:'Polar night: the sun does not rise this day.',
     sunCaveat:'Calculated for a flat horizon. In mountains and valleys the sun disappears behind the terrain earlier.', date:'Date',
-    secLinks:'Where you are', ownLinks:'Your links', cAbout:'About the compass', cIdle:'The compass is not started.', sugAdd:'Add to Your links', sugAdded:'In Your links',
+    secLinks:'Where you are', ownLinks:'Your links', cAbout:'About the compass', sugAdd:'Add to Your links', sugAdded:'In Your links',
     em:{med:'Medical emergency (ambulance)', gp:'Out-of-hours doctor (legevakt)', poison:'Poisons Information (Giftinformasjonen), open day and night', eu112:'Emergency number in the whole EU/EEA',
       poisonNo:'Norwegian Poisons Information, open day and night', noteNo:'In Norway, 112 goes to the police. Outside Norway: 112 works in the whole EU/EEA. Find the local numbers before the trip.',
       noteEu:'112 works in the whole EU/EEA and in many other countries in Europe. Find the local numbers before the trip and save them on your phone.',
@@ -1227,7 +1242,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mwg:{show:'Show labels', cap:'The Milky Way from Hjerkinn, Dovre, 26 September 2025, facing south', photoAlt:'The Milky Way as a band straight up from the horizon in the south, split by a dark lane, with three bright stars around it.',
       ph:{deneb:'Deneb (Cygnus)', cyg:'Cygnus Star Cloud', vega:'Vega (Lyra)', tri:'Summer Triangle', rift:'The Great Rift', altair:'Altair (Aquila)', tarazed:'Tarazed', sct:'Scutum Star Cloud, low and reddened near the horizon', m11:'M11'},
       m:{cas:'Cassiopeia (W)', cyg:'Northern Cross', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Summer Triangle', rift:'The Great Rift', sct:'Scutum Star Cloud', gc:'Centre (Sagittarius)', cru:'Southern Cross', coal:'Coalsack', lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', m31:'Andromeda Galaxy', aur:'Auriga (Capella)', per:'Perseus', gem:'Gemini', ori:'Orion'},
-      places:{sval:['Svalbard', '78° N'], nn:['Northern Norway', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Southern Norway', 'Stavanger, Oslo · 59–60° N'], se:['Southern Europe', 'about 40° N'], jp:['Japan', 'about 35° N'], can:['Canary Islands, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'about 14° N'], eq:['Equator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · about 23° S'], au:['Australia', 'about 31° S'], nz:['New Zealand', 'about 44° S'], pos:['My position']}, posGet:'My position: fetch', posBusy:'Finding your position …', posIn:'your position', esoCr:'Image: ESO/S. Brunier (CC BY 4.0)', esoChg:'Cropped, with labels added', skyChg:'Laid onto the sky over you', skyTitle:'The Milky Way now', skyBtn:'See the Milky Way as it stands now ›', skyBack:'Back to Stars and planets', skyGuide:'About the Milky Way ›', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `The Milky Way as it stands ${w}, seen from ${p}.`, skyHow:'The middle is straight overhead, and the edge is the horizon. North is up; start the compass and the picture turns with the phone. The picture does not show light from the sun, the moon or towns: look for the Milky Way when it is fully dark.', skyNoPos:'Fetch your position to see the Milky Way as it stands over you right now.', esoSet:'The panorama of the whole Milky Way in the Milky Way guide is not ours: ', esoSet2:'. It is cropped, the labels are added in the app, and in «The Milky Way now» it is laid onto the sky over you.',
+      places:{sval:['Svalbard', '78° N'], nn:['Northern Norway', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Southern Norway', 'Stavanger, Oslo · 59–60° N'], se:['Southern Europe', 'about 40° N'], jp:['Japan', 'about 35° N'], can:['Canary Islands, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'about 14° N'], eq:['Equator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · about 23° S'], au:['Australia', 'about 31° S'], nz:['New Zealand', 'about 44° S'], pos:['My position']}, posGet:'My position: fetch', posBusy:'Finding your position …', posIn:'your position', esoCr:'Image: ESO/S. Brunier (CC BY 4.0)', esoChg:'Cropped, with labels added', skyChg:'Laid onto the sky over you', skyTitle:'The Milky Way now', skyGuide:'About the Milky Way ›', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `The Milky Way as it stands ${w}, seen from ${p}.`, skyHow:'The middle is straight overhead, and the edge is the horizon. North is up; start the compass and the picture turns with the phone. The picture does not show light from the sun, the moon or towns: look for the Milky Way when it is fully dark.', skyNoPos:'Fetch your position to see the Milky Way as it stands over you right now.', esoSet:'The panorama of the whole Milky Way in the Milky Way guide is not ours: ', esoSet2:'. It is cropped, the labels are added in the app, and in «The Milky Way now» it is laid onto the sky over you.',
       mapAria:'A panorama of the whole Milky Way with the names of well-known stars, constellations and dark clouds. Drag sideways or use the arrows to move along the band.', drag:'Drag sideways · pinch or double-tap to zoom', panL:'Move left along the band', panR:'Move right along the band', placeL:'Seen from',
       legend:(p, lat) => `Hatched: never rises above the horizon from ${p} (${lat}). Dashed line: its edge.`, legendNone:(p, lat) => `From ${p} (${lat}) the whole band rises above the horizon in the course of a day.`, dirS:'in the south', dirN:'in the north',
       gcNever:'The centre in Sagittarius never rises above the horizon here.', gcLow:(h, d) => `The centre in Sagittarius only just clears the horizon (highest ${h}°, low ${d}).`, gcAlt:(h, d) => `The centre in Sagittarius reaches at most ${h}° up, ${d}.`, gcTop:'The centre in Sagittarius passes nearly overhead.',
@@ -1409,7 +1424,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     sunrise:'Soloppgang', sunset:'Solnedgang', twilight:'Skumringslys', daylight:'Dagslys', dusk:'Lyst til', golden:'Gyllen time',
     untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Solen har gått ned', midnightSun:'Midnattssol: solen går ikke ned denne dagen.', polarNight:'Mørketid: solen står ikke opp denne dagen.',
     sunCaveat:'Regnet ut for flat horisont. I fjell og daler forsvinner solen bak terrenget tidligere.', date:'Dato',
-    secLinks:'For der du er', ownLinks:'Dine lenker', cAbout:'Om kompasset', cIdle:'Kompasset er ikke startet.', sugAdd:'Legg til i Dine lenker', sugAdded:'I Dine lenker',
+    secLinks:'For der du er', ownLinks:'Dine lenker', cAbout:'Om kompasset', sugAdd:'Legg til i Dine lenker', sugAdded:'I Dine lenker',
     em:{med:'Medisinsk nødhjelp (ambulanse)', gp:'Legevakt', poison:'Giftinformasjonen, åpent hele døgnet', eu112:'Nødnummer i hele EU/EØS',
       poisonNo:'Giftinformasjonen i Norge, åpent hele døgnet', noteNo:'I Norge går 112 til politiet. Utenfor Norge: 112 virker i hele EU/EØS. Finn de lokale numrene før turen.',
       noteEu:'112 virker i hele EU/EØS og i mange andre land i Europa. Finn de lokale numrene før turen, og lagre dem på mobilen.',
@@ -1479,7 +1494,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     mwg:{show:'Vis navn', cap:'Melkeveien fra Hjerkinn, Dovre, 26. september 2025, mot sør', photoAlt:'Melkeveien som et bånd rett opp fra horisonten mot sør, delt av en mørk stripe, med tre klare stjerner rundt.',
       ph:{deneb:'Deneb (Svanen)', cyg:'Svanens stjernesky', vega:'Vega (Lyren)', tri:'Sommertrekanten', rift:'Den store riften', altair:'Altair (Ørnen)', tarazed:'Tarazed', sct:'Skjoldets stjernesky, lavt og rødlig nær horisonten', m11:'M11'},
       m:{cas:'Kassiopeia (W)', cyg:'Nordkorset', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Sommertrekanten', rift:'Den store riften', sct:'Skjoldets stjernesky', gc:'Sentrum (Skytten)', cru:'Sørkorset', coal:'Kullsekken', lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', m31:'Andromedagalaksen', aur:'Kusken (Capella)', per:'Perseus', gem:'Tvillingene', ori:'Orion'},
-      places:{sval:['Svalbard', '78° N'], nn:['Nord-Norge', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Sør-Norge', 'Stavanger, Oslo · 59–60° N'], se:['Sør-Europa', 'ca. 40° N'], jp:['Japan', 'ca. 35° N'], can:['Kanariøyene, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'ca. 14° N'], eq:['Ekvator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · ca. 23° S'], au:['Australia', 'ca. 31° S'], nz:['New Zealand', 'ca. 44° S'], pos:['Min posisjon']}, posGet:'Min posisjon: hent', posBusy:'Henter posisjon …', posIn:'posisjonen din', esoCr:'Bilde: ESO/S. Brunier (CC BY 4.0)', esoChg:'Beskåret, med navn lagt til', skyChg:'Lagt på himmelen over deg', skyTitle:'Melkeveien nå', skyBtn:'Se Melkeveien slik den står nå ›', skyBack:'Tilbake til Stjerner og planeter', skyGuide:'Om Melkeveien ›', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `Slik står Melkeveien ${w}, sett fra ${p}.`, skyHow:'Midten er rett over deg, og kanten er horisonten. Nord er opp; start kompasset, så dreier bildet med mobilen. Bildet viser ikke lys fra sola, månen eller byer: se etter Melkeveien når det er helt mørkt.', skyNoPos:'Hent posisjonen din for å se Melkeveien slik den står over deg akkurat nå.', esoSet:'Panoramaet av hele Melkeveien i guiden Melkeveien er ikke vårt: ', esoSet2:'. Det er beskåret, navnene er lagt til i appen, og i «Melkeveien nå» er det lagt på himmelen over deg.',
+      places:{sval:['Svalbard', '78° N'], nn:['Nord-Norge', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Sør-Norge', 'Stavanger, Oslo · 59–60° N'], se:['Sør-Europa', 'ca. 40° N'], jp:['Japan', 'ca. 35° N'], can:['Kanariøyene, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'ca. 14° N'], eq:['Ekvator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · ca. 23° S'], au:['Australia', 'ca. 31° S'], nz:['New Zealand', 'ca. 44° S'], pos:['Min posisjon']}, posGet:'Min posisjon: hent', posBusy:'Henter posisjon …', posIn:'posisjonen din', esoCr:'Bilde: ESO/S. Brunier (CC BY 4.0)', esoChg:'Beskåret, med navn lagt til', skyChg:'Lagt på himmelen over deg', skyTitle:'Melkeveien nå', skyGuide:'Om Melkeveien ›', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `Slik står Melkeveien ${w}, sett fra ${p}.`, skyHow:'Midten er rett over deg, og kanten er horisonten. Nord er opp; start kompasset, så dreier bildet med mobilen. Bildet viser ikke lys fra sola, månen eller byer: se etter Melkeveien når det er helt mørkt.', skyNoPos:'Hent posisjonen din for å se Melkeveien slik den står over deg akkurat nå.', esoSet:'Panoramaet av hele Melkeveien i guiden Melkeveien er ikke vårt: ', esoSet2:'. Det er beskåret, navnene er lagt til i appen, og i «Melkeveien nå» er det lagt på himmelen over deg.',
       mapAria:'Panoramabilde av hele Melkeveien med navn på kjente stjerner, stjernebilder og mørke skyer. Dra sidelengs eller bruk pilene for å flytte langs båndet.', drag:'Dra sidelengs · knip eller dobbelttrykk for å zoome', panL:'Flytt mot venstre langs båndet', panR:'Flytt mot høyre langs båndet', placeL:'Sett fra',
       legend:(p, lat) => `Skravert: kommer aldri over horisonten fra ${p} (${lat}). Stiplet linje: kanten.`, legendNone:(p, lat) => `Fra ${p} (${lat}) kommer hele båndet over horisonten i løpet av døgnet.`, dirS:'i sør', dirN:'i nord',
       gcNever:'Sentrum i Skytten kommer aldri over horisonten herfra.', gcLow:(h, d) => `Sentrum i Skytten kommer bare så vidt over horisonten (høyest ${h}°, lavt ${d}).`, gcAlt:(h, d) => `Sentrum i Skytten kommer høyest ${h}° opp, ${d}.`, gcTop:'Sentrum i Skytten går nesten rett over deg.',
@@ -3515,6 +3530,16 @@ function roseDial(){
     + [1,3,5,7].map(i => `<text x="160" y="58" text-anchor="middle" font-size="14" font-weight="600" fill="var(--muted)" transform="rotate(${i * 45} 160 160)">${dirs[i]}</text>`).join('');
 }
 const ICO_STARS = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10 2.5l1.7 5.3 5.3 1.7-5.3 1.7L10 16.5l-1.7-5.3L3 9.5l5.3-1.7z"/><circle cx="18.5" cy="16.5" r="1.7"/><circle cx="14.5" cy="21" r="1.1"/><circle cx="20.5" cy="4.5" r="1.1"/></svg>';
+// build 116: the arrow row over the three compass modes: back to the mode before on the left, on to the next on the right
+const cNav = (left, rLabel, rAct) => `<div class="c-nav">${left || '<span></span>'}${rLabel ? `<button class="back fwd" data-nav data-act="${rAct}">${esc(rLabel)}${CHEV_R}</button>` : ''}</div>`;
+const cGo = () => `<button class="chip field-on c-go" data-act="cStart">${t().cStart}</button>`;
+const cHoldBtn = () => cOn ? `<button class="chip" data-act="cHold" aria-pressed="${cHeld}">${cHeld ? t().cRelease : t().cHold}</button>` : `<button class="chip c-hold-ph" aria-hidden="true" tabindex="-1">${t().cHold}</button>`;
+const cSkyRow = sky => { const T = t(); return `<div class="c-sky">
+        <button class="chip ico${sky ? ' c-off' : ''}" data-act="cSkyNow" aria-pressed="${skyOn('now')}" aria-label="${T.cSkyNow}" title="${T.cSkyNow}"${sky ? ' aria-hidden="true" tabindex="-1"' : ''}>${ICO_SKYNOW}</button>
+        <button class="chip ico c-pos${posOld() ? ' old' : ''}" data-act="getPos" aria-label="${state.pos ? T.updPos : T.getPos}" title="${state.pos ? T.updPos : T.getPos}"${posBusy ? ' aria-busy="true"' : ''}>${ICO_POS}</button>
+        <button class="chip ico${sky ? ' c-off' : ''}" data-act="cRiseSet" aria-pressed="${skyOn('rs')}" aria-label="${T.cRiseSet}" title="${T.cRiseSet}"${sky ? ' aria-hidden="true" tabindex="-1"' : ''}>${ICO_RISESET}</button>
+      </div>
+      <p class="c-pos-line${posOld() && !posBusy ? ' old' : ''}" id="cPosLine">${posLine()}</p>`; };
 function renderCompass(){
   if (view === 'stars') return renderStars();
   if (view === 'mwsky') return renderMwSky();   // 0.27.0
@@ -3522,26 +3547,18 @@ function renderCompass(){
   $('listName').textContent = T.tabCompass;
   document.title = T.tabCompass + ' · ' + T.app;
   // build 113: an invisible back row and the same box as Melkeveien nå, so the dial stands in the same place on all three pages
-  main.innerHTML = `<div class="back back-ghost" aria-hidden="true">${CHEV_L}${esc(T.tabCompass)}</div><div class="compass pg-sec first">
-      <svg class="rose main" viewBox="-4 -4 328 328" aria-hidden="true" data-nav data-act="cCycle">
+  main.innerHTML = `${cNav('', T.cStars, 'cStars')}<div class="compass pg-sec first">
+      <svg class="rose main" viewBox="6 6 308 308" aria-hidden="true" data-nav data-act="cCycle">
         <circle cx="160" cy="160" r="150" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
         <g class="dial" id="dial">${roseDial()}${sunMarks()}<g id="skyNow">${skyNowMarks()}</g></g>
         <path d="M160 6 L151 26 L169 26 Z" fill="var(--red)"/>
         <line x1="160" y1="70" x2="160" y2="250" stroke="var(--line)" stroke-width="1"/>
         <circle cx="160" cy="160" r="4" fill="var(--ink)"/>
       </svg>
-      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : `<div class="c-idle">${T.cIdle}</div>`}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-north" id="cNorth">${northLine()}</div></div>
-      <div class="c-btns">${cOn
-        ? `<button class="chip" data-act="cHold" aria-pressed="${cHeld}">${cHeld ? T.cRelease : T.cHold}</button>`
-        : `<button class="chip field-on" data-act="cStart">${T.cStart}</button>`}</div>
-      <div class="c-sky">
-        <button class="chip ico" data-act="cSkyNow" aria-pressed="${skyOn('now')}" aria-label="${T.cSkyNow}" title="${T.cSkyNow}">${ICO_SKYNOW}</button>
-        <button class="chip ico" data-act="cRiseSet" aria-pressed="${skyOn('rs')}" aria-label="${T.cRiseSet}" title="${T.cRiseSet}">${ICO_RISESET}</button>
-        <button class="chip ico c-pos${posOld() ? ' old' : ''}" data-act="getPos" aria-label="${state.pos ? T.updPos : T.getPos}" title="${state.pos ? T.updPos : T.getPos}"${posBusy ? ' aria-busy="true"' : ''}>${ICO_POS}</button>
-      </div>
-      <p class="c-pos-line${posOld() && !posBusy ? ' old' : ''}" id="cPosLine">${posLine()}</p>
+      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : cGo()}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-north" id="cNorth">${northLine()}</div></div>
+      <div class="c-btns">${cHoldBtn()}</div>
       <p class="c-mode" id="cMode"></p>
-      <div class="c-btns"><button class="chip st-open" data-nav data-act="cStars">${ICO_STARS}<span>${T.cStars}</span></button></div>
+      ${cSkyRow(false)}
       <p class="c-msg" id="cMsg"></p>
     </div>
     ${sunHtml()}${linksHtml()}
@@ -5057,19 +5074,20 @@ function renderMwSky(){
   const loc = state.lang === 'no' ? 'nb-NO' : 'en-GB';
   const when = now.toLocaleDateString(loc, {day: 'numeric', month: 'short', year: 'numeric'}) + ' ' + now.toLocaleTimeString(loc, {hour: '2-digit', minute: '2-digit'});
   const where = p ? M.skyWhere(Math.abs(p.lat).toFixed(1).replace('.', state.lang === 'no' ? ',' : '.') + '° ' + (p.lat >= 0 ? 'N' : 'S'), Math.abs(p.lon).toFixed(1).replace('.', state.lang === 'no' ? ',' : '.') + '° ' + (p.lon >= 0 ? (state.lang === 'no' ? 'Ø' : 'E') : (state.lang === 'no' ? 'V' : 'W'))) : '';
-  main.innerHTML = `${backBtn(T.stTitle)}
+  main.innerHTML = `${cNav(backBtn(T.stTitle))}
     <div class="compass stars mwsky">
-      <svg class="rose big" viewBox="-4 -4 328 328" aria-hidden="true" data-nav data-act="mwSky">
+      <svg class="rose big" viewBox="6 6 308 308" aria-hidden="true" data-nav data-act="mwSky">
         <defs><clipPath id="mwSkyClip"><circle cx="160" cy="160" r="150"/></clipPath></defs>
         <circle cx="160" cy="160" r="151" fill="#000" stroke="var(--line-strong)" stroke-width="2"/>
         <g class="dial" id="dial"><g clip-path="url(#mwSkyClip)"><image id="mwSkyImg" x="10" y="10" width="300" height="300" preserveAspectRatio="none"/><rect class="mwm-tint" x="10" y="10" width="300" height="300"/></g>${roseDial()}</g>
         <path d="M160 6 L151 26 L169 26 Z" fill="var(--red)"/>
       </svg>
-      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div><div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-mode" id="cMode"></div><div class="c-north" id="cNorth"></div></div>
-      <div class="c-btns">${cOn ? '' : `<button class="chip field-on" data-act="cStart">${T.cStart}</button>`}</div>
+      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : cGo()}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-north" id="cNorth">${northLine()}</div></div>
+      <div class="c-btns">${cHoldBtn()}</div>
+      <p class="c-mode" id="cMode"></p>
+      ${cSkyRow(true)}
       <p class="c-msg" id="cMsg"></p>
     </div>
-    <p class="mwsky-go"><button class="btn small" data-nav data-act="mwSky">${M.skyBack}</button></p>
     <section class="pg-sec manual">
       ${p ? `<p class="mwsky-when" id="mwSkyWhen">${M.skyWhen(when, where)}</p>${posOld() ? `<p class="mwsky-old">${posLine()}</p>` : ''}<p>${M.skyHow}</p>`
           : `<p class="mwsky-nopos">${M.skyNoPos}</p><div class="row-btns"><button class="btn" data-act="getPos">${posBusy ? M.posBusy : M.posGet}</button></div>${posMsg ? `<p class="c-msg">${esc(posMsg)}</p>` : ''}`}
@@ -5408,9 +5426,9 @@ function renderStars(){
   $('listName').textContent = T.stTitle;
   document.title = T.stTitle + ' · ' + T.app;
   const now = new Date(), objs = state.pos ? skyVisible(now) : [], say = state.pos ? starSay(now) : '';
-  main.innerHTML = `${backBtn(T.tabCompass)}
+  main.innerHTML = `${cNav(backBtn(T.tabCompass), T.mwg.skyTitle, 'mwSky')}
     <div class="compass stars">
-      <svg class="rose big" viewBox="-52 -52 424 424" aria-hidden="true" data-nav data-act="mwSky">
+      <svg class="rose big" viewBox="-55 -55 430 430" aria-hidden="true" data-nav data-act="mwSky">
         <circle cx="160" cy="160" r="181" fill="none" stroke="var(--line)" stroke-width="62" opacity=".35"/>
         <circle cx="160" cy="160" r="211" fill="none" stroke="var(--line-strong)" stroke-width="1"/>
         <line x1="160" y1="-50" x2="160" y2="8" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 5"/>
@@ -5421,14 +5439,13 @@ function renderStars(){
         ${state.pos ? `<line x1="160" y1="70" x2="160" y2="111" stroke="var(--line)" stroke-width="1"/><line x1="160" y1="209" x2="160" y2="250" stroke="var(--line)" stroke-width="1"/><g id="stMoon">${centreMoon(now)}</g>`
           : `<line x1="160" y1="70" x2="160" y2="250" stroke="var(--line)" stroke-width="1"/><circle cx="160" cy="160" r="4" fill="var(--ink)"/>`}
       </svg>
-      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : `<div class="c-idle">${T.cIdle}</div>`}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-mode" id="cMode"></div><div class="c-north" id="cNorth">${northLine()}</div></div>
-      <div class="c-btns">${cOn
-        ? `<button class="chip" data-act="cHold" aria-pressed="${cHeld}">${cHeld ? T.cRelease : T.cHold}</button>`
-        : `<button class="chip field-on" data-act="cStart">${T.cStart}</button>`}</div>
+      <div class="c-read"><div class="c-deg" id="cDeg">${cOn ? '–' : ''}</div>${cOn ? '' : cGo()}<div class="c-dir" id="cDir">${cOn ? '&nbsp;' : ''}</div><div class="c-north" id="cNorth">${northLine()}</div></div>
+      <div class="c-btns">${cHoldBtn()}</div>
+      <p class="c-mode" id="cMode"></p>
+      ${cSkyRow(true)}
       <p class="c-msg" id="cMsg"></p>
     </div>
     ${state.pos ? `<p class="st-say" id="stSay">${say}</p>` : `<p class="st-say">${T.stNoPos}</p>`}
-    <p class="mwsky-go"><button class="btn small" data-nav data-act="mwSky">${T.mwg.skyBtn}</button></p>
     <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, milkyWay(now), now) : ''}</div>${gLinks(T.stNote)}</section>`;
   placeStarLabels(); paintCompass();
   clearInterval(skyTimer);
@@ -6524,7 +6541,7 @@ main.addEventListener('click', async e => {
      Each step out is pushed, each step in is Back, so the phone's back walks the same way. Stjerner og planeter remembers in its
      own history entry (mwSeen) that Melkeveien nå has been opened from it; its next tap then goes in to Kompass. Where the page
      below is not the one the cycle goes to (opened from a guide, or after a reload), the step in replaces this page instead.
-     The buttons under the dials: «Se Melkeveien slik den står nå» always goes out, «Tilbake til Stjerner og planeter» goes in.
+     Build 116: the arrows at the top go out (Kompass › Stjerner og planeter › Melkeveien nå); the arrows back are the back button.
      A tap outside the drawn compass does nothing. */
   if (act === 'cCycle' || act === 'mwSky'){
     const isSvg = b.tagName.toLowerCase() === 'svg';

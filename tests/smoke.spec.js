@@ -1443,12 +1443,12 @@ test.describe('kompass', () => {
   };
   const turn = (p, alpha) => p.evaluate(a => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:a, beta:0, gamma:0, absolute:true})), alpha);
 
-  // build 114: on Kompass «Holdt flatt …» stands under the buttons, so Hold retningen comes right after the reading
-  test('Kompass: the held-flat line sits under the buttons, the true-north line under the reading', async ({browser}) => {
+  // build 114, moved in build 116: «Holdt flatt …» stands right under Hold retningen, before the round buttons
+  test('Kompass: the true-north line under the reading, Hold retningen, then the held-flat line, then the round buttons', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.locator('#tabbar [data-tab="compass"]').click();
-    await expect(p.locator('#cMode')).toBeHidden();   // empty until the compass runs: takes no room
+    await expect(p.locator('#cMode')).toHaveText('');   // empty until the compass runs, its line kept free
     await p.locator('#main [data-act="cStart"]').click();
     await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
     await turn(p, 20);
@@ -1456,7 +1456,8 @@ test.describe('kompass', () => {
     const y = async sel => (await p.locator(sel).boundingBox()).y;
     expect(await y('#cNorth')).toBeLessThan(await y('#main [data-act="cHold"]'));
     expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cMode'));
-    expect(await y('#cPosLine')).toBeLessThan(await y('#cMode'));
+    expect(await y('#cMode')).toBeLessThan(await y('#main .c-sky .c-pos'));
+    expect(await y('#main .c-sky .c-pos')).toBeLessThan(await y('#cPosLine'));
     // build 115: the degrees and the direction letter on one line, the degrees at the smaller size
     const dg = await p.locator('#cDeg').boundingBox(), dr = await p.locator('#cDir').boundingBox();
     expect(dr.x).toBeGreaterThan(dg.x + dg.width - 1);
@@ -1467,6 +1468,64 @@ test.describe('kompass', () => {
     expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y);
     expect(err).toEqual([]);
     await ctx.close();
+  });
+  /* ---------- From build 116 (0.40.0): one frame for the three compass modes ----------
+     At 390 × 780 the dial box, the reading, Hold retningen, Holdt flatt and the position button stand at the same height on
+     Kompass, Stjerner og planeter and Melkeveien nå, before and after Start; the degrees stand centred under the dial; the arrows
+     at the top lead on; no buttons under the dials; Start kompasset has its running light, and none when motion is reduced. */
+  for (const L of LANGS) test(`kompassramme 0.40: the three modes share one frame (${L.lang})`, async ({browser}) => {
+    const X = L.lang === 'no' ? {compass:'Kompass', stars:'Stjerner og planeter', sky:'Melkeveien nå'} : {compass:'Compass', stars:'Stars and planets', sky:'The Milky Way now'};
+    const ctx = await ctxFor(browser, L.locale), p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date('2026-11-30T20:00:00Z'));
+    await start(p, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const fwd = p.locator('#main .c-nav .fwd'), back = p.locator('#main .c-nav button.back:not(.fwd)');
+    const frame = () => p.evaluate(() => {
+      const top = sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return Math.round((b.top + scrollY) * 2) / 2; };
+      const svg = document.querySelector('#main svg.rose'), b = svg.getBoundingClientRect();
+      return {box:top('#main svg.rose'), size:Math.round(b.width), read:top('#main .c-read'), hold:top('#main .c-btns .chip'), mode:top('#cMode'), pos:top('#main .c-sky .c-pos')};
+    });
+    const close = (a, b, what) => { for (const k of Object.keys(a)) expect(Math.abs(a[k] - b[k]), what + ': ' + k).toBeLessThanOrEqual(1); };
+    const modes = async () => {
+      const f = [];
+      await expect(p.locator('#listName')).toHaveText(X.compass);
+      await expect(fwd).toHaveText(X.stars); await expect(back).toHaveCount(0);
+      f.push(await frame());
+      await fwd.click(); await expect(p.locator('#listName')).toHaveText(X.stars);
+      await expect(back).toContainText(X.compass); await expect(fwd).toHaveText(X.sky);
+      f.push(await frame());
+      await fwd.click(); await expect(p.locator('#listName')).toHaveText(X.sky);
+      await expect(back).toContainText(X.stars); await expect(fwd).toHaveCount(0);
+      f.push(await frame());
+      await expect(p.locator('#main .mwsky-go, #main .st-open')).toHaveCount(0);   // no buttons under the dials
+      await back.click(); await back.click(); await expect(p.locator('#listName')).toHaveText(X.compass);
+      close(f[0], f[1], 'Kompass / Stjerner og planeter'); close(f[0], f[2], 'Kompass / Melkeveien nå');
+      return f[0];
+    };
+    // before Start: Start kompasset in the reading's place with its running light, no «not started» line
+    await expect(p.locator('#main .c-read .c-go')).toBeVisible();
+    expect(await p.locator('#main .c-read .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('c-run');
+    const before = await modes();
+    // after Start: the same frame, Hold retningen on all three
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    await turn(p, 20);
+    const after = await modes();
+    close(before, after, 'before / after Start');
+    // the degrees stand centred under the dial whatever the letter (N, NØ, V)
+    for (const a of [17, 315, 90]){
+      await turn(p, a);
+      const off = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('cDeg')); const d = r.getBoundingClientRect(), s = document.querySelector('#main svg.rose').getBoundingClientRect(); return (d.left + d.right) / 2 - (s.left + s.right) / 2; });
+      expect(Math.abs(off), 'degrees centred at alpha ' + a).toBeLessThanOrEqual(1);
+    }
+    expect(err).toEqual([]);
+    await ctx.close();
+    // with reduced motion the light stands still
+    const c2 = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'}), q = await c2.newPage();
+    await start(q, {lists:[], introDone:true, lang:'no'});
+    await q.locator('#tabbar [data-tab="compass"]').click();
+    expect(await q.locator('#main .c-read .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+    await c2.close();
   });
   test('the dial shows true north with a position, magnetic without', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -4203,15 +4262,15 @@ test.describe('melkeveien nå 0.27', () => {
     expect(err).toEqual([]);
     await ctx.close();
   });
-  test('with no position it asks for one; the night light tints it; the button under the compass opens it too (0.27.0)', async ({browser}) => {
+  test('with no position it asks for one; the night light tints it; the arrow at the top opens it too (0.27.0, 0.40.0)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'no', {});
-    await p.locator('#main .mwsky-go [data-act="mwSky"]').click();
+    await p.locator('#main .c-nav [data-act="mwSky"]').click();
     await expect(p.locator('#main .mwsky-nopos')).toBeVisible();
-    await expect(p.locator('#main [data-act="getPos"]')).toBeVisible();
+    await expect(p.locator('#main .row-btns [data-act="getPos"]')).toBeVisible();
     await expect(p.locator('#mwSkyImg')).not.toHaveAttribute('href', /./);
     await ctx.close();
     const n = await open(browser, 'no', {pos:{lat, lon, t:at.getTime()}, field:true, night:true, nightHue:'red'});
-    await n.p.locator('#main .mwsky-go [data-act="mwSky"]').click();
+    await n.p.locator('#main .c-nav [data-act="mwSky"]').click();
     await expect(n.p.locator('#mwSkyImg')).toHaveAttribute('data-n', /\d+/);
     expect(await n.p.evaluate(() => { const r = document.querySelector('.mwsky .mwm-tint'), cs = getComputedStyle(r); return cs.display !== 'none' && cs.mixBlendMode === 'multiply'; })).toBe(true);
     expect(err).toEqual([]); expect(n.err).toEqual([]);
@@ -4239,18 +4298,18 @@ test.describe('tilbake 0.27.2', () => {
   const toStars = async p => { await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); };
   // build 113: the dial goes there and back, Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass
   for (const L of LANGS) test(`a tap on the dial goes out to Melkeveien nå and back to Kompass, and the phone's back walks the same way (${L.lang})`, async ({browser}) => {
-    const X = L.lang === 'no' ? {stars:'Stjerner og planeter', sky:'Melkeveien nå', see:'Se Melkeveien slik den står nå ›', back:'Tilbake til Stjerner og planeter', compass:'Kompass'}
-      : {stars:'Stars and planets', sky:'The Milky Way now', see:'See the Milky Way as it stands now ›', back:'Back to Stars and planets', compass:'Compass'};
+    const X = L.lang === 'no' ? {stars:'Stjerner og planeter', sky:'Melkeveien nå', compass:'Kompass'}
+      : {stars:'Stars and planets', sky:'The Milky Way now', compass:'Compass'};
     const {ctx, p, err} = await open(browser, L.lang);
     await goTab(p, 'compass');
-    const btn = p.locator('#main .mwsky-go button');
+    const btn = p.locator('#main .c-nav .fwd'), backBtn = p.locator('#main button.back:not(.fwd)').first();   // build 116: the arrows at the top
     const tap = async () => { const r = p.locator('#main svg.rose').first(); await r.scrollIntoViewIfNeeded(); const b = await r.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
     const depth = () => p.evaluate(() => (history.state || {}).depth || 0);
     const d0 = await depth();
     // out and back by taps on the dial
-    await tap(); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.see);
-    await tap(); await expect(title(p)).toHaveText(X.sky); await expect(btn).toHaveText(X.back);
-    await expect(p.locator('#main button.back').first()).toContainText(X.stars);
+    await tap(); await expect(title(p)).toHaveText(X.stars); await expect(btn).toHaveText(X.sky);
+    await tap(); await expect(title(p)).toHaveText(X.sky); await expect(btn).toHaveCount(0);
+    await expect(backBtn).toContainText(X.stars);
     await tap(); await expect(title(p)).toHaveText(X.stars);
     await tap(); await expect(title(p)).toHaveText(X.compass);
     expect(await depth()).toBe(d0);   // no steps left behind
@@ -4260,10 +4319,10 @@ test.describe('tilbake 0.27.2', () => {
     await tap(); await tap(); await expect(title(p)).toHaveText(X.sky);
     await p.goBack(); await expect(title(p)).toHaveText(X.stars);
     await p.goBack(); await expect(title(p)).toHaveText(X.compass);
-    // the buttons: «Se Melkeveien …» always goes out, «Tilbake til Stjerner og planeter» goes in
-    await p.locator('#main [data-act="cStars"]').click(); await expect(title(p)).toHaveText(X.stars);
-    await btn.click(); await expect(title(p)).toHaveText(X.sky);
+    // the arrows: the one on the right goes out, the back button goes in
     await btn.click(); await expect(title(p)).toHaveText(X.stars);
+    await btn.click(); await expect(title(p)).toHaveText(X.sky);
+    await backBtn.click(); await expect(title(p)).toHaveText(X.stars);
     await btn.click(); await expect(title(p)).toHaveText(X.sky);
     await tap(); await expect(title(p)).toHaveText(X.stars);
     await tap(); await expect(title(p)).toHaveText(X.compass);
@@ -4321,7 +4380,7 @@ test.describe('tilbake 0.27.2', () => {
     await check('Kompass → Kart og kompass', () => goTab(p, 'compass'), () => unfold('#main [data-guide="mapcompass"]'));
     await check('Stjerner og planeter → Om Melkeveien', () => toStars(p), () => p.locator('#main .wlink[data-guide="milkyway"]').click());
     await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => p.locator('#main .wlink[data-guide="nightsky"]').click());
-    await check('Melkeveien nå → guide', async () => { await toStars(p); await p.locator('#main .mwsky-go button').click(); }, () => p.locator('#main .row-btns [data-guide="milkyway"]').click());
+    await check('Melkeveien nå → guide', async () => { await toStars(p); await p.locator('#main .c-nav .fwd').click(); }, () => p.locator('#main .row-btns [data-guide="milkyway"]').click());
     await check('Nattehimmelen → Melkeveien', inGuide('nightsky'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Retning om natta → Melkeveien', inGuide('nightdir'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Melkeveien → Stjerner og planeter', inGuide('milkyway'), () => unfold('#main details [data-act="cStars"]'));
@@ -4446,7 +4505,7 @@ test.describe('melkeveien 0.28', () => {
     // on Kompass: a word link in the note under the star list, and the button on the sky view
     await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click();
     await expect(p.locator('#main .wlink[data-guide="milkyway"]')).toHaveCount(1);
-    await p.locator('#main .mwsky-go button').click();
+    await p.locator('#main .c-nav .fwd').click();
     await expect(p.locator('#main .row-btns [data-guide="milkyway"]')).toHaveText(X.link);
     // search: each moved part opens its new section
     await goTab(p, 'guide');
