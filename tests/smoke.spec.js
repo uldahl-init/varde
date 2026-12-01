@@ -6078,6 +6078,187 @@ test.describe('lister 0.45', () => {
    The header says «Dine lister» with Utemodus off; the list box under Utemodus has the name, the count and
    «Turtype (n)», opens the trip types, and its pencil opens Rediger with Dine lister under it. Trip types come
    after the list's own categories: a built-in one is a category with a «turtype» mark, an own list a group. */
+test.describe('poser 0.49', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1400}}, extra || {}));
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  // Dagstur: Topplomme, Hovedrom; Pakkpose is a plain category; Tur 2 is another own list
+  const ST = (extra) => Object.assign({v:2, introDone:true, lang:'no', std:{done:{}, modes:{}, light:{}, open:{}}, main:'D1',
+    lists:[
+      {id:'D1', name:'Dagstur', notes:'', modes:{}, cats:[
+        {id:'c1', name:'Topplomme', open:true, items:[{id:'t1', text:'Kart', done:true}]},
+        {id:'c2', name:'Hovedrom', open:true, items:[{id:'h1', text:'Matpakke', done:true}]},
+        {id:'c3', name:'Pakkpose', open:true, items:[{id:'p1', text:'Ullgenser', done:true}, {id:'p2', text:'Vindjakke', done:false}, {id:'p3', text:'Powerbank-etui', done:false}]}]},
+      {id:'D2', name:'Tur 2', notes:'', modes:{}, cats:[{id:'e1', name:'Sekk', open:true, items:[{id:'u1', text:'Lue', done:false}]}]}]}, extra || {});
+  // the same with Pakkpose already a bag in Hovedrom and the case a bag inside it
+  const NESTED = () => { const s = ST(); const L = s.lists[0];
+    L.cats[1].items.push({id:'h2', text:'Pakkpose', done:false, link:'c3'}); L.cats[2].bag = true;
+    L.cats[2].items[2].link = 'c4';
+    L.cats.push({id:'c4', name:'Powerbank-etui', bag:true, open:true, items:[{id:'q1', text:'Powerbank', done:true}, {id:'q2', text:'USB-C-kabel', done:false}]});
+    return s; };
+  const lists = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lists, KEY);
+  const edit = async p => { await p.locator('#main .lb-pen').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
+
+  test('a category becomes a bag in another category; a thing becomes a bag inside it; Angre takes it back', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await edit(p);
+    await p.locator('#main section[data-cat="c3"] [data-act="editCat"]').click();
+    await p.locator('[data-s="bag"]').click();
+    await expect(p.locator('#bpCats .choice')).toHaveText([/Topplomme/, /Hovedrom/]);
+    await p.locator('#bpCats [data-ci="1"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    await expect(p.locator('#toast')).toContainText('Ny pose: Pakkpose');
+    let L = (await lists(p))[0];
+    expect(L.cats.find(c => c.id === 'c3').bag).toBe(true);
+    expect(L.cats.find(c => c.id === 'c2').items.map(i => [i.text, i.link || null])).toEqual([['Matpakke', null], ['Pakkpose', 'c3']]);
+    await expect(p.locator('#main section[data-cat="c3"] .cat-note')).toHaveText('Pose i Hovedrom');
+    // the case becomes a bag inside it
+    await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="bag"]').click();
+    await expect(p.locator('#toast')).toContainText('Ny pose: Powerbank-etui');
+    L = (await lists(p))[0];
+    const inner = L.cats.find(c => c.name === 'Powerbank-etui');
+    expect(inner && inner.bag).toBe(true);
+    expect(L.cats.find(c => c.id === 'c3').items[2].link).toBe(inner.id);
+    // two levels down: no «Gjør til pose» on a thing inside the case
+    await p.locator(`#main section[data-cat="${inner.id}"] .add-row input`).fill('Kabel');
+    await p.locator(`#main section[data-cat="${inner.id}"] [data-act="addItem"]`).click();
+    await p.locator(`#main section[data-cat="${inner.id}"] li.item [data-act="renameItem"]`).first().click();
+    await expect(p.locator('[data-s="move"]')).toBeVisible();
+    await expect(p.locator('[data-s="bag"]')).toHaveCount(0);
+    await p.locator('[data-s="cancel"]').click();
+    // Angre takes the last step back (the added thing), and the bag before it stays
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the count, the path and the back labels go two levels down; Back walks up (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, NESTED());
+    await p.locator('#main [data-act="foldAll"]').click();   // a fresh start folds the categories
+    const row = p.locator('#main li[data-item="h2"] [data-act="openBag"]');
+    await expect(row).toHaveText(/2\/5/);   // Ullgenser ✓, Vindjakke, the case's own row, and inside it Powerbank ✓, USB-C
+    await row.click();
+    await expect(p.locator('#main .bag-path')).toHaveText('Dagstur › Hovedrom › Pakkpose');
+    await expect(p.locator('#main button.back').first()).toContainText('Dagstur');
+    await expect(p.locator('#progText')).toHaveText(/2 av 5/);
+    await expect(p.locator('#main li[data-item="p3"] [data-act="openBag"]')).toHaveText(/1\/2/);
+    await p.locator('#main li[data-item="p3"] [data-act="openBag"]').click();
+    await expect(p.locator('#main .bag-path')).toHaveText('Dagstur › Hovedrom › Pakkpose › Powerbank-etui');
+    await expect(p.locator('#main button.back').first()).toContainText('Pakkpose');
+    await p.goBack();
+    await expect(p.locator('#main .bag-path')).toHaveText('Dagstur › Hovedrom › Pakkpose');
+    await p.locator('#main button.back').first().click();
+    await expect(p.locator('#main .list-box h2')).toHaveText('Dagstur');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the picker never goes deeper than two bags, nor into the bag itself (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, NESTED());
+    await edit(p);
+    // making Topplomme a bag: not in the case, already two levels down («for dypt»)
+    await p.locator('#main section[data-cat="c1"] [data-act="editCat"]').click();
+    await p.locator('[data-s="bag"]').click();
+    await expect(p.locator('#bpCats .choice')).toHaveText([/Hovedrom/, /Pakkpose/, /Powerbank-etui.*for dypt/]);
+    await expect(p.locator('#bpCats .choice').nth(2)).toBeDisabled();
+    await p.locator('[data-s="cancel"]').last().click();
+    // moving the Pakkpose row (two levels) can go to Topplomme, not into Pakkpose or the case, not where it is
+    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="move"]').click();
+    const ch = p.locator('#cpCats .choice');
+    await expect(ch).toHaveCount(4);
+    await expect(ch.nth(0)).toBeEnabled();                     // Topplomme
+    await expect(ch.nth(1)).toBeDisabled();                    // Hovedrom: where it is
+    await expect(ch.nth(2)).toBeDisabled();                    // Pakkpose: the bag itself
+    await expect(ch.nth(3)).toBeDisabled();                    // the case: inside it
+    await p.locator('#cpCats [data-ci="0"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
+    let L = (await lists(p))[0];
+    expect(L.cats.find(c => c.id === 'c1').items.map(i => i.link || i.text)).toEqual(['Kart', 'c3']);
+    expect(L.cats.find(c => c.id === 'c2').items.map(i => i.text)).toEqual(['Matpakke']);
+    expect(L.cats.find(c => c.id === 'c3').bag).toBe(true);    // the same bag, not a copy
+    // the case's row can be copied within Pakkpose, but not into the case itself
+    await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="copy"]').click();
+    await expect(p.locator('#cpCats .choice').nth(2)).toBeEnabled();
+    await expect(p.locator('#cpCats .choice').nth(3)).toBeDisabled();
+    await p.locator('[data-s="cancel"]').last().click();
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a bag copied to another list brings a copy of everything; moved, the originals go (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, NESTED());
+    await edit(p);
+    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="copy"]').click();
+    await p.locator('#cpLists [data-li="1"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    let [A, B] = await lists(p);
+    const row = B.cats[0].items.find(i => i.text === 'Pakkpose');
+    const bag = B.cats.find(c => c.id === row.link), inner = B.cats.find(c => c.id === bag.items[2].link);
+    expect(bag.bag && inner.bag).toBe(true);
+    expect(bag.id).not.toBe('c3'); expect(inner.id).not.toBe('c4');
+    expect(inner.items.map(i => [i.text, i.done])).toEqual([['Powerbank', false], ['USB-C-kabel', false]]);   // copies start unticked
+    expect(A.cats.map(c => c.id)).toEqual(['c1', 'c2', 'c3', 'c4']);   // the original stays
+    // moved to the other list: copied there, and the row and both bags leave Dagstur
+    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="move"]').click();
+    await p.locator('#cpLists [data-li="1"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    [A, B] = await lists(p);
+    expect(A.cats.map(c => c.id)).toEqual(['c1', 'c2']);
+    expect(B.cats.filter(c => c.bag)).toHaveLength(4);
+    // Angre brings it all back
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('deleting a bag row asks and takes the bags inside; Gjør til kategori takes the row away (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, NESTED());
+    await edit(p);
+    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="del"]').click();
+    await expect(p.getByRole('heading', {name:'Slette posen?'})).toBeVisible();
+    await expect(p.getByText('Pakkpose og alt i den (5 ting) slettes.', {exact:false})).toBeVisible();
+    await p.locator('[data-s="ok"]').last().click();
+    await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2');
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
+    // the case back to a category: its row in Pakkpose goes, its things stay
+    await p.locator('#main section[data-cat="c4"] [data-act="editCat"]').click();
+    await p.locator('[data-s="tocat"]').click();
+    await expect(p.locator('#toast')).toContainText('Nå en kategori: Powerbank-etui');
+    const L = (await lists(p))[0];
+    expect(L.cats.find(c => c.id === 'c4').bag).toBe(false);
+    expect(L.cats.find(c => c.id === 'c3').items.map(i => i.text)).toEqual(['Ullgenser', 'Vindjakke']);
+    expect(L.cats.find(c => c.id === 'c4').items).toHaveLength(2);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('English texts (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, Object.assign(NESTED(), {lang:'en'}));
+    await edit(p);
+    await expect(p.locator('#main section[data-cat="c4"] .cat-note')).toHaveText('Bag in Pakkpose');
+    await p.locator('#main section[data-cat="c1"] [data-act="editCat"]').click();
+    await expect(p.locator('[data-s="bag"]')).toHaveText('Make it a bag in …');
+    await p.locator('[data-s="cancel"]').click();
+    await p.locator('#main li[data-item="t1"] [data-act="renameItem"]').click();
+    await expect(p.locator('[data-s="move"]')).toHaveText('Move to …');
+    await expect(p.locator('[data-s="bag"]')).toHaveText('Make it a bag');
+    await p.locator('[data-s="cancel"]').click();
+    await settle(p, err); await ctx.close();
+  });
+});
+
 test.describe('lister 0.47', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const start = async (p, st) => {
