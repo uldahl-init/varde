@@ -6326,6 +6326,30 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
+  test('a crafted list with many rows opening the same bags is tidied at once on import (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    // N rows in a category open bag A, A has N rows opening bag B, B has N plain rows: two bags deep, allowed, but
+    // without the once-per-depth check the walk grew with the cube of N (4.8 s at N = 1,500, minutes at N = 5,000)
+    const N = 2500, row = (k, t, link) => ({id:'w' + k, text:t, done:false, link});
+    const st = ST({main:'std', lists:[{id:'D1', name:'Mange', notes:'', modes:{}, cats:[
+      {id:'c1', name:'Sekk', open:false, items:Array.from({length:N}, (_, k) => row('a' + k, 'A', 'bA'))},
+      {id:'bA', name:'A', bag:true, open:true, items:Array.from({length:N}, (_, k) => row('b' + k, 'B', 'bB'))},
+      {id:'bB', name:'B', bag:true, open:true, items:Array.from({length:N}, (_, k) => row('c' + k, 'Ting', null))}]}]});
+    await start(p, st);
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-sel="D1"]').click();
+    const t0 = Date.now();
+    await p.locator('#main [data-la="dup"][data-id="D1"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    await expect.poll(async () => (await lists(p)).length).toBe(2);
+    expect(Date.now() - t0).toBeLessThan(6000);   // about 1.5 s with the check; the old walk took over 15 s here
+    const C = (await lists(p))[1], byName = n => C.cats.find(c => c.name === n);
+    // the allowed links are kept: every row in Sekk opens the copy of A, every row in A the copy of B
+    expect(byName('Sekk').items.every(i => i.link === byName('A').id)).toBe(true);
+    expect(byName('A').items.every(i => i.link === byName('B').id)).toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+
   test('English texts (0.49)', async ({browser}) => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign(NESTED(), {lang:'en'}));

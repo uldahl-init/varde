@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7Rsx6cPqlm4VrI8jfCCFze7LErO1SNYcNTPnxdc0zfk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BzTfxHcJWTf6hYLkzdmLukFscQoBolaPqvTk9/wcq80='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -2301,11 +2301,18 @@ function copyRows(Ls, rows, Ld, inside, made){
 function bagTidy(L){
   const byId = new Map(L.cats.map(c => [c.id, c]));
   L.cats.forEach(c => c.items.forEach(i => { if (i.link && !(byId.get(i.link) || {}).bag) i.link = null; }));
-  const walk = (c, d, path) => c.items.forEach(i => {
-    if (!i.link) return;
-    if (path.has(i.link) || d + 1 > BAG_MAX){ i.link = null; return; }
-    walk(byId.get(i.link), d + 1, new Set(path).add(i.link));
-  });
+  // each bag's rows are checked once per depth (third review of #74): many rows opening the same bag made the walk grow
+  // with the cube of the rows. With BAG_MAX at 2 the result is the same: every link two bags down is cut anyway, and the
+  // only loop one level down is a bag that opens itself, which its own path catches the first time.
+  const done = new Set();
+  const walk = (c, d, path) => {
+    const k = c.id + ':' + d; if (done.has(k)) return; done.add(k);
+    c.items.forEach(i => {
+      if (!i.link) return;
+      if (path.has(i.link) || d + 1 > BAG_MAX){ i.link = null; return; }
+      walk(byId.get(i.link), d + 1, new Set(path).add(i.link));
+    });
+  };
   const opened = new Set();
   L.cats.forEach(c => c.items.forEach(i => { if (i.link) opened.add(i.link); }));
   L.cats.filter(c => !c.bag).forEach(c => walk(c, 0, new Set([c.id])));
