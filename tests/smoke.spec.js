@@ -3904,7 +3904,7 @@ test.describe('fra testing 0.24', () => {
     expect((await stored(p)).notes[0].text).toBe('Ørret og røye');
     await settle(p, err); await ctx.close();
   });
-  test('meldinger 0.46: Angre has the running light round it only, quiet in the middle, lit at the end; one light at a time', async ({browser}) => {
+  test('meldinger 0.46: Angre has the running light round it only, fading slowly, one flash with 2.5 s left (0.46.1)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await p.clock.install({time:new Date('2026-12-01T10:00:00')});
     await start(p, LIST());
@@ -3922,24 +3922,31 @@ test.describe('fra testing 0.24', () => {
     await expect(toast(p)).toHaveClass(/lt-run/);
     expect(await p.evaluate(() => document.body.classList.contains('undo-lit'))).toBe(true);
     const ring = () => btn.evaluate(b => { const c = getComputedStyle(b, '::before'); return {anim:c.animationName, op:+c.opacity, bg:c.backgroundImage}; });
+    // build 126: the light runs like Start kompasset the whole time and fades slowly (one round in 2.8 s)
     let r = await ring();
-    expect(r.anim).toBe('c-run'); expect(r.bg).toContain('conic-gradient'); expect(r.op).toBe(1);
+    expect(r.anim).toBe('c-run, ud-fade'); expect(r.bg).toContain('conic-gradient');
+    expect(await toast(p).evaluate(el => el.style.getPropertyValue('--ud-fade'))).toBe('4500ms');
     // the light is round Angre only: the pill carries none
     expect(await toast(p).locator('span').evaluate(sp => getComputedStyle(sp, '::before').content)).toBe('none');
-    // quiet after the run
-    await tick(1300);
-    await expect(toast(p)).toHaveClass(/lt-quiet/);
-    await expect.poll(async () => (await ring()).op).toBeLessThan(0.5);
-    expect((await ring()).anim).toBe('none');
+    // still running in the middle
+    await tick(3000);
+    await expect(toast(p)).toHaveClass(/lt-run/);
+    expect((await ring()).anim).toContain('c-run');
     // a tap beside the pill reaches the page
     const hit = await toast(p).evaluate(el => { const r = el.getBoundingClientRect(); const x = document.elementFromPoint(r.left + 10, r.top + r.height / 2); return !!(x && x.closest('#toast')); });
     expect(hit).toBe(false);
-    // the last second: the edge lit
-    await tick(4700);
-    await expect(toast(p)).toHaveClass(/lt-end/);
-    await expect.poll(async () => (await ring()).op).toBe(1);
+    // one flash with 2.5 s left, so there is time to press
+    await tick(1550);
+    await expect(toast(p)).toHaveClass(/lt-flash/);
+    expect((await ring()).anim).toBe('ud-flash');
+    // then it runs on faintly until the message goes
+    await tick(650);
+    await expect(toast(p)).toHaveClass(/lt-late/);
+    r = await ring();
+    expect(r.anim).toBe('c-run'); expect(r.op).toBeCloseTo(0.25, 2);
+    await expect(btn).toBeVisible();
     // gone after 7 s, and the other running lights may show again
-    await tick(1200);
+    await tick(1900);
     await expect(toast(p)).toBeHidden();
     expect(await p.evaluate(() => document.body.classList.contains('undo-lit'))).toBe(false);
     // Angre puts the row back
@@ -3966,7 +3973,7 @@ test.describe('fra testing 0.24', () => {
     const btn = toast(p).locator('button');
     await expect(btn).toBeVisible();
     const still = await btn.evaluate(b => getComputedStyle(b, '::before').animationName);
-    expect(still).toBe('none');
+    expect(still).toBe('ud-fade');   // fades, but does not run (build 126)
     // a running light elsewhere is hidden while Angre shows: try it on a stand-in in the page
     const other = await p.evaluate(() => { const d = document.createElement('button'); d.className = 'runlight'; d.textContent = 'x'; document.getElementById('main').appendChild(d); const v = getComputedStyle(d, '::before').visibility; d.remove(); return v; });
     expect(other).toBe('hidden');
@@ -3978,7 +3985,7 @@ test.describe('fra testing 0.24', () => {
     await start(p2, LIST());
     await p2.evaluate(() => document.body.classList.add('field'));
     await p2.evaluate(() => { const el = document.getElementById('toast'); el.innerHTML = '<span>x</span><button>Angre</button>'; el.className = 'toast ud lt-run'; el.hidden = false; });
-    expect(await p2.locator('#toast button').evaluate(b => getComputedStyle(b, '::before').animationName)).toBe('none');
+    expect(await p2.locator('#toast button').evaluate(b => getComputedStyle(b, '::before').animationName)).toBe('ud-fade');
     await settle(p2, err2); await ctx2.close();
   });
   test('meldinger 0.46: no ✕ in the typing sheets; info sheets keep it', async ({browser}) => {

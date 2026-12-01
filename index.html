@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aNzzsg3Y2mBv1Cy/YF6DUieY8fUwFTUUiPe4qpy+ito='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mOOlxySXolNWVsPjIjrBs9zDOnn2wRbksotI0Rs92cE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -452,19 +452,34 @@ body.field .item .plan-link{padding:10px 12px}
 .toast.okg span::before{inset:-3px;border:2px solid var(--red);border-color:color-mix(in srgb,var(--lit) 45%,var(--red))}
 .toast.okg span::after{inset:-8px;z-index:-1;background:var(--lit);filter:blur(7px);opacity:.8}
 @keyframes lit-fade{from{opacity:1}to{opacity:0}}
-/* Angre: the running light round Angre only (the same ring as .runlight): a fast run, a faint still edge, the edge lit at the end */
+/* Angre: the running light round Angre only (the same ring as .runlight and Start kompasset, one round in 2.8 s).
+   Build 126: it keeps running and fades slowly from full to faint (lt-run, --ud-fade long), flashes once with
+   2.5 s left so there is time to press (lt-flash), then runs on faintly until the message goes (lt-late). */
 .toast.ud button::before{content:"";position:absolute;inset:-5px;padding:3px;border-radius:inherit;pointer-events:none;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);background:var(--red);opacity:.3;transition:opacity .4s}
-.toast.ud button::after{content:"";position:absolute;inset:-10px;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--lit);filter:blur(7px);opacity:0;transition:opacity .4s}
-.toast.ud.lt-run button::before{background:conic-gradient(from var(--c-a),var(--red) 0 40%,var(--lit) 58% 72%,var(--red) 90%);opacity:1;animation:c-run 1.2s cubic-bezier(.2,.6,.3,1) 1}
-.toast.ud.lt-run button::after{background:conic-gradient(from var(--c-a),transparent 0 42%,var(--lit) 58% 72%,transparent 88%);opacity:.8;animation:c-run 1.2s cubic-bezier(.2,.6,.3,1) 1}
-.toast.ud.lt-end button::before{background:var(--lit);background:color-mix(in srgb,var(--lit) 45%,var(--red));opacity:1;transition:opacity .35s}
-.toast.ud.lt-end button::after{opacity:.8;transition:opacity .35s}
-/* no movement with reduced motion, in Utemodus and in Nødmodus: the edge brightens and dims instead of running */
-@media (prefers-reduced-motion: reduce){.toast{animation:none}.toast.ud.lt-run button::before,.toast.ud.lt-run button::after{animation:none;background:color-mix(in srgb,var(--lit) 45%,var(--red))}.toast.ud.lt-run button::after{background:var(--lit)}}
-body.field .toast.ud.lt-run button::before,body.field .toast.ud.lt-run button::after,body.sosopen .toast.ud.lt-run button::before,body.sosopen .toast.ud.lt-run button::after{animation:none;background:color-mix(in srgb,var(--lit) 45%,var(--red))}
-body.field .toast.ud.lt-run button::after,body.sosopen .toast.ud.lt-run button::after{background:var(--lit)}
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  background:conic-gradient(from var(--c-a),var(--red) 0 40%,var(--lit) 58% 72%,var(--red) 90%);opacity:.25;animation:c-run 2.8s linear infinite}
+.toast.ud button::after{content:"";position:absolute;inset:-10px;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--c-a),transparent 0 42%,var(--lit) 58% 72%,transparent 88%);filter:blur(7px);opacity:.2;animation:c-run 2.8s linear infinite}
+.toast.ud.lt-run button::before{animation:c-run 2.8s linear infinite,ud-fade var(--ud-fade,4.5s) linear forwards}
+.toast.ud.lt-run button::after{animation:c-run 2.8s linear infinite,ud-fade-g var(--ud-fade,4.5s) linear forwards}
+.toast.ud.lt-flash button::before{background:var(--lit);background:color-mix(in srgb,var(--lit) 45%,var(--red));animation:ud-flash .6s ease-in-out forwards}
+.toast.ud.lt-flash button::after{background:var(--lit);animation:ud-flash-g .6s ease-in-out forwards}
+@keyframes ud-fade{from{opacity:1}to{opacity:.25}}
+@keyframes ud-fade-g{from{opacity:.8}to{opacity:.2}}
+@keyframes ud-flash{0%{opacity:.25}45%{opacity:1}100%{opacity:.25}}
+@keyframes ud-flash-g{0%{opacity:.2}45%{opacity:.9}100%{opacity:.2}}
+/* no movement with reduced motion, in Utemodus and in Nødmodus: a still edge that fades the same way and flashes once */
+@media (prefers-reduced-motion: reduce){.toast{animation:none}
+  .toast.ud button::before{background:color-mix(in srgb,var(--lit) 45%,var(--red));animation:none}.toast.ud button::after{background:var(--lit);animation:none}
+  .toast.ud.lt-run button::before{animation:ud-fade var(--ud-fade,4.5s) linear forwards}.toast.ud.lt-run button::after{animation:ud-fade-g var(--ud-fade,4.5s) linear forwards}
+  .toast.ud.lt-flash button::before{animation:ud-flash .6s ease-in-out forwards}.toast.ud.lt-flash button::after{animation:ud-flash-g .6s ease-in-out forwards}}
+body.field .toast.ud button::before,body.sosopen .toast.ud button::before{background:color-mix(in srgb,var(--lit) 45%,var(--red));animation:none}
+body.field .toast.ud button::after,body.sosopen .toast.ud button::after{background:var(--lit);animation:none}
+body.field .toast.ud.lt-run button::before,body.sosopen .toast.ud.lt-run button::before{animation:ud-fade var(--ud-fade,4.5s) linear forwards}
+body.field .toast.ud.lt-run button::after,body.sosopen .toast.ud.lt-run button::after{animation:ud-fade-g var(--ud-fade,4.5s) linear forwards}
+body.field .toast.ud.lt-flash button::before,body.sosopen .toast.ud.lt-flash button::before{animation:ud-flash .6s ease-in-out forwards}
+body.field .toast.ud.lt-flash button::after,body.sosopen .toast.ud.lt-flash button::after{animation:ud-flash-g .6s ease-in-out forwards}
 /* one running light at a time: while Angre shows, the others wait */
 body.undo-lit .runlight::before,body.undo-lit .runlight::after,body.undo-lit .c-read > .c-go::after{visibility:hidden}
 body.undo-lit .c-read > .c-go{animation-play-state:paused;background:var(--red)}
@@ -1204,8 +1219,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.46.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 125;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.46.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 126;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -7412,11 +7427,12 @@ window.addEventListener('popstate', e => {
 /* 0.24.0: one way to show a message, just under the header. Build 125 (0.46.0): no dark box any more; the words sit on a
    small pill from the start and taps reach the page under it, except on Angre. Two kinds, one meaning each:
    «Lagret» (ok, no Angre) = a pill whose edge lights and fades: it is saved. A message with Angre = the pill and Angre
-   with the running light round Angre only: a fast bright run (UD_RUN_MS), then a faint still edge, and in the last
-   UD_END_MS the edge lights fully and goes out with the pill. While Angre shows, other running lights wait
-   (body.undo-lit). Reduced motion, Utemodus and Nødmodus: the edge brightens and dims, no movement. */
+   with the running light round Angre only. Build 126 (0.46.1): the light runs the whole time like Start kompasset and
+   fades slowly (lt-run), flashes once UD_LEFT_MS before the message goes, so there is still time to press (lt-flash),
+   then runs on faintly (lt-late). While Angre shows, other running lights wait (body.undo-lit). Reduced motion,
+   Utemodus and Nødmodus: a still edge that fades and flashes the same way. */
 let toastTimer = null, toastLitT = [];
-const UD_RUN_MS = 1200, UD_END_MS = 1000;
+const UD_LEFT_MS = 2500, UD_FLASH_MS = 600;
 const OK_IC = '<svg class="ok-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function toastHide(){
   const el = $('toast'); el.hidden = true; el.className = 'toast';
@@ -7437,12 +7453,14 @@ function toastShow(msg, undo, ms, ok){
   el.hidden = false;
   void el.offsetWidth;   // restarts the light when one message follows another
   if (undo){
+    const flashAt = Math.max(1200, ms - UD_LEFT_MS);
     el.className = 'toast ud lt-run';
     el.style.setProperty('--toast-ms', ms + 'ms');
+    el.style.setProperty('--ud-fade', flashAt + 'ms');
     document.body.classList.add('undo-lit');
     el.querySelector('button').onclick = () => { toastHide(); undo(); };
-    toastLitT.push(setTimeout(() => { el.classList.remove('lt-run'); el.classList.add('lt-quiet'); }, UD_RUN_MS));
-    toastLitT.push(setTimeout(() => { el.classList.remove('lt-quiet'); el.classList.add('lt-end'); }, Math.max(UD_RUN_MS, ms - UD_END_MS)));
+    toastLitT.push(setTimeout(() => { el.classList.remove('lt-run'); el.classList.add('lt-flash'); }, flashAt));
+    toastLitT.push(setTimeout(() => { el.classList.remove('lt-flash'); el.classList.add('lt-late'); }, flashAt + UD_FLASH_MS));
   } else {
     el.className = 'toast' + (ok ? ' okg' : '');
     el.style.setProperty('--toast-ms', ms + 'ms');
