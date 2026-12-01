@@ -3754,7 +3754,7 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#main [data-act="addCat"]').click(); await p.locator('#askInput').fill('Kjøkken'); await p.keyboard.press('Escape');
     await expect.poll(async () => (await stored(p)).lists[0].cats.map(c => c.name)).toEqual(['K1', 'Kjøkken']);
     // the background saves an open sheet as if it were closed
-    await p.locator('#main [data-act="renameCat"]').first().click(); await p.locator('#askInput').fill('Klær');
+    await p.locator('#main [data-act="editCat"]').first().click(); await p.locator('#askInput').fill('Klær');   // build 124: the category's pencil
     await hidden(p, true);
     await expect.poll(async () => (await stored(p)).lists[0].cats[0].name).toBe('Klær');
     await expect(p.locator('#overlay')).toBeHidden();
@@ -3788,8 +3788,8 @@ test.describe('fra testing 0.24', () => {
     await rediger(p);
     const add = p.locator('#main [data-add="k1"]');
     await add.fill('Kniv');
-    // a redraw (indent another row) keeps the text
-    await p.locator('#main li.item[data-item="b"] [data-act="indentItem"]').click();
+    // a redraw (tick another row) keeps the text
+    await p.locator('#main li.item[data-item="b"] [data-act="toggleItem"]').click();
     await expect(add).toHaveValue('Kniv');
     expect(await items(p)).toEqual(['A', 'B']);
     // Ferdig adds it, with Lagret and Angre
@@ -5746,6 +5746,209 @@ test.describe('fold 0.44.1', () => {
     await expect(p.locator('#main details')).not.toHaveAttribute('open', '');
     await expect(p.locator('#main details')).toContainText('Nord er opp');
     await expect(p.locator('#main .row-btns [data-guide]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 124 (0.45.0): the lists update ---------- */
+test.describe('lister 0.45', () => {
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const L1 = () => ({id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[
+    {id:'k1', name:'Kjøkken', note:'', mode:null, bag:false, open:true, items:[it('a', 'Kokesett', {done:true}), it('b', 'Gass', {sub:true}), it('c', 'Fyrstikker', {sub:true}), it('d', 'Termos', {done:true})]},
+    {id:'k2', name:'Tøy', note:'', mode:null, bag:false, open:true, items:[it('e', 'Lue')]},
+    {id:'bg', name:'Førstehjelp', note:'', mode:null, bag:true, open:true, items:[it('f', 'Plaster')]}]});
+  const L2 = () => ({id:'L2', name:'Fiske', notes:'', modes:{}, cats:[{id:'f1', name:'Utstyr', note:'', mode:null, bag:false, open:true, items:[]}]});
+  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = async (p, lists, lang) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, {introDone:true, lang: lang || 'no', lists}]); await p.goto('./'); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const list = async (p, id) => (await stored(p)).lists.find(l => l.id === id);
+  const names = async (p, id, cat) => (await list(p, id)).cats.find(c => c.id === cat).items.map(i => (i.sub ? '>' : '') + i.text + (i.done ? '✓' : ''));
+  const rediger = async (p, id) => {
+    await p.locator('#listBtn').click();
+    await p.locator(`#main [data-sel="${id}"]`).click();
+    await p.locator(`#main [data-la="edit"][data-id="${id}"]`).click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+  };
+  const pen = (p, id) => p.locator(`#main li.item[data-item="${id}"] [data-act="renameItem"]`);
+  const toast = p => p.locator('#toast');
+
+  test('a row has grip, tick, name and pencil; the name keeps whole words', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const L = L1(); L.cats[1].items[0].text = 'Sovepose (komforttemperatur etter årstid)';
+    await boot(p, [L]); await rediger(p, 'L1');
+    const row = p.locator('#main li.item[data-item="e"]');
+    await expect(row.locator('button')).toHaveCount(3);   // grip, tick, pencil
+    await expect(row.locator('[data-act="indentItem"], [data-act="deleteItem"]')).toHaveCount(0);
+    const broken = await row.locator('.txt').evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); const lines = new Set([...r.getClientRects()].map(x => Math.round(x.top))); return el.textContent.split(' ').some(w => { const t = document.createRange(); const i = el.textContent.indexOf(w); t.setStart(el.firstChild, i); t.setEnd(el.firstChild, i + w.length); return new Set([...t.getClientRects()].map(x => Math.round(x.top))).size > 1; }); });
+    expect(broken).toBe(false);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Endre tingen: rename, Underpunkt, Slett with Angre', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()]); await rediger(p, 'L1');
+    await pen(p, 'd').click();
+    await expect(p.locator('#askInput')).toHaveValue('Termos');
+    await p.locator('#askInput').fill('Stor termos');
+    await p.locator('#eiSub').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(() => names(p, 'L1', 'k1')).toEqual(['Kokesett✓', '>Gass', '>Fyrstikker', '>Stor termos✓']);
+    // the first thing cannot be a sub-item
+    await pen(p, 'a').click();
+    await expect(p.locator('#eiSub')).toBeDisabled();
+    await p.locator('#panel [data-s="cancel"]').click();
+    // Slett at once, with Angre
+    await pen(p, 'e').click();
+    await p.locator('#panel [data-s="del"]').click();
+    await expect.poll(() => names(p, 'L1', 'k2')).toEqual([]);
+    await toast(p).locator('button').click();
+    await expect.poll(() => names(p, 'L1', 'k2')).toEqual(['Lue']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Kopier til: within a list, to another list and into a bag; the original stays; Angre', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1(), L2()]); await rediger(p, 'L1');
+    const copy = async (id, li, ci) => {
+      await pen(p, id).click(); await p.locator('#panel [data-s="copy"]').click();
+      if (li !== null) await p.locator(`#panel [data-li="${li}"]`).click();
+      await p.locator(`#panel [data-ci="${ci}"]`).click();
+      await p.locator('#panel [data-s="ok"]').click();
+    };
+    // the standard list is never offered; this list first, marked
+    await pen(p, 'd').click(); await p.locator('#panel [data-s="copy"]').click();
+    await expect(p.locator('#panel #cpLists [data-li]')).toHaveText([/Hyttetur.*denne/, /Fiske/]);
+    await expect(p.locator('#panel #cpCats [data-ci="0"]')).toContainText('nå');
+    await expect(p.locator('#panel #cpCats [data-ci="2"]')).toContainText('pose');
+    await p.locator('#panel [data-s="cancel"]').click();
+    // a main item with its sub-items, to Tøy in the same list: unticked, new ids, original untouched
+    await copy('a', null, 1);
+    await expect(toast(p)).toContainText('Kopiert: Kokesett → Hyttetur · Tøy');
+    expect(await names(p, 'L1', 'k2')).toEqual(['Lue', 'Kokesett', '>Gass', '>Fyrstikker']);
+    expect(await names(p, 'L1', 'k1')).toEqual(['Kokesett✓', '>Gass', '>Fyrstikker', 'Termos✓']);
+    const ids = (await list(p, 'L1')).cats[1].items.map(i => i.id);
+    expect(ids.filter(x => ['a', 'b', 'c'].includes(x))).toEqual([]);
+    // a sub-item alone becomes an ordinary row, in another list
+    await copy('b', 1, 0);
+    expect(await names(p, 'L2', 'f1')).toEqual(['Gass']);
+    // into a bag
+    await copy('d', null, 2);
+    expect(await names(p, 'L1', 'bg')).toEqual(['Plaster', 'Termos']);
+    // Angre puts it back
+    await toast(p).locator('button').click();
+    await expect.poll(() => names(p, 'L1', 'bg')).toEqual(['Plaster']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('add under a subheading, and many pasted lines with sub-items and one Angre', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()]); await rediger(p, 'L1');
+    const under = p.locator('#main [data-add="k1|a"]');
+    await expect(under).toHaveAttribute('placeholder', 'Legg til under Kokesett');
+    await under.fill('Lighter'); await under.press('Enter');
+    await expect.poll(() => names(p, 'L1', 'k1')).toEqual(['Kokesett✓', '>Gass', '>Fyrstikker', '>Lighter', 'Termos✓']);
+    await p.evaluate(() => { const i = document.querySelector('#main [data-add="k2"]'), dt = new DataTransfer(); dt.setData('text/plain', 'Votter\nSokker\n- Ull\n  Bomull\n\nBukse'); i.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles:true, cancelable:true})); });
+    await expect(toast(p)).toContainText('Lagt til 5 ting');
+    expect(await names(p, 'L1', 'k2')).toEqual(['Lue', 'Votter', 'Sokker', '>Ull', '>Bomull', 'Bukse']);
+    await toast(p).locator('button').click();
+    await expect.poll(() => names(p, 'L1', 'k2')).toEqual(['Lue']);
+    // one line pastes as usual
+    await p.evaluate(() => { const i = document.querySelector('#main [data-add="k2"]'), dt = new DataTransfer(); dt.setData('text/plain', 'Skjerf'); i.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles:true, cancelable:true})); });
+    expect(await names(p, 'L1', 'k2')).toEqual(['Lue']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Endre kategorien: name and note, a list of this category, Slett asks; Rekkefølge with arrows, drag and Angre', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()]); await rediger(p, 'L1');
+    await expect(p.locator('#main .cat-tools')).toHaveCount(0);
+    await p.locator('#main section[data-cat="k2"] [data-act="editCat"]').click();
+    await p.locator('#askInput').fill('Klær'); await p.locator('#ecNote').fill('Ull er best');
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(async () => (await list(p, 'L1')).cats[1]).toMatchObject({name:'Klær', note:'Ull er best'});
+    // a list of the category: a plain copy, the category stays
+    await p.locator('#main section[data-cat="k1"] [data-act="editCat"]').click();
+    await p.locator('#panel [data-s="list"]').click();
+    await expect(toast(p)).toContainText('Ny liste: Kjøkken');
+    const st = await stored(p), nl = st.lists.find(l => l.name === 'Kjøkken');
+    expect(nl.cats.length).toBe(1); expect(nl.cats[0].name).toBe('');
+    expect(nl.cats[0].items.map(i => (i.sub ? '>' : '') + i.text + (i.done ? '✓' : ''))).toEqual(['Kokesett', '>Gass', '>Fyrstikker', 'Termos']);
+    expect(await names(p, 'L1', 'k1')).toEqual(['Kokesett✓', '>Gass', '>Fyrstikker', 'Termos✓']);
+    // Slett asks first
+    await p.locator('#main section[data-cat="k2"] [data-act="editCat"]').click();
+    await p.locator('#panel [data-s="del"]').click();
+    await expect(p.locator('#panel [data-s="ok"]')).toBeVisible();
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect((await list(p, 'L1')).cats.length).toBe(3);
+    // Rekkefølge: the arrows, then the grip, then Angre for the round
+    await p.locator('#main [data-act="catOrder"]').click();
+    await expect(p.locator('#panel .co-name')).toHaveText(['Kjøkken', 'Klær', /Førstehjelp/]);
+    await p.locator('#panel [data-down="0"]').click();
+    await expect(p.locator('#panel .co-name')).toHaveText(['Klær', 'Kjøkken', /Førstehjelp/]);
+    const g = await p.locator('#panel .co-row').nth(2).locator('.co-grip').boundingBox();
+    const top = await p.locator('#panel .co-row').nth(0).boundingBox();
+    await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await p.mouse.down();
+    await p.mouse.move(g.x + g.width / 2, top.y + 4, {steps:8}); await p.mouse.up();
+    await expect(p.locator('#panel .co-name')).toHaveText([/Førstehjelp/, 'Klær', 'Kjøkken']);
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(toast(p)).toContainText('Rekkefølgen er endret');
+    expect((await list(p, 'L1')).cats.map(c => c.id)).toEqual(['bg', 'k2', 'k1']);
+    await toast(p).locator('button').click();
+    await expect.poll(async () => (await list(p, 'L1')).cats.map(c => c.id)).toEqual(['k1', 'k2', 'bg']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a plain list: no heading, add at once, «Ting» when a second category comes', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, []);
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-la="new"]').click(); await p.locator('#panel [data-tpl="blank"]').click();
+    await p.locator('#askInput').fill('Handleliste'); await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await expect(p.locator('#main section.cat.plain')).toHaveCount(1);
+    await expect(p.locator('#main .cat-head')).toHaveCount(0);
+    const add = p.locator('#main [data-add]').first();
+    await add.fill('Melk'); await add.press('Enter');
+    await expect(p.locator('#main li.item')).toHaveText([/Melk/]);
+    // on Pakkliste-style view of the list (as main list) it has no heading and never folds
+    await p.locator('#main [data-act="addCat"]').click(); await p.locator('#askInput').fill('Frukt'); await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(async () => (await stored(p)).lists[0].cats.map(c => c.name)).toEqual(['Ting', 'Frukt']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('copy a list into another: categories added unticked, the source stays; the standard list can be copied from', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const plain = {id:'L3', name:'Handleliste', notes:'', modes:{}, cats:[{id:'p1', name:'', note:'', mode:null, bag:false, open:true, items:[it('m', 'Melk', {done:true})]}]};
+    await boot(p, [L1(), plain]);
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-sel="L3"]').click();
+    await p.locator('#main [data-la="copyInto"][data-id="L3"]').click();
+    await p.locator('#panel [data-tid="L1"]').click();
+    await expect(toast(p)).toContainText('Kopiert inn i Hyttetur');
+    const a = await list(p, 'L1');
+    expect(a.cats.map(c => c.name)).toEqual(['Kjøkken', 'Tøy', 'Førstehjelp', 'Handleliste']);
+    expect(a.cats[3].items.map(i => i.text + (i.done ? '✓' : ''))).toEqual(['Melk']);
+    expect((await list(p, 'L3')).cats[0].items.length).toBe(1);
+    // from the standard list
+    await p.locator('#main [data-sel="std"]').click();
+    await p.locator('#main [data-la="copyInto"][data-id="std"]').click();
+    await p.locator('#panel [data-tid="L3"]').click();
+    const b = await list(p, 'L3');
+    expect(b.cats[0].name).toBe('Ting');
+    expect(b.cats.length).toBeGreaterThan(5);
+    expect(b.cats.slice(1).every(c => c.items.every(i => !i.done))).toBe(true);   // the copied ones; «Ting» keeps its own tick
+    expect(b.cats[0].items.map(i => i.text + (i.done ? '✓' : ''))).toEqual(['Melk✓']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('English texts', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'en'), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()], 'en'); await rediger(p, 'L1');
+    await expect(p.locator('#main [data-add="k1|a"]')).toHaveAttribute('placeholder', 'Add under Kokesett');
+    await expect(p.locator('#main [data-act="catOrder"]')).toHaveText('Order');
+    await pen(p, 'd').click();
+    await expect(p.locator('#panel h3')).toHaveText('Edit the item');
+    await expect(p.locator('#panel [data-s="copy"]')).toHaveText('Copy to …');
     expect(err).toEqual([]); await ctx.close();
   });
 });
