@@ -1550,9 +1550,11 @@ test.describe('kompass', () => {
     const box = () => p.evaluate(() => { const b = document.querySelector('#main svg.rose:not(.c-was)').getBoundingClientRect(), r = document.querySelector('#main .c-read').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(r.top)]; });
     const k = await box();
     const step = async (go, title, end) => {
+      // build 123: watch for the copy from before the click, so a slow, busy test machine cannot miss the half-second morph
+      await p.evaluate(() => { window.__was = 0; const o = new MutationObserver(() => { if (document.querySelector('#main svg.c-was')){ window.__was = 1; o.disconnect(); } }); o.observe(document.getElementById('main'), {childList:true, subtree:true}); });
       await go();
       await expect(p.locator('#listName')).toHaveText(title);
-      expect(await was(), title + ': the old dial lies over the new one').toBe(1);
+      expect(await p.evaluate(() => window.__was), title + ': the old dial lies over the new one').toBe(1);
       expect(await box(), title + ': the frame does not move').toEqual(k);
       await settled(p);
       expect(await vb(), title + ': the dial ends at its own size').toBe(end);
@@ -1806,9 +1808,9 @@ test.describe('stjerner 0.19', () => {
     o = await order();
     expect(o.indexOf('Deneb')).toBeLessThan(o.indexOf('Rigel'));
     // help text, and the two guides
-    await expect(p.locator('#main .manual').first()).toContainText(X.help);
-    // build 122: no help fold here; the text under the list says it (Om kompasset no longer repeats it)
-    await expect(p.locator('#main details')).toHaveCount(0);
+    await expect(p.locator('#main .pg-sec:last-of-type details')).toContainText(X.help);   // build 123: the help is a closed fold
+    // build 123: the text under the list is one closed fold, «Slik leser du det»
+    await expect(p.locator('#main details')).toHaveCount(1);
     expect(await p.content()).toContain(X.guide);
     expect(await p.content()).toContain(X.comp);
     expect(err).toEqual([]);
@@ -4345,6 +4347,7 @@ test.describe('melkeveien guide 0.26', () => {
     // links: Stjerner og planeter (with a position), Nattehimmelen and Retning om natta lead here
     await goTab(p, 'compass');
     await p.locator('#main [data-act="cStars"]').click();
+    await p.locator('#main .pg-sec:last-of-type details > summary').click();   // build 123: the note is a closed fold
     await p.locator('#main .wlink[data-guide="milkyway"]').click();   // build 111: a word link in the note under the list
     await expect(p.locator('#listName')).toHaveText(X.title);
     for (const [g, s] of [['nightsky', 'milky'], ['nightdir', 'stories']]){
@@ -4435,9 +4438,11 @@ test.describe('melkeveien nå 0.27', () => {
     await expect(p.locator('#mwSkyWhen')).toContainText('62');
     await expect(p.locator('#main .mwm-cr a')).toHaveText(X.eso);
     await expect(p.locator('#main .mwm-cr a')).toHaveAttribute('href', 'https://www.eso.org/public/images/eso0932a/');
-    await p.locator('#main [data-act="openGuide"][data-guide="milkyway"]').click();
+    // build 123: the word «Melkeveien» in the line about what you see is the link (the Om Melkeveien box is gone)
+    await expect(p.locator('#main .row-btns [data-guide="milkyway"]')).toHaveCount(0);
+    await p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]').click();
     await expect(p.locator('#listName')).toHaveText(X.gtitle);
-    await expect(p.locator('#main .g-toc')).toBeVisible();   // 0.28.0: «Om Melkeveien ›» opens the guide at its contents
+    await expect(p.locator('#main .g-toc')).toBeVisible();
     await p.locator('#main [data-act="back"]').first().click();
     await expect(p.locator('#listName')).toHaveText(X.title);
     expect(err).toEqual([]);
@@ -4559,9 +4564,9 @@ test.describe('tilbake 0.27.2', () => {
     });
     // build 111: word links (Kart og kompass in Om kompasset → Nøyaktighet; Melkeveien and stjernene in the note under the star list)
     await check('Kompass → Kart og kompass', () => goTab(p, 'compass'), () => unfold('#main [data-guide="mapcompass"]'));
-    await check('Stjerner og planeter → Om Melkeveien', () => toStars(p), () => p.locator('#main .wlink[data-guide="milkyway"]').click());
-    await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => p.locator('#main .wlink[data-guide="nightsky"]').click());
-    await check('Melkeveien nå → guide', async () => { await toStars(p); await p.locator('#main .c-nav .fwd').click(); }, () => p.locator('#main .row-btns [data-guide="milkyway"]').click());
+    await check('Stjerner og planeter → Om Melkeveien', () => toStars(p), () => unfold('#main .wlink[data-guide="milkyway"]'));
+    await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => unfold('#main .wlink[data-guide="nightsky"]'));
+    await check('Melkeveien nå → guide', async () => { await toStars(p); await p.locator('#main .c-nav .fwd').click(); }, () => p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]').click());
     await check('Nattehimmelen → Melkeveien', inGuide('nightsky'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Retning om natta → Melkeveien', inGuide('nightdir'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Melkeveien → Stjerner og planeter', inGuide('milkyway'), () => unfold('#main details [data-act="cStars"]'));
@@ -4687,7 +4692,7 @@ test.describe('melkeveien 0.28', () => {
     await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click();
     await expect(p.locator('#main .wlink[data-guide="milkyway"]')).toHaveCount(1);
     await p.locator('#main .c-nav .fwd').click();
-    await expect(p.locator('#main .row-btns [data-guide="milkyway"]')).toHaveText(X.link);
+    await expect(p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]')).toHaveCount(1);   // build 123: the word, not a box
     // search: each moved part opens its new section
     await goTab(p, 'guide');
     await p.locator('#main .gs-btn').click();
@@ -5670,8 +5675,10 @@ test.describe('fold 0.44', () => {
     await expect(p.locator('#main .pg-sec:last-of-type .wlink[data-guide="mapcompass"]')).toHaveCount(1);
     await expect(p.locator('#main .pg-sec:last-of-type .wlink[data-guide="milkyway"]')).toHaveCount(0);
     await p.locator('#main [data-act="cStars"]').click(); await settled(p);
-    await expect(p.locator('#main details')).toHaveCount(0);
-    await expect(p.locator('#main .pg-sec').last()).toContainText('Månen i midten viser fasen akkurat nå');
+    // build 123: the help under the list folds as on Kompass
+    await expect(p.locator('#main .pg-sec:last-of-type h2.sec-lbl')).toHaveText('Om Stjerner og planeter');
+    await expect(p.locator('#main .pg-sec:last-of-type details > summary')).toHaveText(['Slik leser du det']);
+    await expect(p.locator('#main .pg-sec:last-of-type details')).toContainText('Månen i midten viser fasen akkurat nå');
     // Slik bruker du: a plain page with headings
     await p.locator('#hdrSet').click();
     await p.evaluate(() => document.querySelector('#main [data-la="howto"]').click());
@@ -5699,5 +5706,46 @@ test.describe('fold 0.44', () => {
   test('Norwegian says «sola», not «solen»', async () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
     expect(src.match(/\b[Ss]olen\b/g) || []).toEqual([]);
+  });
+});
+
+/* ---------- build 123 (0.44.1): one chevron turn, the help on the sky pages folded ---------- */
+test.describe('fold 0.44.1', () => {
+  test('Pakkliste categories turn their chevron like a Guider group: down closed, up open', async ({page}) => {
+    const errors = watchErrors(page);
+    await openApp(page);
+    const rot = loc => loc.evaluate(el => getComputedStyle(el).transform);
+    const cat = page.locator('#main section.cat').first();
+    await expect(cat).toHaveClass(/closed/);
+    const closedCat = await rot(cat.locator('.chev'));
+    await cat.locator('.cat-head').click();
+    await expect(cat).not.toHaveClass(/closed/);
+    const openCat = await rot(cat.locator('.chev'));
+    await goTab(page, 'guide');
+    const g = page.locator('#main [data-gfold]').first();
+    if (await g.getAttribute('aria-expanded') === 'true') await g.click();
+    const closedG = await rot(g.locator('.gf-ch'));
+    await g.click();
+    await page.waitForTimeout(300);
+    const openG = await rot(g.locator('.gf-ch'));
+    expect([closedCat, openCat]).toEqual([closedG, openG]);
+    expect(closedCat).not.toBe(openCat);
+    expect(errors).toEqual([]);
+  });
+  test('Melkeveien nå: the line is open with the word link, the help is one closed fold, the credit stays', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({introDone:true, lang:'no', lists:[], pos:{lat:58.97, lon:5.73, t:Date.now()}})); } catch(e){} }, KEY);
+    await p.goto('./');
+    await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); await p.locator('#main .c-nav .fwd').click();
+    await expect(p.locator('#listName')).toHaveText('Melkeveien nå');
+    await expect(p.locator('#mwSkyWhen')).toBeVisible();
+    await expect(p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]')).toHaveText(/Melkeveien/);
+    await expect(p.locator('#main .mwm-cr')).toBeVisible();
+    await expect(p.locator('#main .pg-sec:last-of-type h2.sec-lbl')).toHaveText('Om Melkeveien nå');
+    await expect(p.locator('#main details')).toHaveCount(1);
+    await expect(p.locator('#main details')).not.toHaveAttribute('open', '');
+    await expect(p.locator('#main details')).toContainText('Nord er opp');
+    await expect(p.locator('#main .row-btns [data-guide]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
   });
 });

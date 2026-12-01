@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lGKv4qj0h0iNjwn5LJ4PbNhXc4nkuNgcutuQntOhb2s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f/rq35W9ayidCRajHfKa5PbYlN1fwbEd08R/pqbAclA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -89,7 +89,7 @@ body.field main.wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px)
 .count{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .cat.complete .count{color:var(--red);font-weight:600}
 .chev{width:18px;height:18px;stroke:var(--muted);transition:transform .2s ease}
-.cat.closed .chev{transform:rotate(-90deg)}
+.cat:not(.closed) .chev{transform:rotate(180deg)} /* build 123: down when closed, up when open, as every other fold */
 .cat.closed .items,.cat.closed .cat-tools,.cat.closed .cat-note{display:none}
 .cat-tools{display:flex;gap:8px;margin:2px 0 8px}
 
@@ -1166,8 +1166,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.44.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 122;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.44.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 123;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1211,7 +1211,7 @@ const UI = {
     sunrise:'Sunrise', sunset:'Sunset', twilight:'Twilight', daylight:'Daylight', dusk:'Light until', golden:'Golden hour',
     untilSet:d=>`Sunset in ${d}`, untilRise:d=>`Sunrise in ${d}`, sunDown:'The sun has set', midnightSun:'Midnight sun: the sun does not set this day.', polarNight:'Polar night: the sun does not rise this day.',
     sunCaveat:'Calculated for a flat horizon. In mountains and valleys the sun disappears behind the terrain earlier.', date:'Date',
-    secLinks:'Where you are', ownLinks:'Your links', cAbout:'About the compass', sugAdd:'Add to Your links', sugAdded:'In Your links',
+    secLinks:'Where you are', ownLinks:'Your links', cAbout:'About the compass', stAbout:'About Stars and planets', howRead:'How to read it', sugAdd:'Add to Your links', sugAdded:'In Your links',
     em:{med:'Medical emergency (ambulance)', gp:'Out-of-hours doctor (legevakt)', poison:'Poisons Information (Giftinformasjonen), open day and night', eu112:'Emergency number in the whole EU/EEA',
       poisonNo:'Norwegian Poisons Information, open day and night', noteNo:'In Norway, 112 goes to the police. Outside Norway: 112 works in the whole EU/EEA. Find the local numbers before the trip.',
       noteEu:'112 works in the whole EU/EEA and in many other countries in Europe. Find the local numbers before the trip and save them on your phone.',
@@ -1281,7 +1281,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mwg:{show:'Show labels', cap:'The Milky Way from Hjerkinn, Dovre, 26 September 2025, facing south', photoAlt:'The Milky Way as a band straight up from the horizon in the south, split by a dark lane, with three bright stars around it.',
       ph:{deneb:'Deneb (Cygnus)', cyg:'Cygnus Star Cloud', vega:'Vega (Lyra)', tri:'Summer Triangle', rift:'The Great Rift', altair:'Altair (Aquila)', tarazed:'Tarazed', sct:'Scutum Star Cloud, low and reddened near the horizon', m11:'M11'},
       m:{cas:'Cassiopeia (W)', cyg:'Northern Cross', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Summer Triangle', rift:'The Great Rift', sct:'Scutum Star Cloud', gc:'Centre (Sagittarius)', cru:'Southern Cross', coal:'Coalsack', lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', m31:'Andromeda Galaxy', aur:'Auriga (Capella)', per:'Perseus', gem:'Gemini', ori:'Orion'},
-      places:{sval:['Svalbard', '78° N'], nn:['Northern Norway', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Southern Norway', 'Stavanger, Oslo · 59–60° N'], se:['Southern Europe', 'about 40° N'], jp:['Japan', 'about 35° N'], can:['Canary Islands, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'about 14° N'], eq:['Equator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · about 23° S'], au:['Australia', 'about 31° S'], nz:['New Zealand', 'about 44° S'], pos:['My position']}, posGet:'My position: fetch', posBusy:'Finding your position …', posIn:'your position', esoCr:'Image: ESO/S. Brunier (CC BY 4.0)', esoChg:'Cropped, with labels added', skyChg:'Laid onto the sky over you', skyTitle:'The Milky Way now', skyGuide:'About the Milky Way ›', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `The Milky Way as it stands ${w}, seen from ${p}.`, skyHow:'The middle is straight overhead, and the edge is the horizon. North is up; start the compass and the picture turns with the phone. The picture does not show light from the sun, the moon or towns: look for the Milky Way when it is fully dark.', skyNoPos:'Fetch your position to see the Milky Way as it stands over you right now.', esoSet:'The panorama of the whole Milky Way in the Milky Way guide is not ours: ', esoSet2:'. It is cropped, the labels are added in the app, and in «The Milky Way now» it is laid onto the sky over you.',
+      places:{sval:['Svalbard', '78° N'], nn:['Northern Norway', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Southern Norway', 'Stavanger, Oslo · 59–60° N'], se:['Southern Europe', 'about 40° N'], jp:['Japan', 'about 35° N'], can:['Canary Islands, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'about 14° N'], eq:['Equator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · about 23° S'], au:['Australia', 'about 31° S'], nz:['New Zealand', 'about 44° S'], pos:['My position']}, posGet:'My position: fetch', posBusy:'Finding your position …', posIn:'your position', esoCr:'Image: ESO/S. Brunier (CC BY 4.0)', esoChg:'Cropped, with labels added', skyChg:'Laid onto the sky over you', skyTitle:'The Milky Way now', skyAbout:'About the Milky Way now', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `The [[g:milkyway|Milky Way]] as it stands ${w}, seen from ${p}.`, skyHow:'The middle is straight overhead, and the edge is the horizon. North is up; start the compass and the picture turns with the phone. The picture does not show light from the sun, the moon or towns: look for the Milky Way when it is fully dark.', skyNoPos:'Fetch your position to see the [[g:milkyway|Milky Way]] as it stands over you right now.', esoSet:'The panorama of the whole Milky Way in the Milky Way guide is not ours: ', esoSet2:'. It is cropped, the labels are added in the app, and in «The Milky Way now» it is laid onto the sky over you.',
       mapAria:'A panorama of the whole Milky Way with the names of well-known stars, constellations and dark clouds. Drag sideways or use the arrows to move along the band.', drag:'Drag sideways · pinch or double-tap to zoom', panL:'Move left along the band', panR:'Move right along the band', placeL:'Seen from',
       legend:(p, lat) => `Hatched: never rises above the horizon from ${p} (${lat}). Dashed line: its edge.`, legendNone:(p, lat) => `From ${p} (${lat}) the whole band rises above the horizon in the course of a day.`, dirS:'in the south', dirN:'in the north',
       gcNever:'The centre in Sagittarius never rises above the horizon here.', gcLow:(h, d) => `The centre in Sagittarius only just clears the horizon (highest ${h}°, low ${d}).`, gcAlt:(h, d) => `The centre in Sagittarius reaches at most ${h}° up, ${d}.`, gcTop:'The centre in Sagittarius passes nearly overhead.',
@@ -1460,7 +1460,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     sunrise:'Soloppgang', sunset:'Solnedgang', twilight:'Skumringslys', daylight:'Dagslys', dusk:'Lyst til', golden:'Gyllen time',
     untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Sola har gått ned', midnightSun:'Midnattssol: sola går ikke ned denne dagen.', polarNight:'Mørketid: sola står ikke opp denne dagen.',
     sunCaveat:'Regnet ut for flat horisont. I fjell og daler forsvinner sola bak terrenget tidligere.', date:'Dato',
-    secLinks:'For der du er', ownLinks:'Dine lenker', cAbout:'Om kompasset', sugAdd:'Legg til i Dine lenker', sugAdded:'I Dine lenker',
+    secLinks:'For der du er', ownLinks:'Dine lenker', cAbout:'Om kompasset', stAbout:'Om Stjerner og planeter', howRead:'Slik leser du det', sugAdd:'Legg til i Dine lenker', sugAdded:'I Dine lenker',
     em:{med:'Medisinsk nødhjelp (ambulanse)', gp:'Legevakt', poison:'Giftinformasjonen, åpent hele døgnet', eu112:'Nødnummer i hele EU/EØS',
       poisonNo:'Giftinformasjonen i Norge, åpent hele døgnet', noteNo:'I Norge går 112 til politiet. Utenfor Norge: 112 virker i hele EU/EØS. Finn de lokale numrene før turen.',
       noteEu:'112 virker i hele EU/EØS og i mange andre land i Europa. Finn de lokale numrene før turen, og lagre dem på mobilen.',
@@ -1530,7 +1530,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     mwg:{show:'Vis navn', cap:'Melkeveien fra Hjerkinn, Dovre, 26. september 2025, mot sør', photoAlt:'Melkeveien som et bånd rett opp fra horisonten mot sør, delt av en mørk stripe, med tre klare stjerner rundt.',
       ph:{deneb:'Deneb (Svanen)', cyg:'Svanens stjernesky', vega:'Vega (Lyren)', tri:'Sommertrekanten', rift:'Den store riften', altair:'Altair (Ørnen)', tarazed:'Tarazed', sct:'Skjoldets stjernesky, lavt og rødlig nær horisonten', m11:'M11'},
       m:{cas:'Kassiopeia (W)', cyg:'Nordkorset', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Sommertrekanten', rift:'Den store riften', sct:'Skjoldets stjernesky', gc:'Sentrum (Skytten)', cru:'Sørkorset', coal:'Kullsekken', lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', m31:'Andromedagalaksen', aur:'Kusken (Capella)', per:'Perseus', gem:'Tvillingene', ori:'Orion'},
-      places:{sval:['Svalbard', '78° N'], nn:['Nord-Norge', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Sør-Norge', 'Stavanger, Oslo · 59–60° N'], se:['Sør-Europa', 'ca. 40° N'], jp:['Japan', 'ca. 35° N'], can:['Kanariøyene, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'ca. 14° N'], eq:['Ekvator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · ca. 23° S'], au:['Australia', 'ca. 31° S'], nz:['New Zealand', 'ca. 44° S'], pos:['Min posisjon']}, posGet:'Min posisjon: hent', posBusy:'Henter posisjon …', posIn:'posisjonen din', esoCr:'Bilde: ESO/S. Brunier (CC BY 4.0)', esoChg:'Beskåret, med navn lagt til', skyChg:'Lagt på himmelen over deg', skyTitle:'Melkeveien nå', skyGuide:'Om Melkeveien ›', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `Slik står Melkeveien ${w}, sett fra ${p}.`, skyHow:'Midten er rett over deg, og kanten er horisonten. Nord er opp; start kompasset, så dreier bildet med mobilen. Bildet viser ikke lys fra sola, månen eller byer: se etter Melkeveien når det er helt mørkt.', skyNoPos:'Hent posisjonen din for å se Melkeveien slik den står over deg akkurat nå.', esoSet:'Panoramaet av hele Melkeveien i guiden Melkeveien er ikke vårt: ', esoSet2:'. Det er beskåret, navnene er lagt til i appen, og i «Melkeveien nå» er det lagt på himmelen over deg.',
+      places:{sval:['Svalbard', '78° N'], nn:['Nord-Norge', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Sør-Norge', 'Stavanger, Oslo · 59–60° N'], se:['Sør-Europa', 'ca. 40° N'], jp:['Japan', 'ca. 35° N'], can:['Kanariøyene, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'ca. 14° N'], eq:['Ekvator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · ca. 23° S'], au:['Australia', 'ca. 31° S'], nz:['New Zealand', 'ca. 44° S'], pos:['Min posisjon']}, posGet:'Min posisjon: hent', posBusy:'Henter posisjon …', posIn:'posisjonen din', esoCr:'Bilde: ESO/S. Brunier (CC BY 4.0)', esoChg:'Beskåret, med navn lagt til', skyChg:'Lagt på himmelen over deg', skyTitle:'Melkeveien nå', skyAbout:'Om Melkeveien nå', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `Slik står [[g:milkyway|Melkeveien]] ${w}, sett fra ${p}.`, skyHow:'Midten er rett over deg, og kanten er horisonten. Nord er opp; start kompasset, så dreier bildet med mobilen. Bildet viser ikke lys fra sola, månen eller byer: se etter Melkeveien når det er helt mørkt.', skyNoPos:'Hent posisjonen din for å se [[g:milkyway|Melkeveien]] slik den står over deg akkurat nå.', esoSet:'Panoramaet av hele Melkeveien i guiden Melkeveien er ikke vårt: ', esoSet2:'. Det er beskåret, navnene er lagt til i appen, og i «Melkeveien nå» er det lagt på himmelen over deg.',
       mapAria:'Panoramabilde av hele Melkeveien med navn på kjente stjerner, stjernebilder og mørke skyer. Dra sidelengs eller bruk pilene for å flytte langs båndet.', drag:'Dra sidelengs · knip eller dobbelttrykk for å zoome', panL:'Flytt mot venstre langs båndet', panR:'Flytt mot høyre langs båndet', placeL:'Sett fra',
       legend:(p, lat) => `Skravert: kommer aldri over horisonten fra ${p} (${lat}). Stiplet linje: kanten.`, legendNone:(p, lat) => `Fra ${p} (${lat}) kommer hele båndet over horisonten i løpet av døgnet.`, dirS:'i sør', dirN:'i nord',
       gcNever:'Sentrum i Skytten kommer aldri over horisonten herfra.', gcLow:(h, d) => `Sentrum i Skytten kommer bare så vidt over horisonten (høyest ${h}°, lavt ${d}).`, gcAlt:(h, d) => `Sentrum i Skytten kommer høyest ${h}° opp, ${d}.`, gcTop:'Sentrum i Skytten går nesten rett over deg.',
@@ -5253,11 +5253,11 @@ function renderMwSky(){
       <p class="c-msg" id="cMsg"></p>
     </div>
     <section class="pg-sec manual">
-      ${p ? `<p class="mwsky-when" id="mwSkyWhen">${M.skyWhen(when, where)}</p>${posOld() ? `<p class="mwsky-old">${posLine()}</p>` : ''}<p>${M.skyHow}</p>`
-          : `<p class="mwsky-nopos">${M.skyNoPos}</p><div class="row-btns"><button class="btn" data-act="getPos">${posBusy ? M.posBusy : M.posGet}</button></div>${posMsg ? `<p class="c-msg">${esc(posMsg)}</p>` : ''}`}
+      ${p ? `<p class="mwsky-when" id="mwSkyWhen">${gLinks(M.skyWhen(when, where))}</p>${posOld() ? `<p class="mwsky-old">${posLine()}</p>` : ''}`
+          : `<p class="mwsky-nopos">${gLinks(M.skyNoPos)}</p><div class="row-btns"><button class="btn" data-act="getPos">${posBusy ? M.posBusy : M.posGet}</button></div>${posMsg ? `<p class="c-msg">${esc(posMsg)}</p>` : ''}`}
       <p class="mwm-cr"><a href="${MW_PANO.url}" target="_blank" rel="noopener" data-nav>${M.esoCr}</a> · ${M.skyChg}</p>
-      <div class="row-btns"><button class="btn" data-nav data-act="openGuide" data-guide="milkyway">${M.skyGuide}</button></div>
-    </section>`;
+    </section>
+    <section class="pg-sec"><h2 class="sec-lbl">${M.skyAbout}</h2><div class="manual guide"><details><summary>${T.howRead}</summary><p>${M.skyHow}</p></details></div></section>`;   // build 123: «Melkeveien» in the line above is the link (the Om Melkeveien box is gone); the help folds as on Kompass
   paintCompass();
   clearInterval(mwSkyTimer); mwSkyTimer = null;
   if (!p) return;
@@ -5681,7 +5681,8 @@ function renderStars(){
       <p class="c-msg" id="cMsg"></p>
     </div>
     ${state.pos ? `<p class="st-say" id="stSay">${say}</p>` : `<p class="st-say">${T.stNoPos}</p>`}
-    <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, milkyWay(now), now) : ''}</div>${gLinks(T.stNote)}</section>`;   // build 122: Om kompasset's «Stjerner og planeter» is not repeated here: this text already says it (two facts added)
+    <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, milkyWay(now), now) : ''}</div></section>
+    <section class="pg-sec"><h2 class="sec-lbl">${T.stAbout}</h2><div class="manual guide"><details><summary>${T.howRead}</summary>${gLinks(T.stNote)}</details></div></section>`;   // build 123: the help folds as on Kompass   // build 122: Om kompasset's «Stjerner og planeter» is not repeated here: this text already says it (two facts added)
   placeStarLabels(); paintCompass();
   clearInterval(skyTimer);
   skyTimer = setInterval(() => {
