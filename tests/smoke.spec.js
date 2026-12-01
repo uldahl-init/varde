@@ -6243,6 +6243,31 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
+  test('a bag that opens itself (only a crafted link or backup can make one) copies once, with no error (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const st = NESTED();
+    st.lists[0].cats.find(c => c.id === 'c3').items.push({id:'p9', text:'Pakkpose igjen', done:false, link:'c3'});   // c3 holds a row that opens c3
+    await start(p, st);
+    await edit(p);
+    // Kopier til another list
+    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="copy"]').click();
+    await p.locator('#cpLists [data-li="1"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    await expect(p.locator('#toast')).toContainText('Kopiert');
+    let [A, B] = await lists(p);
+    expect(B.cats.filter(c => c.bag)).toHaveLength(2);   // Pakkpose and the case, once each
+    const bag = B.cats.find(c => c.bag && c.name === 'Pakkpose');
+    expect(bag.items.find(i => i.text === 'Pakkpose igjen').link).toBeNull();   // the loop comes over as a plain row
+    // Lag egen liste av denne on the bag itself
+    await p.locator('#main section[data-cat="c3"] [data-act="editCat"]').click();
+    await p.locator('[data-s="list"]').click();
+    const all = await lists(p);
+    expect(all).toHaveLength(3);
+    expect(all[2].cats.filter(c => c.bag)).toHaveLength(1);   // only the case
+    await settle(p, err); await ctx.close();
+  });
+
   test('English texts (0.49)', async ({browser}) => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign(NESTED(), {lang:'en'}));

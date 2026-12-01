@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-k9N4Z21VOPa3pl3rZXY1cXk8tV0AGco3o1gaSuX5uEI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YrdMVH/cbavKAetQmLp6t7ZU6ertlJUWPVRPv5hiFpA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -2275,15 +2275,18 @@ function deepCount(c, L, seen){
   });
   return {t, d};
 }
-// copies rows into list Ld; a bag row brings a new copy of its bag with everything inside (copies are never shared)
-function copyRows(Ls, rows, Ld){
+// copies rows into list Ld; a bag row brings a new copy of its bag with everything inside (copies are never shared).
+// `inside` holds the bags we are already copying from (security review of #74): a row that opens one of them again,
+// which only a crafted share link or backup can make, is copied as a plain row, so a loop can never run away.
+function copyRows(Ls, rows, Ld, inside){
+  inside = inside || new Set();
   return rows.map(i => {
     const x = copyItemNew(i, false);
-    if (Ls && isBag(Ls, i.link)){
+    if (Ls && isBag(Ls, i.link) && !inside.has(i.link)){
       const b = Ls.cats.find(c => c.id === i.link);
       const nb = {id:uid(), name:b.name, note:b.note || '', mode:null, bag:true, open:true, items:[]};
       Ld.cats.push(nb);
-      nb.items = copyRows(Ls, b.items, Ld);
+      nb.items = copyRows(Ls, b.items, Ld, new Set(inside).add(i.link));
       x.link = nb.id;
     }
     return x;
@@ -7432,7 +7435,7 @@ async function editCatSheet(L, cat){
     const name = cat.name || L.name;
     withUndo(T.newListX(name), () => {
       const c = plainCat(), nl = {id:uid(), name, notes:'', modes:{}, cats:[c]};
-      c.items = copyRows(L, cat.items, nl);   // build 129: its bags come along as copies
+      c.items = copyRows(L, cat.items, nl, new Set([cat.id]));   // build 129: its bags come along as copies
       state.lists.push(nl);
     }, true);
     return;
