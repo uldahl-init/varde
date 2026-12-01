@@ -6132,17 +6132,28 @@ test.describe('lister 0.47', () => {
     await expect(p.locator('#main section[data-cat="m1"] .tt-tag')).toHaveText('turtype');
     await expect(p.locator('#main section[data-cat="a1"] .tt-tag')).toHaveCount(0);
     // the group: its name with the mark and its own count, its categories inside, no «+ Fjelltur» on them
-    const grp = p.locator('#main .trip-grp[data-grp="F1"]');
-    await expect(grp.locator('.tg-head h3')).toContainText('Fjelltur');
-    await expect(grp.locator('.tg-head .tt-tag')).toHaveText('turtype');
-    await expect(grp.locator('.tg-head .count')).toHaveText('1/3');
+    const grp = p.locator('#main .trip-grp[data-grp="F1"]'), gh = p.locator('#main .tg-head[data-grp-head="F1"]');
+    await expect(gh.locator('h3')).toContainText('Fjelltur');
+    await expect(gh.locator('.tt-tag')).toHaveText('turtype');
+    await expect(gh.locator('.count')).toHaveText('1/3');
     await expect(grp.locator('section.cat')).toHaveCount(2);
     await expect(grp.locator('.from')).toHaveCount(0);
     expect(await grp.evaluate(g => parseFloat(getComputedStyle(g).borderLeftWidth))).toBeGreaterThan(0);
+    // build 128: the heading stands at the same level as the list's own categories, outside the line, with the same size;
+    // trip types have the accent colour (the group's name, its line, and a built-in trip type's name), the list's own do not
+    const L = sel => p.locator(sel).evaluate(e => e.getBoundingClientRect().left);
+    expect(Math.abs(await L('#main .tg-head[data-grp-head="F1"] h3') - await L('#main section[data-cat="a1"] .cat-head h2'))).toBeLessThan(4);
+    expect(await grp.locator('.tg-head').count()).toBe(0);
+    const css = (sel, prop) => p.locator(sel).evaluate((e, k) => getComputedStyle(e)[k], prop);
+    expect(await css('#main .tg-head[data-grp-head="F1"] h3', 'fontSize')).toBe(await css('#main section[data-cat="a1"] .cat-head h2', 'fontSize'));
+    const acc = await css('#main .tg-head[data-grp-head="F1"] h3', 'color');
+    expect(acc).not.toBe(await css('#main section[data-cat="a1"] .cat-head h2', 'color'));
+    expect(await css('#main section[data-cat="m1"] .cat-head h2', 'color')).toBe(acc);
+    expect(await grp.evaluate(g => getComputedStyle(g).borderLeftColor)).toBe(acc);
     // Åpne alle opens the categories in the group too; the group heading itself does not fold
     await p.locator('#main [data-act="foldAll"]').click();
     await expect(p.locator('#main section.cat.closed')).toHaveCount(0);
-    await expect(grp.locator('.tg-head button')).toHaveCount(0);
+    await expect(gh.locator('button')).toHaveCount(0);
     await settle(p, err); await ctx.close();
   });
 
@@ -6188,6 +6199,58 @@ test.describe('lister 0.47', () => {
     await expect(box(p).locator('.lb-tt')).toHaveCount(0);
     await expect(box(p).locator('button.lb-main')).toHaveCount(0);
     await expect(box(p).locator('.lb-pen')).toHaveAttribute('aria-label', 'Edit the list: Day hike');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a category moves by the grip on its heading in Rediger, with Angre; arrows move it one step (0.48)', async ({browser}) => {
+    const ctx = await ctxFor(browser, {viewport:{width:390, height:1300}}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const order = () => p.evaluate(() => JSON.parse(localStorage.getItem('outdoor-lists-v1')).lists.find(l => l.id === 'H1').cats.map(c => c.id).join());
+    // no grip outside Rediger
+    await expect(p.locator('#main .cat-grip')).toHaveCount(0);
+    await box(p).locator('.lb-pen').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await expect(p.locator('#main .cat-grip')).toHaveCount(3);
+    await expect(p.locator('#main section[data-cat="a2"] .cat-grip')).toHaveAttribute('aria-label', 'Flytt Mat');
+    // «Rekkefølge» stays beside Ferdig
+    await expect(p.locator('#main .edit-bar [data-act="catOrder"]')).toBeVisible();
+    // drag Mat (last) above Klær (first)
+    const g = await p.locator('#main section[data-cat="a2"] .cat-grip').boundingBox();
+    const top = await p.locator('#main section[data-cat="a1"]').boundingBox();
+    await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(g.x + g.width / 2, g.y + 4, {steps:3});
+    await p.mouse.move(g.x + g.width / 2, top.y + 4, {steps:12});
+    await expect(p.locator('#main section[data-cat="a2"]')).toHaveClass(/lifted/);
+    await p.mouse.up();
+    await expect.poll(order).toBe('a2,a1,m1');
+    await expect(p.locator('#toast')).toContainText('Flyttet: Mat');
+    // nothing was ticked or renamed on the way
+    await expect(p.locator('#main section[data-cat="a1"] li.item.done')).toHaveCount(1);
+    // Angre puts it back
+    await p.locator('#toast button').click();
+    await expect.poll(order).toBe('a1,m1,a2');
+    // arrow down on the first grip moves Klær one step; arrow up moves it back
+    await p.locator('#main section[data-cat="a1"] .cat-grip').focus();
+    await p.keyboard.press('ArrowDown');
+    await expect.poll(order).toBe('m1,a1,a2');
+    await expect(p.locator('#main section[data-cat="a1"] .cat-grip')).toBeFocused();
+    await p.keyboard.press('ArrowUp');
+    await expect.poll(order).toBe('a1,m1,a2');
+    // up on the first does nothing
+    await p.keyboard.press('ArrowUp');
+    await p.waitForTimeout(200);
+    expect(await order()).toBe('a1,m1,a2');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a list with one category has no category grip (0.48)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({lists:[{id:'H1', name:'Hyttetur', notes:'', modes:{}, cats:[{id:'a1', name:'Klær', open:true, items:[{id:'x1', text:'Lue', done:false}]}]}]}));
+    await box(p).locator('.lb-pen').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await expect(p.locator('#main .cat-grip')).toHaveCount(0);
+    await expect(p.locator('#main li.item .grip')).toHaveCount(1);
     await settle(p, err); await ctx.close();
   });
 });
