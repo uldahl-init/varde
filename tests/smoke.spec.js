@@ -262,8 +262,8 @@ for (const L of LANGS){
     test('standard list, trip types and guide links', async ({page}) => {
       const heads = page.locator('#main section.cat .cat-head h2');
       await expect(heads).toHaveText(L.main);
-      // switch on every trip type
-      await page.locator('#main .modes-toggle').click();
+      // switch on every trip type (build 127: from the list box under Utemodus)
+      await page.locator('#main .list-box .lb-main').click();
       const modes = await page.locator('#main [data-mode]').evaluateAll(els => els.map(e => e.dataset.mode));
       expect(modes.length).toBeGreaterThan(0);
       for (const m of modes){
@@ -1043,13 +1043,14 @@ test.describe('innstillinger 0.22', () => {
     await ctx.close();
     ctx = await ctxFor(browser); p = await ctx.newPage(); err = watchErrors(p);
     await start(p, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, lists:[own], main:'L1', introDone:true, lang:'no'});
-    await expect(p.locator('#listName')).toHaveText(LONG);
+    await expect(p.locator('#listName')).toHaveText('Dine lister');   // build 127: the header is the way to Dine lister
+    await expect(p.locator('#main .list-box h2')).toHaveText(LONG);
     await p.locator('#main [data-act="fieldToggle"]').click();
     fieldOn = await p.locator('#main .field-btn').boundingBox();
     await expect(p.locator('#hdrSet')).toBeHidden();
     await expect(p.locator('#listName')).toHaveText('Pakkliste');
     const order = await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]));
-    expect(order.slice(0, 6)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'field-listhead', 'modes-toggle']);
+    expect(order.slice(0, 6)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'list-box', 'modes-toggle']);
     const sos = await p.locator('#main .sos-btn').boundingBox();
     expect(Math.abs(sos.height - fieldOn.height)).toBeLessThan(2);
     await expect(p.locator('#main .field-listhead h2')).toHaveText(LONG);   // build 82: a plain heading
@@ -3601,27 +3602,28 @@ test.describe('fra testing 0.23', () => {
 
   test('the list name breathes each time Pakkliste comes on screen and when the mode changes, not on redraws (0.23.1, 0.23.2)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
-    const on = () => expect(p.locator('#listName.breathe')).toHaveCount(1);
-    const off = () => expect(p.locator('#listName.breathe')).toHaveCount(0, {timeout:4500});
+    // build 127: the header says Dine lister; the name in the list box breathes, in both modes
+    const on = () => expect(p.locator('#main .list-box h2.breathe')).toHaveCount(1);
+    const off = () => expect(p.locator('#main .list-box h2.breathe')).toHaveCount(0, {timeout:4500});
     await start(p, Object.assign({}, BASE, {lists:[own('L1', 'Påsketur')]}));
     await on(); await off();
     // ticking an item redraws the page: no breath
     await p.locator('#main .cat-head').first().click();
     await p.locator('#main .item .check').first().click();
     await p.waitForTimeout(100);
-    await expect(p.locator('#listName.breathe')).toHaveCount(0);
+    await expect(p.locator('#main .list-box h2.breathe')).toHaveCount(0);
     // the Pakkliste tab from another tab
     await p.locator('#tabbar [data-tab="guide"]').click();
-    await expect(p.locator('#listName.breathe')).toHaveCount(0);
+    await expect(p.locator('#main .list-box h2.breathe')).toHaveCount(0);
     await p.locator('#tabbar [data-tab="list"]').click();
     await on(); await off();
     // a new main list: the breath when Pakkliste shows it
     await p.locator('#listBtn').click();
-    await expect(p.locator('#listName.breathe')).toHaveCount(0);
+    await expect(p.locator('#main .list-box h2.breathe')).toHaveCount(0);
     await p.locator('#main [data-sel="L1"]').click();
     await p.locator('#main [data-role="main"][data-id="L1"]').click();
     await p.locator('#main [data-act="back"]').click();
-    await expect(p.locator('#listName')).toHaveText('Påsketur');
+    await expect(p.locator('#main .list-box h2')).toHaveText('Påsketur');
     await on(); await off();
     // in Utemodus the header says Pakkliste, and the list name heading on the page breathes instead
     await p.locator('#main [data-act="fieldToggle"]').click();
@@ -4598,6 +4600,8 @@ test.describe('tilbake 0.27.2', () => {
     return {ctx, p, err};
   };
   const title = p => p.locator('#listName');
+  // build 127: Pakkliste's header says «Dine lister», so the page's name is the list's name in its box
+  const pageName = async p => { const t = (await title(p).innerText()).trim(); const box = p.locator('#main .list-box h2'); return (await box.count()) && /^(Dine lister|Your lists)$/.test(t) ? (await box.first().innerText()).trim() : t; };
   const toStars = async p => { await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); };
   // build 113: the dial goes there and back, Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass
   for (const L of LANGS) test(`a tap on the dial goes out to Melkeveien nå and back to Kompass, and the phone's back walks the same way (${L.lang})`, async ({browser}) => {
@@ -4659,17 +4663,17 @@ test.describe('tilbake 0.27.2', () => {
     const checks = [];
     const check = async (name, toSource, openIt) => {
       await toSource();
-      const src = (await title(p).innerText()).trim();
+      const src = await pageName(p);
       await openIt();
-      await expect(title(p), name + ': opened').not.toHaveText(src);
+      await expect.poll(() => pageName(p), {message:name + ': opened'}).not.toBe(src);
       const back = p.locator('#main button.back').first();
       const lbl = (await back.innerText()).trim();
       expect(lbl, name + ': the label names the page it came from').toBe(src);
       await back.click();
-      await expect(title(p), name + ': the button').toHaveText(src);
+      await expect.poll(() => pageName(p), {message:name + ': the button'}).toBe(src);
       await openIt();
       await p.goBack();
-      await expect(title(p), name + ': the phone\'s back').toHaveText(src);
+      await expect.poll(() => pageName(p), {message:name + ': the phone\'s back'}).toBe(src);
       checks.push([name, src]);
     };
     const guider = async () => goTab(p, 'guide');
@@ -4717,12 +4721,12 @@ test.describe('tilbake 0.27.2', () => {
     await p0.close();
     await p.goto('./#note=' + code);
     await expect(p.locator('#overlay .sh-prev')).toContainText('Delt tur');
-    const src = (await title(p).innerText()).trim();
+    const src = await pageName(p);
     await p.locator('#overlay [data-s="ok"]').click();
     await expect(p.locator('#main .note-full h2')).toHaveText('Delt tur');
     await expect(p.locator('#main button.back').first()).toHaveText(src);
     await p.locator('#main button.back').first().click();
-    await expect(title(p)).toHaveText(src);
+    await expect.poll(() => pageName(p)).toBe(src);
     expect(err).toEqual([]);
     await ctx.close();
   });
@@ -6067,5 +6071,123 @@ test.describe('lister 0.45', () => {
     await expect(p.locator('#panel h3')).toHaveText('Edit the item');
     await expect(p.locator('#panel [data-s="copy"]')).toHaveText('Copy to …');
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- 0.47.0 (build 127): the top of Pakkliste and trip types as groups ----------
+   The header says «Dine lister» with Utemodus off; the list box under Utemodus has the name, the count and
+   «Turtype (n)», opens the trip types, and its pencil opens Rediger with Dine lister under it. Trip types come
+   after the list's own categories: a built-in one is a category with a «turtype» mark, an own list a group. */
+test.describe('lister 0.47', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const ST = (extra) => Object.assign({v:2, introDone:true, lang:'no', std:{done:{}, modes:{}, light:{}, open:{}}, main:'H1',
+    lists:[
+      {id:'H1', name:'Hyttetur', notes:'', modes:{}, cats:[
+        {id:'a1', name:'Klær', open:true, items:[{id:'x1', text:'Lue', done:true}, {id:'x2', text:'Votter', done:false}]},
+        {id:'m1', name:'Hund', mode:'hund', open:true, items:[{id:'x3', text:'Hundemat', done:false}]},
+        {id:'a2', name:'Mat', open:false, items:[{id:'x4', text:'Brød', done:false}]}]},
+      {id:'F1', name:'Fjelltur', tripType:true, notes:'', modes:{}, cats:[
+        {id:'f1', name:'Klatring', open:false, items:[{id:'y1', text:'Sele', done:true}, {id:'y2', text:'Tau', done:false}]},
+        {id:'f2', name:'Tak over hodet', open:false, items:[{id:'y3', text:'Tarp', done:false}]}]}]}, extra || {});
+  const box = p => p.locator('#main .list-box');
+
+  test('the header says Dine lister; the list box has the name, the count and Turtype, and opens the trip types', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await expect(p.locator('#listName')).toHaveText('Dine lister');
+    await expect(p.locator('#lsLbl')).toBeHidden();
+    await expect(box(p).locator('h2')).toHaveText('Hyttetur');
+    await expect(box(p).locator('.lb-sub')).toContainText('1 av 3 pakket');
+    await expect(box(p).locator('.lb-tt')).toHaveText('Turtype');   // none on: no count
+    // the box sits right under the Utemodus button, and the old Turtype row is gone
+    const order = await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]));
+    expect(order.indexOf('list-box')).toBe(order.indexOf('field-btn') + 1);
+    await expect(p.locator('#main .modes-toggle')).toHaveCount(0);
+    // a tap opens the choices below, inside the box
+    await box(p).locator('.lb-main').click();
+    await expect(box(p)).toHaveClass(/\bopen\b/);
+    await expect(box(p).locator('.lb-main')).toHaveAttribute('aria-expanded', 'true');
+    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', '+ Fjelltur']);
+    await box(p).locator('[data-mode="hund"]').click();
+    await box(p).locator('[data-mode="L:F1"]').click();
+    await expect(box(p).locator('.lb-tt')).toHaveText('Turtype (2)');
+    await expect(box(p).locator('.lb-sub')).toContainText('2 av 7 pakket');
+    // and closes again
+    await box(p).locator('.lb-main').click();
+    await expect(box(p).locator('.lb-open')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('trip types come after the list: a built-in one marked «turtype», an own list as its own group', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({lists:ST().lists.map(L => L.id === 'H1' ? Object.assign({}, L, {modes:{hund:true, 'L:F1':true}}) : L)}));
+    // the list's own categories first (Mat comes before Hund, though Hund sits between them in the list)
+    const heads = await p.locator('#main section.cat .cat-head h2').evaluateAll(els => els.map(e => e.firstChild.textContent.trim()));
+    expect(heads).toEqual(['Klær', 'Mat', 'Hund', 'Klatring', 'Tak over hodet']);
+    await expect(p.locator('#main section[data-cat="m1"] .tt-tag')).toHaveText('turtype');
+    await expect(p.locator('#main section[data-cat="a1"] .tt-tag')).toHaveCount(0);
+    // the group: its name with the mark and its own count, its categories inside, no «+ Fjelltur» on them
+    const grp = p.locator('#main .trip-grp[data-grp="F1"]');
+    await expect(grp.locator('.tg-head h3')).toContainText('Fjelltur');
+    await expect(grp.locator('.tg-head .tt-tag')).toHaveText('turtype');
+    await expect(grp.locator('.tg-head .count')).toHaveText('1/3');
+    await expect(grp.locator('section.cat')).toHaveCount(2);
+    await expect(grp.locator('.from')).toHaveCount(0);
+    expect(await grp.evaluate(g => parseFloat(getComputedStyle(g).borderLeftWidth))).toBeGreaterThan(0);
+    // Åpne alle opens the categories in the group too; the group heading itself does not fold
+    await p.locator('#main [data-act="foldAll"]').click();
+    await expect(p.locator('#main section.cat.closed')).toHaveCount(0);
+    await expect(grp.locator('.tg-head button')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the pencil opens Rediger with Dine lister under it; the standard list and Utemodus have none', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await box(p).locator('.lb-pen').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await expect(p.locator('#listName')).toHaveText('Hyttetur');
+    await expect(p.locator('#main button.back').first()).toHaveText('Dine lister');
+    // Ferdig goes to Dine lister, with this list's card open; Back from there goes to Pakkliste
+    await p.locator('#main .edit-bar [data-act="back"]').click();
+    await expect(p.locator('#main [data-la="edit"][data-id="H1"]')).toBeVisible();
+    await p.goBack();
+    await expect(box(p).locator('h2')).toHaveText('Hyttetur');
+    // the phone's back from Rediger goes to Dine lister too
+    await box(p).locator('.lb-pen').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await p.goBack();
+    await expect(p.locator('#main [data-la="edit"][data-id="H1"]')).toBeVisible();
+    await p.goBack();
+    // Utemodus: the name with share, no pencil, no Turtype
+    await p.locator('#main [data-act="fieldToggle"]').click();
+    await expect(p.locator('#listName')).toHaveText('Pakkliste');
+    await expect(box(p).locator('h2')).toHaveText('Hyttetur');
+    await expect(box(p).locator('.lb-pen')).toHaveCount(0);
+    await expect(box(p).locator('.share-btn')).toHaveCount(1);
+    await expect(box(p).locator('.lb-tt')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+    // the standard list: no pencil, and no share
+    const ctx2 = await ctxFor(browser), q = await ctx2.newPage(), err2 = watchErrors(q);
+    await start(q, ST({main:'std'}));
+    await expect(box(q).locator('.lb-pen')).toHaveCount(0);
+    await expect(box(q).locator('.lb-tt')).toContainText('Turtype');
+    await settle(q, err2); await ctx2.close();
+  });
+
+  test('a list with no trip types to choose has no Turtype line and does not open; English texts', async ({browser}) => {
+    const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({lang:'en', lists:[{id:'H1', name:'Day hike', notes:'', modes:{}, cats:[{id:'a1', name:'Food', open:true, items:[{id:'x1', text:'Bread', done:false}]}]}]}));
+    await expect(p.locator('#listName')).toHaveText('Your lists');
+    await expect(box(p).locator('h2')).toHaveText('Day hike');
+    await expect(box(p).locator('.lb-tt')).toHaveCount(0);
+    await expect(box(p).locator('button.lb-main')).toHaveCount(0);
+    await expect(box(p).locator('.lb-pen')).toHaveAttribute('aria-label', 'Edit the list: Day hike');
+    await settle(p, err); await ctx.close();
   });
 });
