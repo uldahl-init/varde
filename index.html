@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Mo5r03R4ouQ8D5cgqnNSogD1SVvWBvD0GHIF/E4ldPE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-csaUWKNaepW5QtN/CQD9pf+q/u0jogufAuMGv9mMHjo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -534,10 +534,18 @@ header .list-switch.plain h1{font-size:1.9rem}
 .list-box .lb-open{border-top:1px solid var(--line);padding:10px 14px 14px}
 @media (prefers-reduced-motion: reduce){.list-box .lb-tt svg{transition:none}}
 /* build 127: an own list added as a trip type is its own group under its name, with a line along the side */
-.trip-grp{margin-top:18px;padding-left:12px;border-left:3px solid var(--line-strong)}
-.trip-grp .tg-head{display:flex;align-items:baseline;gap:8px;margin:0 0 4px}
-.trip-grp .tg-head h3{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.15}
-.trip-grp .tg-head .count{color:var(--muted);font-size:.9rem}
+/* build 128: a trip type stands at the same level as the list's own categories; its name is in the accent colour, and
+   an own list's categories sit behind a line in the same colour */
+.tg-head{display:flex;align-items:center;gap:10px;margin-top:20px;padding:6px 2px}
+.tg-head h3{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.35rem;line-height:1.2}
+.tg-head h3, .cat.trip .cat-head h2{color:var(--red);color:color-mix(in srgb,var(--red) 75%,var(--ink))}
+.tg-head .count{color:var(--muted);font-size:.9rem}
+.trip-grp{margin:2px 0 0 4px;padding-left:12px;border-left:3px solid var(--red);border-left-color:color-mix(in srgb,var(--red) 75%,var(--ink))}
+.trip-grp > .cat:first-child{margin-top:4px}
+.cat-grip{margin-left:-6px}
+main.sorting > section.cat{transition:transform .16s ease}
+main.sorting > section.cat.lifted{transition:none;position:relative;z-index:3;background:var(--surface);box-shadow:0 8px 22px rgba(0,0,0,.22);border-radius:12px;cursor:grabbing}
+main.editing .cat-head-row{-webkit-user-select:none;user-select:none}
 .tt-tag{font-family:var(--body);font-size:.72rem;font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .share-btn{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer}
 .share-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1241,8 +1249,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.47.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 127;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.48.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 128;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2420,7 +2428,7 @@ function render(){
       grpEnd();
       if (gid){
         const gc = cats.filter(x => tripGrp.get(x.id) === gid), gs = countCats(gc);
-        html += `<div class="trip-grp" data-grp="${gid}"><div class="tg-head"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span></div>`;
+        html += `<div class="tg-head" data-grp-head="${gid}"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span></div><div class="trip-grp" data-grp="${gid}">`;
         grpOpen = gid;
       }
     }
@@ -2433,8 +2441,9 @@ function render(){
     const from = gid ? null : extraFrom.get(c.id);   // build 127: in a group its name is the group's heading
     const plain = c.name === '' && !from;   // a plain list added through Turtype shows its things under the group heading
     const open = (bag || editing || plain) ? true : c.open;
-    html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}${plain ? ' plain' : ''}" data-cat="${c.id}">`;
-    if (!plain) html += `${editing ? '<div class="cat-head-row">' : ''}
+    html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}${plain ? ' plain' : ''}${tripMark.has(c.id) && !editing ? ' trip' : ''}" data-cat="${c.id}">`;
+    // build 128: in Rediger a category heading has a grip, as the rows do («the grip moves»)
+    if (!plain) html += `${editing ? `<div class="cat-head-row">${cats.length > 1 ? `<button class="grip cat-grip" data-catgrip aria-label="${esc(T.moveX(catLabel(c)))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}` : ''}
       <button class="cat-head" data-nav data-act="toggleCat" aria-expanded="${open}">
         ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || '')}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}${tripMark.has(c.id) && !editing ? ` <span class="tt-tag">${T.tripTag}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
       </button>${editing ? `<button class="icon cat-pen" data-act="editCat" aria-label="${esc(T.editCatT + ': ' + c.name)}">${PEN}</button></div>` : ''}`;
@@ -7607,6 +7616,27 @@ function sortStart(li, e){
   sortLift({ul, rows, blockEls, units, mids, sy, bTop, bBot, p0, min:sortMin(!!cat.items[start].sub),
     commit: pos => { const text = cat.items[start].text, order = sortApply(cat, start, end, pos); withUndo(t().movedX(text), () => { cat.items = order; }); }}, e);
 }
+// build 128: the same engine moves a whole category by the grip on its heading in Rediger
+function catSortStart(sec, e){
+  const L = editing && cur(); if (!L) return;
+  const secs = [...main.querySelectorAll(':scope > section.cat[data-cat]')];
+  if (secs.length < 2 || !secs.includes(sec)) return;
+  const units = secs.filter(s => s !== sec).map(s => [s]);
+  const sy = window.scrollY, rect = el => el.getBoundingClientRect();
+  const bTop = rect(sec).top + sy, bBot = rect(sec).bottom + sy;
+  const mids = units.map(u => (rect(u[0]).top + rect(u[0]).bottom) / 2 + sy);
+  const p0 = units.findIndex(u => rect(u[0]).top + sy > bTop);
+  const gTop = rect(secs[0]).top + sy, gBot = rect(secs[secs.length - 1]).bottom + sy;
+  sortLift({ul:main, rows:secs, blockEls:[sec], units, mids, sy, bTop, bBot, p0, min:0,
+    top: () => gTop - window.scrollY, bot: () => gBot - window.scrollY,
+    commit: pos => catMoveTo(L, sec.dataset.cat, pos)}, e);
+}
+function catMoveTo(L, id, pos){
+  const c = L.cats.find(x => x.id === id); if (!c) return;
+  const rest = L.cats.filter(x => x !== c);
+  if (pos < 0 || pos > rest.length) return;
+  withUndo(t().movedX(catLabel(c)), () => { rest.splice(pos, 0, c); L.cats = rest; });
+}
 // 0.9.3: the same engine moves notes in the overview. Pinned notes stay where they are and are not counted.
 function notesSortStart(btn, e){
   if (tab !== 'notes' || view || state.field) return;
@@ -7681,7 +7711,8 @@ function sortClearPending(){ if (sortPending){ clearTimeout(sortPending.timer); 
 document.addEventListener('pointerdown', e => {
   if (sortDrag || e.button > 0) return;
   let li = null, start = null;
-  if (editing){ li = e.target.closest('main .items li.item[data-item]'); if (li && !e.target.closest('.icon, input, textarea')) start = sortStart; else li = null; }
+  if (editing && e.target.closest('main .cat-grip')){ li = e.target.closest('main > section.cat[data-cat]'); if (li) start = catSortStart; }
+  else if (editing){ li = e.target.closest('main .items li.item[data-item]'); if (li && !e.target.closest('.icon, input, textarea')) start = sortStart; else li = null; }
   else if (tab === 'notes' && !view && !state.field){ li = e.target.closest('main .notes-ix > button[data-id]'); if (li) start = notesSortStart; }
   if (!li) return;
   const grip = !!e.target.closest('.grip');
@@ -7708,6 +7739,13 @@ document.addEventListener('keydown', e => {
   const g = e.target.closest && e.target.closest('.grip');
   if (!g || !editing || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   e.preventDefault();
+  if (g.classList.contains('cat-grip')){
+    const L = cur(), sec = g.closest('section.cat[data-cat]'); if (!L || !sec) return;
+    const id = sec.dataset.cat, i = L.cats.findIndex(x => x.id === id);
+    catMoveTo(L, id, i + (e.key === 'ArrowUp' ? -1 : 1));
+    const ng = main.querySelector(`section.cat[data-cat="${CSS.escape(id)}"] .cat-grip`); if (ng) ng.focus();
+    return;
+  }
   const li = g.closest('li.item'), catEl = li.closest('[data-cat]'), cat = catEl && findCat(catEl.dataset.cat);
   if (!cat) return;
   const idx = cat.items.findIndex(i => i.id === li.dataset.item);
