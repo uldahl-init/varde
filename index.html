@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f/rq35W9ayidCRajHfKa5PbYlN1fwbEd08R/pqbAclA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-O1I+0n2ic54vm4xugPuKDMTw8ydMODPztN+mq9lM82M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -92,6 +92,27 @@ body.field main.wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px)
 .cat:not(.closed) .chev{transform:rotate(180deg)} /* build 123: down when closed, up when open, as every other fold */
 .cat.closed .items,.cat.closed .cat-tools,.cat.closed .cat-note{display:none}
 .cat-tools{display:flex;gap:8px;margin:2px 0 8px}
+/* build 124: Rediger, the lists update */
+.cat-head-row{display:flex;align-items:center;gap:4px}
+.cat-head-row .cat-head{flex:1;min-width:0}
+.cat-pen{flex:none}
+section.cat.plain{margin-top:12px}
+.add-row.sub-add{padding-left:52px;border-top:0;padding-top:4px}
+.add-row.sub-add .btn{min-width:48px;font-size:1.2rem}
+.items.sorting .sub-add{visibility:hidden}
+.f-lbl{display:block;margin:12px 0 6px;color:var(--muted);font-size:.9rem;font-weight:600}
+#panel .ei-sub{border-bottom:0;padding-bottom:4px}
+#panel .ei-more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+#panel #cpLists,#panel #cpCats{max-height:32vh;overflow:auto}
+.co-list{list-style:none;margin:10px 0;padding:0}
+.co-row{display:flex;align-items:center;gap:6px;padding:6px 8px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);touch-action:none}
+.co-row.lifted{position:relative;z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.22);background:var(--surface)}
+.co-name{flex:1;font-weight:600}
+.co-name small{color:var(--muted);font-weight:400}
+.co-grip{cursor:grab;width:30px;display:flex;justify-content:center}
+.co-row .icon[disabled]{opacity:.3}
+.edit-bar{flex-wrap:wrap}
+.edit-bar > span{flex:1}
 
 .items{list-style:none;margin:4px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .item{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -1166,8 +1187,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.44.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 123;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.45.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 124;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1264,7 +1285,9 @@ const UI = {
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
-    renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
+    editItemT:'Edit the item', nameLbl:'Name', subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', copyTo:'Copy to …', copyT:'Copy to', copyBtn:'Copy', listLbl:'List', catLbl:'Category', thisList:'this list', nowMark:'now', bagMark:'bag', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
+    editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, plainCat:'Items', catUntitled:'(no heading)',
+    copyInto:'Copy into another list', copyIntoT:'Copy into which list?', copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
     resetQ:'Start over?', resetMsg:n=>`All ticks in "${n}", including the bag lists, will be cleared so the list is ready for the next trip. Your items stay.`,
     resetOk:'Clear ticks', newItem:c=>`New item in ${c}`, renameX:x=>`Rename ${x}`, deleteX:x=>`Delete ${x}`,
@@ -1513,7 +1536,9 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
-    renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
+    editItemT:'Endre tingen', nameLbl:'Navn', subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', copyTo:'Kopier til …', copyT:'Kopier til', copyBtn:'Kopier', listLbl:'Liste', catLbl:'Kategori', thisList:'denne', nowMark:'nå', bagMark:'pose', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
+    editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, plainCat:'Ting', catUntitled:'(uten overskrift)',
+    copyInto:'Kopier inn i en annen liste', copyIntoT:'Kopier inn i hvilken liste?', copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
     resetQ:'Nullstille listen?', resetMsg:n=>`Alle avkrysninger i «${n}», også i pakkelistene, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
     resetOk:'Fjern avkrysninger', newItem:c=>`Ny ting i ${c}`, renameX:x=>`Gi ${x} nytt navn`, deleteX:x=>`Slett ${x}`,
@@ -1803,7 +1828,7 @@ function cloneList(src, keepDone){
   const map = {};
   const cats = (Array.isArray(src.cats) ? src.cats : []).filter(c => c && Array.isArray(c.items)).map(c => {
     const id = uid(); map[c.id] = id;
-    return { id, icon: typeof c.icon === 'string' ? c.icon : null, name:String(c.name || t().category), note: typeof c.note === 'string' ? c.note : '',
+    return { id, icon: typeof c.icon === 'string' ? c.icon : null, name: c.name === '' ? '' : String(c.name || t().category), note: typeof c.note === 'string' ? c.note : '',
       mode: (typeof c.mode === 'string' && own(MODES, c.mode)) ? c.mode : null, bag: !!c.bag, lightOnly: !!c.lightOnly, open:true,
       items: c.items.filter(i => i && i.text).map(i => ({ id:uid(), text:String(i.text), done: keepDone ? !!i.done : false, sub:!!i.sub, link: i.link || null, light:!!i.light })) };
   });
@@ -2267,7 +2292,7 @@ function render(){
   let html = '';
   if (editL){
     html += `${backBtn(T.yourLists)}
-      <div class="edit-bar"><span>${T.editing}</span><button class="chip field-on" data-act="back">${T.doneEdit}</button></div>`;
+      <div class="edit-bar"><span>${T.editing}</span>${l.cats.length > 1 ? `<button class="chip" data-act="catOrder">${T.catOrder}</button>` : ''}<button class="chip field-on" data-act="back">${T.doneEdit}</button></div>`;
   } else if (bag){
     html += `${backBtn(esc(l.name))}`;
     html += '<div class="toolbar">';
@@ -2319,18 +2344,19 @@ function render(){
     const counted = list.filter(i => !heads.has(i.id));
     const ct = counted.length, cd = counted.filter(i => i.done).length;
     const complete = ct > 0 && cd === ct;
-    const open = (bag || editing) ? true : c.open;
+    // build 124: a category without a name is a plain list: no heading, never folded
     const from = extraFrom.get(c.id);
-    html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}" data-cat="${c.id}">
+    const plain = c.name === '' && !from;   // a plain list added through Turtype shows under its list's name
+    const open = (bag || editing || plain) ? true : c.open;
+    html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}${plain ? ' plain' : ''}" data-cat="${c.id}">`;
+    if (!plain) html += `${editing ? '<div class="cat-head-row">' : ''}
       <button class="cat-head" data-nav data-act="toggleCat" aria-expanded="${open}">
-        ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name)}${from && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
-      </button>`;
+        ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || '')}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
+      </button>${editing ? `<button class="icon cat-pen" data-act="editCat" aria-label="${esc(T.editCatT + ': ' + c.name)}">${PEN}</button></div>` : ''}`;
     if (c.mode && editing) html += `<p class="cat-note">${T.tripType}: ${esc(modeName(c.mode))}</p>`;
     if (c.bag && editing) html += `<p class="cat-note">${T.bagList}</p>`;
     if (c.note) html += `<p class="cat-note">${esc(c.note)}</p>`;
-    if (editing){
-      html += `<div class="cat-tools"><button class="btn small" data-act="renameCat">${T.rename}</button><button class="btn small" data-act="noteCat">${T.catNote}</button><button class="btn small danger" data-act="deleteCat">${T.delCat}</button></div>`;
-    }
+    // build 124: the category's name, note, «Lag egen liste» and Slett are in its pencil sheet (editCat)
     html += '<ul class="items">';
     let shown = 0, pending = null;
     list.forEach(i => {
@@ -2356,11 +2382,19 @@ function render(){
         html += planLink(PLAN_LINKS[i.id], 'list');
       }
       if (editing){
-        html += `<button class="icon" data-act="indentItem" aria-label="${esc(i.sub ? T.outdent : T.indent)}"><svg viewBox="0 0 24 24"><path d="${i.sub ? 'M19 12H7M11 6l-6 6 6 6' : 'M5 12h12M13 6l6 6-6 6'}"/></svg></button>
-                 <button class="icon" data-act="renameItem" aria-label="${esc(T.renameX(i.text))}">${PEN}</button>
-                 <button class="icon del" data-act="deleteItem" aria-label="${esc(T.deleteX(i.text))}">${CROSS}</button>`;
+        // build 124: grip, tick, name and the pencil; Underpunkt, Kopier til and Slett are in the pencil's sheet
+        html += `<button class="icon" data-act="renameItem" aria-label="${esc(T.editItemT + ': ' + i.text)}">${PEN}</button>`;
       }
       html += '</li>';
+      // build 124: a subheading's group ends with its own add line, so a new thing lands inside the group
+      if (editing && i.sub){
+        const k = list.indexOf(i), nx = list[k + 1];
+        if (!nx || !nx.sub){
+          let h = k; while (h > 0 && list[h].sub) h--;
+          const head = list[h];
+          if (head && !head.sub) html += `<li class="add-row sub-add"><input type="text" placeholder="${esc(T.addUnder(head.text))}" aria-label="${esc(T.addUnder(head.text))}" data-add="${c.id}|${head.id}"><button class="btn" data-act="addItem">+</button></li>`;
+        }
+      }
     });
     if (!shown && !editing){
       html += `<li class="note-row">${ct ? T.catPacked : T.catEmpty}</li>`;
@@ -2395,8 +2429,8 @@ function addFlush(d){
   if (!d) return false;
   const snap = JSON.stringify(state); let n = 0;
   Object.keys(d).forEach(id => {
-    const c = id.indexOf('std:') === 0 ? null : findCat(id);
-    if (c){ c.items.push({id:uid(), text:d[id].v.trim(), done:false, sub:false, link:null, light:false}); n++; }
+    const {cat: c, under} = addKey(id);
+    if (c){ addAt(c, under, {id:uid(), text:d[id].v.trim(), done:false, sub:false, link:null, light:false}); n++; }
   });
   if (!n) return false;
   save();
@@ -2476,12 +2510,13 @@ function listCard(L){
     if (locked){
       if (!L.std) h += `<button class="btn" data-la="share" data-id="${L.id}">${T.share}</button>`;
     } else if (L.std){
-      h += `<button class="btn" data-la="copy" data-id="std">${T.makeCopy}</button>`;
+      h += `<button class="btn" data-la="copy" data-id="std">${T.makeCopy}</button><button class="btn" data-la="copyInto" data-id="std">${T.copyInto}</button>`;
     } else {
       h += `<button class="btn" data-la="edit" data-id="${L.id}">${T.edit}</button>
         <button class="btn" data-la="rename" data-id="${L.id}">${T.rename}</button>
         <button class="btn" data-la="dup" data-id="${L.id}">${T.duplicate}</button>
-        <button class="btn" data-la="share" data-id="${L.id}">${T.share}</button>`;
+        <button class="btn" data-la="share" data-id="${L.id}">${T.share}</button>
+        <button class="btn" data-la="copyInto" data-id="${L.id}">${T.copyInto}</button>`;
     }
     if (!locked){
       h += `<button class="btn" data-la="reset" data-id="${L.id}">${T.reset}</button>`;
@@ -6462,7 +6497,7 @@ function confirmBox(title, msg, ok){
 
 async function listAction(a, id){
   const T = t();
-  if (state.field && ['new', 'copy', 'edit', 'rename', 'dup', 'reset', 'delete', 'backup', 'bkLater', 'startOver'].indexOf(a) >= 0) return;
+  if (state.field && ['new', 'copy', 'copyInto', 'edit', 'rename', 'dup', 'reset', 'delete', 'backup', 'bkLater', 'startOver'].indexOf(a) >= 0) return;
   const L = id && id !== 'std' ? ownList(id) : null;
   if (a === 'new'){
     const choice = await new Promise(res => {
@@ -6474,11 +6509,33 @@ async function listAction(a, id){
     });
     if (!choice) return;
     await askEdit(T.nameList, choice === 'blank' ? T.myList : stdList().name, T.create, false, name => {
-      const nl = choice === 'blank' ? {id:uid(), name, notes:'', modes:{}, cats:[]} : cloneList(stdList(), false);
+      // build 124: an empty list is a plain list: one category without a name, so things can be added at once
+      const nl = choice === 'blank' ? {id:uid(), name, notes:'', modes:{}, cats:[plainCat()]} : cloneList(stdList(), false);
       nl.name = name; nl.tripType = false;
       state.lists.push(nl); selList = nl.id; save();
       go('list', 'edit:' + nl.id);
     });
+  } else if (a === 'copyInto'){
+    // build 124: a list's categories are copied, unticked, to the end of another own list; the source list stays.
+    // A plain category takes the source list's name; a plain target gets the heading «Ting» once it has more.
+    const src = id === 'std' ? stdList() : L;
+    if (!src) return;
+    const targets = state.lists.filter(x => x !== src);
+    if (!targets.length){ await confirmBox(T.copyInto, T.noTarget, T.ok); return; }
+    const tid = await new Promise(res => {
+      sheetResolve = res;
+      openSheet(`<h3>${esc(T.copyIntoT)}</h3><div class="choices">${targets.map(x => `<button class="choice" data-tid="${x.id}"><span class="c-name">${esc(x.name)}</span></button>`).join('')}</div>`, true);
+      panel.querySelectorAll('[data-tid]').forEach(b => b.onclick = () => closeSheet(b.dataset.tid));
+    });
+    const dst = tid && ownList(tid);
+    if (!dst) return;
+    withUndo(T.copiedInto(dst.name), () => {
+      const copy = cloneList(src, false);
+      copy.cats.forEach(c => { if (c.name === '') c.name = src.name; });
+      dst.cats = dst.cats.filter(c => !(c.name === '' && !c.items.length));
+      dst.cats.forEach(c => { if (c.name === '') c.name = T.plainCat; });
+      dst.cats.push(...copy.cats);
+    }, true);
   } else if (a === 'copy'){
     await askEdit(T.nameList, stdList().name, T.create, false, name => {
       const nl = cloneList(stdList(), false); nl.name = name; nl.tripType = false;
@@ -6976,11 +7033,11 @@ main.addEventListener('click', async e => {
   else if (act === 'noteCat'){
     await askEdit(T.editCatNote, cat.note || '', T.save, true, v => { cat.note = v; save(); render(); });
   }
-  else if (act === 'renameItem'){
-    await askEdit(T.renameItem, item.text, T.save, false, v => { item.text = v; save(); render(); });
-  }
+  else if (act === 'renameItem'){ await editItemSheet(cur(), cat, item); }   // build 124: «Endre tingen»
+  else if (act === 'editCat'){ await editCatSheet(cur(), cat); }   // build 124: «Endre kategorien»
+  else if (act === 'catOrder'){ await catOrderSheet(cur()); }
   else if (act === 'deleteItem'){ withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i.id !== item.id); }); }
-  else if (act === 'addItem'){ addItem(cat.id); }
+  else if (act === 'addItem'){ const inp = b.parentNode.querySelector('[data-add]'); if (inp) addItem(inp.dataset.add); }
   else if (act === 'renameCat'){
     await askEdit(T.renameCat, cat.name, T.save, false, v => { cat.name = v; save(); render(); });
   }
@@ -6992,6 +7049,9 @@ main.addEventListener('click', async e => {
   else if (act === 'addCat'){
     await askEdit(T.newCat, '', T.addCat, false, v => {
       const nc = {id:uid(), name:v, note:'', mode:null, bag:false, open:true, items:[]};
+      // build 124: the plain part gets a heading («Ting»), or goes if it is still empty
+      cur().cats = cur().cats.filter(c => !(c.name === '' && !c.items.length));
+      cur().cats.forEach(c => { if (c.name === '') c.name = T.plainCat; });
       cur().cats.push(nc); save(); render();
       const inp = main.querySelector(`[data-add="${nc.id}"]`); if (inp) inp.focus();
     });
@@ -7000,16 +7060,218 @@ main.addEventListener('click', async e => {
 main.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.add) addItem(e.target.dataset.add);
 });
-function addItem(catId){
-  const inp = main.querySelector(`[data-add="${catId}"]`);
+/* build 124: several lines pasted into an add line become one thing each; a line that starts with spaces, a tab or a
+   dash or bullet (- – • *) is a sub-item under the line before. Typing is as before: one thing per Enter. One Angre. */
+function pasteLines(txt){
+  const out = [];
+  String(txt).replace(/\r\n?/g, '\n').split('\n').forEach(raw => {
+    if (!raw.trim()) return;
+    const m = raw.match(/^(\s*)([-–•*]\s+)?(.*)$/);
+    const text = m[3].trim().slice(0, 300);
+    if (!text) return;
+    out.push({text, sub: !!(m[1] || m[2])});
+  });
+  return out;
+}
+main.addEventListener('paste', e => {
+  const inp = e.target;
+  if (!editing || !inp.matches || !inp.matches('input[data-add]')) return;
+  const txt = e.clipboardData && e.clipboardData.getData('text/plain');
+  if (!txt || !/[\r\n]/.test(txt.trim())) return;   // one line: paste as usual
+  const lines = pasteLines(txt);
+  if (lines.length < 2) return;
+  e.preventDefault();
+  const key = inp.dataset.add, {cat: c, under} = addKey(key);
+  if (!c) return;
+  withUndo(t().addedN(lines.length), () => {
+    lines.forEach((ln, n) => {
+      const it = {id:uid(), text:ln.text, done:false, sub:false, link:null, light:false};
+      if (under) addAt(c, under, it);
+      else { it.sub = ln.sub && (n > 0 || c.items.length > 0); c.items.push(it); }
+    });
+  }, true);
+  const again = main.querySelector(`[data-add="${key}"]`); if (again) again.focus();
+});
+/* ---------- build 124: the lists update (Rediger: the grip moves, the pencil edits, the add line adds) ----------
+   Standing rule (1 Dec): nothing is moved or deleted unless the user clearly chooses it, so every copy leaves the
+   original where it is. Copies are unticked and get new ids; a link to a bag is kept only within the same list. */
+function plainCat(){ return {id:uid(), name:'', note:'', mode:null, bag:false, open:true, items:[]}; }
+function copyItemNew(i, keepLink){ return {id:uid(), text:String(i.text), done:false, sub:!!i.sub, link: keepLink ? (i.link || null) : null, light:!!i.light}; }
+// the thing and, for a main item, the sub-items that follow it
+function itemBlock(c, item){
+  const k = c.items.indexOf(item);
+  if (k < 0) return [];
+  if (item.sub) return [item];
+  let e = k + 1; while (e < c.items.length && c.items[e].sub) e++;
+  return c.items.slice(k, e);
+}
+const catLabel = c => c.name || t().catUntitled;
+function catMarks(c, here){
+  const T = t(), m = [];
+  if (c.bag) m.push(T.bagMark);
+  if (c.mode) m.push(T.tripMark);
+  if (here) m.push(T.nowMark);
+  return m.join(' · ');
+}
+async function editItemSheet(L, cat, item){
+  const T = t(), k = cat.items.indexOf(item), first = k === 0;
+  const r = await new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${esc(T.editItemT)}</h3>
+      <label class="f-lbl" for="askInput">${T.nameLbl}</label><input type="text" id="askInput" value="${esc(item.text)}">
+      <div class="role ei-sub"><button class="switch" id="eiSub" aria-pressed="${!!item.sub}" aria-labelledby="eiSubL"${first && !item.sub ? ' disabled' : ''}><i></i></button>
+        <div><b id="eiSubL">${T.subLbl}</b><span>${first && !item.sub ? T.subFirst : T.subHint}</span></div></div>
+      <div class="row-btns ei-more"><button class="btn" data-s="copy">${T.copyTo}</button><button class="btn danger" data-s="del">${T.del}</button></div>
+      <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
+    const inp = $('askInput'), sw = $('eiSub');
+    sw.onclick = () => sw.setAttribute('aria-pressed', String(sw.getAttribute('aria-pressed') !== 'true'));
+    const val = () => { const v = inp.value.trim(); return v ? {text:v, sub: sw.getAttribute('aria-pressed') === 'true'} : null; };
+    panel.querySelector('[data-s=ok]').onclick = () => closeSheet({how:'ok', val:val()});
+    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:val()});
+    panel.querySelector('[data-s=copy]').onclick = () => closeSheet({how:'copy', val:val()});
+    panel.querySelector('[data-s=del]').onclick = () => closeSheet({how:'del', val:null});
+    panel.dataset.auto = '1'; sheetOnDismiss = () => ({how:'auto', val:val()});
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') closeSheet({how:'ok', val:val()}); });
+    setTimeout(() => inp.select(), 40);
+  });
+  if (!r) return;
+  const changed = v => !!v && (v.text !== item.text || v.sub !== !!item.sub);
+  const apply = v => { item.text = v.text; item.sub = v.sub; save(); render(); };
+  if (r.how === 'del'){ withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i !== item); }); return; }
+  if (r.how === 'copy'){ if (changed(r.val)) apply(r.val); return copySheet(L, cat, item); }
+  await settleTyped(r, changed, apply);
+}
+// Kopier til: a list (this one first, then the other own and shared lists; never the standard list) and a category
+async function copySheet(L0, cat0, item){
+  const T = t();
+  const lists = [L0].concat(state.lists.filter(x => x !== L0));
+  let li = 0, ci = Math.max(0, L0.cats.indexOf(cat0));
+  const draw = () => {
+    const L = lists[li];
+    $('cpLists').innerHTML = lists.map((x, n) => `<button class="choice${n === li ? ' active' : ''}" data-li="${n}" aria-pressed="${n === li}"><span class="c-name">${esc(x.name)}</span>${n === 0 ? `<span class="c-sub">${T.thisList}</span>` : ''}</button>`).join('');
+    $('cpCats').innerHTML = L.cats.length ? L.cats.map((c, n) => { const mk = catMarks(c, L === L0 && c === cat0); return `<button class="choice${n === ci ? ' active' : ''}" data-ci="${n}" aria-pressed="${n === ci}"><span class="c-name">${esc(catLabel(c))}</span>${mk ? `<span class="c-sub">${mk}</span>` : ''}</button>`; }).join('')
+      : `<p class="calc-basis">${T.catUntitled}</p>`;
+  };
+  const ok = await new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${esc(T.copyT)}: ${esc(item.text)}</h3>
+      <p class="f-lbl">${T.listLbl}</p><div class="choices" id="cpLists"></div>
+      <p class="f-lbl">${T.catLbl}</p><div class="choices" id="cpCats"></div>
+      <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.copyBtn}</button></div>`, true);
+    draw();
+    $('cpLists').onclick = e => { const b = e.target.closest('[data-li]'); if (!b) return; li = +b.dataset.li; ci = 0; draw(); };
+    $('cpCats').onclick = e => { const b = e.target.closest('[data-ci]'); if (!b) return; ci = +b.dataset.ci; draw(); };
+    panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
+    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(false);
+  });
+  if (!ok) return;
+  const L = lists[li], same = L === L0;
+  withUndo(T.copiedX(item.text, L.name, L.cats[ci] ? L.cats[ci].name : ''), () => {
+    let c = L.cats[ci];
+    if (!c){ c = plainCat(); L.cats.push(c); }
+    itemBlock(cat0, item).forEach((i, n) => { const x = copyItemNew(i, same); if (n === 0) x.sub = false; c.items.push(x); });
+  }, true);
+}
+async function editCatSheet(L, cat){
+  const T = t();
+  const r = await new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${esc(T.editCatT)}</h3>
+      <label class="f-lbl" for="askInput">${T.nameLbl}</label><input type="text" id="askInput" value="${esc(cat.name)}">
+      <label class="f-lbl" for="ecNote">${T.noteLbl}</label><input type="text" id="ecNote" value="${esc(cat.note || '')}">
+      <div class="row-btns ei-more"><button class="btn" data-s="list">${T.catToList}</button><button class="btn danger" data-s="del">${T.delCat}</button></div>
+      <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
+    const inp = $('askInput'), note = $('ecNote');
+    const val = () => { const v = inp.value.trim(); return v ? {name:v, note:note.value.trim()} : null; };
+    panel.querySelector('[data-s=ok]').onclick = () => closeSheet({how:'ok', val:val()});
+    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:val()});
+    panel.querySelector('[data-s=list]').onclick = () => closeSheet({how:'list', val:val()});
+    panel.querySelector('[data-s=del]').onclick = () => closeSheet({how:'del', val:null});
+    panel.dataset.auto = '1'; sheetOnDismiss = () => ({how:'auto', val:val()});
+    [inp, note].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') closeSheet({how:'ok', val:val()}); }));
+    setTimeout(() => inp.select(), 40);
+  });
+  if (!r) return;
+  const changed = v => !!v && (v.name !== cat.name || v.note !== (cat.note || ''));
+  const apply = v => { cat.name = v.name; cat.note = v.note; save(); render(); };
+  if (r.how === 'del'){
+    if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, cat.items.length), T.delCat)){
+      withUndo(T.catDeleted, () => { L.cats = L.cats.filter(c => c !== cat); });
+    }
+    return;
+  }
+  if (r.how === 'list'){
+    if (changed(r.val)) apply(r.val);
+    const name = cat.name || L.name;
+    withUndo(T.newListX(name), () => {
+      const c = plainCat(); c.items = cat.items.map(i => copyItemNew(i, false));
+      state.lists.push({id:uid(), name, notes:'', modes:{}, cats:[c]});
+    }, true);
+    return;
+  }
+  await settleTyped(r, changed, apply);
+}
+// Rekkefølge: the categories by name, moved by the arrows or by dragging the grip; Angre for the whole round
+async function catOrderSheet(L){
+  const T = t(), snap = JSON.stringify(state), before = L.cats.map(c => c.id).join();
+  const draw = () => {
+    $('coList').innerHTML = L.cats.map((c, n) => { const mk = catMarks(c, false); return `<li class="co-row" data-n="${n}"><span class="grip co-grip" aria-hidden="true">${GRIP}</span><span class="co-name">${esc(catLabel(c))}${mk ? ` <small>${mk}</small>` : ''}</span>
+      <button class="icon" data-up="${n}" aria-label="${esc(T.upX(catLabel(c)))}"${n ? '' : ' disabled'}>↑</button><button class="icon" data-down="${n}" aria-label="${esc(T.downX(catLabel(c)))}"${n < L.cats.length - 1 ? '' : ' disabled'}>↓</button></li>`; }).join('');
+  };
+  const swap = (a, b) => { if (b < 0 || b >= L.cats.length) return; const x = L.cats[a]; L.cats[a] = L.cats[b]; L.cats[b] = x; save(); draw(); };
+  await new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${esc(T.catOrderT)}</h3><p class="calc-basis">${T.catOrderHint}</p><ul class="co-list" id="coList"></ul>
+      <div class="row"><button class="btn primary" data-s="ok">${T.doneEdit}</button></div>`, true);
+    draw();
+    const ul = $('coList');
+    ul.onclick = e => { const u = e.target.closest('[data-up]'), d = e.target.closest('[data-down]'); if (u) swap(+u.dataset.up, +u.dataset.up - 1); if (d) swap(+d.dataset.down, +d.dataset.down + 1); };
+    // drag by the grip: the row follows the finger; letting go puts it where its middle is
+    ul.addEventListener('pointerdown', e => {
+      const g = e.target.closest('.co-grip'); if (!g) return;
+      e.preventDefault();
+      const row = g.closest('.co-row'), from = +row.dataset.n, y0 = e.clientY, rows = [...ul.children];
+      const mids = rows.map(r => { const b = r.getBoundingClientRect(); return (b.top + b.bottom) / 2; });
+      row.classList.add('lifted'); try { row.setPointerCapture(e.pointerId); } catch(_){}
+      const move = ev => { row.style.transform = `translateY(${ev.clientY - y0}px)`; };
+      const up = ev => {
+        row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', up); row.removeEventListener('pointercancel', up);
+        row.style.transform = ''; row.classList.remove('lifted');
+        if (ev.type === 'pointercancel') return;
+        const mid = mids[from] + (ev.clientY - y0);
+        const to = Math.max(0, Math.min(L.cats.length - 1, mids.filter((m, n) => n !== from && m < mid).length));
+        if (to !== from){ const [x] = L.cats.splice(from, 1); L.cats.splice(to, 0, x); save(); }
+        draw();
+      };
+      row.addEventListener('pointermove', move); row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up);
+    });
+    panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
+  });
+  render();
+  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, () => undoRestore(snap), 7000, true);
+}
+/* build 124: an add line's key is the category id, or «category id|subheading id» for the line that ends a group;
+   addAt() puts a new thing last in the category, or last in that group as a sub-item */
+function addKey(k){ const [catId, under] = String(k).split('|'); return {cat: catId.indexOf('std:') === 0 ? null : findCat(catId), under: under || null}; }
+function addAt(c, under, it){
+  if (under){
+    let h = c.items.findIndex(i => i.id === under);
+    if (h >= 0){ let e = h + 1; while (e < c.items.length && c.items[e].sub) e++; it.sub = true; c.items.splice(e, 0, it); return; }
+  }
+  c.items.push(it);
+}
+function addItem(key){
+  const inp = main.querySelector(`[data-add="${key}"]`);
   const v = inp && inp.value.trim();
   if (!v) return;
-  findCat(catId).items.push({id:uid(), text:v, done:false, sub:false, link:null, light:false});
+  const {cat: c, under} = addKey(key);
+  if (!c) return;
+  addAt(c, under, {id:uid(), text:v, done:false, sub:false, link:null, light:false});
   // build 101: empty the field before the redraw, or the draft keeping (addKeep) put the added text back, and leaving
   // Rediger then added it a second time
   inp.value = '';
   save(); render();
-  const again = main.querySelector(`[data-add="${catId}"]`);
+  const again = main.querySelector(`[data-add="${key}"]`);
   if (again) again.focus();
 }
 
