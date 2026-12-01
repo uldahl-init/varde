@@ -2830,20 +2830,20 @@ test.describe('privat', () => {
       expect(f.n).toBeGreaterThanOrEqual(5);
       expect(f.until).toBeGreaterThan(new Date('2026-11-22T11:00:00').getTime());
     };
-    // 1. a list renamed and closed with ✕ (Lagret, Angre), then five wrong passwords, then Angre: still waiting
+    // 1. a list deleted (Angre from a copy of the state), then five wrong passwords, then Angre: still waiting
+    // (build 125: a save by ✕ no longer has Angre, so the deleted list carries the copy now)
     await goTab(page, 'list');
     await page.locator('#listBtn').click(); await tick();
-    if (!(await page.locator('#main [data-la="rename"][data-id="L1"]').isVisible())) await page.locator('#main [data-sel="L1"]').click();
-    await page.locator('#main [data-la="rename"][data-id="L1"]').click(); await tick();
-    await page.locator('#askInput').fill('Tur til hytta');
-    await page.locator('#overlay [data-sheet-close]').click(); await tick(300);
-    await expect(page.locator('#toast')).toContainText('Lagret');
-    await tick(1300);   // the toast fades and lets taps through; Angre stays
+    if (!(await page.locator('#main [data-la="delete"][data-id="L1"]').isVisible())) await page.locator('#main [data-sel="L1"]').click();
+    await page.locator('#main [data-la="delete"][data-id="L1"]').click(); await tick();
+    await page.locator('#overlay [data-s="ok"]').click(); await tick(300);
+    await expect(page.locator('#toast button')).toBeVisible();
+    await tick(300);   // taps pass the pill; Angre stays
     await goTab(page, 'notes'); await tick();
     await fiveWrong();
     await page.keyboard.press('Escape'); await tick(300);
     await page.locator('#toast button').click(); await tick(300);
-    await expect.poll(async () => (await stored(page)).lists[0].name).toBe('Tur');
+    await expect.poll(async () => (await stored(page)).lists.map(l => l.name).join()).toBe('Tur');
     await waiting();
     await openLock();
     await pwOk(page, PW);
@@ -2999,21 +2999,20 @@ test.describe('privat', () => {
     await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
     await page.clock.pauseAt(new Date('2026-11-22T11:00:00'));
     const tick = ms => page.clock.runFor(ms || 150);
-    // a list renamed and closed with ✕: «Lagret» with Angre
+    // a list deleted, with Angre from a copy of the state (build 125: the ✕ save has no Angre any more)
     await page.locator('#listBtn').click(); await tick();
-    if (!(await page.locator('#main [data-la="rename"][data-id="L1"]').isVisible())) await page.locator('#main [data-sel="L1"]').click();
-    await page.locator('#main [data-la="rename"][data-id="L1"]').click(); await tick();
-    await page.locator('#askInput').fill('Tur til hytta');
-    await page.locator('#overlay [data-sheet-close]').click(); await tick(300);
-    await expect(page.locator('#toast')).toContainText('Lagret');
-    await tick(1300);
+    if (!(await page.locator('#main [data-la="delete"][data-id="L1"]').isVisible())) await page.locator('#main [data-sel="L1"]').click();
+    await page.locator('#main [data-la="delete"][data-id="L1"]').click(); await tick();
+    await page.locator('#overlay [data-s="ok"]').click(); await tick(300);
+    await expect(page.locator('#toast button')).toBeVisible();
+    await tick(300);
     // the unlock upgrades the wrap and the notes, then Angre
     await goTab(page, 'notes'); await tick();
     await page.locator('#main .row-btns [data-act="privOpen"]').click(); await tick();
     await pwOk(page, PW); await tick(300);
     await expect(page.locator('#main .notes-ix')).toContainText('Gammel A');
     await page.locator('#toast button').click(); await tick(300);
-    await expect.poll(async () => (await stored(page)).lists[0].name).toBe('Tur');
+    await expect.poll(async () => (await stored(page)).lists.map(l => l.name).join()).toBe('Tur');
     const st = await stored(page), rawText = await page.evaluate(k => localStorage.getItem(k), KEY);
     expect(st.priv.v).toBe(2);
     expect(st.notes.every(n => n.ck)).toBe(true);
@@ -3327,14 +3326,14 @@ test.describe('notater lagrer 0.22.1', () => {
     await newNote(page, 'Alpha', 'første');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#main .note-body')).toHaveText('første');
-    // the phone's back button saves, with Angre
+    // the phone's back button saves, with «Lagret ✓» and no Angre (build 125)
     await editText(page, 'endret tekst');
     await page.goBack();
     await expect(page.locator('#main .notes-ix')).toBeVisible();
     await expect(toast(page)).toContainText('Lagret');
+    await expect(toast(page).locator('.ok-ic')).toHaveCount(1);
+    await expect(undo(page)).toHaveCount(0);
     await expect.poll(() => noteBy(page, 'Alpha').then(a => a[0] && a[0].text)).toBe('endret tekst');
-    await undo(page).click();
-    await expect.poll(async () => (await noteBy(page, 'Alpha'))[0].text).toBe('første');
     // another tab saves too
     await openNote(page, 'Alpha');
     await editText(page, 'via fane');
@@ -3370,23 +3369,22 @@ test.describe('notater lagrer 0.22.1', () => {
     await settle(page, errors);
   });
 
-  test('Nytt notat: back, ✕ and a tap outside save; Avbryt throws away with Angre; the background writes it once', async ({page}) => {
+  test('Nytt notat: back, Escape and a tap outside save; Avbryt throws away with Angre; the background writes it once', async ({page}) => {
     const errors = watchErrors(page);
     await openApp(page);
     await goTab(page, 'notes');
-    // back saves and stays on the overview, Angre removes it
+    // back saves and stays on the overview, with «Lagret ✓» and no Angre (build 125)
     await newNote(page, 'Beta', 'ny');
     await page.goBack();
     await expect(page.locator('#overlay')).toBeHidden();
     await expect(toast(page)).toContainText('Lagret');
+    await expect(undo(page)).toHaveCount(0);
     await expect(page.locator('#main .notes-ix')).toContainText('Beta');
     await expect.poll(() => noteBy(page, 'Beta').then(a => a.length)).toBe(1);
-    await undo(page).click();
-    await expect(page.locator('#main .notes-ix')).toHaveCount(0);
-    await expect.poll(() => noteBy(page, 'Beta').then(a => a.length)).toBe(0);
-    // ✕ and a tap outside save
+    // no ✕ in the sheet (build 125); Escape and a tap outside save
     await newNote(page, 'Gamma', 'kryss');
-    await page.locator('#overlay .sheet-x').click();
+    await expect(page.locator('#overlay .sheet-x')).toHaveCount(0);
+    await page.keyboard.press('Escape');
     await expect.poll(() => noteBy(page, 'Gamma').then(a => a.length)).toBe(1);
     await newNote(page, 'Omega', 'utenfor');
     await page.locator('#overlay').click({position:{x:10, y:10}});
@@ -3725,19 +3723,24 @@ test.describe('fra testing 0.24', () => {
     await expect(p.locator('#main .edit-bar')).toBeVisible();
   }
 
-  test('Rediger: a sheet closed with Escape or ✕ saves, Avbryt throws away, both with Angre', async ({browser}) => {
+  test('Rediger: a sheet closed with Escape or Lagre saves with «Lagret ✓», no ✕; Avbryt throws away with Angre', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, LIST());
     await rediger(p);
     const rename = async (id, v) => { await p.locator(`#main li.item[data-item="${id}"] [data-act="renameItem"]`).click(); await expect(p.locator('#askInput')).toBeFocused(); await p.locator('#askInput').fill(v); };
-    // Escape saves, with «Lagret», the check mark and Angre
+    // Escape saves, with «Lagret» and the check mark; no Angre (build 125)
     await rename('a', 'Alfa'); await p.keyboard.press('Escape');
     await expect.poll(() => items(p)).toEqual(['Alfa', 'B']);
     await expect(toast(p)).toContainText('Lagret'); await expect(toast(p).locator('.ok-ic')).toHaveCount(1);
-    await toast(p).locator('button').click();
-    await expect.poll(() => items(p)).toEqual(['A', 'B']);
-    // ✕ saves too
-    await rename('a', 'Alfa'); await p.locator('#overlay [data-sheet-close]').click();
+    await expect(toast(p).locator('button')).toHaveCount(0);
+    // the sheet has no ✕ (build 125); Lagre saves and shows «Lagret» too
+    await rename('a', 'Alf');
+    await expect(p.locator('#overlay [data-sheet-close]')).toHaveCount(0);
+    await p.evaluate(() => { document.getElementById('toast').hidden = true; });
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect.poll(() => items(p)).toEqual(['Alf', 'B']);
+    await expect(toast(p)).toContainText('Lagret');
+    await rename('a', 'Alfa'); await p.keyboard.press('Escape');
     await expect.poll(() => items(p)).toEqual(['Alfa', 'B']);
     // Avbryt with a change throws it away; its Angre applies it after all
     await rename('b', 'Beta'); await p.locator('#overlay [data-s="cancel"]').click();
@@ -3792,23 +3795,22 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#main li.item[data-item="b"] [data-act="toggleItem"]').click();
     await expect(add).toHaveValue('Kniv');
     expect(await items(p)).toEqual(['A', 'B']);
-    // Ferdig adds it, with Lagret and Angre
+    // Ferdig adds it, with «Lagret ✓» and no Angre (build 125)
     await p.locator('#main .edit-bar [data-act="back"]').click();
     await expect.poll(() => items(p)).toEqual(['A', 'B', 'Kniv']);
     await expect(toast(p)).toContainText('Lagret');
-    await toast(p).locator('button').click();
-    await expect.poll(() => items(p)).toEqual(['A', 'B']);
+    await expect(toast(p).locator('button')).toHaveCount(0);
     // another tab adds it
     await rediger(p);
     await add.fill('Sag');
     await p.locator('#tabbar [data-tab="guide"]').click();
-    await expect.poll(() => items(p)).toEqual(['A', 'B', 'Sag']);
+    await expect.poll(() => items(p)).toEqual(['A', 'B', 'Kniv', 'Sag']);
     // the background adds it and Rediger stays open with an empty field
     await p.locator('#tabbar [data-tab="list"]').click();
     await rediger(p);
     await add.fill('Øks');
     await hidden(p, true);
-    await expect.poll(() => items(p)).toEqual(['A', 'B', 'Sag', 'Øks']);
+    await expect.poll(() => items(p)).toEqual(['A', 'B', 'Kniv', 'Sag', 'Øks']);
     await hidden(p, false);
     await expect(p.locator('#main .edit-bar')).toBeVisible();
     await expect(add).toHaveValue('');
@@ -3874,25 +3876,133 @@ test.describe('fra testing 0.24', () => {
     await settle(p, err); await ctx.close();
   });
 
-  test('«Lagret» sits under the header; the box fades, the words and Angre stay, and taps reach the page', async ({browser}) => {
+  /* build 125 (0.46.0): «Lagret ✓» is a pill whose edge lights and fades, no box and no Angre; a message with Angre is
+     the pill and Angre with the running light round Angre: a fast run, a faint still edge, the edge lit in the last second */
+  test('meldinger 0.46: «Lagret» is a glowing pill under the header, no box, no Angre, and taps reach the page', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign({}, BASE, {lists:[], notes:[{id:'n1', title:'Fiske', text:'Ørret', t:Date.UTC(2026, 10, 20)}]}));
     await p.locator('#tabbar [data-tab="notes"]').click();
     await p.locator('#main .notes-ix [data-act="openNote"]').click();
     await p.locator('#main .note-body').click(); await p.locator('#neText').fill('Ørret og røye');
     await p.locator('#main [data-act="back"]').click();
-    await expect(toast(p)).toHaveText(/^\s*Lagret\s*Angre\s*$/);
+    await expect(toast(p)).toHaveText(/^\s*Lagret\s*$/);
+    await expect(toast(p)).toHaveClass(/\bokg\b/);
+    await expect(toast(p).locator('.ok-ic')).toHaveCount(1);
+    await expect(toast(p).locator('button')).toHaveCount(0);
     const hb = await p.locator('header.top').boundingBox(), tb = await toast(p).boundingBox();
     expect(tb.y).toBeGreaterThanOrEqual(hb.y + hb.height);
     expect(tb.y).toBeLessThan(hb.y + hb.height + 30);
-    await expect(toast(p)).not.toHaveClass(/faded/);
-    await expect(toast(p)).toHaveClass(/faded/, {timeout:3000});
-    // the box is gone: a tap on the page under it reaches the page; Angre still works
-    await expect.poll(() => toast(p).evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/rgba\(\d+, \d+, \d+, 0\)|transparent/);
+    // no box from the start: the toast itself is see-through and takes no taps; the pill's edge has a light that fades
+    const look = await toast(p).evaluate(el => { const sp = el.querySelector('span'), b = getComputedStyle(sp, '::before'); return {bg:getComputedStyle(el).backgroundColor, pe:getComputedStyle(el).pointerEvents, ring:b.borderTopWidth, anim:b.animationName}; });
+    expect(look.bg).toMatch(/rgba\(\d+, \d+, \d+, 0\)|transparent/);
+    expect(look.pe).toBe('none');
+    expect(look.ring).toBe('2px');
+    expect(look.anim).toBe('lit-fade');
     const hit = await toast(p).evaluate(el => { const r = el.getBoundingClientRect(); const x = document.elementFromPoint(r.left + 10, r.top + r.height / 2); return !!(x && x.closest('#toast')); });
     expect(hit).toBe(false);
-    await toast(p).locator('button').click();
-    await expect.poll(async () => (await stored(p)).notes[0].text).toBe('Ørret');
+    await expect(toast(p)).toBeHidden({timeout:5000});
+    expect((await stored(p)).notes[0].text).toBe('Ørret og røye');
+    await settle(p, err); await ctx.close();
+  });
+  test('meldinger 0.46: Angre has the running light round it only, quiet in the middle, lit at the end; one light at a time', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.install({time:new Date('2026-12-01T10:00:00')});
+    await start(p, LIST());
+    await p.clock.pauseAt(new Date('2026-12-01T11:00:00'));
+    const tick = ms => p.clock.runFor(ms || 150);
+    await rediger(p);
+    // a row deleted from its pencil sheet goes at once, with Angre
+    await p.locator('#main li.item[data-item="a"] [data-act="renameItem"]').click(); await tick();
+    await expect(p.locator('#overlay [data-sheet-close]')).toHaveCount(0);
+    await p.locator('#overlay [data-s="del"]').click(); await tick(100);
+    await expect.poll(() => items(p)).toEqual(['B']);
+    const btn = toast(p).locator('button');
+    await expect(btn).toHaveText('Angre');
+    await expect(toast(p)).toHaveClass(/\bud\b/);
+    await expect(toast(p)).toHaveClass(/lt-run/);
+    expect(await p.evaluate(() => document.body.classList.contains('undo-lit'))).toBe(true);
+    const ring = () => btn.evaluate(b => { const c = getComputedStyle(b, '::before'); return {anim:c.animationName, op:+c.opacity, bg:c.backgroundImage}; });
+    let r = await ring();
+    expect(r.anim).toBe('c-run'); expect(r.bg).toContain('conic-gradient'); expect(r.op).toBe(1);
+    // the light is round Angre only: the pill carries none
+    expect(await toast(p).locator('span').evaluate(sp => getComputedStyle(sp, '::before').content)).toBe('none');
+    // quiet after the run
+    await tick(1300);
+    await expect(toast(p)).toHaveClass(/lt-quiet/);
+    await expect.poll(async () => (await ring()).op).toBeLessThan(0.5);
+    expect((await ring()).anim).toBe('none');
+    // a tap beside the pill reaches the page
+    const hit = await toast(p).evaluate(el => { const r = el.getBoundingClientRect(); const x = document.elementFromPoint(r.left + 10, r.top + r.height / 2); return !!(x && x.closest('#toast')); });
+    expect(hit).toBe(false);
+    // the last second: the edge lit
+    await tick(4700);
+    await expect(toast(p)).toHaveClass(/lt-end/);
+    await expect.poll(async () => (await ring()).op).toBe(1);
+    // gone after 7 s, and the other running lights may show again
+    await tick(1200);
+    await expect(toast(p)).toBeHidden();
+    expect(await p.evaluate(() => document.body.classList.contains('undo-lit'))).toBe(false);
+    // Angre puts the row back
+    await p.locator('#main li.item[data-item="b"] [data-act="renameItem"]').click(); await tick();
+    await p.locator('#overlay [data-s="del"]').click(); await tick(100);
+    await expect.poll(() => items(p)).toEqual([]);
+    await btn.click(); await tick();
+    await expect.poll(() => items(p)).toEqual(['B']);
+    // Avbryt with a change: «Endringene er forkastet» with Angre and its light; Angre applies it
+    await p.locator('#main li.item[data-item="b"] [data-act="renameItem"]').click(); await tick();
+    await p.locator('#askInput').fill('Beta'); await p.locator('#overlay [data-s="cancel"]').click(); await tick();
+    await expect(toast(p)).toContainText('Endringene er forkastet');
+    await expect(toast(p)).toHaveClass(/\bud\b/);
+    await btn.click(); await tick();
+    await expect.poll(() => items(p)).toEqual(['Beta']);
+    await settle(p, err); await ctx.close();
+  });
+  test('meldinger 0.46: one running light at a time, and a still edge with reduced motion and in Utemodus', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, LIST());
+    await rediger(p);
+    await p.locator('#main li.item[data-item="a"] [data-act="renameItem"]').click();
+    await p.locator('#overlay [data-s="del"]').click();
+    const btn = toast(p).locator('button');
+    await expect(btn).toBeVisible();
+    const still = await btn.evaluate(b => getComputedStyle(b, '::before').animationName);
+    expect(still).toBe('none');
+    // a running light elsewhere is hidden while Angre shows: try it on a stand-in in the page
+    const other = await p.evaluate(() => { const d = document.createElement('button'); d.className = 'runlight'; d.textContent = 'x'; document.getElementById('main').appendChild(d); const v = getComputedStyle(d, '::before').visibility; d.remove(); return v; });
+    expect(other).toBe('hidden');
+    await btn.click();
+    await expect.poll(() => items(p)).toEqual(['A', 'B']);
+    await settle(p, err); await ctx.close();
+    // Utemodus: no movement either (with motion allowed)
+    const ctx2 = await ctxFor(browser), p2 = await ctx2.newPage(), err2 = watchErrors(p2);
+    await start(p2, LIST());
+    await p2.evaluate(() => document.body.classList.add('field'));
+    await p2.evaluate(() => { const el = document.getElementById('toast'); el.innerHTML = '<span>x</span><button>Angre</button>'; el.className = 'toast ud lt-run'; el.hidden = false; });
+    expect(await p2.locator('#toast button').evaluate(b => getComputedStyle(b, '::before').animationName)).toBe('none');
+    await settle(p2, err2); await ctx2.close();
+  });
+  test('meldinger 0.46: no ✕ in the typing sheets; info sheets keep it', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, LIST());
+    await p.locator('#listBtn').click();
+    if (!(await p.locator('#main [data-la="rename"][data-id="L1"]').isVisible())) await p.locator('#main [data-sel="L1"]').click();
+    await p.locator('#main [data-la="rename"][data-id="L1"]').click();
+    await expect(p.locator('#askInput')).toBeVisible();
+    await expect(p.locator('#overlay [data-sheet-close]')).toHaveCount(0);
+    await expect(p.locator('#overlay [data-s="cancel"]')).toBeVisible();
+    await expect(p.locator('#overlay [data-s="ok"]')).toBeVisible();
+    await p.locator('#overlay [data-s="cancel"]').click();
+    // the backup sheet is not a typing sheet: its ✕ stays
+    await p.locator('#main [data-la="backup"]').first().click();
+    await expect(p.locator('#overlay [data-sheet-close]')).toHaveCount(1);
+    await p.locator('#overlay [data-sheet-close]').click();
+    await expect(p.locator('#overlay')).toBeHidden();
+    // Nytt notat has no ✕
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    await p.locator('#main [data-act="newNote"]').click();
+    await expect(p.locator('#noteTitle')).toBeVisible();
+    await expect(p.locator('#overlay [data-sheet-close]')).toHaveCount(0);
+    await p.locator('#overlay [data-s="cancel"]').click();
     await settle(p, err); await ctx.close();
   });
   test('in English the message says «Saved»', async ({browser}) => {
