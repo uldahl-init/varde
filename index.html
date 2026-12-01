@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BzTfxHcJWTf6hYLkzdmLukFscQoBolaPqvTk9/wcq80='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZjJliCDrzuXeA8R29uQE0kjLsEGiAA/vTMijrfzUpQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -444,7 +444,10 @@ body.field .item .plan-link{padding:10px 12px}
 /* build 125 (0.46.0): no dark box; the words on a small pill from the start, Angre beside it, taps pass through to the page */
 .toast{position:fixed;left:16px;right:16px;top:calc(80px + env(safe-area-inset-top,0px));z-index:15;max-width:608px;margin:0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--ink);font-weight:600;pointer-events:none;animation:toast-out .3s ease-in calc(var(--toast-ms,3000ms) - .3s) forwards}
 .toast[hidden]{display:none}
-.toast span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:0 0 0 1px var(--line-strong)}
+.toast span{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;line-height:1.35;border-radius:999px;background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:0 0 0 1px var(--line-strong)}
+.toast.mid{justify-content:center}
+.toast.mid span{text-align:center;justify-content:center;max-width:min(100%,330px)}
+.toast .lock-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .toast .ok-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .toast button{position:relative;pointer-events:auto;min-height:44px;border:1.5px solid var(--line-strong);border-radius:999px;padding:8px 18px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
 @keyframes toast-out{to{opacity:0}}
@@ -452,6 +455,8 @@ body.field .item .plan-link{padding:10px 12px}
 .toast.okg span::before,.toast.okg span::after{content:"";position:absolute;pointer-events:none;border-radius:inherit;animation:lit-fade var(--toast-ms,3000ms) ease-in forwards}
 .toast.okg span::before{inset:-3px;border:2px solid var(--red);border-color:color-mix(in srgb,var(--lit) 45%,var(--red))}
 .toast.okg span::after{inset:-8px;z-index:-1;background:var(--lit);filter:blur(7px);opacity:.8}
+.toast.lk span::before{border-color:var(--lichen)}
+.toast.lk span::after{background:var(--lichen);background:color-mix(in srgb,var(--lichen) 55%,var(--bg))}
 @keyframes lit-fade{from{opacity:1}to{opacity:0}}
 /* Angre: the running light round Angre only (the same ring as .runlight and Start kompasset, one round in 2.8 s).
    Build 126: it keeps running and fades slowly from full to faint (lt-run, --ud-fade long), flashes once with
@@ -1195,6 +1200,17 @@ textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-h
 .choices{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
 .choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
 .choice:disabled{cursor:default;opacity:.55}
+.mc-sw{display:grid;grid-template-columns:1fr 1fr;margin:4px 0 10px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.mc-sw button{min-height:46px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.mc-sw button + button{border-left:1px solid var(--line-strong)}
+.mc-sw button.on{background:var(--ink);color:var(--bg)}
+.mc-places{display:flex;flex-direction:column;margin:4px 0 10px}
+.mc-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;padding:10px 12px 10px calc(12px + var(--d,0) * 18px + 14px);border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.mc-row.mc-list{padding-left:12px;font-weight:600;margin-top:6px}
+.mc-row .c-name{flex:1}
+.mc-row .c-sub{font-size:.85rem;color:var(--muted)}
+.mc-row:disabled{cursor:default;color:var(--muted)}
+.mc-head{cursor:default}
 .choice .c-name{flex:1;font-weight:600}
 .choice .c-sub{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
 .choice.active{border-color:var(--red)}
@@ -1251,8 +1267,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.49.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 129;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.50.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 130;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1349,13 +1365,13 @@ const UI = {
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
-    editItemT:'Edit the item', nameLbl:'Name', subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', copyTo:'Copy to …', copyT:'Copy to', copyBtn:'Copy', listLbl:'List', catLbl:'Category', thisList:'this list', nowMark:'now', bagMark:'bag', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
-    makeBag:'Make it a bag in …', makeBagT:'Make it a bag in …', makeBagHint:n => `${n} becomes a row in the category you pick. Its things get their own page.`, makeBagBtn:'Make it a bag', itemBag:'Make it a bag', tooDeep:'too deep', toCat:'Make it a category', madeBag:n => `New bag: ${n}`, madeCat:n => `Now a category: ${n}`, moveTo:'Move to …', moveT:'Move', moveBtn:'Move', bagIn:n => `Bag in ${n}`, delBagQ:'Delete the bag?', delBagMsg:(n, k) => `${n} and everything in it (${k} items) will be deleted. You can undo it straight afterwards, but not later.`,
+    editItemT:'Edit the item', nameLbl:'Name', subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
+    mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, or a category to put it inside.', mcHintItem:'Tap a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
     editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
     editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, plainCat:'Items', catUntitled:'(no heading)',
     copyInto:'Copy into another list', copyIntoT:'Copy into which list?', copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
-    resetQ:'Start over?', resetMsg:n=>`All ticks in "${n}", including the bag lists, will be cleared so the list is ready for the next trip. Your items stay.`,
+    resetQ:'Start over?', resetMsg:n=>`All ticks in "${n}", including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`,
     resetOk:'Clear ticks', newItem:c=>`New item in ${c}`, renameX:x=>`Rename ${x}`, deleteX:x=>`Delete ${x}`,
     catNote:'Note', editCatNote:'Category note', notesEmpty:'No notes yet. Write down lessons from your trips here.', indent:'Make sub-item', outdent:'Make main item',
     medNote:'Read the package leaflet. Ask a doctor or pharmacist if you are unsure, take other medicines, are pregnant or have an illness.', tripType:'Trip type', lightDay:'Light day hike',
@@ -1602,13 +1618,13 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
-    editItemT:'Endre tingen', nameLbl:'Navn', subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', copyTo:'Kopier til …', copyT:'Kopier til', copyBtn:'Kopier', listLbl:'Liste', catLbl:'Kategori', thisList:'denne', nowMark:'nå', bagMark:'pose', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
-    makeBag:'Gjør til pose i …', makeBagT:'Gjør til pose i …', makeBagHint:n => `${n} blir en rad i kategorien du velger. Tingene i den får sin egen side.`, makeBagBtn:'Gjør til pose', itemBag:'Gjør til pose', tooDeep:'for dypt', toCat:'Gjør til kategori', madeBag:n => `Ny pose: ${n}`, madeCat:n => `Nå en kategori: ${n}`, moveTo:'Flytt til …', moveT:'Flytt', moveBtn:'Flytt', bagIn:n => `Pose i ${n}`, delBagQ:'Slette posen?', delBagMsg:(n, k) => `${n} og alt i den (${k} ting) slettes. Du kan angre rett etterpå, men ikke senere.`,
+    editItemT:'Endre tingen', nameLbl:'Navn', subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
+    mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.', mcHintItem:'Trykk på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
     editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
     editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, plainCat:'Ting', catUntitled:'(uten overskrift)',
     copyInto:'Kopier inn i en annen liste', copyIntoT:'Kopier inn i hvilken liste?', copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
-    resetQ:'Nullstille listen?', resetMsg:n=>`Alle avkrysninger i «${n}», også i pakkelistene, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
+    resetQ:'Nullstille listen?', resetMsg:n=>`Alle avkrysninger i «${n}», også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
     resetOk:'Fjern avkrysninger', newItem:c=>`Ny ting i ${c}`, renameX:x=>`Gi ${x} nytt navn`, deleteX:x=>`Slett ${x}`,
     catNote:'Notat', editCatNote:'Notat til kategorien', notesEmpty:'Ingen notater ennå. Skriv ned erfaringer fra turene her.', indent:'Gjør til underpunkt', outdent:'Gjør til hovedpunkt',
     medNote:'Les pakningsvedlegget. Spør lege eller apotek hvis du er usikker, bruker andre medisiner, er gravid eller har en sykdom.', tripType:'Turtype', lightDay:'Lett dagstur',
@@ -6964,7 +6980,7 @@ main.addEventListener('click', async e => {
   if (cm){ state.calc.mode = cm.dataset.calcmode; save(); render(); return; }
   const chip = e.target.closest('[data-mode]');
   if (chip){
-    if (state.listLock){ showToast(t().lockedMsg); return; }
+    if (state.listLock){ lockToast(t().lockedMsg, true); return; }
     const l = cur(); l.modes = l.modes || {};
     l.modes[chip.dataset.mode] = !l.modes[chip.dataset.mode];
     save(); render(); return;
@@ -7086,7 +7102,7 @@ main.addEventListener('click', async e => {
   if (act === 'windStep'){ const w = windState(), k = b.dataset.k; w[k] = Math.round((w[k] + (+b.dataset.d)) * 10) / 10; if (k === 'v' && w.v < 0) w.v = 0; save(); renderWind(); return; }
   if (act === 'windSign'){ const w = windState(); w.t = -w.t; save(); renderWind(); return; }
   if (act === 'hideToggle'){ state.hidePacked = !state.hidePacked; save(); render(); return; }
-  if (act === 'lockToggle'){ state.listLock = !state.listLock; save(); render(); showToast(state.listLock ? T.lockedOn : T.lockedOff); return; }
+  if (act === 'lockToggle'){ state.listLock = !state.listLock; save(); render(); lockToast(state.listLock ? T.lockedOn : T.lockedOff, state.listLock); return; }
   if (act === 'sosReturn'){ sosBack = false; history.back(); return; } // 0.11.1: the Nødmodus entry is right below the guide
   if (act === 'modesToggle'){ modesOpen = !modesOpen; render(); return; }
   // build 127: the pencil in the list box opens Rediger for the main list, with Dine lister under it,
@@ -7212,7 +7228,7 @@ main.addEventListener('click', async e => {
   // 0.32.0: hide a sky line until tomorrow (old entries are dropped), and the calendar file
   if (act === 'skyHide'){ const td = ymdOf(Date.now()), h = {}; Object.entries(state.skyHide || {}).forEach(([k, v]) => { if (v === td) h[k] = v; }); h[b.dataset.k] = td; state.skyHide = h; persist(); render(); return; }
   if (act === 'skyIcs'){ icsDownload(); return; }
-  if (act === 'lightToggle'){ if (state.listLock){ showToast(T.lockedMsg); return; } const bg = findCat(view); if (bg){ setLight(bg, !bg.lightOnly); save(); render(); } return; }
+  if (act === 'lightToggle'){ if (state.listLock){ lockToast(T.lockedMsg, true); return; } const bg = findCat(view); if (bg){ setLight(bg, !bg.lightOnly); save(); render(); } return; }
   const catEl = b.closest('[data-cat]');
   const cat = catEl ? findCat(catEl.dataset.cat) : null;
   const itemEl = b.closest('[data-item]');
@@ -7220,7 +7236,7 @@ main.addEventListener('click', async e => {
 
   if (act === 'toggleCat'){ if (!view){ setOpen(cat, !cat.open); save(); render(); } }
   else if (act === 'toggleItem'){
-    if (state.listLock && !editing){ showToast(T.lockedMsg); return; }
+    if (state.listLock && !editing){ lockToast(T.lockedMsg, true); return; }
     if (state.field && !tapOk()) return;
     setDone(cat, item, !item.done); save(); render();
   }
@@ -7303,32 +7319,26 @@ function itemBlock(c, item){
 const catLabel = c => c.name || t().catUntitled;
 function catMarks(c, here){
   const T = t(), m = [];
-  if (c.bag) m.push(T.bagMark);
   if (c.mode) m.push(T.tripMark);
   if (here) m.push(T.nowMark);
   return m.join(' · ');
 }
 async function editItemSheet(L, cat, item){
   const T = t(), k = cat.items.indexOf(item), first = k === 0;
-  // build 129: a plain row can become an empty bag, if that does not go deeper than BAG_MAX
-  const canBag = !item.link && bagDepth(L, cat) < BAG_MAX;
   const r = await new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.editItemT)}</h3>
       <label class="f-lbl" for="askInput">${T.nameLbl}</label><input type="text" id="askInput" value="${esc(item.text)}">
       <div class="role ei-sub"><button class="switch" id="eiSub" aria-pressed="${!!item.sub}" aria-labelledby="eiSubL"${first && !item.sub ? ' disabled' : ''}><i></i></button>
         <div><b id="eiSubL">${T.subLbl}</b><span>${first && !item.sub ? T.subFirst : T.subHint}</span></div></div>
-      <div class="row-btns ei-more"><button class="btn" data-s="copy">${T.copyTo}</button><button class="btn" data-s="move">${T.moveTo}</button></div>
-      <div class="row-btns ei-more">${canBag ? `<button class="btn" data-s="bag">${T.itemBag}</button>` : ''}<button class="btn danger" data-s="del">${T.del}</button></div>
+      <div class="row-btns ei-more"><button class="btn" data-s="mc">${T.mcBtn}</button><button class="btn danger" data-s="del">${T.del}</button></div>
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
     const inp = $('askInput'), sw = $('eiSub');
     sw.onclick = () => sw.setAttribute('aria-pressed', String(sw.getAttribute('aria-pressed') !== 'true'));
     const val = () => { const v = inp.value.trim(); return v ? {text:v, sub: sw.getAttribute('aria-pressed') === 'true'} : null; };
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet({how:'ok', val:val()});
     panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:val()});
-    panel.querySelector('[data-s=copy]').onclick = () => closeSheet({how:'copy', val:val()});
-    panel.querySelector('[data-s=move]').onclick = () => closeSheet({how:'move', val:val()});
-    if (canBag) panel.querySelector('[data-s=bag]').onclick = () => closeSheet({how:'bag', val:val()});
+    panel.querySelector('[data-s=mc]').onclick = () => closeSheet({how:'mc', val:val()});
     panel.querySelector('[data-s=del]').onclick = () => closeSheet({how:'del', val:null});
     sheetNoX(); sheetOnDismiss = () => ({how:'auto', val:val()});
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') closeSheet({how:'ok', val:val()}); });
@@ -7338,91 +7348,139 @@ async function editItemSheet(L, cat, item){
   const changed = v => !!v && (v.text !== item.text || v.sub !== !!item.sub);
   const apply = v => { item.text = v.text; item.sub = v.sub; save(); render(); };
   if (r.how === 'del'){
-    // build 129: a bag row takes its bag and everything in it, so it asks first
+    // build 129: a row that opens a category inside takes it and everything in it, so it asks first
     const gone = bagsIn(L, [item]);
     if (gone.length){
       const n = deepCount(gone[0], L).t;
-      if (!await confirmBox(T.delBagQ, T.delBagMsg(item.text, n), T.del)) return;
+      if (!await confirmBox(T.delBagQ(item.text), T.delBagMsg(item.text, n), T.del)) return;
     }
     withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i !== item); L.cats = L.cats.filter(c => !gone.includes(c)); });
     return;
   }
-  if (r.how === 'copy'){ if (changed(r.val)) apply(r.val); return copySheet(L, cat, item); }
-  if (r.how === 'move'){ if (changed(r.val)) apply(r.val); return copySheet(L, cat, item, true); }
-  if (r.how === 'bag'){
-    if (changed(r.val)) apply(r.val);
-    withUndo(T.madeBag(item.text), () => {
-      const nb = {id:uid(), name:item.text, note:'', mode:null, bag:true, open:true, items:[]};
-      L.cats.splice(L.cats.indexOf(cat) + 1, 0, nb);
-      item.link = nb.id;
+  if (r.how === 'mc'){ if (changed(r.val)) apply(r.val); return moveCopySheet(L, cat, item); }
+  await settleTyped(r, changed, apply);
+}
+/* build 130 (0.50.0): «Flytt eller kopier …», one sheet for a thing and for a category. Flytt / Kopier at the top, then
+   this list and the other own and shared lists (never the standard list). A category can go to a list's name (a category
+   of its own at the end of that list) or inside a category; a thing only into a category. Nothing is asked after the
+   tap: it is done at once, with Angre. Greyed: where it is now, itself and what lies inside it, trip-type categories,
+   and places deeper than BAG_MAX. A copy is new copies, unticked (copyRows with its guards); a move within the list keeps
+   the same rows, a move to another list copies them there and takes the originals away. */
+function mcTree(L){
+  // the categories in the order they are seen: each list category, then what lies inside it, then anything no row opens
+  const out = [], seen = new Set();
+  const add = (c, d) => {
+    if (!c || seen.has(c)) return; seen.add(c); out.push({c, d});
+    c.items.forEach(i => { if (isBag(L, i.link)) add(L.cats.find(x => x.id === i.link), d + 1); });
+  };
+  L.cats.filter(c => !c.bag).forEach(c => add(c, 0));
+  L.cats.forEach(c => add(c, 1));
+  return out;
+}
+async function moveCopySheet(L0, cat0, item){
+  const T = t(), isCat = !item;
+  const lists = [L0].concat(state.lists.filter(x => x !== L0));
+  const block = isCat ? null : itemBlock(cat0, item);
+  const rows = isCat ? cat0.items : block;
+  const inside = bagsIn(L0, rows), h = itemsHeight(L0, rows) + (isCat ? 1 : 0);
+  const parent = isCat ? bagParent(L0, cat0) : null;
+  const name = isCat ? catLabel(cat0) : item.text;
+  let move = true;
+  // a list's name: where a category becomes one of the list's own
+  const listOk = L => isCat ? !(move && L === L0 && !cat0.bag) : !L.cats.length;
+  const catWhy = (L, c) => {
+    if (L === L0){
+      if (isCat && c === cat0) return T.selfMark;
+      if (inside.includes(c)) return T.inMark;
+      if (move && (isCat ? parent && parent.cat === c : c === cat0)) return T.hereMark;
+    }
+    if (c.mode) return T.tripMark;
+    if (bagDepth(L, c) + h > BAG_MAX) return T.tooDeep;
+    return '';
+  };
+  const draw = () => {
+    panel.querySelectorAll('[data-mc]').forEach(b => { const on = (b.dataset.mc === 'move') === move; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $('mcPlaces').innerHTML = lists.map((L, li) => {
+      const lok = listOk(L), lmk = [li === 0 ? T.thisList : '', !lok && isCat && L === L0 ? T.hereMark : ''].filter(Boolean).join(' · ');
+      let h2 = !isCat && !lok ? `<div class="mc-row mc-list mc-head"><span class="c-name">${esc(L.name)}</span>${lmk ? `<span class="c-sub">${lmk}</span>` : ''}</div>`
+        : `<button class="mc-row mc-list" data-li="${li}"${lok ? '' : ' disabled'}><span class="c-name">${esc(L.name)}</span>${lmk ? `<span class="c-sub">${lmk}</span>` : ''}</button>`;
+      mcTree(L).forEach(({c, d}) => {
+        const why = catWhy(L, c);
+        h2 += `<button class="mc-row" data-li="${li}" data-ci="${L.cats.indexOf(c)}" style="--d:${d}"${why ? ' disabled' : ''}><span class="c-name">${esc(catLabel(c))}</span>${why ? `<span class="c-sub">${why}</span>` : '<span class="c-sub" aria-hidden="true">›</span>'}</button>`;
+      });
+      return h2;
+    }).join('');
+  };
+  const pick = await new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${esc(T.mcT(name))}</h3>
+      <div class="mc-sw" role="group"><button data-mc="move">${T.mcMove}</button><button data-mc="copy">${T.mcCopy}</button></div>
+      <p class="calc-basis">${isCat ? T.mcHint : T.mcHintItem}</p>
+      <div class="mc-places" id="mcPlaces"></div>
+      <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button></div>`, true);
+    draw();
+    panel.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { move = b.dataset.mc === 'move'; draw(); });
+    $('mcPlaces').onclick = e => { const b = e.target.closest('.mc-row'); if (!b || b.disabled) return; closeSheet({li:+b.dataset.li, ci: b.dataset.ci == null ? -1 : +b.dataset.ci}); };
+    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(null);
+  });
+  if (!pick) return;
+  const L = lists[pick.li], same = L === L0, target = pick.ci >= 0 ? L.cats[pick.ci] : null;
+  if (target ? catWhy(L, target) : !listOk(L)) return;
+  const where = target ? catLabel(target) : '';
+  const done = move ? T.movedX(name) : T.copiedX(name, L.name, where);
+  // the rows that open this category, wherever they are (one with sub-items under it stays as a plain row)
+  const unlink = (Lx, id) => Lx.cats.forEach(c => {
+    c.items = c.items.filter((i, n) => { if (i.link !== id) return true; if (!i.sub && c.items[n + 1] && c.items[n + 1].sub){ i.link = null; return true; } return false; });
+  });
+  if (!isCat){
+    withUndo(done, () => {
+      let c = target;
+      if (!c){ c = plainCat(); L.cats.push(c); }
+      if (move && same){
+        cat0.items = cat0.items.filter(i => !block.includes(i));
+        block.forEach((i, n) => { if (n === 0) i.sub = false; c.items.push(i); });
+        return;
+      }
+      copyRows(L0, block, L).forEach((x, n) => { if (n === 0) x.sub = false; c.items.push(x); });
+      if (move){ cat0.items = cat0.items.filter(i => !block.includes(i)); L0.cats = L0.cats.filter(b => !inside.includes(b)); }
     }, true);
     return;
   }
-  await settleTyped(r, changed, apply);
-}
-// Kopier til: a list (this one first, then the other own and shared lists; never the standard list) and a category
-async function copySheet(L0, cat0, item, move){
-  const T = t();
-  const lists = [L0].concat(state.lists.filter(x => x !== L0));
-  const block = itemBlock(cat0, item), h = itemsHeight(L0, block), inside = bagsIn(L0, block);
-  // build 129: a category is a place for these rows unless it is one of their own bags, or the rows' bags would go
-  // deeper than BAG_MAX there; moving to where they already are is no move
-  const okAt = (L, c) => !(L === L0 && inside.includes(c)) && bagDepth(L, c) + h <= BAG_MAX && !(move && L === L0 && c === cat0);
-  let li = 0, ci = Math.max(0, L0.cats.indexOf(cat0));
-  const firstOk = L => Math.max(0, L.cats.findIndex(c => okAt(L, c)));
-  if (!okAt(L0, L0.cats[ci])) ci = firstOk(L0);
-  const draw = () => {
-    const L = lists[li];
-    $('cpLists').innerHTML = lists.map((x, n) => `<button class="choice${n === li ? ' active' : ''}" data-li="${n}" aria-pressed="${n === li}"><span class="c-name">${esc(x.name)}</span>${n === 0 ? `<span class="c-sub">${T.thisList}</span>` : ''}</button>`).join('');
-    $('cpCats').innerHTML = L.cats.length ? L.cats.map((c, n) => { const ok = okAt(L, c), mk = [catMarks(c, L === L0 && c === cat0), ok || inside.includes(c) ? '' : T.tooDeep].filter(Boolean).join(' · '); return `<button class="choice${n === ci && ok ? ' active' : ''}" data-ci="${n}" aria-pressed="${n === ci && ok}"${ok ? '' : ' disabled'}><span class="c-name">${esc(catLabel(c))}</span>${mk ? `<span class="c-sub">${mk}</span>` : ''}</button>`; }).join('')
-      : `<p class="calc-basis">${T.catUntitled}</p>`;
-    const go = panel.querySelector('[data-s=ok]'); if (go) go.disabled = !!(L.cats.length && !okAt(L, L.cats[ci]));
-  };
-  const ok = await new Promise(res => {
-    sheetResolve = res;
-    openSheet(`<h3>${esc(move ? T.moveT : T.copyT)}: ${esc(item.text)}</h3>
-      <p class="f-lbl">${T.listLbl}</p><div class="choices" id="cpLists"></div>
-      <p class="f-lbl">${T.catLbl}</p><div class="choices" id="cpCats"></div>
-      <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${move ? T.moveBtn : T.copyBtn}</button></div>`, true);
-    draw();
-    $('cpLists').onclick = e => { const b = e.target.closest('[data-li]'); if (!b) return; li = +b.dataset.li; ci = firstOk(lists[li]); draw(); };
-    $('cpCats').onclick = e => { const b = e.target.closest('[data-ci]'); if (!b || b.disabled) return; ci = +b.dataset.ci; draw(); };
-    panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
-    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(false);
-  });
-  if (!ok) return;
-  const L = lists[li], same = L === L0;
-  if (L.cats[ci] && !okAt(L, L.cats[ci])) return;
-  // build 129: a copy brings new copies of its bags; a move within the list keeps them, a move to another list
-  // copies them there and takes the originals away
-  withUndo(move ? T.movedX(item.text) : T.copiedX(item.text, L.name, L.cats[ci] ? L.cats[ci].name : ''), () => {
-    let c = L.cats[ci];
-    if (!c){ c = plainCat(); L.cats.push(c); }
+  withUndo(done, () => {
     if (move && same){
-      cat0.items = cat0.items.filter(i => !block.includes(i));
-      block.forEach((i, n) => { if (n === 0) i.sub = false; c.items.push(i); });
+      unlink(L0, cat0.id);
+      L0.cats = L0.cats.filter(c => c !== cat0);
+      if (target){
+        cat0.bag = true; cat0.open = true;
+        L0.cats.splice(L0.cats.indexOf(target) + 1, 0, cat0);
+        target.items.push({id:uid(), text:name, done:false, sub:false, link:cat0.id, light:false});
+      } else { cat0.bag = false; L0.cats.push(cat0); }
       return;
     }
-    copyRows(L0, block, L).forEach((x, n) => { if (n === 0) x.sub = false; c.items.push(x); });
-    if (move){ cat0.items = cat0.items.filter(i => !block.includes(i)); L0.cats = L0.cats.filter(b => !inside.includes(b)); }
+    const nc = {id:uid(), name:cat0.name, note:cat0.note || '', mode:null, bag:!!target, open:true, items:[]};
+    if (target) L.cats.splice(L.cats.indexOf(target) + 1, 0, nc); else L.cats.push(nc);
+    nc.items = copyRows(L0, cat0.items, L, new Set([cat0.id]));
+    if (target) target.items.push({id:uid(), text:name, done:false, sub:false, link:nc.id, light:false});
+    if (move){
+      unlink(L0, cat0.id);
+      L0.cats = L0.cats.filter(c => c !== cat0 && !inside.includes(c));
+    }
   }, true);
 }
 async function editCatSheet(L, cat){
   const T = t();
-  // build 129: a named, ordinary category can become a bag in another category of the list
-  const canBag = !cat.bag && !cat.mode && cat.name !== '' && L.cats.length > 1;
+  const canMc = !cat.mode;
   const r = await new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.editCatT)}</h3>
       <label class="f-lbl" for="askInput">${T.nameLbl}</label><input type="text" id="askInput" value="${esc(cat.name)}">
       <label class="f-lbl" for="ecNote">${T.noteLbl}</label><input type="text" id="ecNote" value="${esc(cat.note || '')}">
-      <div class="row-btns ei-more"><button class="btn" data-s="list">${T.catToList}</button>${cat.bag ? `<button class="btn" data-s="tocat">${T.toCat}</button>` : canBag ? `<button class="btn" data-s="bag">${T.makeBag}</button>` : ''}</div>
+      <div class="row-btns ei-more">${canMc ? `<button class="btn" data-s="mc">${T.mcBtn}</button>` : ''}<button class="btn" data-s="list">${T.catToList}</button></div>
       <div class="row-btns ei-more"><button class="btn danger" data-s="del">${T.delCat}</button></div>
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
     const inp = $('askInput'), note = $('ecNote');
-    if (cat.bag) panel.querySelector('[data-s=tocat]').onclick = () => closeSheet({how:'tocat', val:val()});
-    else if (canBag) panel.querySelector('[data-s=bag]').onclick = () => closeSheet({how:'bag', val:val()});
     const val = () => { const v = inp.value.trim(); return v ? {name:v, note:note.value.trim()} : null; };
+    if (canMc) panel.querySelector('[data-s=mc]').onclick = () => closeSheet({how:'mc', val:val()});
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet({how:'ok', val:val()});
     panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:val()});
     panel.querySelector('[data-s=list]').onclick = () => closeSheet({how:'list', val:val()});
@@ -7436,7 +7494,7 @@ async function editCatSheet(L, cat){
   const apply = v => { cat.name = v.name; cat.note = v.note; save(); render(); };
   if (r.how === 'del'){
     if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, cat.items.length), T.delCat)){
-      // build 129: its bags go with it, and so does the row that opened it, if it was a bag
+      // build 129: what lies inside goes with it, and so does the row that opened it
       const gone = [cat].concat(bagsIn(L, cat.items));
       withUndo(T.catDeleted, () => {
         L.cats = L.cats.filter(c => !gone.includes(c));
@@ -7445,24 +7503,13 @@ async function editCatSheet(L, cat){
     }
     return;
   }
-  if (r.how === 'bag'){ if (changed(r.val)) apply(r.val); return bagPickSheet(L, cat); }
-  if (r.how === 'tocat'){
-    if (changed(r.val)) apply(r.val);
-    withUndo(T.madeCat(cat.name), () => {
-      cat.bag = false;
-      // the row that opened it goes; one with sub-items under it stays as a plain row
-      L.cats.forEach(c => {
-        c.items = c.items.filter((i, n) => { if (i.link !== cat.id) return true; if (!i.sub && c.items[n + 1] && c.items[n + 1].sub){ i.link = null; return true; } return false; });
-      });
-    }, true);
-    return;
-  }
+  if (r.how === 'mc'){ if (changed(r.val)) apply(r.val); return moveCopySheet(L, cat, null); }
   if (r.how === 'list'){
     if (changed(r.val)) apply(r.val);
     const name = cat.name || L.name;
     withUndo(T.newListX(name), () => {
       const c = plainCat(), nl = {id:uid(), name, notes:'', modes:{}, cats:[c]};
-      c.items = copyRows(L, cat.items, nl, new Set([cat.id]));   // build 129: its bags come along as copies
+      c.items = copyRows(L, cat.items, nl, new Set([cat.id]));   // build 129: what lies inside comes along as copies
       state.lists.push(nl);
     }, true);
     return;
@@ -7470,34 +7517,6 @@ async function editCatSheet(L, cat){
   await settleTyped(r, changed, apply);
 }
 // Rekkefølge: the categories by name, moved by the arrows or by dragging the grip; Angre for the whole round
-// build 129: «Gjør til pose i …»: the category becomes a row in the chosen category, its things the bag's own page
-async function bagPickSheet(L, cat){
-  const T = t(), h = 1 + itemsHeight(L, cat.items), inside = bagsIn(L, cat.items);
-  const cats = L.cats.filter(c => c !== cat && !inside.includes(c));
-  const okAt = c => bagDepth(L, c) + h <= BAG_MAX;
-  let ci = Math.max(0, cats.findIndex(okAt));
-  const draw = () => {
-    $('bpCats').innerHTML = cats.map((c, n) => { const ok = okAt(c), mk = [catMarks(c, false), ok ? '' : T.tooDeep].filter(Boolean).join(' · ');
-      return `<button class="choice${n === ci && ok ? ' active' : ''}" data-ci="${n}" aria-pressed="${n === ci && ok}"${ok ? '' : ' disabled'}><span class="c-name">${esc(catLabel(c))}</span>${mk ? `<span class="c-sub">${mk}</span>` : ''}</button>`; }).join('');
-    panel.querySelector('[data-s=ok]').disabled = !(cats[ci] && okAt(cats[ci]));
-  };
-  const ok = await new Promise(res => {
-    sheetResolve = res;
-    openSheet(`<h3>${esc(T.makeBagT)}</h3><p class="calc-basis">${esc(T.makeBagHint(cat.name))}</p>
-      <div class="choices" id="bpCats"></div>
-      <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.makeBagBtn}</button></div>`, true);
-    draw();
-    $('bpCats').onclick = e => { const b = e.target.closest('[data-ci]'); if (!b || b.disabled) return; ci = +b.dataset.ci; draw(); };
-    panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
-    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(false);
-  });
-  const target = ok && cats[ci];
-  if (!target || !okAt(target)) return;
-  withUndo(T.madeBag(cat.name), () => {
-    cat.bag = true; cat.open = true;
-    target.items.push({id:uid(), text:cat.name, done:false, sub:false, link:cat.id, light:false});
-  }, true);
-}
 async function catOrderSheet(L){
   const T = t(), snap = JSON.stringify(state), before = L.cats.map(c => c.id).join();
   const draw = () => {
@@ -7710,7 +7729,10 @@ function toastShow(msg, undo, ms, ok){
   toastHide();
   void el.offsetWidth;   // display:none for a moment, so the light and the fade start again
   ms = ms || 3000;
-  el.innerHTML = `<span>${ok ? OK_IC : ''}${esc(msg)}</span>${undo ? `<button>${t().undo}</button>` : ''}`;
+  // build 130: no full stop at the end of a message (one between two sentences stays)
+  msg = String(msg).replace(/([^.])\.$/, '$1');
+  const ic = ok === 'lock' ? LOCK_IC : ok === 'open' ? LOCK_OPEN_IC : ok ? OK_IC : '';
+  el.innerHTML = `<span>${ic}${esc(msg)}</span>${undo ? `<button>${t().undo}</button>` : ''}`;
   toastPlace();
   el.hidden = false;
   void el.offsetWidth;   // restarts the light when one message follows another
@@ -7724,7 +7746,9 @@ function toastShow(msg, undo, ms, ok){
     toastLitT.push(setTimeout(() => { el.classList.remove('lt-run'); el.classList.add('lt-flash'); }, flashAt));
     toastLitT.push(setTimeout(() => { el.classList.remove('lt-flash'); el.classList.add('lt-late'); }, flashAt + UD_FLASH_MS));
   } else {
-    el.className = 'toast' + (ok ? ' okg' : '');
+    // build 130: message families. Lagret (check mark, the warm light), Lås (a lock, lichen green), plain (no light);
+    // without Angre the pill stands centred under the header
+    el.className = 'toast mid' + (ok === true ? ' okg' : ok ? ' okg lk' : '');
     el.style.setProperty('--toast-ms', ms + 'ms');
   }
   toastTimer = setTimeout(toastHide, ms);
@@ -7732,6 +7756,7 @@ function toastShow(msg, undo, ms, ok){
 // build 125: «Lagret ✓» after every save of typed text (Lagre too); no Angre: Avbryt is the way to leave without keeping it
 function savedToast(){ toastShow(t().saved, null, 3000, true); }
 function showToast(msg){ toastShow(msg, null, 3000); }
+function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
   const snap = JSON.stringify(state);
   fn(); stdCache = null; save(); render();

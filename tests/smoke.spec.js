@@ -5927,23 +5927,25 @@ test.describe('lister 0.45', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  test('Kopier til: within a list, to another list and into a bag; the original stays; Angre', async ({browser}) => {
+  test('Flytt eller kopier, Kopier: within a list, to another list and into a bag; the original stays; Angre (0.50)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, [L1(), L2()]); await rediger(p, 'L1');
     const copy = async (id, li, ci) => {
-      await pen(p, id).click(); await p.locator('#panel [data-s="copy"]').click();
-      if (li !== null) await p.locator(`#panel [data-li="${li}"]`).click();
-      await p.locator(`#panel [data-ci="${ci}"]`).click();
-      await p.locator('#panel [data-s="ok"]').click();
+      await pen(p, id).click(); await p.locator('#panel [data-s="mc"]').click();
+      await p.locator('#panel [data-mc="copy"]').click();
+      await p.locator(`#mcPlaces [data-li="${li}"][data-ci="${ci}"]`).click();
     };
-    // the standard list is never offered; this list first, marked
-    await pen(p, 'd').click(); await p.locator('#panel [data-s="copy"]').click();
-    await expect(p.locator('#panel #cpLists [data-li]')).toHaveText([/Hyttetur.*denne/, /Fiske/]);
-    await expect(p.locator('#panel #cpCats [data-ci="0"]')).toContainText('nå');
-    await expect(p.locator('#panel #cpCats [data-ci="2"]')).toContainText('pose');
+    // the standard list is never offered; this list first, marked; Flytt is chosen, so where it is now is greyed
+    await pen(p, 'd').click(); await p.locator('#panel [data-s="mc"]').click();
+    await expect(p.locator('#mcPlaces .mc-list')).toHaveText([/Hyttetur.*denne/, /Fiske/]);
+    await expect(p.locator('#panel [data-mc="move"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#mcPlaces [data-li="0"][data-ci="0"]')).toContainText('er her nå');
+    await expect(p.locator('#mcPlaces [data-li="0"][data-ci="0"]')).toBeDisabled();
+    await p.locator('#panel [data-mc="copy"]').click();
+    await expect(p.locator('#mcPlaces [data-li="0"][data-ci="0"]')).toBeEnabled();
     await p.locator('#panel [data-s="cancel"]').click();
     // a main item with its sub-items, to Tøy in the same list: unticked, new ids, original untouched
-    await copy('a', null, 1);
+    await copy('a', 0, 1);
     await expect(toast(p)).toContainText('Kopiert: Kokesett → Hyttetur · Tøy');
     expect(await names(p, 'L1', 'k2')).toEqual(['Lue', 'Kokesett', '>Gass', '>Fyrstikker']);
     expect(await names(p, 'L1', 'k1')).toEqual(['Kokesett✓', '>Gass', '>Fyrstikker', 'Termos✓']);
@@ -5953,7 +5955,7 @@ test.describe('lister 0.45', () => {
     await copy('b', 1, 0);
     expect(await names(p, 'L2', 'f1')).toEqual(['Gass']);
     // into a bag
-    await copy('d', null, 2);
+    await copy('d', 0, 2);
     expect(await names(p, 'L1', 'bg')).toEqual(['Plaster', 'Termos']);
     // Angre puts it back
     await toast(p).locator('button').click();
@@ -6069,7 +6071,7 @@ test.describe('lister 0.45', () => {
     await expect(p.locator('#main [data-act="catOrder"]')).toHaveText('Order');
     await pen(p, 'd').click();
     await expect(p.locator('#panel h3')).toHaveText('Edit the item');
-    await expect(p.locator('#panel [data-s="copy"]')).toHaveText('Copy to …');
+    await expect(p.locator('#panel [data-s="mc"]')).toHaveText('Move or copy …');
     expect(err).toEqual([]); await ctx.close();
   });
 });
@@ -6101,37 +6103,43 @@ test.describe('poser 0.49', () => {
     return s; };
   const lists = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lists, KEY);
   const edit = async p => { await p.locator('#main .lb-pen').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
+  // build 130: «Flytt eller kopier …» from a pencil; mode 'copy' or 'move'; ci null = the list's name
+  const place = (p, li, ci) => p.locator(ci == null ? `#mcPlaces .mc-list[data-li="${li}"]` : `#mcPlaces [data-li="${li}"][data-ci="${ci}"]`);
+  const mcCat = async (p, cat) => { await p.locator(`#main section[data-cat="${cat}"] [data-act="editCat"]`).click(); await p.locator('#panel [data-s="mc"]').click(); };
+  const mcItem = async (p, id) => { await p.locator(`#main li[data-item="${id}"] [data-act="renameItem"]`).click(); await p.locator('#panel [data-s="mc"]').click(); };
+  const mode = (p, m) => p.locator(`#panel [data-mc="${m}"]`).click();
 
-  test('a category becomes a bag in another category; a thing becomes a bag inside it; Angre takes it back', async ({browser}) => {
+  test('Flytt eller kopier: a category goes inside another and out again; no «Gjør til pose» on a thing (0.50)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST());
     await edit(p);
-    await p.locator('#main section[data-cat="c3"] [data-act="editCat"]').click();
-    await p.locator('[data-s="bag"]').click();
-    await expect(p.locator('#bpCats .choice')).toHaveText([/Topplomme/, /Hovedrom/]);
-    await p.locator('#bpCats [data-ci="1"]').click();
-    await p.locator('[data-s="ok"]').last().click();
-    await expect(p.locator('#toast')).toContainText('Ny pose: Pakkpose');
+    await mcCat(p, 'c3');
+    await expect(p.locator('#panel h3')).toHaveText('Flytt eller kopier «Pakkpose»');
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.');
+    await expect(place(p, 0, null)).toBeDisabled();                       // already one of Dagstur's own
+    await expect(place(p, 0, null)).toContainText('er her nå');
+    await expect(place(p, 0, 2)).toContainText('seg selv');
+    await place(p, 0, 1).click();                                          // into Hovedrom, at once
+    await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
     let L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c3').bag).toBe(true);
     expect(L.cats.find(c => c.id === 'c2').items.map(i => [i.text, i.link || null])).toEqual([['Matpakke', null], ['Pakkpose', 'c3']]);
-    await expect(p.locator('#main section[data-cat="c3"] .cat-note')).toHaveText('Pose i Hovedrom');
-    // the case becomes a bag inside it
+    await expect(p.locator('#main section[data-cat="c3"] .cat-note')).toHaveText('Ligger i Hovedrom');
+    // a thing has no «Gjør til pose», only Flytt eller kopier and Slett
     await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="bag"]').click();
-    await expect(p.locator('#toast')).toContainText('Ny pose: Powerbank-etui');
+    await expect(p.locator('#panel .ei-more button')).toHaveText(['Flytt eller kopier …', 'Slett']);
+    await expect(p.locator('#panel [data-s="bag"]')).toHaveCount(0);
+    await p.locator('#panel [data-s="cancel"]').click();
+    // and out again: the list's name makes it one of the list's own, the row in Hovedrom goes
+    await mcCat(p, 'c3');
+    await expect(place(p, 0, 1)).toContainText('er her nå');
+    await place(p, 0, null).click();
     L = (await lists(p))[0];
-    const inner = L.cats.find(c => c.name === 'Powerbank-etui');
-    expect(inner && inner.bag).toBe(true);
-    expect(L.cats.find(c => c.id === 'c3').items[2].link).toBe(inner.id);
-    // two levels down: no «Gjør til pose» on a thing inside the case
-    await p.locator(`#main section[data-cat="${inner.id}"] .add-row input`).fill('Kabel');
-    await p.locator(`#main section[data-cat="${inner.id}"] [data-act="addItem"]`).click();
-    await p.locator(`#main section[data-cat="${inner.id}"] li.item [data-act="renameItem"]`).first().click();
-    await expect(p.locator('[data-s="move"]')).toBeVisible();
-    await expect(p.locator('[data-s="bag"]')).toHaveCount(0);
-    await p.locator('[data-s="cancel"]').click();
-    // Angre takes the last step back (the added thing), and the bag before it stays
+    expect(L.cats.find(c => c.id === 'c3').bag).toBe(false);
+    expect(L.cats.find(c => c.id === 'c2').items.map(i => i.text)).toEqual(['Matpakke']);
+    // Angre takes the last step back
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await lists(p))[0].cats.find(c => c.id === 'c3').bag).toBe(true);
     await settle(p, err); await ctx.close();
   });
 
@@ -6156,38 +6164,36 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
-  test('the picker never goes deeper than two bags, nor into the bag itself (0.49)', async ({browser}) => {
+  test('the picker never goes deeper than two bags, nor into the bag itself (0.49, 0.50)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, NESTED());
     await edit(p);
-    // making Topplomme a bag: not in the case, already two levels down («for dypt»)
-    await p.locator('#main section[data-cat="c1"] [data-act="editCat"]').click();
-    await p.locator('[data-s="bag"]').click();
-    await expect(p.locator('#bpCats .choice')).toHaveText([/Hovedrom/, /Pakkpose/, /Powerbank-etui.*for dypt/]);
-    await expect(p.locator('#bpCats .choice').nth(2)).toBeDisabled();
-    await p.locator('[data-s="cancel"]').last().click();
+    // Topplomme inside something: not itself, not the case two levels down («for dypt»); the places nested as they lie
+    await mcCat(p, 'c1');
+    await expect(p.locator('#mcPlaces [data-li="0"][data-ci]')).toHaveText([/Topplomme.*seg selv/, /Hovedrom/, /Pakkpose/, /Powerbank-etui.*for dypt/]);
+    await expect(place(p, 0, 3)).toBeDisabled();
+    await expect(place(p, 0, 2)).toBeEnabled();
+    expect(await place(p, 0, 3).evaluate(el => el.style.getPropertyValue('--d'))).toBe('2');
+    await p.locator('#panel [data-s="cancel"]').click();
     // moving the Pakkpose row (two levels) can go to Topplomme, not into Pakkpose or the case, not where it is
-    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="move"]').click();
-    const ch = p.locator('#cpCats .choice');
-    await expect(ch).toHaveCount(4);
-    await expect(ch.nth(0)).toBeEnabled();                     // Topplomme
-    await expect(ch.nth(1)).toBeDisabled();                    // Hovedrom: where it is
-    await expect(ch.nth(2)).toBeDisabled();                    // Pakkpose: the bag itself
-    await expect(ch.nth(3)).toBeDisabled();                    // the case: inside it
-    await p.locator('#cpCats [data-ci="0"]').click();
-    await p.locator('[data-s="ok"]').last().click();
+    await mcItem(p, 'h2');
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en kategori for å legge den der.');
+    await expect(place(p, 0, 0)).toBeEnabled();                     // Topplomme
+    await expect(place(p, 0, 1)).toBeDisabled();                    // Hovedrom: where it is
+    await expect(place(p, 0, 2)).toBeDisabled();                    // Pakkpose: the bag itself
+    await expect(place(p, 0, 3)).toBeDisabled();                    // the case: inside it
+    await expect(p.locator('#mcPlaces .mc-head')).toHaveCount(2);   // a thing is never put to a list's name
+    await place(p, 0, 0).click();
     await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
     let L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c1').items.map(i => i.link || i.text)).toEqual(['Kart', 'c3']);
     expect(L.cats.find(c => c.id === 'c2').items.map(i => i.text)).toEqual(['Matpakke']);
     expect(L.cats.find(c => c.id === 'c3').bag).toBe(true);    // the same bag, not a copy
     // the case's row can be copied within Pakkpose, but not into the case itself
-    await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="copy"]').click();
-    await expect(p.locator('#cpCats .choice').nth(2)).toBeEnabled();
-    await expect(p.locator('#cpCats .choice').nth(3)).toBeDisabled();
-    await p.locator('[data-s="cancel"]').last().click();
+    await mcItem(p, 'p3'); await mode(p, 'copy');
+    await expect(place(p, 0, 2)).toBeEnabled();
+    await expect(place(p, 0, 3)).toBeDisabled();
+    await p.locator('#panel [data-s="cancel"]').click();
     await settle(p, err); await ctx.close();
   });
 
@@ -6195,10 +6201,7 @@ test.describe('poser 0.49', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, NESTED());
     await edit(p);
-    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="copy"]').click();
-    await p.locator('#cpLists [data-li="1"]').click();
-    await p.locator('[data-s="ok"]').last().click();
+    await mcItem(p, 'h2'); await mode(p, 'copy'); await place(p, 1, 0).click();
     let [A, B] = await lists(p);
     const row = B.cats[0].items.find(i => i.text === 'Pakkpose');
     const bag = B.cats.find(c => c.id === row.link), inner = B.cats.find(c => c.id === bag.items[2].link);
@@ -6207,10 +6210,7 @@ test.describe('poser 0.49', () => {
     expect(inner.items.map(i => [i.text, i.done])).toEqual([['Powerbank', false], ['USB-C-kabel', false]]);   // copies start unticked
     expect(A.cats.map(c => c.id)).toEqual(['c1', 'c2', 'c3', 'c4']);   // the original stays
     // moved to the other list: copied there, and the row and both bags leave Dagstur
-    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="move"]').click();
-    await p.locator('#cpLists [data-li="1"]').click();
-    await p.locator('[data-s="ok"]').last().click();
+    await mcItem(p, 'h2'); await place(p, 1, 0).click();
     [A, B] = await lists(p);
     expect(A.cats.map(c => c.id)).toEqual(['c1', 'c2']);
     expect(B.cats.filter(c => c.bag)).toHaveLength(4);
@@ -6220,22 +6220,21 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
-  test('deleting a bag row asks and takes the bags inside; Gjør til kategori takes the row away (0.49)', async ({browser}) => {
+  test('deleting a bag row asks and takes the bags inside; the list name takes the row away (0.49, 0.50)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, NESTED());
     await edit(p);
     await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
     await p.locator('[data-s="del"]').click();
-    await expect(p.getByRole('heading', {name:'Slette posen?'})).toBeVisible();
-    await expect(p.getByText('Pakkpose og alt i den (5 ting) slettes.', {exact:false})).toBeVisible();
+    await expect(p.getByRole('heading', {name:'Slette Pakkpose og alt i den?'})).toBeVisible();
+    await expect(p.getByText('5 ting går med.', {exact:false})).toBeVisible();
     await p.locator('[data-s="ok"]').last().click();
     await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2');
     await p.locator('#toast button').click();
     await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
     // the case back to a category: its row in Pakkpose goes, its things stay
-    await p.locator('#main section[data-cat="c4"] [data-act="editCat"]').click();
-    await p.locator('[data-s="tocat"]').click();
-    await expect(p.locator('#toast')).toContainText('Nå en kategori: Powerbank-etui');
+    await mcCat(p, 'c4'); await place(p, 0, null).click();
+    await expect(p.locator('#toast')).toContainText('Flyttet: Powerbank-etui');
     const L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c4').bag).toBe(false);
     expect(L.cats.find(c => c.id === 'c3').items.map(i => i.text)).toEqual(['Ullgenser', 'Vindjakke']);
@@ -6249,11 +6248,8 @@ test.describe('poser 0.49', () => {
     st.lists[0].cats.find(c => c.id === 'c3').items.push({id:'p9', text:'Pakkpose igjen', done:false, link:'c3'});   // c3 holds a row that opens c3
     await start(p, st);
     await edit(p);
-    // Kopier til another list
-    await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="copy"]').click();
-    await p.locator('#cpLists [data-li="1"]').click();
-    await p.locator('[data-s="ok"]').last().click();
+    // copied to another list
+    await mcItem(p, 'h2'); await mode(p, 'copy'); await place(p, 1, 0).click();
     await expect(p.locator('#toast')).toContainText('Kopiert');
     let [A, B] = await lists(p);
     expect(B.cats.filter(c => c.bag)).toHaveLength(2);   // Pakkpose and the case, once each
@@ -6280,12 +6276,10 @@ test.describe('poser 0.49', () => {
     await start(p, CHAIN(20));
     await edit(p);
     // the picker will not put a 20-deep chain anywhere: every category is «for dypt»
-    await p.locator('#main li[data-item="r0"] [data-act="renameItem"]').click();
-    await p.locator('[data-s="copy"]').click();
-    await p.locator('#cpLists [data-li="1"]').click();
-    await expect(p.locator('#cpCats .choice').first()).toBeDisabled();
-    await expect(p.locator('#cpCats .choice').first()).toContainText('for dypt');
-    await p.locator('[data-s="cancel"]').last().click();
+    await mcItem(p, 'r0'); await mode(p, 'copy');
+    await expect(place(p, 1, 0)).toBeDisabled();
+    await expect(place(p, 1, 0)).toContainText('for dypt');
+    await p.locator('#panel [data-s="cancel"]').click();
     // «Lag egen liste av denne» has no depth limit: it must copy each bag once
     const t0 = Date.now();
     await p.locator('#main section[data-cat="c2"] [data-act="editCat"]').click();
@@ -6350,17 +6344,91 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
+  test('a category moved into a category in another list takes what lies inside; copied as its own, unticked; Angre (0.50)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, NESTED());
+    await edit(p);
+    // Pakkpose (with the case inside) moved into Sekk in Tur 2
+    await mcCat(p, 'c3');
+    await expect(place(p, 1, null)).toBeEnabled();
+    await place(p, 1, 0).click();
+    await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
+    let [A, B] = await lists(p);
+    expect(A.cats.map(c => c.id)).toEqual(['c1', 'c2']);
+    expect(A.cats[1].items.map(i => i.text)).toEqual(['Matpakke']);                 // the row that opened it went with it
+    const row = B.cats[0].items.find(i => i.text === 'Pakkpose'), bag = B.cats.find(c => c.id === row.link);
+    expect(bag.bag).toBe(true);
+    const inner = B.cats.find(c => c.id === bag.items[2].link);
+    expect(inner.bag).toBe(true);
+    expect(bag.items.concat(inner.items).every(i => !i.done)).toBe(true);            // copies start unticked
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
+    expect((await lists(p))[1].cats).toHaveLength(1);
+    // Topplomme copied to Tur 2 as its own category: unticked, the original stays ticked
+    await mcCat(p, 'c1'); await mode(p, 'copy');
+    await expect(place(p, 0, null)).toBeEnabled();                                     // a copy may sit beside it
+    await place(p, 1, null).click();
+    await expect(p.locator('#toast')).toContainText('Kopiert: Topplomme → Tur 2');
+    [A, B] = await lists(p);
+    expect(B.cats.map(c => c.name)).toEqual(['Sekk', 'Topplomme']);
+    expect(B.cats[1].bag).toBe(false);
+    expect(B.cats[1].items.map(i => [i.text, i.done])).toEqual([['Kart', false]]);
+    expect(A.cats[0].items[0].done).toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('message pills: centred, no full stop at the end, and the lock family in lichen green (0.50)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const toast = p.locator('#toast');
+    const centred = async () => { const tb = await toast.locator('span').boundingBox(); expect(Math.abs(tb.x + tb.width / 2 - 195)).toBeLessThan(3); };
+    await p.locator('#main [data-act="foldAll"]').click();   // a fresh start folds the categories
+    await p.locator('#main [data-act="lockToggle"]').first().click();
+    await expect(toast).toHaveText('Listen er låst: avkrysninger og turtyper kan ikke endres');
+    await expect(toast).toHaveClass(/\bmid\b/); await expect(toast).toHaveClass(/\blk\b/);
+    await expect(toast.locator('.lock-ic:not(.lock-open)')).toHaveCount(1);
+    await centred();
+    const look = await toast.evaluate(el => { const sp = el.querySelector('span'), cs = getComputedStyle(sp), b = getComputedStyle(sp, '::before');
+      return {ta:cs.textAlign, pl:parseFloat(cs.paddingLeft), pt:parseFloat(cs.paddingTop), ring:b.borderTopWidth, anim:b.animationName, col:b.borderTopColor,
+        lichen:getComputedStyle(document.body).getPropertyValue('--lichen').trim()}; });
+    expect(look.ta).toBe('center'); expect(look.pl).toBeGreaterThanOrEqual(18); expect(look.pt).toBeGreaterThanOrEqual(10);
+    expect(look.ring).toBe('2px'); expect(look.anim).toBe('lit-fade');
+    const hex = h => { const n = parseInt(h.replace('#', ''), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+    expect(look.col).toBe(hex(look.lichen));
+    // a tick on the locked list: the same family; a full stop between two sentences stays
+    await p.locator('#main li[data-item="p2"] [data-act="toggleItem"]').first().click();
+    await expect(toast).toHaveText('Listen er låst. Trykk Lås listen for å åpne den');
+    await expect(toast).toHaveClass(/\blk\b/);
+    await centred();
+    await p.locator('#main [data-act="lockToggle"]').first().click();
+    await expect(toast).toHaveText('Listen er åpnet igjen');
+    await expect(toast.locator('.lock-open')).toHaveCount(1);
+    await centred();
+    // a message with Angre keeps Angre at the right, and has no full stop at the end either
+    await edit(p);
+    await p.locator('#main li[data-item="t1"] [data-act="renameItem"]').click();
+    await p.locator('#panel [data-s="del"]').click();
+    await expect(toast).not.toHaveClass(/\bmid\b/);
+    await expect(toast.locator('button')).toBeVisible();
+    await expect(toast.locator('span')).not.toHaveText(/\.$/);
+    await settle(p, err); await ctx.close();
+  });
+
   test('English texts (0.49)', async ({browser}) => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign(NESTED(), {lang:'en'}));
     await edit(p);
-    await expect(p.locator('#main section[data-cat="c4"] .cat-note')).toHaveText('Bag in Pakkpose');
+    await expect(p.locator('#main section[data-cat="c4"] .cat-note')).toHaveText('Inside Pakkpose');
     await p.locator('#main section[data-cat="c1"] [data-act="editCat"]').click();
-    await expect(p.locator('[data-s="bag"]')).toHaveText('Make it a bag in …');
-    await p.locator('[data-s="cancel"]').click();
+    await expect(p.locator('[data-s="mc"]')).toHaveText('Move or copy …');
+    await p.locator('[data-s="mc"]').click();
+    await expect(p.locator('#panel h3')).toHaveText('Move or copy “Topplomme”');
+    await expect(p.locator('#panel [data-mc]')).toHaveText(['Move', 'Copy']);
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Tap a list for a category of its own, or a category to put it inside.');
+    await expect(place(p, 0, 3)).toContainText('too deep');
+    await p.locator('#panel [data-s="cancel"]').click();
     await p.locator('#main li[data-item="t1"] [data-act="renameItem"]').click();
-    await expect(p.locator('[data-s="move"]')).toHaveText('Move to …');
-    await expect(p.locator('[data-s="bag"]')).toHaveText('Make it a bag');
+    await expect(p.locator('[data-s="mc"]')).toHaveText('Move or copy …');
     await p.locator('[data-s="cancel"]').click();
     await settle(p, err); await ctx.close();
   });
