@@ -469,7 +469,8 @@ for (const L of LANGS){
       await settle(page, errors);
     });
 
-    // From build 47 (0.9.3): notes keep your order, move by long press (not pinned ones), and get a colour with a name.
+    // From build 47 (0.9.3): notes keep your order, move by long press, and get a colour with a name. From build 121 pinned
+    // notes move too, among themselves; a pinned note alone (as here) does not lift.
     test('Notater: move by long press, colour and colour names', async ({browser}) => {
       const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
       const p = await ctx.newPage();
@@ -492,7 +493,7 @@ for (const L of LANGS){
       await touch('touchEnd');
       await expect.poll(order).toEqual(['P', 'B', 'C', 'A', 'D']);
       await expect(p.locator('#main .note-full')).toHaveCount(0);
-      // the pinned note does not lift
+      // the only pinned note does not lift
       r = await p.locator('#main .notes-ix button[data-id="p"]').boundingBox();
       await touch('touchStart', r.x + 30, r.y + 20); await p.waitForTimeout(550);
       for (let k = 1; k <= 8; k++){ await touch('touchMove', r.x + 30, r.y + 20 + k * 20); await p.waitForTimeout(16); }
@@ -5291,5 +5292,250 @@ test.describe('ordlenker 0.38', () => {
     await expect(b).toHaveAttribute('aria-pressed', 'true');
     await expect(a).toHaveAttribute('aria-pressed', 'false');
     await ctx.close();
+  });
+});
+
+/* ---------- build 121 (0.43.0): pinned notes move, the long-note scroll, one light colour, the title breath, running lights ---------- */
+test.describe('lys 0.43', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, extra || {}));
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
+    await p.goto('./');
+  };
+  const lit = (p, sel) => p.locator(sel).evaluate(el => el.classList.contains('runlight'));
+
+  test('pinned notes move among themselves, unpinned among themselves, and Angre puts it back', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const n = (id, t, extra) => Object.assign({id, title:id.toUpperCase(), text:'text ' + id, t}, extra || {});
+    await start(p, {introDone:true, lang:'no', lists:[], noteOrder:1, notes:[n('p', 4, {pin:true}), n('q', 3, {pin:true}), n('a', 2), n('b', 1)]});
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    const order = async () => (await p.locator('#main .notes-ix .ix-t').allTextContents()).map(x => x.trim());
+    await expect.poll(order).toEqual(['P', 'Q', 'A', 'B']);
+    const cdp = await ctx.newCDPSession(p);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+    const drag = async (id, dy) => {
+      const r = await p.locator(`#main .notes-ix button[data-id="${id}"]`).boundingBox();
+      await touch('touchStart', r.x + 30, r.y + 20); await p.waitForTimeout(550);
+      for (let k = 1; k <= 12; k++){ await touch('touchMove', r.x + 30, r.y + 20 + dy * k / 12); await p.waitForTimeout(16); }
+      await touch('touchEnd'); await p.waitForTimeout(400);
+    };
+    const h = (await p.locator('#main .notes-ix button[data-id="p"]').boundingBox()).height;
+    // P below Q
+    await drag('p', h * 1.2);
+    await expect.poll(order).toEqual(['Q', 'P', 'A', 'B']);
+    await expect(p.locator('#main .note-full')).toHaveCount(0);
+    // Angre puts it back
+    await p.locator('#toast button').click();
+    await expect.poll(order).toEqual(['P', 'Q', 'A', 'B']);
+    await p.waitForTimeout(300);
+    // a pinned note dragged far down stops as the last pinned note
+    await drag('p', h * 4);
+    await expect.poll(order).toEqual(['Q', 'P', 'A', 'B']);
+    // an unpinned note dragged far up stops as the first unpinned note
+    await drag('b', -h * 4);
+    await expect.poll(order).toEqual(['Q', 'P', 'B', 'A']);
+    const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    expect(st.notes.map(x => x.id)).toEqual(['q', 'p', 'b', 'a']);
+    expect(st.notes.filter(x => x.pin).map(x => x.id)).toEqual(['q', 'p']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('every tab title breathes once when the tab comes on screen, not on a redraw', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {introDone:true, lang:'no', lists:[], notes:[{id:'a', title:'A', text:'t', t:1}]});
+    const breathes = () => p.locator('#listName.breathe');
+    for (const k of ['notes', 'plan', 'guide', 'compass']){
+      await p.locator(`#tabbar [data-tab="${k}"]`).click();
+      await expect(breathes()).toHaveCount(1);
+      await expect(breathes()).toHaveCount(0, {timeout:4000});
+    }
+    // a redraw on the same tab (a note opened and back) gives no breath
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    await expect(breathes()).toHaveCount(0, {timeout:4000});
+    await p.locator('#main .notes-ix button[data-id="a"]').click();
+    await p.locator('#main [data-act="back"]').click();
+    await p.waitForTimeout(300);
+    await expect(breathes()).toHaveCount(0);
+    // the breath colour is the style A tone: the accent mixed with warm yellow
+    expect(await p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--breath').trim())).toMatch(/color-mix|rgb|#/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('one light colour: warm white by day, orange-red in Rødt nattlys, pure green in Grønt nattlys', async ({browser}) => {
+    for (const [extra, want] of [[{}, '#fff6cf'], [{field:true, night:true, nightHue:'red'}, '#ff7a5c'], [{field:true, night:true, nightHue:'green'}, '#00ff00']]){
+      const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+      await start(p, Object.assign({introDone:true, lang:'no', lists:[]}, extra));
+      await p.locator('#tabbar [data-tab="compass"]').click();
+      if (extra.nightHue === 'green') await expect(p.locator('body.night.ngreen')).toHaveCount(1);
+      const v = await p.evaluate(() => { const b = getComputedStyle(document.body), g = document.querySelector('#main .c-go');
+        return {lit:b.getPropertyValue('--lit').trim().toLowerCase(), breath:b.getPropertyValue('--breath').trim().toLowerCase(), go:g ? getComputedStyle(g).getPropertyValue('--c-lit').trim().toLowerCase() : null}; });
+      expect(v.lit).toBe(want);
+      expect(v.go).toBe(want);
+      if (extra.night) expect(v.breath).toBe(want);   // in Nattlys the breath follows the light; no red or blue in Grønt
+      expect(err).toEqual([]); await ctx.close();
+    }
+  });
+
+  test('running light: the position button while the compass runs without a position', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {introDone:true, lang:'no', lists:[]});
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    // before Start only Start kompasset has the light
+    expect(await lit(p, '#main .c-pos')).toBe(false);
+    await expect(p.locator('#main .runlight')).toHaveCount(0);
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main .c-pos.runlight')).toHaveCount(1);
+    expect(await p.locator('#main .c-pos').evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('c-run');
+    // also on Stjerner og planeter, while the compass runs
+    await p.locator('#main [data-act="cStars"]').first().click(); await settled(p);
+    await expect(p.locator('#main .c-pos.runlight')).toHaveCount(1);
+    expect(err).toEqual([]); await ctx.close();
+    // with a position: no light
+    const c2 = await ctxFor(browser), q = await c2.newPage(), e2 = watchErrors(q);
+    await start(q, {introDone:true, lang:'no', lists:[], pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await q.locator('#tabbar [data-tab="compass"]').click();
+    await q.locator('#main [data-act="cStart"]').click();
+    await expect(q.locator('#main .c-pos')).toHaveCount(1);
+    await expect(q.locator('#main .runlight')).toHaveCount(0);
+    expect(e2).toEqual([]); await c2.close();
+  });
+
+  test('running light: the sky-event line on the day itself, not the day before, not in Utemodus', async ({browser}) => {
+    const open = async (at, extra) => {
+      const ctx = await browser.newContext({locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+      const p = await ctx.newPage(), err = watchErrors(p);
+      await p.clock.setFixedTime(new Date(at));
+      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+        [KEY, Object.assign({lists:[], introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.parse(at)}}, extra || {})]);
+      await p.goto('./');
+      await expect(p.locator('#main .sky-note')).toHaveCount(1);
+      return {ctx, p, err};
+    };
+    let {ctx, p, err} = await open('2026-12-23T10:00:00Z');   // the day before the supermoon
+    expect(await lit(p, '#main .sky-note')).toBe(false);
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open('2026-12-24T10:00:00Z'));      // the day itself
+    expect(await lit(p, '#main .sky-note')).toBe(true);
+    // the ✕ and the link still work under the ring
+    await p.locator('#main .sky-note-x').click();
+    await expect(p.locator('#main .sky-note')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open('2026-12-24T10:00:00Z', {field:true}));
+    expect(await lit(p, '#main .sky-note')).toBe(false);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('running light: the last button of the introduction', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await p.goto('./');
+    await expect(p.locator('#intro')).toBeVisible();
+    for (let k = 0; k < 12 && await p.locator('#intro [data-intro="next"]').count(); k++){
+      await expect(p.locator('#intro .runlight')).toHaveCount(0);
+      await p.locator('#intro [data-intro="next"]').click();
+    }
+    await expect(p.locator('#intro .btn.primary.runlight')).toHaveCount(1);
+    await p.locator('#intro .btn.primary.runlight').click();
+    await expect(p.locator('#intro')).toBeHidden();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('running light: «Ta sikkerhetskopi» while a backup is due, one at a time', async ({browser}) => {
+    const DAY = 86400000, NOTE = {id:'n1', title:'Notat', text:'tekst', t:1};
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {introDone:true, lang:'no', lists:[], notes:[NOTE], bkDirtyT:Date.now() - 20 * DAY});
+    // the pop-up's button
+    await expect(p.locator('#panel [data-s="ok"].runlight')).toHaveCount(1);
+    await p.locator('#panel [data-s="later"]').click();
+    // put off: no banner on Dine lister, so the section button carries it
+    await p.locator('#listBtn').click();
+    await expect(p.locator('#main .bk-banner')).toHaveCount(0);
+    await expect(p.locator('#main .runlight')).toHaveCount(1);
+    await expect(p.locator('#main .runlight[data-la="backup"]')).toHaveCount(1);
+    // Innstillinger
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .runlight[data-la="backup"]')).toHaveCount(1);
+    expect(err).toEqual([]); await ctx.close();
+    // due and not put off: the banner's button has it, the section button not
+    const c2 = await ctxFor(browser), q = await c2.newPage(), e2 = watchErrors(q);
+    await start(q, {introDone:true, lang:'no', lists:[], notes:[NOTE], bkDirtyT:Date.now() - 20 * DAY, bkSnooze:0});
+    await q.locator('#panel [data-s="ok"]').click();   // the backup sheet opens
+    await q.keyboard.press('Escape');
+    await q.locator('#listBtn').click();
+    await expect(q.locator('#main .bk-banner .runlight')).toHaveCount(1);
+    await expect(q.locator('#main .runlight')).toHaveCount(1);
+    expect(e2).toEqual([]); await c2.close();
+    // not due yet: no light anywhere
+    const c3 = await ctxFor(browser), r = await c3.newPage(), e3 = watchErrors(r);
+    await start(r, {introDone:true, lang:'no', lists:[], notes:[NOTE], bkDirtyT:Date.now() - 3 * DAY});
+    await r.locator('#listBtn').click();
+    await expect(r.locator('#main .runlight')).toHaveCount(0);
+    expect(e3).toEqual([]); await c3.close();
+  });
+
+  test('no running light moves with reduced motion', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {introDone:true, lang:'no', lists:[], notes:[{id:'n1', title:'N', text:'t', t:1}], bkDirtyT:Date.now() - 20 * 86400000});
+    await expect(p.locator('#panel [data-s="ok"].runlight')).toHaveCount(1);
+    expect(await p.locator('#panel [data-s="ok"]').evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+test.describe('lange notater 0.43', () => {
+  test.use({locale:'nb-NO'});
+  // short lines, so ten more letters never wrap the caret onto a new line, whatever the font (a wrap at the bottom of the
+  // screen rightly scrolls a line: that made the end case fail on GitHub, where the font is a little wider)
+  const LONG = Array.from({length:90}, (_, i) => `Linje ${i + 1} om turen`).join('\n');
+  // the caret's line brought to the middle of the screen first, except at the end of the note
+  for (const [name, at] of [['the top', 0], ['the middle', LONG.indexOf('Linje 35 ')], ['the end', -1]]) test(`ten letters and ten deletes at ${name} of a long note leave the page where it is`, async ({page}) => {
+    const errors = watchErrors(page);
+    await openApp(page);
+    await goTab(page, 'notes');
+    await page.locator('#main [data-act="newNote"]').click();
+    await page.locator('#noteTitle').fill('Lang');
+    await page.locator('#noteText').fill(LONG);
+    await page.locator('#overlay [data-s="ok"]').click();
+    await expect(page.locator('#main .note-body')).toContainText('Linje 70');
+    const box = await page.locator('#main .note-body').boundingBox();
+    await page.mouse.click(box.x + 40, box.y + 12);
+    await expect(page.locator('#neText')).toBeFocused();
+    await page.evaluate(a => { const t = document.getElementById('neText'), k = a < 0 ? t.value.length : a; t.setSelectionRange(k, k); }, at);
+    // let the caret settle into view first (the end of the note is below the screen)
+    await page.waitForTimeout(400);
+    if (at > 0) await page.evaluate(() => { const t = document.getElementById('neText'), r = t.getBoundingClientRect(); window.scrollBy(0, Math.round(r.top + r.height * t.selectionStart / t.value.length - innerHeight / 2)); });
+    await page.waitForTimeout(200);
+    const y0 = await page.evaluate(() => window.scrollY);
+    const ys = [];
+    for (let k = 0; k < 10; k++){ await page.keyboard.type('x'); await page.waitForTimeout(40); ys.push(await page.evaluate(() => window.scrollY)); }
+    for (let k = 0; k < 10; k++){ await page.keyboard.press('Backspace'); await page.waitForTimeout(40); ys.push(await page.evaluate(() => window.scrollY)); }
+    expect(ys.every(y => Math.abs(y - y0) <= 1), `scroll stayed at ${y0}: ${ys.join(',')}`).toBe(true);
+    expect(await page.locator('#neText').inputValue()).toBe(LONG);
+    expect(errors).toEqual([]);
+  });
+  // the cause on Android: the page got shorter for a moment while the box was measured, so the phone clamped the scroll.
+  // A desktop browser puts it back, so this checks the page length at the moment of measuring (fails on build 120).
+  test('the page never gets shorter while the text box is measured', async ({page}) => {
+    const errors = watchErrors(page);
+    await openApp(page);
+    await goTab(page, 'notes');
+    await page.locator('#main [data-act="newNote"]').click();
+    await page.locator('#noteTitle').fill('Lang');
+    await page.locator('#noteText').fill(LONG);
+    await page.locator('#overlay [data-s="ok"]').click();
+    const box = await page.locator('#main .note-body').boundingBox();
+    await page.mouse.click(box.x + 40, box.y + 12);
+    await expect(page.locator('#neText')).toBeFocused();
+    await page.evaluate(() => {
+      const t = document.getElementById('neText'), d = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight');
+      window.__docH = [];
+      Object.defineProperty(t, 'scrollHeight', {configurable:true, get(){ window.__docH.push(document.documentElement.scrollHeight); return d.get.call(this); }});
+    });
+    const full = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let k = 0; k < 5; k++){ await page.keyboard.type('x'); await page.waitForTimeout(30); }
+    const hs = await page.evaluate(() => window.__docH);
+    expect(hs.length).toBeGreaterThan(0);
+    expect(Math.min(...hs), `page length while measuring: ${hs.join(',')} (full ${full})`).toBeGreaterThanOrEqual(full - 1);
+    expect(errors).toEqual([]);
   });
 });

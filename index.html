@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TT6nrxdBaEAeAmQca2gOg85C9usSsaRfVJmrDhs60oQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gR9UgNiun6GcR7z8P30tH/4JVRZJFoyjKImS/EnYsHY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -457,7 +457,12 @@ header .list-switch.plain h1{font-size:1.9rem}
 .share-btn{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer}
 .share-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* 0.23.0: a short wave of colour through the list name when the app opens on Pakkliste and when the main list changes */
-@keyframes breathe{30%,55%{color:color-mix(in srgb,var(--red) 45%,#ffe0a3);text-shadow:0 0 14px color-mix(in srgb,var(--red) 50%,transparent)}}
+/* build 121: one light colour (--lit) for the running lights, and the breath tone (--breath, style A) on every tab title.
+   In Nattlys both follow the night colour: orange-red in Rødt, pure green (no red or blue) in Grønt. */
+body{--lit:#fff6cf;--breath:color-mix(in srgb,var(--red) 45%,#ffe0a3)}
+body.night{--lit:#ff7a5c;--breath:var(--lit)}
+body.night.ngreen{--lit:#00ff00}
+@keyframes breathe{30%,55%{color:var(--breath);text-shadow:0 0 14px color-mix(in srgb,var(--red) 50%,transparent)}}
 #listName.breathe,.field-listhead h2.breathe{animation:breathe 2.6s ease-in-out 1}
 @media (prefers-reduced-motion: reduce){#listName.breathe,.field-listhead h2.breathe{animation:none}}
 body.field .hdr-field{display:flex}
@@ -633,14 +638,22 @@ body.night .chip.field-on,body.night .btn.primary{color:#000}
 header .list-switch h1.one-line{display:block;white-space:nowrap;-webkit-line-clamp:unset;text-overflow:ellipsis}
 .c-sky .chip.c-off{visibility:hidden}
 @property --c-a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.c-read > .c-go{position:relative;flex-basis:auto;font-size:1.15rem;height:48px;margin:0 0 -1px;padding:0 28px;border:4px solid transparent;--c-lit:#fff6cf;
+.c-read > .c-go{position:relative;flex-basis:auto;font-size:1.15rem;height:48px;margin:0 0 -1px;padding:0 28px;border:4px solid transparent;--c-lit:var(--lit);
   background:linear-gradient(var(--red),var(--red)) padding-box,conic-gradient(from var(--c-a),var(--red) 0 40%,var(--c-lit) 58% 72%,var(--red) 90%) border-box;
   background-color:var(--red);animation:c-run 2.8s linear infinite}
 .c-read > .c-go::after{content:"";position:absolute;inset:-9px;z-index:-1;border-radius:999px;pointer-events:none;
   background:conic-gradient(from var(--c-a),transparent 0 42%,var(--c-lit) 58% 72%,transparent 88%);filter:blur(7px);opacity:.9;animation:c-run 2.8s linear infinite}
-body.night .c-read > .c-go{--c-lit:#ff7a5c}
 @keyframes c-run{to{--c-a:360deg}}
-@media (prefers-reduced-motion: reduce){.c-read > .c-go,.c-read > .c-go::after{animation:none}.c-read > .c-go{background:linear-gradient(var(--red),var(--red)) padding-box,linear-gradient(var(--c-lit),var(--c-lit)) border-box;background-color:var(--red)}.c-read > .c-go::after{display:none}}
+/* build 121: the same running light on other things that wait for you or happen now (runLight rules in CLAUDE.md):
+   a ring just outside the element, so its own background, border and stripe stay as they are */
+.runlight{position:relative}
+.runlight::before{content:"";position:absolute;inset:-5px;padding:3px;border-radius:inherit;pointer-events:none;z-index:1;
+  background:conic-gradient(from var(--c-a),var(--red) 0 40%,var(--lit) 58% 72%,var(--red) 90%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:c-run 2.8s linear infinite}
+.runlight::after{content:"";position:absolute;inset:-10px;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--c-a),transparent 0 42%,var(--lit) 58% 72%,transparent 88%);filter:blur(7px);opacity:.8;animation:c-run 2.8s linear infinite}
+@media (prefers-reduced-motion: reduce){.runlight::before,.runlight::after{animation:none}.c-read > .c-go,.c-read > .c-go::after{animation:none}.c-read > .c-go{background:linear-gradient(var(--red),var(--red)) padding-box,linear-gradient(var(--c-lit),var(--c-lit)) border-box;background-color:var(--red)}.c-read > .c-go::after{display:none}}
 .st-say{margin:12px auto 0;max-width:460px;text-align:center;color:var(--muted)}
 .st-list{list-style:none;margin:8px 0 0;padding:0}
 .st-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -1141,8 +1154,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.42.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 120;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.43.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 121;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1852,7 +1865,7 @@ function bkRemindPop(){
   new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.bkPopQ)}</h3><p>${esc(T.bkRemind)}</p><p class="bk-status warn">${esc(T.bkLast(bkLastTxt()))}</p>
-      <div class="row"><button class="btn" data-s="later">${T.bkLater}</button><button class="btn primary" data-s="ok">${T.bkTake}</button></div>`, true);
+      <div class="row"><button class="btn" data-s="later">${T.bkLater}</button><button class="btn primary runlight" data-s="ok">${T.bkTake}</button></div>`, true);
     panel.dataset.bkpop = '1';
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
     panel.querySelector('[data-s=later]').onclick = () => closeSheet(false);
@@ -2163,6 +2176,9 @@ function bodyClasses(){
 }
 function render(){
   titleWas = titleNow; titleNow = false;
+  // build 121: every tab title breathes once when the tab comes on screen (Pakkliste keeps its own rule below)
+  const arrived = tab !== tabSeen; tabSeen = tab;
+  if (arrived && tab !== 'list' && view !== 'settings') requestAnimationFrame(breatheHdr);
   const T = t();
   state.lastNav = {tab, view};
   if (!(tab === 'guide' && view && view.indexOf('tool:') === 0)) sosBack = false;
@@ -2411,11 +2427,15 @@ const fieldEndOpen = () => { const p = $('fieldEndBtn'); return !!p && !p.hidden
 document.addEventListener('click', e => { if (fieldEndOpen() && !e.target.closest('#fieldEndBtn, #hdrField')) fieldPopShow(false); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fieldPopShow(false); });
 window.addEventListener('popstate', () => fieldPopShow(false));
-let titleWas = false, titleNow = false, breathAt = 0;   // breathAt: when the breath started (Utemodus heading)   // 0.23.1: was Pakkliste with the list name on screen at the last render
+let titleWas = false, titleNow = false, breathAt = 0, tabSeen = null;   // breathAt: when the breath started (Utemodus heading)   // 0.23.1: was Pakkliste with the list name on screen at the last render
 document.addEventListener('animationend', e => { if (e.animationName === 'breathe') e.target.classList.remove('breathe'); });
 function breatheTitle(){
+  if (tab !== 'list' || view || state.field) return;   // in Utemodus the heading on the page breathes (render)
+  breatheHdr();
+}
+function breatheHdr(){
   const h = $('listName');
-  if (!h || tab !== 'list' || view || state.field) return;   // in Utemodus the heading on the page breathes (render)
+  if (!h) return;
   h.classList.remove('breathe'); void h.offsetWidth; h.classList.add('breathe');
   h.addEventListener('animationend', () => h.classList.remove('breathe'), {once:true});
 }
@@ -2462,9 +2482,13 @@ function listCard(L){
 }
 // build 101: the Sikkerhetskopi section, the same on Dine lister and in Innstillinger
 function bkLastTxt(){ const T = t(); return state.bkLast ? new Date(state.bkLast).toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric'}) : T.bkNever; }
+// build 121: a backup is overdue after 14 days with changes not backed up, whether or not the reminder was put off
+function bkOverdue(){ return !state.field && bkDirty() && !!state.bkDirtyT && Date.now() - state.bkDirtyT > BK_REMIND_MS; }
 function bkSecBody(){
   const T = t(), dirty = bkDirty();
-  return `<div class="row-btns"><button class="btn" data-la="backup">${T.bkBtn}</button></div>
+  // the running light, unless the banner above already carries it (Dine lister while the reminder is due)
+  const lit = bkOverdue() && !(view === 'lists' && bkRemindDue());
+  return `<div class="row-btns"><button class="btn${lit ? ' runlight' : ''}" data-la="backup">${T.bkBtn}</button></div>
       <p class="bk-status${dirty ? ' warn' : ''}">${T.bkLast(bkLastTxt())}${dirty ? ` · ${T.bkChanged}` : ''}</p>`;
 }
 function renderLists(){
@@ -2476,7 +2500,7 @@ function renderLists(){
   const sec = (label, body) => `<section class="pg-sec"><h2 class="sec-lbl">${label}</h2>${body}</section>`;
   const ml = mainList(), isMain = L => L.id === ml.id;
   let html = `${backBtn(esc(ml.name))}
-    <p class="tool-sub">${T.listsSub}</p>${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${T.bkRemind}</p><div class="row-btns"><button class="btn primary" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
+    <p class="tool-sub">${T.listsSub}</p>${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${T.bkRemind}</p><div class="row-btns"><button class="btn primary runlight" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
   html += sec(T.mainSec, listCard(ml));
   const std = stdList();
   if (!isMain(std)) html += sec(T.stdList, listCard(std));
@@ -3279,9 +3303,19 @@ function askColorNames(){
    scrolls the line with the caret into the part of the screen that the keyboard, the header and the tab bar
    leave free, with a line of room under it. It only scrolls when the caret would be hidden, so reading
    further up while the keyboard is open is left alone until you type or move the caret. */
+/* build 121: the page still scrolled up a line per letter near the top of a long note on Android. The 'auto' step made
+   the page short for a moment; with the keyboard open the phone clamped the scroll then, and putting it back did not
+   always land in the same place. Now the parent holds the page's length while the box is measured, so nothing is
+   clamped, and the height is only written when it changes. */
 function growArea(el){
-  const y = window.scrollY;
-  el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px';
+  const y = window.scrollY, p = el.parentNode, was = el.style.height;
+  const keep = p && p.style ? p.style.minHeight : '';
+  if (p && p.style) p.style.minHeight = p.offsetHeight + 'px';
+  el.style.height = 'auto';
+  const want = el.scrollHeight + 'px';
+  el.style.height = was;
+  if (was !== want) el.style.height = want;
+  if (p && p.style) p.style.minHeight = keep;
   if (window.scrollY !== y) window.scrollTo(0, y);
 }
 const CARET_CSS = ['boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'wordSpacing', 'textIndent', 'tabSize'];
@@ -3309,7 +3343,7 @@ function keepCaret(ta){
   const room = c.h + 12;   // one line of air below the caret (above it too, when there is space)
   let dy = 0;
   if (bot + room > vBot) dy = bot + room - vBot;
-  else if (top - 12 < vTop) dy = top - 12 - vTop;
+  else if (top < vTop) dy = top - 12 - vTop;   // build 121: up only when the caret line is really hidden under the header
   if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
 }
 // the place in the note's text under a tap (the note body holds the text as one text node), or null
@@ -3553,9 +3587,12 @@ const ICO_STARS = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColo
 const cNav = (left, rLabel, rAct) => `<div class="c-nav">${left || '<span></span>'}${rLabel ? `<button class="back fwd" data-nav data-act="${rAct}">${esc(rLabel)}${CHEV_R}</button>` : ''}</div>`;
 const cGo = () => `<button class="chip field-on c-go" data-act="cStart">${t().cStart}</button>`;
 const cHoldBtn = () => cOn ? `<button class="chip" data-act="cHold" aria-pressed="${cHeld}">${cHeld ? t().cRelease : t().cHold}</button>` : `<button class="chip c-hold-ph" aria-hidden="true" tabindex="-1">${t().cHold}</button>`;
+// build 121: the position button carries the running light while the compass runs and the app has no position yet
+// (before Start kompasset that button has the light, and only one running light is on screen at a time)
+const posLit = () => cOn && !state.pos && !posBusy && !state.field;
 const cSkyRow = sky => { const T = t(); return `<div class="c-sky">
         <button class="chip ico${sky ? ' c-off' : ''}" data-act="cSkyNow" aria-pressed="${skyOn('now')}" aria-label="${T.cSkyNow}" title="${T.cSkyNow}"${sky ? ' aria-hidden="true" tabindex="-1"' : ''}>${ICO_SKYNOW}</button>
-        <button class="chip ico c-pos${posOld() ? ' old' : ''}" data-act="getPos" aria-label="${state.pos ? T.updPos : T.getPos}" title="${state.pos ? T.updPos : T.getPos}"${posBusy ? ' aria-busy="true"' : ''}>${ICO_POS}</button>
+        <button class="chip ico c-pos${posOld() ? ' old' : ''}${posLit() ? ' runlight' : ''}" data-act="getPos" aria-label="${state.pos ? T.updPos : T.getPos}" title="${state.pos ? T.updPos : T.getPos}"${posBusy ? ' aria-busy="true"' : ''}>${ICO_POS}</button>
         <button class="chip ico${sky ? ' c-off' : ''}" data-act="cRiseSet" aria-pressed="${skyOn('rs')}" aria-label="${T.cRiseSet}" title="${T.cRiseSet}"${sky ? ' aria-hidden="true" tabindex="-1"' : ''}>${ICO_RISESET}</button>
       </div>
       <p class="c-pos-line${posOld() && !posBusy ? ' old' : ''}" id="cPosLine">${posLine()}</p>`; };
@@ -4143,7 +4180,7 @@ function showIntro(step, then){
     const c = T.intro[step - 1], last = step === T.intro.length;
     el.innerHTML = `<div class="intro-card"><div class="intro-ic">${INTRO_ICONS[step - 1]}</div><h2>${c[0]}</h2><p>${c[1]}</p>
       <div class="intro-dots">${T.intro.map((_, k) => `<i class="${k === step - 1 ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="intro-nav">${last ? '<span></span>' : `<button class="btn" data-intro="skip">${T.introSkip}</button>`}<button class="btn primary" data-intro="${last ? 'skip' : 'next'}">${last ? T.introStart : T.introNext}</button></div></div>`;
+      <div class="intro-nav">${last ? '<span></span>' : `<button class="btn" data-intro="skip">${T.introSkip}</button>`}<button class="btn primary${last ? ' runlight' : ''}" data-intro="${last ? 'skip' : 'next'}">${last ? T.introStart : T.introNext}</button></div></div>`;
   }
 }
 $('intro').addEventListener('click', e => {
@@ -4754,7 +4791,7 @@ function skyNotesHtml(){
   const T = t();
   return skyNotes().map(n => {
     const g = n.ev.kind === 'super' ? 'data-guide="nightsky" data-sec="moon"' : n.ev.kind === 'meteor' ? 'data-guide="nightsky" data-sec="meteors"' : 'data-guide="eclipses"';
-    return `<div class="sky-note${state.field ? ' sm' : ''}"><button class="sky-note-txt" data-nav data-act="openGuide" ${g}>${esc(n.text)} <span aria-hidden="true">›</span></button><button class="sky-note-x" data-act="skyHide" data-k="${esc(n.key)}" aria-label="${esc(T.skyHideLbl)}">✕</button></div>`;
+    return `<div class="sky-note${state.field ? ' sm' : ''}${!state.field && /:0$/.test(n.key) ? ' runlight' : ''}"><button class="sky-note-txt" data-nav data-act="openGuide" ${g}>${esc(n.text)} <span aria-hidden="true">›</span></button><button class="sky-note-x" data-act="skyHide" data-k="${esc(n.key)}" aria-label="${esc(T.skyHideLbl)}">✕</button></div>`;
   }).join('');
 }
 // the calendar file (RFC 5545): CRLF lines folded at 75 octets, times in UTC, two reminders per event
@@ -7174,24 +7211,33 @@ function sortStart(li, e){
 // 0.9.3: the same engine moves notes in the overview. Pinned notes stay where they are and are not counted.
 function notesSortStart(btn, e){
   if (tab !== 'notes' || view || state.field) return;
+  // build 121: pinned notes move too, each note only inside its own group (pinned or not), so the line between them stays
   const ix = btn.parentNode, rows = [...ix.querySelectorAll(':scope > button[data-id]')];
-  const free = rows.filter(r => !r.dataset.pin), units = free.filter(r => r !== btn).map(r => [r]);
+  const pinned = !!btn.dataset.pin, group = rows.filter(r => !!r.dataset.pin === pinned);
+  if (group.length < 2) return;   // alone in its group: nothing to move past
+  const units = group.filter(r => r !== btn).map(r => [r]);
   const sy = window.scrollY, rect = el => el.getBoundingClientRect();
   const bTop = rect(btn).top + sy, bBot = rect(btn).bottom + sy;
   const mids = units.map(u => (rect(u[0]).top + rect(u[0]).bottom) / 2 + sy);
   const p0 = units.findIndex(u => rect(u[0]).top + sy > bTop);
-  const top = free.length ? () => free[0].getBoundingClientRect().top : null;
-  sortLift({ul:ix, rows, blockEls:[btn], units, mids, sy, bTop, bBot, p0, min:0, top,
+  const gTop = rect(group[0]).top + sy, gBot = rect(group[group.length - 1]).bottom + sy;
+  sortLift({ul:ix, rows, blockEls:[btn], units, mids, sy, bTop, bBot, p0, min:0,
+    top: () => gTop - window.scrollY, bot: () => gBot - window.scrollY,
     commit: pos => {
-      const id = btn.dataset.id, order = free.map(r => r.dataset.id).filter(x => x !== id);
-      order.splice(pos, 0, id);
+      const id = btn.dataset.id, ids = group.map(r => r.dataset.id).filter(x => x !== id);
+      ids.splice(pos, 0, id);
       const n = state.notes.find(x => x.id === id), nv = n && noteView(n), title = n ? (nv ? (nv.title || t().untitled) : t().privNote) : '';
-      withUndo(t().movedX(title), () => { state.notes = state.notes.filter(x => x.pin).concat(order.map(x => state.notes.find(y => y.id === x)).filter(Boolean)); });
+      withUndo(t().movedX(title), () => {
+        const mine = ids.map(x => state.notes.find(y => y.id === x)).filter(Boolean);
+        const rest = state.notes.filter(x => !!x.pin === pinned && !ids.includes(x.id));   // never lose a note that was not on screen
+        const others = state.notes.filter(x => !!x.pin !== pinned);
+        state.notes = pinned ? mine.concat(rest, others) : others.concat(mine, rest);
+      });
     }}, e);
 }
 function sortLift(c, e){
   const p0 = c.p0 < 0 ? c.units.length : c.p0;
-  sortDrag = {ul:c.ul, rows:c.rows, blockEls:c.blockEls, units:c.units, mids:c.mids, min:c.min, commit:c.commit, top:c.top || null,
+  sortDrag = {ul:c.ul, rows:c.rows, blockEls:c.blockEls, units:c.units, mids:c.mids, min:c.min, commit:c.commit, top:c.top || null, bot:c.bot || null,
     H:c.bBot - c.bTop, mid0:(c.bTop + c.bBot) / 2, p0, pos:p0, y0:e.clientY, sy0:c.sy, y:e.clientY, id:e.pointerId, raf:0};
   c.ul.classList.add('sorting'); document.body.classList.add('sorting');
   c.blockEls.forEach(el => el.classList.add('lifted'));
@@ -7214,7 +7260,7 @@ function sortFrame(){
   d.pos = pos;
   // the dragged block can not leave its category: keep it inside the list box
   const ulr = d.ul.getBoundingClientRect(), top0 = d.mid0 - d.H / 2 - window.scrollY;
-  const lim = Math.max((d.top ? d.top() : ulr.top) - top0 - d.H / 2, Math.min(ulr.bottom - top0 - d.H / 2, dy));
+  const lim = Math.max((d.top ? d.top() : ulr.top) - top0 - d.H / 2, Math.min((d.bot ? d.bot() : ulr.bottom) - top0 - d.H / 2, dy));
   d.blockEls.forEach(el => el.style.transform = `translateY(${lim}px)`);
   d.units.forEach((u, n) => {
     const sh = (n >= d.p0 && n < pos) ? -d.H : (n >= pos && n < d.p0) ? d.H : 0;
@@ -7237,7 +7283,7 @@ document.addEventListener('pointerdown', e => {
   if (sortDrag || e.button > 0) return;
   let li = null, start = null;
   if (editing){ li = e.target.closest('main .items li.item[data-item]'); if (li && !e.target.closest('.icon, input, textarea')) start = sortStart; else li = null; }
-  else if (tab === 'notes' && !view && !state.field){ li = e.target.closest('main .notes-ix > button[data-id]:not([data-pin])'); if (li) start = notesSortStart; }
+  else if (tab === 'notes' && !view && !state.field){ li = e.target.closest('main .notes-ix > button[data-id]'); if (li) start = notesSortStart; }
   if (!li) return;
   const grip = !!e.target.closest('.grip');
   sortClearPending();
