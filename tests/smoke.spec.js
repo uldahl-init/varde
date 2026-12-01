@@ -5484,9 +5484,10 @@ test.describe('lys 0.43', () => {
 
 test.describe('lange notater 0.43', () => {
   test.use({locale:'nb-NO'});
-  const LONG = Array.from({length:70}, (_, i) => `Linje ${i + 1} med litt tekst om turen som går over to linjer på en smal telefon`).join('\n');
-  // the caret at the start of a line (so the letters never wrap the caret onto a new line, which may rightly scroll),
-  // and its line brought to the middle of the screen first, except at the end of the note
+  // short lines, so ten more letters never wrap the caret onto a new line, whatever the font (a wrap at the bottom of the
+  // screen rightly scrolls a line: that made the end case fail on GitHub, where the font is a little wider)
+  const LONG = Array.from({length:90}, (_, i) => `Linje ${i + 1} om turen`).join('\n');
+  // the caret's line brought to the middle of the screen first, except at the end of the note
   for (const [name, at] of [['the top', 0], ['the middle', LONG.indexOf('Linje 35 ')], ['the end', -1]]) test(`ten letters and ten deletes at ${name} of a long note leave the page where it is`, async ({page}) => {
     const errors = watchErrors(page);
     await openApp(page);
