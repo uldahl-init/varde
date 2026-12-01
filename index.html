@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mOOlxySXolNWVsPjIjrBs9zDOnn2wRbksotI0Rs92cE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Mo5r03R4ouQ8D5cgqnNSogD1SVvWBvD0GHIF/E4ldPE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -517,6 +517,28 @@ header .list-switch.plain h1{font-size:1.9rem}
 .field-listhead{display:flex;align-items:center;gap:10px;margin-top:20px}
 .field-listhead h2{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .field-listhead + .list-toggle{margin-top:10px}
+/* build 127 (0.47.0): the list box under Utemodus: the name, the packed count and «Turtype (n)» (Utemodus off, a tap
+   opens the trip types below it), with the pencil (Utemodus off) or share (Utemodus on) at the right edge */
+.list-box{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.list-box.field-listhead{display:block;margin-top:20px}
+.list-box .lb-row{display:flex;align-items:stretch;min-height:64px}
+.list-box .lb-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.list-box div.lb-main{cursor:default}
+.list-box h2{margin:0;font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list-box .lb-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;color:var(--muted);font-size:.9rem}
+.list-box .lb-tt{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
+.list-box .lb-tt svg{width:16px;height:16px;transition:transform .2s}
+.list-box.open .lb-tt svg{transform:rotate(180deg)}
+.list-box .lb-side{flex:none;width:56px;height:auto;display:grid;place-items:center;border:0;border-left:1px solid var(--line);border-radius:0 14px 14px 0;background:none;color:var(--ink);cursor:pointer}
+.list-box .lb-side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.list-box .lb-open{border-top:1px solid var(--line);padding:10px 14px 14px}
+@media (prefers-reduced-motion: reduce){.list-box .lb-tt svg{transition:none}}
+/* build 127: an own list added as a trip type is its own group under its name, with a line along the side */
+.trip-grp{margin-top:18px;padding-left:12px;border-left:3px solid var(--line-strong)}
+.trip-grp .tg-head{display:flex;align-items:baseline;gap:8px;margin:0 0 4px}
+.trip-grp .tg-head h3{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.15}
+.trip-grp .tg-head .count{color:var(--muted);font-size:.9rem}
+.tt-tag{font-family:var(--body);font-size:.72rem;font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .share-btn{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer}
 .share-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* 0.23.0: a short wave of colour through the list name when the app opens on Pakkliste and when the main list changes */
@@ -526,8 +548,8 @@ body{--lit:#fff6cf;--breath:color-mix(in srgb,var(--red) 45%,#ffe0a3)}
 body.night{--lit:#ff7a5c;--breath:var(--lit)}
 body.night.ngreen{--lit:#00ff00}
 @keyframes breathe{30%,55%{color:var(--breath);text-shadow:0 0 14px color-mix(in srgb,var(--red) 50%,transparent)}}
-#listName.breathe,.field-listhead h2.breathe{animation:breathe 2.6s ease-in-out 1}
-@media (prefers-reduced-motion: reduce){#listName.breathe,.field-listhead h2.breathe{animation:none}}
+#listName.breathe,.field-listhead h2.breathe,.list-box h2.breathe{animation:breathe 2.6s ease-in-out 1}
+@media (prefers-reduced-motion: reduce){#listName.breathe,.field-listhead h2.breathe,.list-box h2.breathe{animation:none}}
 body.field .hdr-field{display:flex}
 .hdr-field svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
 .hdr-rain{display:none;flex:none;align-items:center;gap:8px;margin-left:12px;padding:10px 20px;min-height:48px;border-radius:999px;border:2px solid var(--rain,#74B4EA);background:none;color:inherit;font-weight:600;font-size:1rem;cursor:pointer;opacity:.95}
@@ -1219,8 +1241,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.46.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 126;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.47.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 127;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1318,6 +1340,7 @@ const UI = {
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
     editItemT:'Edit the item', nameLbl:'Name', subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', copyTo:'Copy to …', copyT:'Copy to', copyBtn:'Copy', listLbl:'List', catLbl:'Category', thisList:'this list', nowMark:'now', bagMark:'bag', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
+    editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
     editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, plainCat:'Items', catUntitled:'(no heading)',
     copyInto:'Copy into another list', copyIntoT:'Copy into which list?', copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
@@ -1569,6 +1592,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
     editItemT:'Endre tingen', nameLbl:'Navn', subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', copyTo:'Kopier til …', copyT:'Kopier til', copyBtn:'Kopier', listLbl:'Liste', catLbl:'Kategori', thisList:'denne', nowMark:'nå', bagMark:'pose', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
+    editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
     editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, plainCat:'Ting', catUntitled:'(uten overskrift)',
     copyInto:'Kopier inn i en annen liste', copyIntoT:'Kopier inn i hvilken liste?', copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
@@ -2155,13 +2179,19 @@ const $ = id => document.getElementById(id);
 const main = $('main'), overlay = $('overlay'), panel = $('panel');
 
 function cur(){ return (view && view.indexOf('edit:') === 0 && ownList(view.slice(5))) || mainList(); }
-let extraFrom = new Map();
+let extraFrom = new Map(), tripGrp = new Map(), tripMark = new Set();
+// build 127 (0.47.0): the list's own categories first, then the chosen trip types in the order of the choices.
+// A built-in trip type is one category (tripMark: the small «turtype» mark); an own list added as a trip type is
+// its own group (tripGrp: category id → list id), drawn under its name with its own count.
 function visibleCats(l){
   const m = l.modes || {};
-  const out = l.cats.filter(c => !c.bag && (!c.mode || m[c.mode]));
+  const out = l.cats.filter(c => !c.bag && !c.mode);
+  [...new Set(l.cats.filter(c => c.mode).map(c => c.mode))].forEach(k => {
+    if (m[k]) l.cats.filter(c => !c.bag && c.mode === k).forEach(c => { tripMark.add(c.id); out.push(c); });
+  });
   state.lists.forEach(L => {
     if (!L.tripType || L.id === l.id || !m['L:' + L.id]) return;
-    L.cats.filter(c => !c.bag && !c.mode).forEach(c => { extraFrom.set(c.id, L.name); out.push(c); });
+    L.cats.filter(c => !c.bag && !c.mode).forEach(c => { extraFrom.set(c.id, L.name); tripGrp.set(c.id, L.id); out.push(c); });
   });
   return out;
 }
@@ -2299,7 +2329,7 @@ function render(){
     view = null;
     return renderIndex();
   }
-  stdCache = null; extraFrom = new Map();
+  stdCache = null; extraFrom = new Map(); tripGrp = new Map(); tripMark = new Set();
   if (view === 'lists') return renderLists();
   if (view === 'howto') return renderHowto();
   const editL = view && view.indexOf('edit:') === 0 && !state.field ? ownList(view.slice(5)) : null;
@@ -2311,11 +2341,16 @@ function render(){
   if (view && !editL && !bag) view = null;
   const cats = editL ? l.cats : bag ? [bag] : visibleCats(l);
   const {t:tot, d} = countCats(cats);
-  $('listName').textContent = state.field ? T.tabList : l.name; // 0.22.0: the page name in Utemodus
+  // 0.22.0: the page name in Utemodus. Build 127: with Utemodus off the main page's header is the way to Dine lister,
+  // and the list's name stands in its box on the page
+  const mainPage = !editL && !view;
+  $('listName').textContent = state.field ? T.tabList : mainPage ? T.yourLists : l.name;
+  $('lsLbl').hidden = mainPage && !state.field;
   // 0.23.1: the breath runs each time Pakkliste with the list name comes on screen from somewhere else
   // (start, the Pakkliste tab, back from Dine lister or Innstillinger), not on redraws while you are on it
-  if (!editL && !view){ if (!titleWas) breathAt = Date.now(); titleNow = true; if (!state.field && !titleWas) requestAnimationFrame(breatheTitle); }
-  $('listBtn').classList.toggle('long', !state.field && l.name.length > 16);
+  // build 127: the name in the list box breathes, in both modes (the header says Dine lister / Pakkliste)
+  if (mainPage){ if (!titleWas) breathAt = Date.now(); titleNow = true; }
+  $('listBtn').classList.toggle('long', !state.field && !mainPage && l.name.length > 16);
   document.title = l.name + ' · ' + T.app;
   $('barFill').style.width = tot ? (d / tot * 100) + '%' : '0';
   $('progText').textContent = tot ? T.packed(d, tot) : T.noItems;
@@ -2341,25 +2376,30 @@ function render(){
       const lb = (m, ic, lbl) => `<button class="chip lt-btn lt-${m}" data-light="${m}"${m === 'fire' ? '' : ` aria-pressed="${hue === m}"`}>${ic}<span>${lbl}</span><i class="fill"></i></button>`;
       html += `<div class="field-tools">${lb('red', ICON_MOON, T.nightRed)}${lb('green', ICON_EYE, T.nightGreen)}${lb('fire', ICON_FLAME, T.campfire)}</div><p class="field-hint">${T.lampHint}</p>`;
     }
-    // 0.10.0: in Utemodus the list is ready, so Turtype is left out and the list sits under one fold-out row
-    if (state.field){
-      // 0.22.0: Dine lister moved out of the header in Utemodus: a row right above Pakkliste, with the list name
-      // 0.23.0: the list name is a plain heading (the list is chosen with Utemodus off); a share button for lists that can be shared
-      const bw = Date.now() - breathAt, br = bw < 2600 ? ` class="breathe" style="animation-delay:-${bw}ms"` : '';
-      html += `<div class="field-listhead"><h2${br}>${esc(l.name)}</h2>${l.std ? '' : `<button class="share-btn" data-la="share" data-id="${l.id}" aria-label="${esc(T.shareThis(l.name))}">${SHARE_IC}</button>`}</div>`;
-      html += `<button class="modes-toggle list-toggle" data-nav data-act="fieldList" aria-expanded="${!!state.fieldList}"><span>${T.listRow}</span><span class="mt-val">${tot ? T.packed(d, tot) : T.noItems}</span>${CHEV}</button>`;
-      if (!state.fieldList){ main.innerHTML = html; return; }
-    }
+    // Build 127 (0.47.0): the list box under Utemodus, in both modes. Utemodus off: the name, the packed count and
+    // «Turtype (n)»; a tap opens the trip types below it, the pencil opens Rediger with Dine lister under it.
+    // Utemodus on: the name with the share button (0.23.0), and the list under one fold-out row (0.10.0).
+    const bw = Date.now() - breathAt, br = bw < 2600 ? ` class="breathe" style="animation-delay:-${bw}ms"` : '';
     const keys = state.field ? [] : [...new Set(l.cats.filter(c => c.mode && MODES[c.mode]).map(c => c.mode))]
       .concat(state.lists.filter(L => L.tripType && L.id !== l.id).map(L => 'L:' + L.id));
-    if (keys.length){
-      const on = keys.filter(k => l.modes && l.modes[k]).map(modeName);
-      html += `<button class="modes-toggle" data-nav data-act="modesToggle" aria-expanded="${modesOpen}"><span>${T.tripType}:</span><span class="mt-val">${on.length ? esc(on.join(', ')) : '–'}</span>${CHEV}</button>`;
-      if (modesOpen){
-        html += `<div class="modes-open"><p class="mode-hint">${state.listLock ? T.tripLocked : T.tripHint}</p><div class="chips">` +
+    const canOpen = keys.length > 0, isOpen = canOpen && modesOpen;
+    if (state.field){
+      html += `<div class="list-box field-listhead"><div class="lb-row"><div class="lb-main"><h2${br}>${esc(l.name)}</h2></div>${l.std ? '' : `<button class="lb-side share-btn" data-la="share" data-id="${l.id}" aria-label="${esc(T.shareThis(l.name))}">${SHARE_IC}</button>`}</div></div>`;
+      html += `<button class="modes-toggle list-toggle" data-nav data-act="fieldList" aria-expanded="${!!state.fieldList}"><span>${T.listRow}</span><span class="mt-val">${tot ? T.packed(d, tot) : T.noItems}</span>${CHEV}</button>`;
+      if (!state.fieldList){ main.innerHTML = html; return; }
+    } else {
+      const nOn = keys.filter(k => l.modes && l.modes[k]).length;
+      const sub = `<span>${tot ? T.packed(d, tot) : T.noItems}</span>${canOpen ? `<span class="lb-tt">${T.tripType}${nOn ? ` (${nOn})` : ''}${CHEV}</span>` : ''}`;
+      html += `<div class="list-box${isOpen ? ' open' : ''}"><div class="lb-row">` +
+        (canOpen ? `<button class="lb-main" data-nav data-act="modesToggle" aria-expanded="${isOpen}">` : '<div class="lb-main">') +
+        `<h2${br}>${esc(l.name)}</h2><span class="lb-sub">${sub}</span>` + (canOpen ? '</button>' : '</div>') +
+        (l.std ? '' : `<button class="lb-side lb-pen" data-act="editMain" aria-label="${esc(T.editListX(l.name))}">${PEN}</button>`) + '</div>';
+      if (isOpen){
+        html += `<div class="lb-open"><p class="mode-hint">${state.listLock ? T.tripLocked : T.tripHint}</p><div class="chips">` +
           keys.map(k => `<button class="chip${k.indexOf('L:') === 0 ? ' own' : ''}${state.listLock ? ' lk' : ''}" data-mode="${k}" aria-pressed="${!!(l.modes && l.modes[k])}">${esc(modeName(k))}</button>`).join('') +
           '</div></div>';
       }
+      html += '</div>';
     }
     const allOpen = cats.length > 1 && cats.every(c => c.open);
     html += `<div class="sub-tools">${cats.length > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
@@ -2370,20 +2410,33 @@ function render(){
   if (!cats.length && !editing){
     html += `<p class="empty">${T.empty}</p>`;
   }
+  // build 127: an own list added as a trip type is its own group (tripGrp): its name, its own count, its categories
+  // indented under it; a built-in trip type is one category with a small «turtype» mark (tripMark)
+  let grpOpen = null;
+  const grpEnd = () => { if (grpOpen){ html += '</div>'; grpOpen = null; } };
   cats.forEach(c => {
+    const gid = (!editing && !bag) ? tripGrp.get(c.id) : null;
+    if (gid !== grpOpen){
+      grpEnd();
+      if (gid){
+        const gc = cats.filter(x => tripGrp.get(x.id) === gid), gs = countCats(gc);
+        html += `<div class="trip-grp" data-grp="${gid}"><div class="tg-head"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span></div>`;
+        grpOpen = gid;
+      }
+    }
     const list = editing ? c.items : shownItems(c);
     const heads = headingIds(c);
     const counted = list.filter(i => !heads.has(i.id));
     const ct = counted.length, cd = counted.filter(i => i.done).length;
     const complete = ct > 0 && cd === ct;
     // build 124: a category without a name is a plain list: no heading, never folded
-    const from = extraFrom.get(c.id);
-    const plain = c.name === '' && !from;   // a plain list added through Turtype shows under its list's name
+    const from = gid ? null : extraFrom.get(c.id);   // build 127: in a group its name is the group's heading
+    const plain = c.name === '' && !from;   // a plain list added through Turtype shows its things under the group heading
     const open = (bag || editing || plain) ? true : c.open;
     html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}${plain ? ' plain' : ''}" data-cat="${c.id}">`;
     if (!plain) html += `${editing ? '<div class="cat-head-row">' : ''}
       <button class="cat-head" data-nav data-act="toggleCat" aria-expanded="${open}">
-        ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || '')}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
+        ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || '')}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}${tripMark.has(c.id) && !editing ? ` <span class="tt-tag">${T.tripTag}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
       </button>${editing ? `<button class="icon cat-pen" data-act="editCat" aria-label="${esc(T.editCatT + ': ' + c.name)}">${PEN}</button></div>` : ''}`;
     if (c.mode && editing) html += `<p class="cat-note">${T.tripType}: ${esc(modeName(c.mode))}</p>`;
     if (c.bag && editing) html += `<p class="cat-note">${T.bagList}</p>`;
@@ -2436,6 +2489,7 @@ function render(){
     }
     html += '</ul></section>';
   });
+  grpEnd();
   if (editing){
     html += `<button class="add-cat" data-act="addCat">${T.addCat}</button>`;
   }
@@ -6929,6 +6983,14 @@ main.addEventListener('click', async e => {
   if (act === 'lockToggle'){ state.listLock = !state.listLock; save(); render(); showToast(state.listLock ? T.lockedOn : T.lockedOff); return; }
   if (act === 'sosReturn'){ sosBack = false; history.back(); return; } // 0.11.1: the Nødmodus entry is right below the guide
   if (act === 'modesToggle'){ modesOpen = !modesOpen; render(); return; }
+  // build 127: the pencil in the list box opens Rediger for the main list, with Dine lister under it,
+  // so Back and Ferdig go to Dine lister
+  if (act === 'editMain'){
+    const L = state.field ? null : ownList(state.main);
+    if (!L) return;
+    selList = L.id; go('list', 'lists'); go('list', 'edit:' + L.id);
+    return;
+  }
   if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
   if (act === 'openLists'){ selList = null; go('list', 'lists'); return; }
   if (act === 'openSettings'){ if (!state.field) go(tab, 'settings'); return; }
