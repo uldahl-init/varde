@@ -10,6 +10,8 @@ const SW = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const KEY = 'outdoor-lists-v1';
 // build 118: wait until a morph between the compass modes is over (the copy of the old dial is gone)
 const settled = p => p.waitForFunction(() => !document.querySelector('#main svg.c-was'));
+// build 122: every fold starts closed; open «Sol og måne» and «Dato og posisjon» on Kompass
+const openSky = async p => { const c = p.locator('#main details.fold:not([open]) > summary'); for (let k = 0; k < 4 && await c.count(); k++) await c.first().click(); };
 const APP_VERSION = (HTML.match(/const APP_VERSION\s*=\s*'([^']+)'/) || [])[1];
 const APP_BUILD = (HTML.match(/const APP_BUILD\s*=\s*(\d+)/) || [])[1];
 
@@ -1729,9 +1731,9 @@ test.describe('stjerner 0.19', () => {
     await p.locator('#main [data-act="cStars"]').click();
   };
   const TX = {no:{mp:'Månen og planetene', met:'Stjerneskudd', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
-      help:'De to trekantene på ytterkanten peker dit Melkeveien møter horisonten', guide:'Hvorfor den går rundt hele himmelen:', comp:'Båndet inne i kompasset er [[g:milkyway|Melkeveien]]'},
+      help:'De to trekantene på ytterkanten peker dit Melkeveien møter horisonten', guide:'Hvorfor den går rundt hele himmelen:', comp:'Månen i midten viser fasen akkurat nå'},
     en:{mp:'The moon and planets', met:'Meteor showers', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
-      help:'The two triangles on the outer edge point to where the Milky Way meets the horizon', guide:'Why it runs all round the sky:', comp:'The band inside the compass is the [[g:milkyway|Milky Way]]'}};
+      help:'The two triangles on the outer edge point to where the Milky Way meets the horizon', guide:'Why it runs all round the sky:', comp:'The moon in the middle shows its phase right now'}};
   const dotOf = (p, name) => p.evaluate(n => {
     const g = [...document.querySelectorAll('#skyStars .stl')].find(e => e.querySelector('text').textContent === n);
     if (!g) return null;
@@ -1804,7 +1806,9 @@ test.describe('stjerner 0.19', () => {
     o = await order();
     expect(o.indexOf('Deneb')).toBeLessThan(o.indexOf('Rigel'));
     // help text, and the two guides
-    await expect(p.locator('#main .manual')).toContainText(X.help);
+    await expect(p.locator('#main .manual').first()).toContainText(X.help);
+    // build 122: no help fold here; the text under the list says it (Om kompasset no longer repeats it)
+    await expect(p.locator('#main details')).toHaveCount(0);
     expect(await p.content()).toContain(X.guide);
     expect(await p.content()).toContain(X.comp);
     expect(err).toEqual([]);
@@ -2062,6 +2066,7 @@ test.describe('månen 0.29', () => {
       [KEY, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
+    await openSky(p);   // build 122: the Kompass folds start closed
     const row = p.locator('#main section.sky .moon-row b');
     await expect(row).toContainText(X.tag);
     // a week later the full moon is gone, and so is the tag
@@ -2142,6 +2147,7 @@ test.describe('retning om dagen 0.30', () => {
     const X = TX[L.lang];
     // Stavanger today: the sun highest at 12:23 in the south, 10° up; no lowest row
     let {ctx, p, err} = await open(browser, L.lang, L.locale, '2026-11-24T20:00:00Z', {lat:58.97, lon:5.73});
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(row(p, X.hi)).toContainText('12:23');
     await expect(row(p, X.hi)).toContainText('· S · 10°');
     await expect(row(p, X.lo)).toHaveCount(0);
@@ -2155,15 +2161,18 @@ test.describe('retning om dagen 0.30', () => {
     expect(err).toEqual([]); await ctx.close();
     // Alta at midsummer: the midnight sun, lowest in the north at 00:28 the night before, 3° up
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-06-21T10:00:00Z', {lat:69.97, lon:23.27}));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(row(p, X.lo)).toContainText('00:28 · N · 3°');
     await expect(row(p, X.hi)).toContainText('12:28 · S · 43°');
     expect(err).toEqual([]); await ctx.close();
     // Tromsø at midwinter: highest still in the south, but below the horizon
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-12-21T11:00:00Z', {lat:69.65, lon:18.96}));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(row(p, X.hi)).toContainText(`11:42 · S · ${X.below}`);
     expect(err).toEqual([]); await ctx.close();
     // Sydney: the sun highest is in the north
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-11-24T00:30:00Z', {lat:-33.87, lon:151.21}));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(row(p, X.hi)).toContainText('· N · 77°');
     expect(err).toEqual([]); await ctx.close();
   });
@@ -2245,6 +2254,7 @@ test.describe('formørkelser 0.31', () => {
     const X = TX[L.lang], OSLO = {lat:59.91, lon:10.75};
     const row = (p, lbl) => p.locator('#main section.sky details[data-fold="sky"] li', {hasText: lbl});
     let {ctx, p, err} = await open(browser, L, '2027-07-01T10:00:00Z', OSLO);
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(row(p, X.sun)).toContainText(X.sunRow);
     await expect(row(p, X.moon)).toContainText(X.moonRow);
     await expect(p.locator('#main .ecl-day')).toHaveCount(0);
@@ -2256,14 +2266,17 @@ test.describe('formørkelser 0.31', () => {
     expect(err).toEqual([]); await ctx.close();
     // the day of the solar eclipse, and the evening of the total lunar eclipse
     ({ctx, p, err} = await open(browser, L, '2027-08-02T06:00:00Z', OSLO));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(p.locator('#main .ecl-day')).toHaveText(X.today);
     await expect(p.locator('#main section.sky .calc-warn').first()).toContainText(X.safe);
     expect(err).toEqual([]); await ctx.close();
     ({ctx, p, err} = await open(browser, L, '2028-12-31T12:00:00Z', OSLO));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(p.locator('#main .ecl-day')).toHaveText(X.tonight);
     expect(err).toEqual([]); await ctx.close();
     // no position: the guide asks for one (build 111: the link lives on the eclipse row, which needs a position, so go through Guider)
     ({ctx, p, err} = await open(browser, L, '2027-07-01T10:00:00Z', null));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await expect(p.locator('#main section.sky [data-guide="eclipses"]')).toHaveCount(0);
     await goTab(p, 'guide'); await openRow(p, 'eclipses');
     await expect(p.locator('#main [data-ecl]')).toContainText(X.nopos);
@@ -2420,7 +2433,9 @@ test.describe('himmelvarsel 0.32', () => {
   test('the calendar file', async ({browser}) => {
     const L = LANGS[0];
     let {ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z');
+    await openSky(p);   // build 122: the Kompass folds start closed
     await p.locator('#tabbar [data-tab="compass"]').click();
+    await openSky(p);   // build 122: the Kompass folds start closed
     const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#main section.sky [data-act="skyIcs"]').click()]);
     expect(dl.suggestedFilename()).toBe('varde-himmel.ics');
     const txt = fs.readFileSync(await dl.path(), 'utf8');
@@ -2451,13 +2466,17 @@ test.describe('himmelvarsel 0.32', () => {
     expect(err).toEqual([]); await ctx.close();
     // the eclipse guide has the button under its list
     ({ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z'));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await p.locator('#tabbar [data-tab="compass"]').click();
+    await openSky(p);   // build 122: the Kompass folds start closed
     await p.locator('#main section.sky [data-act="openGuide"][data-guide="eclipses"]').click();
     await expect(p.locator('#main [data-ecl] [data-act="skyIcs"]')).toHaveText(TX.no.ics);
     expect(err).toEqual([]); await ctx.close();
     // without a position (the Månen guide's button): no file, only the message
     ({ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z', {pos:null}));
+    await openSky(p);   // build 122: the Kompass folds start closed
     await p.locator('#tabbar [data-tab="compass"]').click();
+    await openSky(p);   // build 122: the Kompass folds start closed
     await p.locator('#main section.sky [data-act="openGuide"][data-sec="moon"]').click();
     let downloaded = false; p.on('download', () => { downloaded = true; });
     await p.locator('#main details[data-sec="moon"] [data-act="skyIcs"]').click();
@@ -5537,5 +5556,148 @@ test.describe('lange notater 0.43', () => {
     expect(hs.length).toBeGreaterThan(0);
     expect(Math.min(...hs), `page length while measuring: ${hs.join(',')} (full ${full})`).toBeGreaterThanOrEqual(full - 1);
     expect(errors).toEqual([]);
+  });
+});
+
+/* ---------- build 122 (0.44.0): one fold rule, «Om kompasset» in two, three heading levels, «sola» ---------- */
+test.describe('fold 0.44', () => {
+  const POS = {lat:58.97, lon:5.73, t:Date.now()};
+  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = async (p, st) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, st]); await p.goto('./'); };
+  const tabGo = (p, k) => p.locator(`#tabbar [data-tab="${k}"]`).click();
+  const openGuide = async (p, name) => {
+    await tabGo(p, 'guide');
+    const shut = p.locator('#main [data-gfold][aria-expanded="false"]');
+    for (let k = 0; k < 6 && await shut.count(); k++) await shut.first().click();
+    await p.locator('#main .index button').filter({hasText:name}).first().click();
+    await expect(p.locator('#listName')).toHaveText(name);
+  };
+  const openPlan = async (p, name) => { await tabGo(p, 'plan'); await p.locator('#main button').filter({hasText:name}).first().click(); await expect(p.locator('#listName')).toHaveText(name); };
+  const openCount = p => p.locator('#main details[open]').count();
+
+  test('every fold starts closed and has the chevron on the right, no triangle', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
+    for (const go of [async () => tabGo(p, 'compass'), async () => openGuide(p, 'Tarp'), async () => openGuide(p, 'Knuter'), async () => openPlan(p, 'Drivstoff'), async () => openPlan(p, 'Mat')]){
+      await go();
+      await expect(p.locator('#main details').first()).toBeAttached();
+      expect(await openCount(p)).toBe(0);
+      const su = p.locator('#main details > summary').first();
+      expect(await su.evaluate(el => getComputedStyle(el).listStyleType)).toBe('none');
+      const a = await su.evaluate(el => { const c = getComputedStyle(el, '::after'); return [c.position, c.width, c.right]; });
+      expect(a).toEqual(['absolute', '18px', '14px']);
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a fold stays as you left it when you come back, and through a reload', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
+    await tabGo(p, 'compass');
+    await p.locator('#main details.fold[data-fold="sky"] > summary').click();
+    await p.locator('#main .pg-sec:last-of-type details > summary').first().click();   // Om kompasset: Slik bruker du kompasset
+    await openGuide(p, 'Tarp');
+    await p.locator('#main details > summary').nth(1).click();
+    await openPlan(p, 'Drivstoff');
+    await p.locator('#main section.manual details > summary').first().click();
+    await tabGo(p, 'notes');
+    const check = async () => {
+      await tabGo(p, 'compass');
+      await expect(p.locator('#main details.fold[data-fold="sky"]')).toHaveAttribute('open', '');
+      await expect(p.locator('#main details.fold[data-fold="pos"]')).not.toHaveAttribute('open', '');
+      await expect(p.locator('#main .pg-sec:last-of-type details').first()).toHaveAttribute('open', '');
+      await openGuide(p, 'Tarp');
+      await expect(p.locator('#main details').nth(1)).toHaveAttribute('open', '');
+      expect(await openCount(p)).toBe(1);
+      await openPlan(p, 'Drivstoff');
+      await expect(p.locator('#main section.manual details').first()).toHaveAttribute('open', '');
+    };
+    await check();
+    await p.reload();
+    await check();
+    // closing it is remembered too
+    await p.locator('#main section.manual details > summary').first().click();
+    await tabGo(p, 'notes'); await openPlan(p, 'Drivstoff');
+    expect(await openCount(p)).toBe(0);
+    // a fresh start (a new window, the app hidden more than 15 minutes ago) closes them all
+    const p2 = await ctx.newPage(), e2 = watchErrors(p2);
+    await p2.addInitScript(k => { try { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = Date.now() - 16 * 60000; localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, KEY);
+    await p2.goto('./');
+    await tabGo(p2, 'compass');
+    await expect(p2.locator('#main details.fold').first()).toBeAttached();
+    expect(await p2.locator('#main details[open]').count()).toBe(0);
+    expect(await p2.evaluate(k => JSON.parse(localStorage.getItem(k)).fo, KEY)).toEqual({});
+    expect(err).toEqual([]); expect(e2).toEqual([]); await ctx.close();
+  });
+
+  test('Start på nytt closes the folds; a link still opens its section', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
+    await tabGo(p, 'compass');
+    await p.locator('#main details.fold[data-fold="sky"] > summary').click();
+    await p.locator('#hdrSet').click();
+    await p.locator('#main [data-la="startOver"]').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await tabGo(p, 'compass');
+    await expect(p.locator('#main details.fold[data-fold="sky"]')).not.toHaveAttribute('open', '');
+    // the moon line's link opens Månen in Nattehimmelen, though the section was closed
+    await p.locator('#main section.sky .moon-row .wlink').click();
+    await expect(p.locator('#main details[data-sec="moon"]')).toHaveAttribute('open', '');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Turtype closes when you leave Pakkliste', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {introDone:true, lang:'no', lists:[]});
+    await p.locator('#main [data-act="modesToggle"]').click();
+    await expect(p.locator('#main [data-act="modesToggle"]')).toHaveAttribute('aria-expanded', 'true');
+    await tabGo(p, 'notes'); await tabGo(p, 'list');
+    await expect(p.locator('#main [data-act="modesToggle"]')).toHaveAttribute('aria-expanded', 'false');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('no folds where everything was open: Slik bruker du, Fiske\'s links; Om kompasset in two, nothing repeated on Stjerner og planeter', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
+    await openGuide(p, 'Fiske');
+    await expect(p.locator('#main [data-sec="rules"] h3.grp')).toBeVisible();
+    await expect(p.locator('#main .fish-links .sug-row').first()).toBeVisible();
+    await expect(p.locator('#main .fish-links').locator('xpath=ancestor::details')).toHaveCount(0);
+    await expect(p.locator('#main h2.sec-lbl')).toHaveCount(2);
+    await tabGo(p, 'compass');
+    await expect(p.locator('#main .pg-sec:last-of-type h2.sec-lbl')).toHaveText('Om kompasset');
+    await expect(p.locator('#main .pg-sec:last-of-type details > summary')).toHaveText(['Slik bruker du kompasset', 'Sann nord og nøyaktighet']);
+    await expect(p.locator('#main .pg-sec:last-of-type .wlink[data-guide="mapcompass"]')).toHaveCount(1);
+    await expect(p.locator('#main .pg-sec:last-of-type .wlink[data-guide="milkyway"]')).toHaveCount(0);
+    await p.locator('#main [data-act="cStars"]').click(); await settled(p);
+    await expect(p.locator('#main details')).toHaveCount(0);
+    await expect(p.locator('#main .pg-sec').last()).toContainText('Månen i midten viser fasen akkurat nå');
+    // Slik bruker du: a plain page with headings
+    await p.locator('#hdrSet').click();
+    await p.evaluate(() => document.querySelector('#main [data-la="howto"]').click());
+    await expect(p.locator('#main section.howto h2.sec-lbl').first()).toBeVisible();
+    await expect(p.locator('#main details')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('page sections look the same everywhere; Om drivstofftypene and Pakking av mat are page sections', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
+    const look = sel => p.locator(sel).evaluate(el => { const c = getComputedStyle(el), s = getComputedStyle(el.closest('.pg-sec')); return [c.fontSize, c.fontFamily, s.borderTopStyle]; });
+    await openPlan(p, 'Drivstoff');
+    const fuel = await look('#main h2.sec-lbl');
+    await expect(p.locator('#main h2.sec-lbl')).toHaveText('Om drivstofftypene');
+    await openPlan(p, 'Mat');
+    await expect(p.locator('#main h2.sec-lbl')).toHaveText('Pakking av mat');
+    await tabGo(p, 'compass');
+    const about = await look('#main .pg-sec:last-of-type h2.sec-lbl');
+    expect(fuel).toEqual(about);
+    expect(fuel[2]).toBe('solid');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Norwegian says «sola», not «solen»', async () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    expect(src.match(/\b[Ss]olen\b/g) || []).toEqual([]);
   });
 });

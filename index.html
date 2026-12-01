@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gR9UgNiun6GcR7z8P30tH/4JVRZJFoyjKImS/EnYsHY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lGKv4qj0h0iNjwn5LJ4PbNhXc4nkuNgcutuQntOhb2s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -165,6 +165,16 @@ textarea.plain{font-family:var(--body);font-size:1rem;min-height:260px}
 .manual h2{margin:0 0 8px;font-family:var(--head);font-weight:600;font-size:1.35rem}
 .manual details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:8px}
 .manual summary{padding:12px 14px;font-weight:600;cursor:pointer}
+/* build 122: one fold marker, the chevron on the right (the same drawing as CHEV: down when closed, up when open, as the
+   Guider groups, Turtype and Dine lister), instead of the browser's triangle on the left */
+main details:not(.bk-text) > summary{list-style:none;position:relative;padding-right:46px}
+main details:not(.bk-text) > summary::-webkit-details-marker{display:none}
+main details:not(.bk-text) > summary::after{content:"";position:absolute;right:14px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--muted);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s ease}
+main details[open]:not(.bk-text) > summary::after{transform:rotate(180deg)}
+main details.knot > summary::after{top:28px}
+@media (prefers-reduced-motion: reduce){main details > summary::after{transition:none}}
 .manual details p{margin:0;padding:0 14px 14px;line-height:1.55}
 .sky details.fold{margin-top:14px}
 .sky .fold-in{padding:0 14px 14px}
@@ -1044,6 +1054,8 @@ body.night.ngreen .knot-img.photo img{filter:grayscale(1) brightness(.55) sepia(
 /* v29: even page sections (Dine lister settings, Kompass): same label, same spacing, thin line between */
 .pg-sec{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 .pg-sec.first{margin-top:0;padding-top:0;border-top:0}
+.manual h2.sec-lbl{margin:0 0 10px;font-size:1.3rem;line-height:1.2} /* build 122: a page section looks the same inside .manual */
+.fish-links .sug-row:first-child{margin-top:0}
 .sec-lbl{margin:0 0 10px;font-family:var(--head);font-weight:600;font-size:1.3rem;line-height:1.2;color:var(--ink)}
 .pg-sec .tool-tip:last-child,.pg-sec .calc-basis:last-child{margin-bottom:0}
 .pg-sec .manual{margin-top:0}
@@ -1154,8 +1166,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.43.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 121;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.44.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 122;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1264,7 +1276,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, skyMoonGuide:'The night sky: The Moon ›', dayDirBtn:'Directions by day ›', eclTitle:'Eclipses', eclBtn:'Eclipses ›', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonTonight:(a, b, m, k) => `Lunar eclipse tonight, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Kompass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Kompass first: eclipses and moonrise depend on where you are.', icsCal:'Varde – the sky', icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:'Varde: the sky tomorrow', icsSoon:'Varde: in an hour', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars', stGrpMW:'Milky Way', stGrpMet:'Meteor showers', metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', starS:{m31:'Andromeda'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stSortedB:'Sorted by brightness', stSortedH:'Sorted by height', stNone:'None of these are above the horizon right now.',
     stLow:'low on the horizon', stHigh:'nearly overhead', stAlt:(h, f) => `${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`,
     mwName:'Milky Way', mwFrom:(a, b) => `from ${a} to ${b}`, gcName:'Centre of the Milky Way (Sagittarius)', gcBelow:'below the horizon now', gcHighest:(h, d) => `highest ${h}° up in the ${d}`, gcBarely:h => `only just clears the horizon here (highest ${h}°)`, gcNever:'never rises above the horizon here', mwTop:(d, h, f) => `highest in the ${d} · ${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`, mwTopHigh:'highest nearly overhead', mwLow:'The Milky Way lies low along the horizon now, and is hard to see.', mwMoon:'The moon is bright now, so the Milky Way is hard to see.',
-    stNote:'<p>Directions are from true north. The sky turns about 15° an hour, and the page updates every minute. A fist at arm\'s length covers about 10°: count fists up from the horizon.</p><p>The ring shows only directions; heights are in the list. The [[g:milkyway|Milky Way]] is drawn inside the compass: the middle is straight overhead, and the edge is the horizon. The two triangles on the outer edge point to where the Milky Way meets the horizon.</p><p>Planets move slowly against [[g:nightsky|the stars]], so they are not on fixed star charts.</p>',
+    stNote:'<p>Directions are from true north. The sky turns about 15° an hour, and the page updates every minute. A fist at arm\'s length covers about 10°: count fists up from the horizon.</p><p>The ring shows only what is above the horizon, and only directions; heights are in the list. The moon in the middle shows its phase right now. The [[g:milkyway|Milky Way]] is drawn inside the compass: the middle is straight overhead, and the edge is the horizon. The two triangles on the outer edge point to where the Milky Way meets the horizon.</p><p>Planets move slowly against [[g:nightsky|the stars]], so they are not on fixed star charts.</p>',
     starN:{m_qua:'Quadrantids', m_lyr:'Lyrids', m_eta:'Eta Aquariids', m_per:'Perseids', m_ori:'Orionids', m_leo:'Leonids', m_gem:'Geminids', m_urs:'Ursids', m31:'Andromeda Galaxy', gc:'Centre', sirius:'Sirius', canopus:'Canopus', acen:'Alpha Centauri', arcturus:'Arcturus', vega:'Vega', capella:'Capella', rigel:'Rigel', procyon:'Procyon', achernar:'Achernar', betelgeuse:'Betelgeuse', altair:'Altair', acrux:'Acrux', aldebaran:'Aldebaran', antares:'Antares', spica:'Spica', pollux:'Pollux', fomalhaut:'Fomalhaut', deneb:'Deneb', regulus:'Regulus', castor:'Castor', polaris:'Polaris', venus:'Venus', mars:'Mars', jupiter:'Jupiter', saturn:'Saturn', moon:'The moon'},
     mwg:{show:'Show labels', cap:'The Milky Way from Hjerkinn, Dovre, 26 September 2025, facing south', photoAlt:'The Milky Way as a band straight up from the horizon in the south, split by a dark lane, with three bright stars around it.',
       ph:{deneb:'Deneb (Cygnus)', cyg:'Cygnus Star Cloud', vega:'Vega (Lyra)', tri:'Summer Triangle', rift:'The Great Rift', altair:'Altair (Aquila)', tarazed:'Tarazed', sct:'Scutum Star Cloud, low and reddened near the horizon', m11:'M11'},
@@ -1280,11 +1292,8 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       stGuide:'About the Milky Way ›', toc:'Contents'},
     cNoSensor:'No compass sensor found. It may be blocked in this preview, or the phone has no magnetometer. It will work in the installed app on your phone.', cDenied:'Access to motion sensors was not allowed. You can allow it in the browser settings.',
     cDirs:['N','NE','E','SE','S','SW','W','NW'],
-    cInfo:[['How to use it','<p>Hold the phone <b>flat</b> like a normal compass, or <b>upright</b> in front of you and point it at a peak on the horizon. Tap <b>Hold reading</b> to freeze the direction and read it calmly.</p>'],
-      ['Sun and moon on the compass','<p>The two round buttons under Hold reading switch these on and off. <b>Sun and moon now</b> (sun and moon symbol) shows where the sun and the moon are right now. Faded means below the horizon. <b>Sunrise and sunset</b> (half sun with arrows, the same symbol as in the Sun details below) marks the directions where the sun rises (arrow up) and sets (arrow down) on the chosen date, with a short line at the edge for the exact direction. Both need your position, and both are on from the start.</p>'],
-      ['True north','<p>With your position saved, the compass shows <b>true north</b>, the north of maps and of the sky, so the sun, the moon and the stars line up with the dial. A phone measures magnetic north, so the app adds the declination where you are, calculated on the phone with the World Magnetic Model 2025. The line under the direction says which north you see and gives the declination. Without a position the compass shows magnetic north, like a baseplate compass.</p><p>In Norway the declination is about 3–5° east in the south and up to 15–18° east in Finnmark (2026). It changes slowly from year to year.</p>'],
-      ['Stars and planets','<p><b>Stars and planets</b> opens a large compass with the brightest stars, the planets Venus, Mars, Jupiter and Saturn, and the moon on an outer ring, each at its direction right now. Only what is above the horizon is shown. Below the compass a list gives each one\'s direction and height above the horizon. It needs your position.</p><p>The band inside the compass is the [[g:milkyway|Milky Way]]: the middle of the compass is straight overhead, the edge is the horizon, and the two triangles on the outer edge show where it meets the horizon. The moon in the middle shows its phase right now.</p>'],
-      ['Accuracy','<p>A phone compass is typically accurate to within 5–10 degrees: good for telling which peak is which, <b>not for navigation</b>. Use [[g:mapcompass|map and compass]] for that. With your position saved it shows true north (see True north), otherwise magnetic north. Metal, magnets in phone cases and electronics nearby disturb it. If it seems off, move the phone in a figure-of-eight a few times to recalibrate.</p>']],
+    cInfo:[['How to use the compass','<p>Hold the phone <b>flat</b> like a normal compass, or <b>upright</b> in front of you and point it at a peak on the horizon. Tap <b>Hold reading</b> to freeze the direction and read it calmly.</p><p>The two round buttons under Hold reading switch these on and off. <b>Sun and moon now</b> (sun and moon symbol) shows where the sun and the moon are right now; faded means below the horizon. <b>Sunrise and sunset</b> (half sun with arrows, the same symbol as in Sun and moon) marks the directions where the sun rises (arrow up) and sets (arrow down) on the chosen date, with a short line at the edge for the exact direction. Both need your position, and both are on from the start.</p><p>The arrow at the top or a tap on the dial switches to Stars and planets and the Milky Way now.</p>'],
+      ['True north and accuracy','<p>With your position saved, the compass shows <b>true north</b>, the north of maps and of the sky, so the sun, the moon and the stars line up with the dial. A phone measures magnetic north, so the app adds the declination where you are, calculated on the phone with the World Magnetic Model 2025. The line under the direction says which north you see and gives the declination. Without a position the compass shows magnetic north, like a baseplate compass.</p><p>In Norway the declination is about 3–5° east in the south and up to 15–18° east in Finnmark (2026). It changes slowly from year to year.</p><p>A phone compass is typically accurate to within 5–10 degrees: good for telling which peak is which, <b>not for navigation</b>. Use [[g:mapcompass|map and compass]] for that. Metal, magnets in phone cases and electronics nearby disturb it. If it seems off, move the phone in a figure-of-eight a few times to recalibrate.</p>']],
     notePriv:'Make private', notePrivS:'Private', notePinS:'Pin', noteTapPh:'Tap to write', notePubl:'Remove private', privNote:'Private note', privNewT:'Create a password for private notes', privNewMsg:'One password opens all your private notes. They are encrypted on the phone, and the password is not stored anywhere.', privNewWarn:`Save the password in your password manager now. If you forget it, no one can open the private notes – not even ${APP_NAME}.`, privCreate:'Create password',
     pwLbl:'Password', pwAgain:'Type it again', pwShow:'Show', pwShort:'At least 8 characters.', pwWeak:'Weak: easy to guess. Three or four ordinary words that don’t belong together are stronger and easier to remember.', pwFair:'Fair. One more word makes it much stronger.', pwStrong:'Strong.', pwMeterL:'Password strength', pwTip:'Tip: three or four ordinary words that don’t belong together are strong and easy to remember.', pwShortN:n=>`Too short: ${n} of 8 characters.`, pwDiff:'The passwords do not match.', pwWrong:'Wrong password.', pwBusy:'Unlocking …', pwWait:x=>`Too many wrong tries. Try again in ${x}.`, waitS:n=>`${n} seconds`, waitM:n=>`${n} minute${n === 1 ? '' : 's'}`,
     privUnlockT:'Unlock private notes', privUnlock:'Unlock', pwForgot:'Forgot the password?', pwForgotT:'Forgot the password?', pwForgotMsg:'The password cannot be recovered. You can delete the private notes and start again. Ordinary notes and lists are not affected.', privDelAll:'Delete private notes', privDeleted:'Private notes deleted', privField:'Private notes open outside Outdoor mode.', privMade:'The note is private and encrypted.',
@@ -1449,8 +1458,8 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     help:'Hjelp', sharedLists:'Delte lister', noShared:'Lister andre deler med deg havner her.', howTool:`Slik bruker du ${APP_NAME}`, sunTitle:'Sol', getPos:'Hent posisjon (GPS)', updPos:'Oppdater posisjon', posFrom:(p,w)=>`Posisjon ${p}, hentet ${w}`, posWait:'Henter posisjon…', posErr:`Fikk ikke posisjon. Sjekk at ${APP_NAME} har lov til å bruke posisjon, og prøv igjen ute.`,
     posNote:'Posisjonen hentes når du trykker Hent posisjon eller Oppdater posisjon, og automatisk når du åpner Nødmodus. Den lagres bare på mobilen og sendes ingen steder. Den brukes til sol og måne, kompasset og til å velge riktige vær- og skredlenker. GPS virker uten mobildekning.',
     sunrise:'Soloppgang', sunset:'Solnedgang', twilight:'Skumringslys', daylight:'Dagslys', dusk:'Lyst til', golden:'Gyllen time',
-    untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Solen har gått ned', midnightSun:'Midnattssol: solen går ikke ned denne dagen.', polarNight:'Mørketid: solen står ikke opp denne dagen.',
-    sunCaveat:'Regnet ut for flat horisont. I fjell og daler forsvinner solen bak terrenget tidligere.', date:'Dato',
+    untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Sola har gått ned', midnightSun:'Midnattssol: sola går ikke ned denne dagen.', polarNight:'Mørketid: sola står ikke opp denne dagen.',
+    sunCaveat:'Regnet ut for flat horisont. I fjell og daler forsvinner sola bak terrenget tidligere.', date:'Dato',
     secLinks:'For der du er', ownLinks:'Dine lenker', cAbout:'Om kompasset', sugAdd:'Legg til i Dine lenker', sugAdded:'I Dine lenker',
     em:{med:'Medisinsk nødhjelp (ambulanse)', gp:'Legevakt', poison:'Giftinformasjonen, åpent hele døgnet', eu112:'Nødnummer i hele EU/EØS',
       poisonNo:'Giftinformasjonen i Norge, åpent hele døgnet', noteNo:'I Norge går 112 til politiet. Utenfor Norge: 112 virker i hele EU/EØS. Finn de lokale numrene før turen.',
@@ -1516,7 +1525,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, skyMoonGuide:'Nattehimmelen: Månen ›', dayDirBtn:'Retning om dagen ›', eclTitle:'Formørkelser', eclBtn:'Formørkelser ›', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonTonight:(a, b, m, k) => `Måneformørkelse i natt, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på telefonen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:'Varde – himmelen', icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:'Varde: himmelen i morgen', icsSoon:'Varde: om en time', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner', stGrpMW:'Melkeveien', stGrpMet:'Stjerneskudd', metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', starS:{m31:'Andromeda'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stSortedB:'Sortert etter lysstyrke', stSortedH:'Sortert etter høyde', stNone:'Ingen av disse står over horisonten akkurat nå.',
     stLow:'lavt over horisonten', stHigh:'nesten rett over deg', stAlt:(h, f) => `${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`,
     mwName:'Melkeveien', mwFrom:(a, b) => `fra ${a} til ${b}`, gcName:'Melkeveiens sentrum (Skytten)', gcBelow:'under horisonten nå', gcHighest:(h, d) => `høyest ${h}° opp i ${d}`, gcBarely:h => `kommer bare så vidt over horisonten her (høyest ${h}°)`, gcNever:'kommer aldri over horisonten her', mwTop:(d, h, f) => `høyest i ${d} · ${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`, mwTopHigh:'høyest nesten rett over deg', mwLow:'Melkeveien ligger lavt langs horisonten nå, og er vanskelig å se.', mwMoon:'Månen er lys nå, så Melkeveien er vanskelig å se.',
-    stNote:'<p>Retningene er fra sant nord. Himmelen dreier omtrent 15° i timen, og siden oppdateres hvert minutt. En knyttneve på strak arm dekker omtrent 10°: tell knyttnever opp fra horisonten.</p><p>Ringen viser bare retninger; høyden står i listen. [[g:milkyway|Melkeveien]] er tegnet inne i kompasset: midten er rett over deg, og kanten er horisonten. De to trekantene på ytterkanten peker dit Melkeveien møter horisonten.</p><p>Planetene flytter seg sakte mellom [[g:nightsky|stjernene]], så de finnes ikke på faste stjernekart.</p>',
+    stNote:'<p>Retningene er fra sant nord. Himmelen dreier omtrent 15° i timen, og siden oppdateres hvert minutt. En knyttneve på strak arm dekker omtrent 10°: tell knyttnever opp fra horisonten.</p><p>Ringen viser bare det som står over horisonten, og bare retningene; høyden står i listen. Månen i midten viser fasen akkurat nå. [[g:milkyway|Melkeveien]] er tegnet inne i kompasset: midten er rett over deg, og kanten er horisonten. De to trekantene på ytterkanten peker dit Melkeveien møter horisonten.</p><p>Planetene flytter seg sakte mellom [[g:nightsky|stjernene]], så de finnes ikke på faste stjernekart.</p>',
     starN:{m_qua:'Kvadrantidene', m_lyr:'Lyridene', m_eta:'Eta-akvaridene', m_per:'Perseidene', m_ori:'Orionidene', m_leo:'Leonidene', m_gem:'Geminidene', m_urs:'Ursidene', m31:'Andromedagalaksen', gc:'Sentrum', sirius:'Sirius', canopus:'Canopus', acen:'Alfa Centauri', arcturus:'Arcturus', vega:'Vega', capella:'Capella', rigel:'Rigel', procyon:'Procyon', achernar:'Achernar', betelgeuse:'Betelgeuse', altair:'Altair', acrux:'Acrux', aldebaran:'Aldebaran', antares:'Antares', spica:'Spica', pollux:'Pollux', fomalhaut:'Fomalhaut', deneb:'Deneb', regulus:'Regulus', castor:'Castor', polaris:'Polarstjernen', venus:'Venus', mars:'Mars', jupiter:'Jupiter', saturn:'Saturn', moon:'Månen'},
     mwg:{show:'Vis navn', cap:'Melkeveien fra Hjerkinn, Dovre, 26. september 2025, mot sør', photoAlt:'Melkeveien som et bånd rett opp fra horisonten mot sør, delt av en mørk stripe, med tre klare stjerner rundt.',
       ph:{deneb:'Deneb (Svanen)', cyg:'Svanens stjernesky', vega:'Vega (Lyren)', tri:'Sommertrekanten', rift:'Den store riften', altair:'Altair (Ørnen)', tarazed:'Tarazed', sct:'Skjoldets stjernesky, lavt og rødlig nær horisonten', m11:'M11'},
@@ -1532,11 +1541,8 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       stGuide:'Om Melkeveien ›', toc:'Innhold'},
     cNoSensor:'Fant ingen kompassensor. Den kan være blokkert i denne forhåndsvisningen, eller mobilen mangler magnetometer. Den vil virke i den installerte appen på mobilen.', cDenied:'Tilgang til bevegelsessensorer ble ikke tillatt. Du kan tillate det i nettleserens innstillinger.',
     cDirs:['N','NØ','Ø','SØ','S','SV','V','NV'],
-    cInfo:[['Slik bruker du det','<p>Hold mobilen <b>flatt</b> som et vanlig kompass, eller <b>oppreist</b> foran deg og pek mot en topp i horisonten. Trykk <b>Hold retningen</b> for å fryse retningen og lese den i ro.</p>'],
-      ['Sol og måne på kompasset','<p>De to runde knappene under Hold retningen slår dette av og på. <b>Sol og måne nå</b> (symbol med sol og måne) viser hvor solen og månen står akkurat nå. Blek betyr under horisonten. <b>Soloppgang og solnedgang</b> (halv sol med piler, samme symbol som under Sol lenger ned) markerer retningen der solen står opp (pil opp) og går ned (pil ned) på valgt dato, med en kort strek ytterst for nøyaktig retning. Begge trenger posisjonen din, og begge er på fra start.</p>'],
-      ['Sann nord','<p>Med posisjonen lagret viser kompasset <b>sann nord</b>, nord på kartet og på himmelen, så sola, månen og stjernene stemmer med skiva. Mobilen måler magnetisk nord, så appen legger til misvisningen der du er, regnet ut på mobilen med verdens magnetiske modell (World Magnetic Model 2025). Linja under retningen sier hvilket nord du ser, og viser misvisningen. Uten posisjon viser kompasset magnetisk nord, som et vanlig kompass.</p><p>I Norge er misvisningen omtrent 3–5° østlig i sør og opptil 15–18° østlig i Finnmark (2026). Den endrer seg sakte fra år til år.</p>'],
-      ['Stjerner og planeter','<p><b>Stjerner og planeter</b> åpner et stort kompass med de klareste stjernene, planetene Venus, Mars, Jupiter og Saturn og månen på en ytre ring, hver i den retningen den står akkurat nå. Bare det som står over horisonten, vises. Under kompasset gir en liste retningen og høyden over horisonten for hver av dem. Trenger posisjonen din.</p><p>Båndet inne i kompasset er [[g:milkyway|Melkeveien]]: midten av kompasset er rett over deg, kanten er horisonten, og de to trekantene på ytterkanten viser hvor den møter horisonten. Månen i midten viser fasen akkurat nå.</p>'],
-      ['Nøyaktighet','<p>Et mobilkompass er typisk nøyaktig innenfor 5–10 grader: godt nok til å se hvilken topp som er hvilken, <b>ikke til navigasjon</b>. Bruk [[g:mapcompass|kart og kompass]] til det. Med posisjonen lagret viser det sann nord (se Sann nord), ellers magnetisk nord. Metall, magneter i mobiletuier og elektronikk i nærheten forstyrrer det. Virker det feil, beveg mobilen i et åttetall noen ganger for å kalibrere.</p>']],
+    cInfo:[['Slik bruker du kompasset','<p>Hold mobilen <b>flatt</b> som et vanlig kompass, eller <b>oppreist</b> foran deg og pek mot en topp i horisonten. Trykk <b>Hold retningen</b> for å fryse retningen og lese den i ro.</p><p>De to runde knappene under Hold retningen slår dette av og på. <b>Sol og måne nå</b> (symbol med sol og måne) viser hvor sola og månen står akkurat nå; blek betyr under horisonten. <b>Soloppgang og solnedgang</b> (halv sol med piler, samme symbol som i Sol og måne) markerer retningen der sola står opp (pil opp) og går ned (pil ned) på valgt dato, med en kort strek ytterst for nøyaktig retning. Begge trenger posisjonen din, og begge er på fra start.</p><p>Pilen øverst eller et trykk på skiva bytter til Stjerner og planeter og Melkeveien nå.</p>'],
+      ['Sann nord og nøyaktighet','<p>Med posisjonen lagret viser kompasset <b>sann nord</b>, nord på kartet og på himmelen, så sola, månen og stjernene stemmer med skiva. Mobilen måler magnetisk nord, så appen legger til misvisningen der du er, regnet ut på mobilen med verdens magnetiske modell (World Magnetic Model 2025). Linja under retningen sier hvilket nord du ser, og viser misvisningen. Uten posisjon viser kompasset magnetisk nord, som et vanlig kompass.</p><p>I Norge er misvisningen omtrent 3–5° østlig i sør og opptil 15–18° østlig i Finnmark (2026). Den endrer seg sakte fra år til år.</p><p>Et mobilkompass er typisk nøyaktig innenfor 5–10 grader: godt nok til å se hvilken topp som er hvilken, <b>ikke til navigasjon</b>. Bruk [[g:mapcompass|kart og kompass]] til det. Metall, magneter i mobiletuier og elektronikk i nærheten forstyrrer det. Virker det feil, beveg mobilen i et åttetall noen ganger for å kalibrere.</p>']],
     notePriv:'Gjør privat', notePrivS:'Privat', notePinS:'Fest', noteTapPh:'Trykk for å skrive', notePubl:'Fjern privat', privNote:'Privat notat', privNewT:'Lag passord for private notater', privNewMsg:'Ett passord åpner alle de private notatene. De krypteres på telefonen, og passordet lagres ikke noe sted.', privNewWarn:`Skriv passordet inn i passordbehandleren din nå. Glemmer du det, kan ingen åpne de private notatene – heller ikke ${APP_NAME}.`, privCreate:'Lag passord',
     pwLbl:'Passord', pwAgain:'Skriv det igjen', pwShow:'Vis', pwShort:'Minst 8 tegn.', pwWeak:'Svakt: lett å gjette. Tre eller fire vanlige ord som ikke hører sammen, er sterkere og lettere å huske.', pwFair:'Middels. Ett ord til gjør det mye sterkere.', pwStrong:'Sterkt.', pwMeterL:'Passordstyrke', pwTip:'Tips: tre eller fire vanlige ord som ikke hører sammen, er sterke og lette å huske.', pwShortN:n=>`For kort: ${n} av 8 tegn.`, pwDiff:'Passordene er ikke like.', pwWrong:'Feil passord.', pwBusy:'Låser opp …', pwWait:x=>`For mange feil forsøk. Prøv igjen om ${x}.`, waitS:n=>`${n} sekunder`, waitM:n=>`${n} ${n === 1 ? 'minutt' : 'minutter'}`,
     privUnlockT:'Lås opp private notater', privUnlock:'Lås opp', pwForgot:'Glemt passordet?', pwForgotT:'Glemt passordet?', pwForgotMsg:'Passordet kan ikke hentes fram. Du kan slette de private notatene og begynne på nytt. Vanlige notater og lister berøres ikke.', privDelAll:'Slett private notater', privDeleted:'Private notater slettet', privField:'Private notater åpnes utenfor Utemodus.', privMade:'Notatet er privat og kryptert.',
@@ -2075,6 +2081,8 @@ function foldStart(){
   (state.lists || []).forEach(L => (L.cats || []).forEach(c => { c.open = false; }));
   state.fieldList = false;
   state.gOpen = {}; // 0.15.0: Guider groups fold too
+  state.fo = {};    // build 122: the folds on pages (guide sections, Om kompasset, Planlegg) close again
+  delete state.folds;   // the old Kompass fold memory (before build 122)
   stdCache = null;
 }
 if (freshStart){ state.lastNav = {tab:'list', view:null}; foldStart(); save(); }
@@ -2179,6 +2187,9 @@ function render(){
   // build 121: every tab title breathes once when the tab comes on screen (Pakkliste keeps its own rule below)
   const arrived = tab !== tabSeen; tabSeen = tab;
   if (arrived && tab !== 'list' && view !== 'settings') requestAnimationFrame(breatheHdr);
+  // build 122: the Turtype panel is a tool for the moment you choose; it closes when you leave Pakkliste
+  if (tab !== 'list' || view) modesOpen = false;
+  queueMicrotask(foldsApply);   // build 122: reopen the folds you left open (after this draw)
   const T = t();
   state.lastNav = {tab, view};
   if (!(tab === 'guide' && view && view.indexOf('tool:') === 0)) sosBack = false;
@@ -4233,7 +4244,7 @@ function renderHowto(){
   document.title = T.howTool + ' · ' + T.app;
   document.body.classList.add('notlist');
   main.innerHTML = `${backBtn(T.yourLists)}
-    <section class="manual guide">${T.intro.map(x => `<details open><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</section>
+    ${T.intro.map((x, i) => `<section class="pg-sec howto${i ? '' : ' first'}"><h2 class="sec-lbl">${x[0]}</h2><p>${x[1]}</p></section>`).join('')}
     <div class="row-btns"><button class="btn" data-la="intro">${T.showIntro}</button></div>`;
 }
 
@@ -5670,7 +5681,7 @@ function renderStars(){
       <p class="c-msg" id="cMsg"></p>
     </div>
     ${state.pos ? `<p class="st-say" id="stSay">${say}</p>` : `<p class="st-say">${T.stNoPos}</p>`}
-    <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, milkyWay(now), now) : ''}</div>${gLinks(T.stNote)}</section>`;
+    <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, milkyWay(now), now) : ''}</div>${gLinks(T.stNote)}</section>`;   // build 122: Om kompasset's «Stjerner og planeter» is not repeated here: this text already says it (two facts added)
   placeStarLabels(); paintCompass();
   clearInterval(skyTimer);
   skyTimer = setInterval(() => {
@@ -5765,7 +5776,7 @@ function sunHtml(){
   else if (ev.dusk) rows.push([T.dusk, hm(ev.dusk)]);
   if (ev.ge && ev.set) rows.push([T.golden, hm(ev.ge) + '–' + hm(ev.set)]);
   const list = rr => `<ul class="food-out">${rr.map(r => `<li><span>${r[0]}</span><span class="q sm">${r[1]}</span></li>`).join('')}</ul>`;
-  h += `<details class="fold" data-fold="sky"${foldOpen('sky') ? ' open' : ''}><summary>${T.skyFold}</summary><div class="fold-in">`;
+  h += `<details class="fold" data-fold="sky"><summary>${T.skyFold}</summary><div class="fold-in">`;
   h += `<h3 class="grp">${T.sunTitle}</h3>${list(rows)}`;
   h += `<h3 class="grp">${T.moonTitle}</h3>${list([[T.phaseLbl, T.phases[pi]], [T.litLbl, Math.round(ph.fraction * 100) + ' %'], [T.moonrise, md.rise ? hm(md.rise) : T.noneToday], [T.moonset, md.set ? hm(md.set) : T.noneToday]])}`;
   const eRows = [];
@@ -5778,7 +5789,7 @@ function sunHtml(){
   const pt = new Date(p.t), dec = x => x.toFixed(2).replace('.', state.lang === 'no' ? ',' : '.');
   const coord = `${dec(Math.abs(p.lat))}° ${p.lat >= 0 ? 'N' : 'S'}, ${dec(Math.abs(p.lon))}° ${p.lon >= 0 ? (state.lang === 'no' ? 'Ø' : 'E') : (state.lang === 'no' ? 'V' : 'W')}`;
   const when = pt.toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short'}) + ' ' + hm(pt);
-  h += `<details class="fold" data-fold="pos"${foldOpen('pos') ? ' open' : ''}><summary>${T.dateAndPos}</summary><div class="fold-in">
+  h += `<details class="fold" data-fold="pos"><summary>${T.dateAndPos}</summary><div class="fold-in">
     <div class="calc"><label class="cfield"><span>${T.date}</span><input type="date" data-sundate value="${date}"></label>
       <div class="cfield"><span>${T.posLbl}</span><button class="btn" data-act="getPos">${posBusy ? T.posWait : T.updPos}</button></div></div>
     <p class="calc-basis">${T.posFrom(coord, when)}</p><p class="calc-basis">${T.posNote}</p>`;
@@ -5787,14 +5798,25 @@ function sunHtml(){
   h += '</section>';
   return h;
 }
-/* fold-outs on Kompass (v25): open by default, state remembered; folding is navigation (summary) */
-function foldOpen(k){ return !(state.folds && state.folds[k] === false); }
+/* build 122, one fold rule: every fold starts closed; a fold on a page (guide sections, Om kompasset, the Kompass and
+   Planlegg folds) remembers how you left it until a fresh start or Start på nytt (foldStart() empties state.fo). The key is
+   the page plus the fold's own name (data-fold, data-sec) or its place on the page. A link, search, Back or the hemisphere
+   still opens a section on top. Folding is navigation (summary), so it works in Regnlås. Sheets are not in main. */
+function foldKey(d, i){ return tab + '/' + (view || '') + '/' + (d.dataset.fold || d.dataset.sec || i); }
+function foldsApply(){
+  const fo = state.fo || {};
+  main.querySelectorAll('details:not(.bk-text)').forEach((d, i) => {
+    d.dataset.fk = foldKey(d, i);
+    if (fo[d.dataset.fk] && !d.open) d.open = true;
+  });
+}
 main.addEventListener('toggle', e => {
   const d = e.target;
-  if (!d.matches || !d.matches('details.fold[data-fold]')) return;
-  state.folds = state.folds || {};
-  if (foldOpen(d.dataset.fold) === d.open) return;
-  state.folds[d.dataset.fold] = d.open; save();
+  if (!d.matches || !d.matches('details[data-fk]')) return;
+  const fo = state.fo = state.fo || {}, k = d.dataset.fk;
+  if (!!fo[k] === d.open) return;
+  if (d.open) fo[k] = true; else delete fo[k];
+  persist();   // only what you see: no backup reminder for a fold
 }, true);
 /* 0.24.0: the position at a glance on Kompass: a ⌖ button beside the sun and moon buttons (fetches, like Oppdater posisjon)
    and a line saying how old the saved position is, in warning colour once it is older than POS_OLD_MS. Drawn as an icon,
@@ -6029,7 +6051,7 @@ function renderFuel(){
     <h2 class="grp">${T.stoveUse}</h2>
     <div class="calc one">${field('perL', T.perL(fu.unit), perLFor(f), custom ? `<button class="reset-link" data-act="resetRate">${T.resetRate}</button>` : '')}</div>
     <p class="calc-basis">${T.perLNote}</p>
-    <section class="manual"><h2>${T.manualTitle}</h2>
+    <section class="pg-sec manual"><h2 class="sec-lbl">${T.manualTitle}</h2>
       ${[T.manGas, T.manPetrol, T.manSpirit, T.manSafety].map(m => `<details><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('')}
     </section>`;
   updateFuel();
@@ -6119,9 +6141,10 @@ function fishRulesHtml(){
   const links = F.links.map(([n, u]) => `<div class="sug-row">${webLink(u, esc(n))}${have(u)
     ? `<span class="calc-basis">✓ ${T.sugAdded}</span>`
     : `<button class="btn small" data-act="sugLink" data-n="${esc(n)}" data-u="${esc(u)}">+ ${T.sugAdd}</button>`}</div>`).join('');
-  return `<section class="manual guide" data-sec="rules"><h2>${F.title}</h2><p class="tool-sub">${F.intro}</p>
+  // build 122: a page section like the others; the links were a fold that was always open, so they are a plain group now
+  return `<section class="pg-sec manual guide" data-sec="rules"><h2 class="sec-lbl">${F.title}</h2><p class="tool-sub">${F.intro}</p>
     ${F.secs.map(x => `<details><summary>${x[0]}</summary>${x[1]}</details>`).join('')}
-    <details open><summary>${F.linksHd}</summary><div class="fold-in" style="padding:0 14px 14px">${links}</div></details></section>`;
+    <h3 class="grp">${F.linksHd}</h3><div class="fish-links">${links}</div></section>`;
 }
 function renderKnots(set){
   const T = t(), fish = set === 'fishing';
@@ -6131,7 +6154,7 @@ function renderKnots(set){
   const back = `${backBtn(tab === 'plan' ? T.tabPlan : T.tabGuide)}`;
   main.innerHTML = fish
     ? `${back}<p class="tool-sub">${T.fishSub}</p>
-      <section class="manual"><h2>${T.fishHd}</h2>${knotCards(T.fishKnots, FISH_KNOT_FILES)}</section>
+      <section class="pg-sec first manual"><h2 class="sec-lbl">${T.fishHd}</h2>${knotCards(T.fishKnots, FISH_KNOT_FILES)}</section>
       ${fishRulesHtml()}
       ${knotCredits(T.fishKnots, FISH_KNOT_CREDITS)}`
     : `${back}<p class="tool-sub">${T.knotSub}</p>
@@ -6183,7 +6206,7 @@ function renderFood(){
     <p class="calc-basis">${T.defaultNote}</p>
     <h2 class="grp">${T.toPack}</h2>
     <div class="calc-result" id="foodOut" aria-live="polite"></div>
-    <section class="manual"><h2>${T.packTitle}</h2>
+    <section class="pg-sec manual"><h2 class="sec-lbl">${T.packTitle}</h2>
       ${T.pack.map(m => `<details><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('')}
     </section>`;
   updateFood();
@@ -6472,7 +6495,7 @@ async function listAction(a, id){
   } else if (a === 'startOver'){
     if (await confirmBox(T.startOverQ, T.startOverMsg, T.startOverOk)){
       withUndo(T.startOverDone, () => {
-        state.std.done = {}; state.std.modes = {}; state.std.light = {}; state.folds = {}; modesOpen = false;
+        state.std.done = {}; state.std.modes = {}; state.std.light = {}; state.fo = {}; modesOpen = false;
         state.lists.forEach(x => { x.modes = {}; x.cats.forEach(c => { c.lightOnly = false; c.items.forEach(i => i.done = false); }); });
         foldStart(); // 0.10.0: the start state, every category folded
         state.main = 'std'; selList = 'std';
