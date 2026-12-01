@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YrdMVH/cbavKAetQmLp6t7ZU6ertlJUWPVRPv5hiFpA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7Rsx6cPqlm4VrI8jfCCFze7LErO1SNYcNTPnxdc0zfk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1903,7 +1903,7 @@ function cloneList(src, keepDone){
   cats.forEach(c => c.items.forEach(i => { if (i.link) i.link = own(map, i.link) ? map[i.link] : null; }));
   const modes = {};
   if (src.modes && typeof src.modes === 'object') Object.keys(src.modes).forEach(k => { if (own(MODES, k)) modes[k] = !!src.modes[k]; });
-  return { id:uid(), name:String(src.name || t().myList), notes: typeof src.notes === 'string' ? src.notes : '', modes, cats };
+  return bagTidy({ id:uid(), name:String(src.name || t().myList), notes: typeof src.notes === 'string' ? src.notes : '', modes, cats });
 }
 /* 0.14.1: data that cannot be read is kept aside under RESCUE_KEY (never overwritten by a later rescue),
    and a failed save says so once per session instead of failing quietly */
@@ -2275,22 +2275,42 @@ function deepCount(c, L, seen){
   });
   return {t, d};
 }
-// copies rows into list Ld; a bag row brings a new copy of its bag with everything inside (copies are never shared).
-// `inside` holds the bags we are already copying from (security review of #74): a row that opens one of them again,
-// which only a crafted share link or backup can make, is copied as a plain row, so a loop can never run away.
-function copyRows(Ls, rows, Ld, inside){
-  inside = inside || new Set();
+// copies rows into list Ld; a bag row brings a new copy of its bag with everything inside, never a link to the original.
+// Security review of #74: `inside` holds the bags we are already copying from, so a row that opens one of them again
+// (a loop only a crafted share link or backup can make) comes over as a plain row; `made` maps each original bag to
+// its copy for the whole operation, so a bag two rows open is copied once and both rows open that copy, as they
+// opened one original (without it a crafted chain doubled at every level).
+function copyRows(Ls, rows, Ld, inside, made){
+  inside = inside || new Set(); made = made || new Map();
   return rows.map(i => {
     const x = copyItemNew(i, false);
     if (Ls && isBag(Ls, i.link) && !inside.has(i.link)){
+      if (made.has(i.link)){ x.link = made.get(i.link).id; return x; }
       const b = Ls.cats.find(c => c.id === i.link);
       const nb = {id:uid(), name:b.name, note:b.note || '', mode:null, bag:true, open:true, items:[]};
+      made.set(i.link, nb);
       Ld.cats.push(nb);
-      nb.items = copyRows(Ls, b.items, Ld, new Set(inside).add(i.link));
+      nb.items = copyRows(Ls, b.items, Ld, new Set(inside).add(i.link), made);
       x.link = nb.id;
     }
     return x;
   });
+}
+/* Security review of #74: lists from a share link or a backup keep only the bag links the app's own screens could have
+   made: a link opens a bag in the same list, no loop, and no deeper than BAG_MAX. Anything else becomes a plain row. */
+function bagTidy(L){
+  const byId = new Map(L.cats.map(c => [c.id, c]));
+  L.cats.forEach(c => c.items.forEach(i => { if (i.link && !(byId.get(i.link) || {}).bag) i.link = null; }));
+  const walk = (c, d, path) => c.items.forEach(i => {
+    if (!i.link) return;
+    if (path.has(i.link) || d + 1 > BAG_MAX){ i.link = null; return; }
+    walk(byId.get(i.link), d + 1, new Set(path).add(i.link));
+  });
+  const opened = new Set();
+  L.cats.forEach(c => c.items.forEach(i => { if (i.link) opened.add(i.link); }));
+  L.cats.filter(c => !c.bag).forEach(c => walk(c, 0, new Set([c.id])));
+  L.cats.filter(c => c.bag && !opened.has(c.id)).forEach(c => walk(c, 1, new Set([c.id])));   // a bag no row opens
+  return L;
 }
 
 const CAT_ICONS = {
@@ -3969,10 +3989,10 @@ function packList(L){
 function unpackList(p){
   if (!p || !Array.isArray(p.c)) throw new Error('bad');
   const ids = p.c.map(() => uid());
-  return {id:uid(), name:String(p.n || APP_NAME), notes:String(p.o || ''), modes:{}, tripType:false, cats:p.c.map((c, n) => ({
+  return bagTidy({id:uid(), name:String(p.n || APP_NAME), notes:String(p.o || ''), modes:{}, tripType:false, cats:p.c.map((c, n) => ({
     id:ids[n], name:String(c[0] || ''), note:String(c[1] || ''), mode:own(MODES, c[2]) ? c[2] : null, bag:!!c[3], icon:typeof c[4] === 'string' && c[4] ? c[4] : null, lightOnly:false, open:true,
     items:(Array.isArray(c[5]) ? c[5] : []).map(i => ({id:uid(), text:String(i[0] || ''), done:false, sub:!!(i[1] & 1), light:!!(i[1] & 2), link:(i[2] >= 0 && ids[i[2]]) ? ids[i[2]] : null}))
-  }))};
+  }))});
 }
 function b64u(bytes){ let b = ''; for (let i = 0; i < bytes.length; i++) b += String.fromCharCode(bytes[i]); return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function unb64u(str){ str = str.replace(/-/g,'+').replace(/_/g,'/'); while (str.length % 4) str += '='; const bin = atob(str), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }

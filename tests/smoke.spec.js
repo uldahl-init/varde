@@ -6268,6 +6268,64 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
+  // a crafted chain no screen can make: bag k holds two rows that open bag k+1, twenty bags deep
+  const CHAIN = n => { const s = ST(); const L = s.lists[0];
+    L.cats[1].items.push({id:'r0', text:'Pose 0', done:false, link:'b0'});
+    for (let k = 0; k < n; k++) L.cats.push({id:'b' + k, name:'Pose ' + k, bag:true, open:true,
+      items: k + 1 < n ? [{id:'x' + k, text:'Pose ' + (k + 1), done:false, link:'b' + (k + 1)}, {id:'y' + k, text:'Pose ' + (k + 1) + ' igjen', done:false, link:'b' + (k + 1)}] : [{id:'z', text:'Bunn', done:false}]});
+    return s; };
+
+  test('a crafted chain of bags copies each bag once, not once per row (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, CHAIN(20));
+    await edit(p);
+    // the picker will not put a 20-deep chain anywhere: every category is «for dypt»
+    await p.locator('#main li[data-item="r0"] [data-act="renameItem"]').click();
+    await p.locator('[data-s="copy"]').click();
+    await p.locator('#cpLists [data-li="1"]').click();
+    await expect(p.locator('#cpCats .choice').first()).toBeDisabled();
+    await expect(p.locator('#cpCats .choice').first()).toContainText('for dypt');
+    await p.locator('[data-s="cancel"]').last().click();
+    // «Lag egen liste av denne» has no depth limit: it must copy each bag once
+    const t0 = Date.now();
+    await p.locator('#main section[data-cat="c2"] [data-act="editCat"]').click();
+    await p.locator('[data-s="list"]').click();
+    await expect(p.locator('#toast')).toContainText('Hovedrom');
+    expect(Date.now() - t0).toBeLessThan(5000);
+    const all = await lists(p), C = all[all.length - 1];
+    expect(C.cats.filter(c => c.bag)).toHaveLength(20);   // without the map: 1,048,575
+    // both rows in a copied bag open the same copy, as they opened one original
+    const b0 = C.cats.find(c => c.id === C.cats[0].items.find(i => i.text === 'Pose 0').link);
+    expect(b0.items[0].link).toBe(b0.items[1].link);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a list that comes in through import keeps bags no deeper than the screens allow (0.49)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const st = CHAIN(6);
+    st.lists[0].cats.find(c => c.id === 'b0').items.push({id:'loop', text:'Tilbake', done:false, link:'b0'});   // and a loop
+    st.lists[0].cats[0].items.push({id:'nb', text:'Ikke en pose', done:false, link:'c2'});                      // and a link to a plain category
+    await start(p, st);
+    // Dupliser goes through cloneList(), as a backup and the standard list's copy do; share links through unpackList()
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-sel="D1"]').click();
+    await p.locator('#main [data-la="dup"][data-id="D1"]').click();
+    await p.locator('[data-s="ok"]').last().click();
+    const all = await lists(p), C = all[all.length - 1];
+    expect(C.id).not.toBe('D1');
+    const byId = new Map(C.cats.map(c => [c.id, c]));
+    // every link opens a bag, and no path goes deeper than two bags or comes back to itself
+    const deepest = (c, d, path) => Math.max(d, ...c.items.filter(i => i.link).map(i => {
+      const b = byId.get(i.link); expect(b && b.bag).toBe(true); expect(path.has(i.link)).toBe(false);
+      return deepest(b, d + 1, new Set(path).add(i.link)); }));
+    const depth = Math.max(...C.cats.filter(c => !c.bag).map(c => deepest(c, 0, new Set([c.id]))));
+    expect(depth).toBe(2);
+    expect(C.cats[0].items.find(i => i.text === 'Ikke en pose').link).toBeNull();
+    // the original is untouched
+    expect(all[0].cats.find(c => c.id === 'b0').items.find(i => i.id === 'loop').link).toBe('b0');
+    await settle(p, err); await ctx.close();
+  });
+
   test('English texts (0.49)', async ({browser}) => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign(NESTED(), {lang:'en'}));
