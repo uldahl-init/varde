@@ -6021,7 +6021,7 @@ test.describe('lister 0.45', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  test('a plain list: no heading, add at once, «Ting» when a second category comes', async ({browser}) => {
+  test('a plain list: no heading, add at once; a second category leaves it loose (build 131: no «Ting»)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, []);
     await p.locator('#listBtn').click();
@@ -6035,7 +6035,8 @@ test.describe('lister 0.45', () => {
     await expect(p.locator('#main li.item')).toHaveText([/Melk/]);
     // on Pakkliste-style view of the list (as main list) it has no heading and never folds
     await p.locator('#main [data-act="addCat"]').click(); await p.locator('#askInput').fill('Frukt'); await p.locator('#panel [data-s="ok"]').click();
-    await expect.poll(async () => (await stored(p)).lists[0].cats.map(c => c.name)).toEqual(['Ting', 'Frukt']);
+    await expect.poll(async () => (await stored(p)).lists[0].cats.map(c => c.name)).toEqual(['', 'Frukt']);
+    await expect(p.locator('#main section.cat.loose .loose-lbl')).toHaveText('Uten kategori');
     expect(err).toEqual([]); await ctx.close();
   });
 
@@ -6057,9 +6058,9 @@ test.describe('lister 0.45', () => {
     await p.locator('#main [data-la="copyInto"][data-id="std"]').click();
     await p.locator('#panel [data-tid="L3"]').click();
     const b = await list(p, 'L3');
-    expect(b.cats[0].name).toBe('Ting');
+    expect(b.cats[0].name).toBe('');   // build 131: the target's loose things stay first, with no name
     expect(b.cats.length).toBeGreaterThan(5);
-    expect(b.cats.slice(1).every(c => c.items.every(i => !i.done))).toBe(true);   // the copied ones; «Ting» keeps its own tick
+    expect(b.cats.slice(1).every(c => c.items.every(i => !i.done))).toBe(true);   // the copied ones; the loose things keep their own tick
     expect(b.cats[0].items.map(i => i.text + (i.done ? '✓' : ''))).toEqual(['Melk✓']);
     expect(err).toEqual([]); await ctx.close();
   });
@@ -6080,6 +6081,171 @@ test.describe('lister 0.45', () => {
    The header says «Dine lister» with Utemodus off; the list box under Utemodus has the name, the count and
    «Turtype (n)», opens the trip types, and its pencil opens Rediger with Dine lister under it. Trip types come
    after the list's own categories: a built-in one is a category with a «turtype» mark, an own list a group. */
+/* ---------- build 131 (0.51.0): loose things, the trip-type count, Lagret after the background ---------- */
+test.describe('løse ting 0.51', () => {
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
+  const L1 = () => ({id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[cat('k1', 'Kjøkken', [it('a', 'Kokesett')]), cat('k2', 'Tøy', [it('e', 'Lue')])]});
+  const L2 = () => ({id:'L2', name:'Fiske', notes:'', modes:{}, cats:[cat('f1', 'Utstyr', [it('g', 'Stang')])]});
+  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = async (p, lists, extra) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no', lists}, extra || {})]); await p.goto('./'); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const list = async (p, id) => (await stored(p)).lists.find(l => l.id === id);
+  const shape = async (p, id) => (await list(p, id)).cats.map(c => c.name + ':' + c.items.map(i => i.text).join(','));
+  const rediger = async (p, id) => {
+    await p.locator('#listBtn').click();
+    await p.locator(`#main [data-sel="${id}"]`).click();
+    await p.locator(`#main [data-la="edit"][data-id="${id}"]`).click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+  };
+  const loose = (p, id) => p.locator(`#main [data-add="loose:${id}"]`);
+  const toast = p => p.locator('#toast');
+
+  test('Rediger: the list\'s own add line comes first, also before anything lies loose; it keeps first', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()]); await rediger(p, 'L1');
+    // the add line stands before the first category, with the caption since the list has categories
+    const order = await p.locator('#main > section.cat').evaluateAll(els => els.map(e => e.dataset.cat || 'loose'));
+    expect(order).toEqual(['loose', 'k1', 'k2']);
+    await expect(p.locator('#main section.cat.loose .loose-lbl')).toHaveText('Uten kategori');
+    await expect(p.locator('#main section.cat.loose .cat-head, #main section.cat.loose .grip')).toHaveCount(0);
+    await loose(p, 'L1').fill('Kart'); await loose(p, 'L1').press('Enter');
+    await expect.poll(() => shape(p, 'L1')).toEqual([':Kart', 'Kjøkken:Kokesett', 'Tøy:Lue']);
+    await expect(loose(p, 'L1')).toBeFocused();
+    await loose(p, 'L1').fill('Kompass'); await loose(p, 'L1').press('Enter');
+    await expect.poll(() => shape(p, 'L1')).toEqual([':Kart,Kompass', 'Kjøkken:Kokesett', 'Tøy:Lue']);
+    // Rekkefølge lists the categories only, and the loose things stay first
+    await p.locator('#main [data-act="catOrder"]').click();
+    await expect(p.locator('#coList .co-name')).toHaveText(['Kjøkken', 'Tøy']);
+    await p.locator('#coList [data-down="0"]').click();
+    await expect(p.locator('#coList .co-name')).toHaveText(['Tøy', 'Kjøkken']);
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(() => shape(p, 'L1')).toEqual([':Kart,Kompass', 'Tøy:Lue', 'Kjøkken:Kokesett']);
+    // the arrow on the first category's grip cannot put it before the loose things
+    await p.locator('#main section[data-cat="k2"] .cat-grip').focus(); await p.keyboard.press('ArrowUp');
+    await p.waitForTimeout(200);
+    expect(await shape(p, 'L1')).toEqual([':Kart,Kompass', 'Tøy:Lue', 'Kjøkken:Kokesett']);
+    await p.locator('#main section[data-cat="k1"] .cat-grip').focus(); await p.keyboard.press('ArrowUp');
+    await expect.poll(() => shape(p, 'L1')).toEqual([':Kart,Kompass', 'Kjøkken:Kokesett', 'Tøy:Lue']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('deleting the last category leaves the list with its add line; things go straight in', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L2()]); await rediger(p, 'L2');
+    await expect(p.locator('#main section.cat.loose .loose-lbl')).toHaveText('Uten kategori');
+    await p.locator('#main section[data-cat="f1"] [data-act="editCat"]').click();
+    await p.locator('#panel [data-s="del"]').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(async () => (await list(p, 'L2')).cats.length).toBe(0);
+    await expect(p.locator('#main section.cat.loose .loose-lbl')).toHaveCount(0);   // no categories: no caption
+    await expect(p.locator('#main [data-act="catOrder"]')).toHaveCount(0);
+    await loose(p, 'L2').fill('Snøre'); await loose(p, 'L2').press('Enter');
+    await expect.poll(() => shape(p, 'L2')).toEqual([':Snøre']);
+    // typed and left with Ferdig: added with «Lagret»
+    await loose(p, 'L2').fill('Sluk');
+    await p.locator('#main .edit-bar [data-act="back"]').click();
+    await expect.poll(() => shape(p, 'L2')).toEqual([':Snøre,Sluk']);
+    await expect(toast(p)).toContainText('Lagret');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Pakkliste: loose things first with no heading; empty loose things are not drawn; Åpne alle counts folds only', async ({browser}) => {
+    const err = [], ctxs = [];
+    const open = async cats => { const ctx = await ctxFor(browser), p = await ctx.newPage(); ctxs.push(ctx); err.push(watchErrors(p)); const A = L1(); A.cats = cats(A.cats); await boot(p, [A], {main:'L1'}); return p; };
+    let p = await open(cs => [cat('lo', '', [it('m', 'Kart')])].concat(cs));
+    const first = p.locator('#main > section.cat').first();
+    await expect(first).toHaveClass(/plain/);
+    await expect(first.locator('.cat-head')).toHaveCount(0);
+    await expect(first.locator('li.item')).toHaveText([/Kart/]);
+    await expect(p.locator('#main [data-act="foldAll"]')).toHaveCount(1);   // two categories that fold
+    // one category besides the loose things: no Åpne alle
+    p = await open(cs => [cat('lo', '', [it('m', 'Kart')]), cs[0]]);
+    await expect(p.locator('#main > section.cat')).toHaveCount(2);
+    await expect(p.locator('#main [data-act="foldAll"]')).toHaveCount(0);
+    // empty loose things on a list with categories draw nothing
+    p = await open(cs => [cat('lo', '', [])].concat(cs));
+    await expect(p.locator('#main > section.cat')).toHaveCount(2);
+    await expect(p.locator('#main > section.cat.plain')).toHaveCount(0);
+    // a list with nothing at all says so
+    p = await open(() => [cat('lo', '', [])]);
+    await expect(p.locator('#main p.empty')).toContainText('Trykk på blyanten');
+    err.forEach(e => expect(e).toEqual([]));
+    for (const c of ctxs) await c.close();
+  });
+
+  test('Flytt eller kopier: a thing to a list\'s name goes into its loose things', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1(), L2()]); await rediger(p, 'L1');
+    const mc = async id => { await p.locator(`#main li.item[data-item="${id}"] [data-act="renameItem"]`).click(); await p.locator('#panel [data-s="mc"]').click(); await expect(p.locator('#mcPlaces')).toBeVisible(); };
+    await mc('e');
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en liste for å legge den rett i listen, eller på en kategori for å legge den der.');
+    await p.locator('#mcPlaces .mc-list[data-li="0"]').click();
+    await expect(toast(p)).toContainText('Flyttet: Lue');
+    await expect.poll(() => shape(p, 'L1')).toEqual([':Lue', 'Kjøkken:Kokesett', 'Tøy:']);
+    // lying loose already: this list's name is greyed for Flytt, open for Kopier; the loose part is not listed as a category
+    await mc('e');
+    const own = p.locator('#mcPlaces .mc-list[data-li="0"]');
+    await expect(own).toBeDisabled(); await expect(own).toContainText('er her nå');
+    await expect(p.locator('#mcPlaces [data-li="0"][data-ci]')).toHaveCount(2);
+    await p.locator('#panel [data-mc="copy"]').click();
+    await expect(own).toBeEnabled();
+    // copied to the other list's name: its loose things are made first
+    await p.locator('#mcPlaces .mc-list[data-li="1"]').click();
+    await expect.poll(() => shape(p, 'L2')).toEqual([':Lue', 'Utstyr:Stang']);
+    expect(await shape(p, 'L1')).toEqual([':Lue', 'Kjøkken:Kokesett', 'Tøy:']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a trip-type group whose things are all packed colours its count like a category', async ({browser}) => {
+    const run = async done => {
+      const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+      const T = Object.assign(L2(), {tripType:true}); T.cats[0].items[0].done = done; T.cats[0].items.push(it('h', 'Sluk', {done}));
+      const M = Object.assign(L1(), {modes:{'L:L2':true}}); M.cats[0].items[0].done = true;
+      await boot(p, [M, T], {main:'L1'});
+      const gh = p.locator('#main .tg-head[data-grp-head="L2"]');
+      await expect(gh.locator('.count')).toHaveText(done ? '2/2' : '0/2');
+      const col = sel => p.locator(sel).evaluate(e => getComputedStyle(e).color + ' ' + getComputedStyle(e).fontWeight);
+      const r = {cls: await gh.getAttribute('class'), same: await col('#main .tg-head[data-grp-head="L2"] .count') === await col('#main section[data-cat="k1"] .count')};
+      expect(err).toEqual([]); await ctx.close();
+      return r;
+    };
+    const full = await run(true), part = await run(false);
+    expect(full.cls).toMatch(/complete/); expect(full.same).toBe(true);
+    expect(part.cls).not.toMatch(/complete/); expect(part.same).toBe(false);
+  });
+
+  test('typing saved as the app goes to the background: «Lagret» shows again when it comes back', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()]); await rediger(p, 'L1');
+    const vis = on => p.evaluate(on => { Object.defineProperty(document, 'hidden', {configurable:true, get:() => on}); Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => on ? 'hidden' : 'visible'}); document.dispatchEvent(new Event('visibilitychange')); }, on);
+    await p.locator('#main [data-add="k1"]').fill('Gass');
+    await vis(true);
+    await expect.poll(() => shape(p, 'L1')).toEqual(['Kjøkken:Kokesett,Gass', 'Tøy:Lue']);
+    await expect(toast(p)).toBeHidden({timeout:6000});   // its time ran out while away
+    await vis(false);
+    await expect(toast(p)).toBeVisible();
+    await expect(toast(p)).toContainText('Lagret');
+    await expect(toast(p).locator('button')).toHaveCount(0);
+    // only once
+    await expect(toast(p)).toBeHidden({timeout:6000});
+    await vis(true); await vis(false);
+    await p.waitForTimeout(300);
+    await expect(toast(p)).toBeHidden();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('English texts', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'en'), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [L1()], {lang:'en'}); await rediger(p, 'L1');
+    await expect(p.locator('#main section.cat.loose .loose-lbl')).toHaveText('No category');
+    await expect(loose(p, 'L1')).toHaveAttribute('placeholder', 'Add an item');
+    await p.locator('#main li.item[data-item="e"] [data-act="renameItem"]').click(); await p.locator('#panel [data-s="mc"]').click();
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Tap a list to put it straight in the list, or a category to put it there.');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
 test.describe('poser 0.49', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1400}}, extra || {}));
   const start = async (p, st) => {
@@ -6177,12 +6343,13 @@ test.describe('poser 0.49', () => {
     await p.locator('#panel [data-s="cancel"]').click();
     // moving the Pakkpose row (two levels) can go to Topplomme, not into Pakkpose or the case, not where it is
     await mcItem(p, 'h2');
-    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en kategori for å legge den der.');
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en liste for å legge den rett i listen, eller på en kategori for å legge den der.');
     await expect(place(p, 0, 0)).toBeEnabled();                     // Topplomme
     await expect(place(p, 0, 1)).toBeDisabled();                    // Hovedrom: where it is
     await expect(place(p, 0, 2)).toBeDisabled();                    // Pakkpose: the bag itself
     await expect(place(p, 0, 3)).toBeDisabled();                    // the case: inside it
-    await expect(p.locator('#mcPlaces .mc-head')).toHaveCount(2);   // a thing is never put to a list's name
+    await expect(place(p, 0)).toBeEnabled();                        // build 131: a thing can go to a list's loose things
+    await expect(place(p, 1)).toBeEnabled();
     await place(p, 0, 0).click();
     await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
     let L = (await lists(p))[0];

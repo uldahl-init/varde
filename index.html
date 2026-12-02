@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZjJliCDrzuXeA8R29uQE0kjLsEGiAA/vTMijrfzUpQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yws63vVGEVZd0aqWJ3xja5sWQlOX5OsfFSCCpKY+IXw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -98,6 +98,8 @@ body.field main.wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px)
 .cat-pen{flex:none}
 .bag-path{margin:2px 0 6px;font-size:.85rem;color:var(--muted)}
 section.cat.plain{margin-top:12px}
+/* build 131: in Rediger, a small caption over the loose things when the list also has categories */
+.loose-lbl{margin:0 0 2px 4px;font-size:.8rem;color:var(--muted)}
 .add-row.sub-add{padding-left:52px;border-top:0;padding-top:4px}
 .add-row.sub-add .btn{min-width:48px;font-size:1.2rem}
 .items.sorting .sub-add{visibility:hidden}
@@ -546,6 +548,8 @@ header .list-switch.plain h1{font-size:1.9rem}
 .tg-head h3{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.35rem;line-height:1.2}
 .tg-head h3, .cat.trip .cat-head h2{color:var(--red);color:color-mix(in srgb,var(--red) 75%,var(--ink))}
 .tg-head .count{color:var(--muted);font-size:.9rem}
+/* build 131: a trip-type group whose things are all packed marks its count as a category does */
+.tg-head.complete .count{color:var(--red);font-weight:600}
 .trip-grp{margin:2px 0 0 4px;padding-left:12px;border-left:3px solid var(--red);border-left-color:color-mix(in srgb,var(--red) 75%,var(--ink))}
 .trip-grp > .cat:first-child{margin-top:4px}
 .cat-grip{margin-left:-6px}
@@ -1210,7 +1214,6 @@ textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-h
 .mc-row .c-name{flex:1}
 .mc-row .c-sub{font-size:.85rem;color:var(--muted)}
 .mc-row:disabled{cursor:default;color:var(--muted)}
-.mc-head{cursor:default}
 .choice .c-name{flex:1;font-weight:600}
 .choice .c-sub{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
 .choice.active{border-color:var(--red)}
@@ -1267,8 +1270,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.50.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 130;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.51.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 131;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1340,7 +1343,7 @@ const UI = {
     noOwn:"You haven't made any lists yet. Make one from the standard list or start empty.", showIntro:'Show the introduction again', fromStd:'Start from the standard list',
     app:`${APP_NAME}`, hide:'Hide packed', edit:'Edit list', doneEdit:'Done editing', reset:'Start over',
     packed:(d,t)=>`${d} of ${t} packed`, noItems:'No items yet', allDone:'Everything is packed. Have a good trip!',
-    empty:'This list is empty. Tap <strong>Edit list</strong> to add categories and items.',
+    empty:'This list is empty. Tap the pencil to add items.',
     rename:'Rename', delCat:'Delete category', catPacked:'All packed in this category.', catEmpty:'No items yet.',
     addItemPh:'Add an item', add:'Add', addCat:'Add category', cancel:'Cancel', save:'Save', ok:'OK', close:'Close',
     yourLists:'Your lists', duplicate:'Duplicate', del:'Delete', newList:'New list',
@@ -1366,9 +1369,9 @@ const UI = {
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
     editItemT:'Edit the item', nameLbl:'Name', subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
-    mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, or a category to put it inside.', mcHintItem:'Tap a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
+    mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, or a category to put it inside.', mcHintItem:'Tap a list to put it straight in the list, or a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
     editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
-    editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, plainCat:'Items', catUntitled:'(no heading)',
+    editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, looseLbl:'No category', catUntitled:'(no heading)',
     copyInto:'Copy into another list', copyIntoT:'Copy into which list?', copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
     resetQ:'Start over?', resetMsg:n=>`All ticks in "${n}", including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`,
@@ -1593,7 +1596,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     noOwn:'Du har ikke laget noen lister ennå. Lag en fra standardlisten eller start med en tom liste.', showIntro:'Vis introduksjonen igjen', fromStd:'Start fra standardlisten',
     app:`${APP_NAME}`, hide:'Skjul pakket', edit:'Rediger liste', doneEdit:'Ferdig', reset:'Nullstill',
     packed:(d,t)=>`${d} av ${t} pakket`, noItems:'Ingen ting ennå', allDone:'Alt er pakket. God tur!',
-    empty:'Listen er tom. Trykk <strong>Rediger liste</strong> for å legge til kategorier og ting.',
+    empty:'Listen er tom. Trykk på blyanten for å legge til ting.',
     rename:'Gi nytt navn', delCat:'Slett kategori', catPacked:'Alt i denne kategorien er pakket.', catEmpty:'Ingen ting ennå.',
     addItemPh:'Legg til en ting', add:'Legg til', addCat:'Legg til kategori', cancel:'Avbryt', save:'Lagre', ok:'OK', close:'Lukk',
     yourLists:'Dine lister', duplicate:'Dupliser', del:'Slett', newList:'Ny liste',
@@ -1619,9 +1622,9 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
     editItemT:'Endre tingen', nameLbl:'Navn', subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
-    mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.', mcHintItem:'Trykk på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
+    mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.', mcHintItem:'Trykk på en liste for å legge den rett i listen, eller på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
     editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
-    editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, plainCat:'Ting', catUntitled:'(uten overskrift)',
+    editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, looseLbl:'Uten kategori', catUntitled:'(uten overskrift)',
     copyInto:'Kopier inn i en annen liste', copyIntoT:'Kopier inn i hvilken liste?', copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
     resetQ:'Nullstille listen?', resetMsg:n=>`Alle avkrysninger i «${n}», også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
@@ -2450,6 +2453,7 @@ function render(){
   editing = !!editL;
   main.classList.toggle('editing', editing);
   const l = editL || mainList();
+  looseOf(l);   // build 131: the loose things first (only reorders; makes nothing)
   const bag = (!editL && view) ? findCat(view) : null;
   if (view && !editL && !bag) view = null;
   const cats = editL ? l.cats : bag ? [bag] : visibleCats(l);
@@ -2472,7 +2476,7 @@ function render(){
   let html = '';
   if (editL){
     html += `${backBtn(T.yourLists)}
-      <div class="edit-bar"><span>${T.editing}</span>${l.cats.length > 1 ? `<button class="chip" data-act="catOrder">${T.catOrder}</button>` : ''}<button class="chip field-on" data-act="back">${T.doneEdit}</button></div>`;
+      <div class="edit-bar"><span>${T.editing}</span>${namedCats(l).length > 1 ? `<button class="chip" data-act="catOrder">${T.catOrder}</button>` : ''}<button class="chip field-on" data-act="back">${T.doneEdit}</button></div>`;
   } else if (bag){
     html += `${backBtn(esc(l.name))}`;
     // build 129: where the bag is, «Dagstur › Hovedrom › Pakkpose»
@@ -2522,26 +2526,33 @@ function render(){
       }
       html += '</div>';
     }
-    const allOpen = cats.length > 1 && cats.every(c => c.open);
-    html += `<div class="sub-tools">${cats.length > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
+    const folds = cats.filter(c => c.name !== '');   // build 131: loose things never fold
+    const allOpen = folds.length > 1 && folds.every(c => c.open);
+    html += `<div class="sub-tools">${folds.length > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
   }
   if (tot && d === tot && !editing){
     html += `<div class="done-banner">${T_MARK}<span>${T.allDone}</span></div>`;
   }
-  if (!cats.length && !editing){
+  // build 131: empty loose things are not drawn on Pakkliste
+  const drawn = editing ? cats : cats.filter(c => !(c.name === '' && !c.items.length));
+  if (!drawn.length && !editing){
     html += `<p class="empty">${T.empty}</p>`;
   }
   // build 127: an own list added as a trip type is its own group (tripGrp): its name, its own count, its categories
   // indented under it; a built-in trip type is one category with a small «turtype» mark (tripMark)
   let grpOpen = null;
   const grpEnd = () => { if (grpOpen){ html += '</div>'; grpOpen = null; } };
-  cats.forEach(c => {
+  // build 131: in Rediger the list's own add line is always first, also before the loose part is made
+  const namedN = editing ? namedCats(l).length : 0;
+  if (editing && !l.cats.some(isLoose)) html += `<section class="cat plain loose">${namedN ? `<p class="loose-lbl">${T.looseLbl}</p>` : ''}<ul class="items">` +
+    `<li class="add-row"><input type="text" placeholder="${esc(T.addItemPh)}" aria-label="${esc(T.newItem(l.name))}" data-add="loose:${l.id}"><button class="btn" data-act="addItem">${T.add}</button></li></ul></section>`;
+  drawn.forEach(c => {
     const gid = (!editing && !bag) ? tripGrp.get(c.id) : null;
     if (gid !== grpOpen){
       grpEnd();
       if (gid){
         const gc = cats.filter(x => tripGrp.get(x.id) === gid), gs = countCats(gc);
-        html += `<div class="tg-head" data-grp-head="${gid}"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span></div><div class="trip-grp" data-grp="${gid}">`;
+        html += `<div class="tg-head${gs.t && gs.d === gs.t ? ' complete' : ''}" data-grp-head="${gid}"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span></div><div class="trip-grp" data-grp="${gid}">`;
         grpOpen = gid;
       }
     }
@@ -2554,9 +2565,11 @@ function render(){
     const from = gid ? null : extraFrom.get(c.id);   // build 127: in a group its name is the group's heading
     const plain = c.name === '' && !from;   // a plain list added through Turtype shows its things under the group heading
     const open = (bag || editing || plain) ? true : c.open;
-    html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}${plain ? ' plain' : ''}${tripMark.has(c.id) && !editing ? ' trip' : ''}" data-cat="${c.id}">`;
+    const loose = editing && isLoose(c);
+    html += `<section class="cat${open ? '' : ' closed'}${complete ? ' complete' : ''}${from ? ' extra' : ''}${plain ? ' plain' : ''}${loose ? ' loose' : ''}${tripMark.has(c.id) && !editing ? ' trip' : ''}" data-cat="${c.id}">`;
     // build 128: in Rediger a category heading has a grip, as the rows do («the grip moves»)
-    if (!plain) html += `${editing ? `<div class="cat-head-row">${cats.length > 1 ? `<button class="grip cat-grip" data-catgrip aria-label="${esc(T.moveX(catLabel(c)))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}` : ''}
+    if (loose && namedN) html += `<p class="loose-lbl">${T.looseLbl}</p>`;
+    if (!plain) html += `${editing ? `<div class="cat-head-row">${namedN > 1 ? `<button class="grip cat-grip" data-catgrip aria-label="${esc(T.moveX(catLabel(c)))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}` : ''}
       <button class="cat-head" data-nav data-act="toggleCat" aria-expanded="${open}">
         ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || '')}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}${tripMark.has(c.id) && !editing ? ` <span class="tt-tag">${T.tripTag}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
       </button>${editing ? `<button class="icon cat-pen" data-act="editCat" aria-label="${esc(T.editCatT + ': ' + c.name)}">${PEN}</button></div>` : ''}`;
@@ -2607,7 +2620,7 @@ function render(){
       html += `<li class="note-row">${ct ? T.catPacked : T.catEmpty}</li>`;
     }
     if (editing){
-      html += `<li class="add-row"><input type="text" placeholder="${esc(T.addItemPh)}" aria-label="${esc(T.newItem(c.name))}" data-add="${c.id}"><button class="btn" data-act="addItem">${T.add}</button></li>`;
+      html += `<li class="add-row"><input type="text" placeholder="${esc(T.addItemPh)}" aria-label="${esc(T.newItem(loose ? l.name : c.name))}" data-add="${loose ? 'loose:' + l.id : c.id}"><button class="btn" data-act="addItem">${T.add}</button></li>`;
     }
     html += '</ul></section>';
   });
@@ -6734,9 +6747,9 @@ async function listAction(a, id){
     if (!dst) return;
     withUndo(T.copiedInto(dst.name), () => {
       const copy = cloneList(src, false);
+      // build 131: the source's loose things become a category named after it; the target's loose things stay first
+      copy.cats = copy.cats.filter(c => !(isLoose(c) && !c.items.length));
       copy.cats.forEach(c => { if (c.name === '') c.name = src.name; });
-      dst.cats = dst.cats.filter(c => !(c.name === '' && !c.items.length));
-      dst.cats.forEach(c => { if (c.name === '') c.name = T.plainCat; });
       dst.cats.push(...copy.cats);
     }, true);
   } else if (a === 'copy'){
@@ -7260,9 +7273,7 @@ main.addEventListener('click', async e => {
   else if (act === 'addCat'){
     await askEdit(T.newCat, '', T.addCat, false, v => {
       const nc = {id:uid(), name:v, note:'', mode:null, bag:false, open:true, items:[]};
-      // build 124: the plain part gets a heading («Ting»), or goes if it is still empty
-      cur().cats = cur().cats.filter(c => !(c.name === '' && !c.items.length));
-      cur().cats.forEach(c => { if (c.name === '') c.name = T.plainCat; });
+      // build 131: the loose things stay as they are, first and without a heading (build 124 named them «Ting»)
       cur().cats.push(nc); save(); render();
       const inp = main.querySelector(`[data-add="${nc.id}"]`); if (inp) inp.focus();
     });
@@ -7307,6 +7318,18 @@ main.addEventListener('paste', e => {
    Standing rule (1 Dec): nothing is moved or deleted unless the user clearly chooses it, so every copy leaves the
    original where it is. Copies are unticked and get new ids; a link to a bag is kept only within the same list. */
 function plainCat(){ return {id:uid(), name:'', note:'', mode:null, bag:false, open:true, items:[]}; }
+/* build 131 (0.51.0): loose things. Every own list has a place for things without a category: its category without a
+   name, always first, never a heading or a fold. It is made when the first thing goes there, so a list can be a plain
+   list, categories only, or both; deleting every category leaves the list and its add line. */
+const isLoose = c => !!c && c.name === '' && !c.bag && !c.mode;
+function looseOf(L, make){
+  if (!L || L.std || !Array.isArray(L.cats)) return null;
+  let c = L.cats.find(isLoose);
+  if (!c && make){ c = plainCat(); L.cats.unshift(c); }
+  if (c && L.cats[0] !== c) L.cats = [c].concat(L.cats.filter(x => x !== c));
+  return c || null;
+}
+const namedCats = L => L.cats.filter(c => !isLoose(c));
 function copyItemNew(i, keepLink){ return {id:uid(), text:String(i.text), done:false, sub:!!i.sub, link: keepLink ? (i.link || null) : null, light:!!i.light}; }
 // the thing and, for a main item, the sub-items that follow it
 function itemBlock(c, item){
@@ -7386,8 +7409,8 @@ async function moveCopySheet(L0, cat0, item){
   const parent = isCat ? bagParent(L0, cat0) : null;
   const name = isCat ? catLabel(cat0) : item.text;
   let move = true;
-  // a list's name: where a category becomes one of the list's own
-  const listOk = L => isCat ? !(move && L === L0 && !cat0.bag) : !L.cats.length;
+  // a list's name: where a category becomes one of the list's own, and (build 131) a thing goes into its loose things
+  const listOk = L => isCat ? !(move && L === L0 && !cat0.bag) : !(move && L === L0 && isLoose(cat0));
   const catWhy = (L, c) => {
     if (L === L0){
       if (isCat && c === cat0) return T.selfMark;
@@ -7401,10 +7424,10 @@ async function moveCopySheet(L0, cat0, item){
   const draw = () => {
     panel.querySelectorAll('[data-mc]').forEach(b => { const on = (b.dataset.mc === 'move') === move; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     $('mcPlaces').innerHTML = lists.map((L, li) => {
-      const lok = listOk(L), lmk = [li === 0 ? T.thisList : '', !lok && isCat && L === L0 ? T.hereMark : ''].filter(Boolean).join(' · ');
-      let h2 = !isCat && !lok ? `<div class="mc-row mc-list mc-head"><span class="c-name">${esc(L.name)}</span>${lmk ? `<span class="c-sub">${lmk}</span>` : ''}</div>`
-        : `<button class="mc-row mc-list" data-li="${li}"${lok ? '' : ' disabled'}><span class="c-name">${esc(L.name)}</span>${lmk ? `<span class="c-sub">${lmk}</span>` : ''}</button>`;
+      const lok = listOk(L), lmk = [li === 0 ? T.thisList : '', !lok && L === L0 ? T.hereMark : ''].filter(Boolean).join(' · ');
+      let h2 = `<button class="mc-row mc-list" data-li="${li}"${lok ? '' : ' disabled'}><span class="c-name">${esc(L.name)}</span>${lmk ? `<span class="c-sub">${lmk}</span>` : ''}</button>`;
       mcTree(L).forEach(({c, d}) => {
+        if (isLoose(c)) return;   // build 131: the list's name stands for its loose things
         const why = catWhy(L, c);
         h2 += `<button class="mc-row" data-li="${li}" data-ci="${L.cats.indexOf(c)}" style="--d:${d}"${why ? ' disabled' : ''}><span class="c-name">${esc(catLabel(c))}</span>${why ? `<span class="c-sub">${why}</span>` : '<span class="c-sub" aria-hidden="true">›</span>'}</button>`;
       });
@@ -7435,7 +7458,7 @@ async function moveCopySheet(L0, cat0, item){
   if (!isCat){
     withUndo(done, () => {
       let c = target;
-      if (!c){ c = plainCat(); L.cats.push(c); }
+      if (!c) c = looseOf(L, true);
       if (move && same){
         cat0.items = cat0.items.filter(i => !block.includes(i));
         block.forEach((i, n) => { if (n === 0) i.sub = false; c.items.push(i); });
@@ -7519,11 +7542,14 @@ async function editCatSheet(L, cat){
 // Rekkefølge: the categories by name, moved by the arrows or by dragging the grip; Angre for the whole round
 async function catOrderSheet(L){
   const T = t(), snap = JSON.stringify(state), before = L.cats.map(c => c.id).join();
+  // build 131: the loose things are not a category here; they stay first
+  const lo = looseOf(L), ord = () => L.cats.filter(c => c !== lo), put = a => { L.cats = (lo ? [lo] : []).concat(a); save(); draw(); };
   const draw = () => {
-    $('coList').innerHTML = L.cats.map((c, n) => { const mk = catMarks(c, false); return `<li class="co-row" data-n="${n}"><span class="grip co-grip" aria-hidden="true">${GRIP}</span><span class="co-name">${esc(catLabel(c))}${mk ? ` <small>${mk}</small>` : ''}</span>
-      <button class="icon" data-up="${n}" aria-label="${esc(T.upX(catLabel(c)))}"${n ? '' : ' disabled'}>↑</button><button class="icon" data-down="${n}" aria-label="${esc(T.downX(catLabel(c)))}"${n < L.cats.length - 1 ? '' : ' disabled'}>↓</button></li>`; }).join('');
+    const a = ord();
+    $('coList').innerHTML = a.map((c, n) => { const mk = catMarks(c, false); return `<li class="co-row" data-n="${n}"><span class="grip co-grip" aria-hidden="true">${GRIP}</span><span class="co-name">${esc(catLabel(c))}${mk ? ` <small>${mk}</small>` : ''}</span>
+      <button class="icon" data-up="${n}" aria-label="${esc(T.upX(catLabel(c)))}"${n ? '' : ' disabled'}>↑</button><button class="icon" data-down="${n}" aria-label="${esc(T.downX(catLabel(c)))}"${n < a.length - 1 ? '' : ' disabled'}>↓</button></li>`; }).join('');
   };
-  const swap = (a, b) => { if (b < 0 || b >= L.cats.length) return; const x = L.cats[a]; L.cats[a] = L.cats[b]; L.cats[b] = x; save(); draw(); };
+  const swap = (i, j) => { const a = ord(); if (j < 0 || j >= a.length) return; const x = a[i]; a[i] = a[j]; a[j] = x; put(a); };
   await new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.catOrderT)}</h3><p class="calc-basis">${T.catOrderHint}</p><ul class="co-list" id="coList"></ul>
@@ -7544,9 +7570,8 @@ async function catOrderSheet(L){
         row.style.transform = ''; row.classList.remove('lifted');
         if (ev.type === 'pointercancel') return;
         const mid = mids[from] + (ev.clientY - y0);
-        const to = Math.max(0, Math.min(L.cats.length - 1, mids.filter((m, n) => n !== from && m < mid).length));
-        if (to !== from){ const [x] = L.cats.splice(from, 1); L.cats.splice(to, 0, x); save(); }
-        draw();
+        const a = ord(), to = Math.max(0, Math.min(a.length - 1, mids.filter((m, n) => n !== from && m < mid).length));
+        if (to !== from){ const [x] = a.splice(from, 1); a.splice(to, 0, x); put(a); } else draw();
       };
       row.addEventListener('pointermove', move); row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up);
     });
@@ -7557,7 +7582,12 @@ async function catOrderSheet(L){
 }
 /* build 124: an add line's key is the category id, or «category id|subheading id» for the line that ends a group;
    addAt() puts a new thing last in the category, or last in that group as a sub-item */
-function addKey(k){ const [catId, under] = String(k).split('|'); return {cat: catId.indexOf('std:') === 0 ? null : findCat(catId), under: under || null}; }
+function addKey(k){
+  const [catId, under] = String(k).split('|');
+  // build 131: «loose:<list id>» is the list's own add line, there before the loose part is made
+  if (catId.indexOf('loose:') === 0){ const L = ownList(catId.slice(6)); return {cat: L ? looseOf(L, true) : null, under: under || null}; }
+  return {cat: catId.indexOf('std:') === 0 ? null : findCat(catId), under: under || null};
+}
 function addAt(c, under, it){
   if (under){
     let h = c.items.findIndex(i => i.id === under);
@@ -7724,8 +7754,17 @@ function toastPlace(){
   const h = document.querySelector('header.top'), b = h ? h.getBoundingClientRect().bottom : 0;
   $('toast').style.top = Math.max(0, Math.round(b)) + 8 + 'px';
 }
+// build 131: a message shown while the app is in the background (typing saved on the way out) is shown again when the app
+// comes back, or its 3 s would run out unseen. Only the last one, and only within 10 minutes.
+let toastHeld = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !toastHeld) return;
+  const h = toastHeld; toastHeld = null;
+  if (Date.now() - h.at < 600000) toastShow(h.msg, h.undo, h.ms, h.ok);
+});
 function toastShow(msg, undo, ms, ok){
   const el = $('toast');
+  toastHeld = document.hidden ? {msg, undo, ms, ok, at:Date.now()} : null;
   toastHide();
   void el.offsetWidth;   // display:none for a moment, so the light and the fade start again
   ms = ms || 3000;
@@ -7835,7 +7874,7 @@ function sortStart(li, e){
 // build 128: the same engine moves a whole category by the grip on its heading in Rediger
 function catSortStart(sec, e){
   const L = editing && cur(); if (!L) return;
-  const secs = [...main.querySelectorAll(':scope > section.cat[data-cat]')];
+  const secs = [...main.querySelectorAll(':scope > section.cat[data-cat]:not(.loose)')];   // build 131: loose things stay first
   if (secs.length < 2 || !secs.includes(sec)) return;
   const units = secs.filter(s => s !== sec).map(s => [s]);
   const sy = window.scrollY, rect = el => el.getBoundingClientRect();
@@ -7848,10 +7887,11 @@ function catSortStart(sec, e){
     commit: pos => catMoveTo(L, sec.dataset.cat, pos)}, e);
 }
 function catMoveTo(L, id, pos){
-  const c = L.cats.find(x => x.id === id); if (!c) return;
-  const rest = L.cats.filter(x => x !== c);
+  // build 131: pos counts the categories only; the loose things stay first
+  const c = L.cats.find(x => x.id === id), lo = looseOf(L); if (!c || c === lo) return;
+  const rest = L.cats.filter(x => x !== c && x !== lo);
   if (pos < 0 || pos > rest.length) return;
-  withUndo(t().movedX(catLabel(c)), () => { rest.splice(pos, 0, c); L.cats = rest; });
+  withUndo(t().movedX(catLabel(c)), () => { rest.splice(pos, 0, c); L.cats = (lo ? [lo] : []).concat(rest); });
 }
 // 0.9.3: the same engine moves notes in the overview. Pinned notes stay where they are and are not counted.
 function notesSortStart(btn, e){
@@ -7957,7 +7997,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   if (g.classList.contains('cat-grip')){
     const L = cur(), sec = g.closest('section.cat[data-cat]'); if (!L || !sec) return;
-    const id = sec.dataset.cat, i = L.cats.findIndex(x => x.id === id);
+    const id = sec.dataset.cat, i = namedCats(L).findIndex(x => x.id === id);
     catMoveTo(L, id, i + (e.key === 'ArrowUp' ? -1 : 1));
     const ng = main.querySelector(`section.cat[data-cat="${CSS.escape(id)}"] .cat-grip`); if (ng) ng.focus();
     return;
