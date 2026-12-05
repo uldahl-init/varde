@@ -64,6 +64,13 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 - Keyboard and screen readers: the grip is a button («Flytt …»); arrow up and down move one step by the same rules.
 - From build 124: copying rows to another category or list (Kopier til in «Endre tingen») and the order of whole categories (Rekkefølge); see build 124. From build 130 both go through «Flytt eller kopier» (see build 130).
 
+## A pencil on trip-type headings (build 134, 0.54.0)
+Svein Atle 5 Dec 2026: a small pencil next to «turtype», like the list box's, small enough that nothing on the name row grows.
+- An own list added as a trip type gets `.tg-pen` (`data-act="editGrp"`, `aria-label` `T.editListX(name)`) after the «turtype» tag, with Utemodus off only; built-in trip types have none (the standard list cannot be edited).
+- The heading stays one button (`.tg-head`, which still folds the group); the pencil is a button of its own in `.tg-row`, laid over an empty slot in the heading's text (`.tg-pen-slot`, 24 × 16 px) by `tgPenPlace()` after every draw, on resize and when the fonts are ready, so it follows the text's end (also after a wrap) and the row keeps its size. The icon is 16 px in `--muted`; the tap area 40 px.
+- `editGrp` opens `edit:<list id>` straight from Pakkliste, so Back («‹ Friluftsliv», the page's name) returns there.
+- Smoke test `kalender-blyant-morf 0.54`.
+
 ## Main things, the Overskrift switch and inner categories as one row (build 133, 0.53.0)
 Svein Atle 5 Dec 2026, from testing a «Jul» trip type: «Mamma» with «Osteklokke» under it became a heading that could not be ticked, nothing on Pakkliste showed where its group ended, and a category moved inside another seemed stuck at the end (its row in Rediger looked like any thing, and the category also stood below as its own section).
 - **Headings are marked, not inferred:** `headingIds(c)` counts a main thing as a heading only with `i.head`; any other main thing with sub-items is a thing you tick and it counts (`countCats()`, `deepCount()`, the progress bar and Sekkvekt's «Hent fra lista» all go through `headingIds()`). `subsOf(c, i)` and `parentOf(c, i)` give a group's rows.

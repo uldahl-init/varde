@@ -1010,7 +1010,7 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#hdrSet')).toHaveAttribute('aria-current', 'page');
     await expect(p.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', /page|true/);
     const labels = (await p.locator('#main .sec-lbl').allTextContents()).map(x => x.trim());
-    expect(labels).toEqual(['Utseende', 'Språk', 'Sikkerhetskopi', 'Regnlås', 'Bål', 'Start på nytt', 'Hjelp', 'Personvern', 'Om rådene', 'Bildene']);   // build 101: Sikkerhetskopi after Språk
+    expect(labels).toEqual(['Utseende', 'Språk', 'Sikkerhetskopi', 'Himmelen i kalenderen', 'Regnlås', 'Bål', 'Start på nytt', 'Hjelp', 'Personvern', 'Om rådene', 'Bildene']);   // build 101: Sikkerhetskopi after Språk; build 134: Himmelen i kalenderen after it
     await expect(p.locator('#main .part-lbl')).toHaveText('Om Varde');
     await expect(p.locator('#main .app-ver')).toContainText('bygg');
     await expect(p.locator('#main')).toContainText('Bildene i appen er ekte foto');
@@ -7176,5 +7176,234 @@ test.describe('lister 0.53', () => {
     await p.goBack();
     await expect(p.locator('#main section[data-cat="c1"]')).toBeVisible();
     await settle(p, err); await ctx.close();
+  });
+});
+
+// Build 134 (0.54.0): the sky in the calendar (only meteor showers seen where you are, the place line, buttons by the
+// showers and in Innstillinger, the far-away notice), the pencil on a trip-type heading, and the morphs (A: the sort
+// switch on Stjerner og planeter, B: Skjul pakket, C: a main thing that ticks itself).
+test.describe('kalender-blyant-morf 0.54', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true}, extra || {}));
+  const start = async (p, st, at) => {
+    if (at) await p.clock.setFixedTime(new Date(at));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  const STAV = {lat:58.97, lon:5.73}, SYD = {lat:-33.87, lon:151.2};
+  const SKY = (pos, at, extra) => Object.assign({lists:[], introDone:true, lang:'no', pos:Object.assign({t:Date.parse(at)}, pos), bkLast:Date.parse(at)}, extra || {});
+  const line = p => p.locator('#main .sky-note-txt');
+
+  test('a meteor shower goes in only where it can be seen: the Eta Aquariids in Sydney, not in Stavanger', async ({browser}) => {
+    const at = '2026-05-05T10:00:00Z';
+    for (const [pos, n] of [[STAV, 0], [SYD, 1]]){
+      const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+      await start(p, SKY(pos, at), at);
+      await expect(line(p).filter({hasText:'Eta-akvaridene'})).toHaveCount(n);
+      expect(err).toEqual([]); await ctx.close();
+    }
+  });
+
+  test('the calendar file from Stavanger: no Eta Aquariids, the others, and the place line on every event', async ({browser}) => {
+    const at = '2026-12-23T10:00:00Z', ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, SKY(STAV, at), at);
+    await p.locator('#hdrSet').click();
+    const sec = p.locator('#main .ics-set');
+    await expect(sec).toContainText('Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040');
+    await expect(p.locator('#main .pg-sec', {has:p.locator('.ics-set')}).locator('h2.sec-lbl')).toHaveText('Himmelen i kalenderen');
+    await expect(p.locator('#main .ics-far')).toHaveCount(0);   // nothing before the first download
+    const [dl] = await Promise.all([p.waitForEvent('download'), sec.locator('[data-act="skyIcs"]').click()]);
+    const unf = fs.readFileSync(await dl.path(), 'utf8').replace(/\r\n /g, '');
+    expect(unf).not.toContain('UID:met-eta');
+    expect(unf).toMatch(/UID:met-gem-2027-12-1[45]@varde/);
+    expect(unf).toMatch(/UID:met-per-2027-08-1\d@varde/);
+    expect(unf).toMatch(/UID:met-qua-2027-01-0\d@varde/);
+    const events = unf.split('BEGIN:VEVENT').slice(1);
+    for (const e of events) expect(e).toMatch(/DESCRIPTION:[^\r]*Gjelder der du var da filen ble laget\.\r\n/);
+    expect((await stored(p)).icsAt).toEqual({lat:58.97, lon:5.73});
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('far from where the file was made: the notice and the running light, gone after a new download', async ({browser}) => {
+    const at = '2026-12-23T10:00:00Z';
+    for (const [icsAt, far] of [[{lat:59.91, lon:10.75}, false], [{lat:69.65, lon:18.96}, true]]){
+      const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+      await start(p, SKY(STAV, at, {icsAt}), at);
+      await p.locator('#hdrSet').click();
+      const btn = p.locator('#main .ics-set [data-act="skyIcs"]');
+      await expect(p.locator('#main .ics-far')).toHaveCount(far ? 1 : 0);
+      if (far){
+        await expect(p.locator('#main .ics-far')).toHaveText('Du er langt fra der kalenderfilen ble laget. Last ned på nytt.');
+        await expect(btn).toHaveClass(/runlight/);
+        await Promise.all([p.waitForEvent('download'), btn.click()]);
+        await expect(p.locator('#main .ics-far')).toHaveCount(0);
+        await expect(btn).not.toHaveClass(/runlight/);
+        expect((await stored(p)).icsAt).toEqual({lat:58.97, lon:5.73});
+      } else await expect(btn).not.toHaveClass(/runlight/);
+      expect(err).toEqual([]); await ctx.close();
+    }
+  });
+
+  for (const lang of ['no', 'en']) test(`the button by the meteor showers and the new texts (${lang})`, async ({browser}) => {
+    const X = lang === 'no' ? {ics:'Legg i kalenderen', sec:'Himmelen i kalenderen', far:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.'}
+      : {ics:'Add to calendar', sec:'The sky in your calendar', far:'You\'re far from where the calendar file was made. Download again.'};
+    const at = '2026-12-14T10:00:00Z', ctx = await ctxFor(browser, {locale: lang === 'no' ? 'nb-NO' : 'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, SKY(STAV, at, {lang}), at);
+    // the Geminids line opens the Stjerneskudd section, which ends with the button
+    await line(p).filter({hasText: lang === 'no' ? 'Geminidene' : 'Geminids'}).click();
+    const met = p.locator('#main details[data-sec="meteors"]');
+    await expect(met).toHaveAttribute('open', '');
+    await expect(met.locator('[data-act="skyIcs"]')).toHaveText(X.ics);
+    await expect(met).toContainText(lang === 'no' ? 'de største meteorsvermene' : 'the biggest meteor showers');
+    // Stjerner og planeter: the button under the Stjerneskudd group
+    await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click();
+    await expect(p.locator('#stList .st-ics [data-act="skyIcs"]')).toHaveText(X.ics);
+    // Innstillinger
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main h2.sec-lbl', {hasText:X.sec})).toHaveCount(1);
+    expect(HTML).toContain(X.far.replace("'", "\\'"));
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the Månen guide names the meteor showers in both languages', () => {
+    expect(HTML).toContain('Supermåner, de største meteorsvermene og formørkelser der du er, med påminnelse dagen før.');
+    expect(HTML).toContain('Supermoons, the biggest meteor showers and eclipses where you are, with a reminder the day before.');
+    expect(HTML).not.toContain('Supermåner og formørkelser der du er');
+  });
+
+  // the standard list with an own list switched on as a trip type
+  const TT = () => ({v:2, introDone:true, lang:'no', headMig:1, hidePacked:false, main:'std', std:{done:{}, modes:{'L:T1':true}, light:{}, open:{}},
+    lists:[{id:'T1', name:'Kanotur', tripType:true, notes:'', modes:{}, cats:[{id:'t0', name:'', items:[it('z1', 'Padleåre'), it('z2', 'Vannsekk')]}]}]});
+  const head = p => p.locator('#main .tg-head[data-grp-head="T1"]');
+
+  test('a small pencil after «turtype» opens the list in Rediger, keeps the heading\'s size, and Back returns', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, TT());
+    const pen = p.locator('#main .tg-row .tg-pen[data-id="T1"]');
+    await expect(pen).toBeVisible();
+    await expect(pen).toHaveAttribute('aria-label', /Kanotur/);
+    const hb = await head(p).boundingBox(), pb = await pen.boundingBox(), tag = await head(p).locator('.tt-tag').boundingBox(), cnt = await head(p).locator('.count').boundingBox();
+    const h3 = await head(p).locator('h3').evaluate(e => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).lineHeight)]);
+    expect(h3[0]).toBeLessThan(h3[1] * 1.5);   // still one line
+    expect(hb.height).toBeLessThan(50);
+    const icon = await pen.locator('svg').boundingBox();
+    expect(icon.width).toBeLessThanOrEqual(17);
+    expect(pb.x + pb.width / 2).toBeGreaterThan(tag.x + tag.width);   // right after the tag
+    expect(pb.x + pb.width).toBeLessThan(cnt.x + 2);                 // before the count
+    expect(Math.abs((pb.y + pb.height / 2) - (tag.y + tag.height / 2))).toBeLessThan(6);
+    // the rest of the heading still folds
+    await head(p).locator('.count').click();
+    await expect(head(p)).toHaveAttribute('aria-expanded', 'true');
+    await pen.click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await expect(p.locator('#main li.item', {hasText:'Padleåre'})).toHaveCount(1);
+    await expect(p.locator('#main .back')).toContainText('Friluftsliv');   // Back names the page it leads to
+    await p.locator('#main .back').click();
+    await expect(head(p)).toBeVisible();
+    await expect(p.locator('#main .edit-bar')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('no pencil in Utemodus', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, Object.assign(TT(), {field:true}));
+    if (await p.locator('#main .list-toggle').getAttribute('aria-expanded') !== 'true') await p.locator('#main .list-toggle').click();
+    await expect(head(p)).toBeVisible();
+    await expect(p.locator('#main .tg-pen')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  const JUL = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, hidePacked:false, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
+    lists:[{id:'L1', name:'Jul', notes:'', modes:{}, cats:[{id:'c1', name:'Gaver', open:true, items:[it('a', 'Hemmelig Nisse', {done:true}), it('b', 'Mamma'), it('c', 'Osteklokke', {sub:true}), it('d', 'Pappa'), it('e', 'Einar', {done:true})]}]}]}, extra || {});
+  const gaver = p => p.locator('#main section[data-cat="c1"]');
+  const row = (p, t) => gaver(p).locator('li.item[data-item]', {hasText:t});
+  const openGaver = async p => { if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click(); };
+
+  test('B: Skjul pakket folds packed rows away and back; a tap during the fold lands at once', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL());
+    await openGaver(p);
+    const hide = p.locator('#main .sub-tools [data-act="hideToggle"]');
+    // the real rows are gone at once; copies fold away and are removed (read in the same task as the tap, so a slow
+    // machine cannot miss them), and a tap during the fold lands on the row as it stands
+    const r = await p.evaluate(() => {
+      document.querySelector('#main .sub-tools [data-act="hideToggle"]').click();
+      const sec = document.querySelector('#main section[data-cat="c1"]');
+      const copies = [...sec.querySelectorAll('li.item.leaving')];
+      const out = {real:sec.querySelectorAll('li.item[data-item="e"]').length, copies:copies.length, hidden:copies.every(c => c.getAttribute('aria-hidden') === 'true' && c.inert && !c.dataset.item)};
+      sec.querySelector('li.item[data-item="d"] .check').click();   // Pappa, during the fold
+      return out;
+    });
+    expect(r).toEqual({real:0, copies:2, hidden:true});
+    expect((await stored(p)).lists[0].cats[0].items[3].done).toBe(true);
+    await expect(gaver(p).locator('li.item.leaving')).toHaveCount(0);
+    await expect(row(p, 'Pappa')).toHaveCount(0);
+    // off again: the rows come back
+    await hide.click();
+    await expect(row(p, 'Einar')).toHaveCount(1);
+    await expect(row(p, 'Pappa')).toHaveClass(/\bdone\b/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('B: a row ticked under Skjul pakket shows its tick, then folds away', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL({hidePacked:true}));
+    await openGaver(p);
+    const r = await p.evaluate(() => {
+      document.querySelector('#main section[data-cat="c1"] li.item[data-item="d"] .check').click();
+      const sec = document.querySelector('#main section[data-cat="c1"]'), c = [...sec.querySelectorAll('li.item.leaving')].find(x => x.textContent.includes('Pappa'));
+      return {real:sec.querySelectorAll('li.item[data-item="d"]').length, done:!!c && c.classList.contains('done')};
+    });
+    expect(r).toEqual({real:0, done:true});
+    await expect(gaver(p).locator('li.item.leaving', {hasText:'Pappa'})).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('C: the main thing ticks itself a moment after its last sub-item', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL());
+    await openGaver(p);
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
+    const anim = await row(p, 'Mamma').locator('.mark').evaluate(e => e.getAnimations().map(a => a.effect.getTiming().delay));
+    expect(anim).toContain(250);
+    expect(await row(p, 'Osteklokke').locator('.mark').evaluate(e => e.getAnimations().length)).toBe(0);
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).not.toHaveClass(/\bdone\b/);
+    expect(await row(p, 'Mamma').locator('.mark').evaluate(e => e.getAnimations().length)).toBeGreaterThan(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('reduced motion: no morph, the end state at once', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL());
+    await openGaver(p);
+    await p.locator('#main .sub-tools [data-act="hideToggle"]').click();
+    await expect(row(p, 'Einar')).toHaveCount(0);
+    expect(await gaver(p).locator('li.item.leaving').count()).toBe(0);
+    await p.locator('#main .sub-tools [data-act="hideToggle"]').click();
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
+    expect(await row(p, 'Mamma').locator('.mark').evaluate(e => e.getAnimations().filter(a => a.effect.getTiming().delay === 250).length)).toBe(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('A: the sort switch on Stjerner og planeter lets the rows glide to their new places', async ({browser}) => {
+    const at = '2026-12-14T21:00:00Z', ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, SKY(STAV, at), at);
+    await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click();
+    await expect(p.locator('#stList')).toBeVisible();
+    const names = () => p.locator('#stList ul[data-g="st"] li[data-k]').evaluateAll(l => l.map(e => e.dataset.k));
+    const before = await names();
+    await p.locator('#main [data-act="stSort"][data-v="high"]').click();
+    const moving = await p.locator('#stList li[data-k]').evaluateAll(l => l.filter(e => e.getAnimations().length).length);
+    expect(moving).toBeGreaterThan(0);
+    const after = await names();
+    expect(after.slice().sort()).toEqual(before.slice().sort());   // the same rows, a new order
+    expect(after).not.toEqual(before);
+    expect(err).toEqual([]); await ctx.close();
   });
 });

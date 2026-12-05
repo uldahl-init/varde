@@ -10,6 +10,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (53 KB)
 - Data model (from varde-v7)
 - Sorting in Rediger (from build 44, 0.9.0)
+- A pencil on trip-type headings (build 134, 0.54.0)
 - Main things, the Overskrift switch and inner categories as one row (build 133, 0.53.0)
 - Trip types fold, and the Utemodus morph (build 132, 0.52.0)
 - Loose things, the trip-type count, and Lagret after the background (build 131, 0.51.0)
@@ -29,6 +30,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Long notes while editing (build 110, 0.36.1)
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (54 KB)
+- The sky in the calendar for travellers (build 134, 0.54.0)
 - Himmelen: night sky guides (from build 60, 0.13.0)
 - Melkeveien guide (build 95, 0.26.0)
 - True north and Stjerner og planeter (build 67, 0.16.0)
@@ -56,6 +58,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (21 KB)
+- Morphing (build 134, 0.54.0)
 - Night light and screen light (from varde-v30)
 - The landscape on Innstillinger (build 88, 0.24.1)
 - Ridges in the right order, rising one by one, and under a note (build 89, 0.24.2)

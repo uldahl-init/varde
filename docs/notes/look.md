@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Morphing (build 134, 0.54.0)
+Svein Atle 5 Dec 2026: morphing «adds some life to the app»; asked where else it fits without overdoing it, and wanted it a rule for future design choices. The rule (one line in CLAUDE.md): a thing that changes state or form in place morphs instead of jumping, about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus; new pages, sheets and messages don't morph. The compass modes (build 118), the Utemodus button and the gear into the sign (build 132) already met it. He chose three more:
+- **A. The sort switch on Stjerner og planeter** (`flipRows(box, fn)`): the rows carry `data-k` (`starRow()`, `meteorRow()`); their tops are read before the list is redrawn, and each row that moved glides from its old place (Web Animations, 0.4 s); a new row fades in.
+- **B. Skjul pakket** (`rowsMorph(fn, tapped)` around `hideToggle` and `toggleItem`): the state changes and the page is redrawn at once, so taps land on the rows as they stand. A row that left is laid back where it stood as an inert copy (`.item.leaving`, no `data-item`, `aria-hidden`, `inert`, no pointer events) whose height and opacity go to 0 (0.3 s), then it is removed; a row ticked under Skjul pakket shows its tick first (held for a third of 0.46 s). Rows that come back unfold from 0. Utemodus keeps it too; if the phone check shows mis-taps as rows move up, Utemodus gets the instant hide back.
+- **C. A main thing that ticks or clears itself** (`tickFollow()`): its box, tick and text keep their old look for 0.25 s (`fill:'backwards'`), then change in 0.2 s, so the cause shows; the row you tapped changes at once.
+- `morphOff()` (reduced motion or no Web Animations) and `sosOpenNow()` skip every morph and give the end state at once.
+- Smoke test `kalender-blyant-morf 0.54`.
+
 ## Night light and screen light (from varde-v30)
 - The light row under Utemodus has three equal buttons (`.lt-btn`, `data-light="red|green|fire"`), handled by delegated touch and pointer events, not `data-act`. A tap on Rødt or Grønt nattlys colours the app (`state.night` plus `state.nightHue` `'red'|'green'`, one at a time; body classes `night` and `ngreen`); a tap on Bål only shows a hint. Holding any of them for 1 s opens the screen light.
 - Grønt nattlys uses pure green only (no red or blue in any colour), so the screen uses its green subpixel (about 520–530 nm on OLED). Texts say red keeps night vision and is best before sleep, green is easier to read at low brightness. Every page must be checked in both Rødt and Grønt nattlys.
