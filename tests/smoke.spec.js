@@ -6273,8 +6273,20 @@ test.describe('poser 0.49', () => {
   const edit = async p => { await p.locator('#main .lb-pen').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
   // build 130: «Flytt eller kopier …» from a pencil; mode 'copy' or 'move'; ci null = the list's name
   const place = (p, li, ci) => p.locator(ci == null ? `#mcPlaces .mc-list[data-li="${li}"]` : `#mcPlaces [data-li="${li}"][data-ci="${ci}"]`);
-  const mcCat = async (p, cat) => { await p.locator(`#main section[data-cat="${cat}"] [data-act="editCat"]`).click(); await p.locator('#panel [data-s="mc"]').click(); };
-  const mcItem = async (p, id) => { await p.locator(`#main li[data-item="${id}"] [data-act="renameItem"]`).click(); await p.locator('#panel [data-s="mc"]').click(); };
+  // build 133: in Rediger a category inside another is a row with ›; reach() opens it (and the ones above it) the way a
+  // person does, from the list's Rediger, one › per level. Nothing to open when the category is a section on the page.
+  const reach = async (p, catId) => {
+    if (await p.locator(`#main section[data-cat="${catId}"]`).count()) return;
+    const all = await lists(p), L = all.find(x => x.cats.some(c => c.id === catId));
+    const path = []; let cu = catId;
+    for (let n = 0; n < 4 && cu; n++){ const par = L.cats.find(c => c.items.some(i => i.link === cu)); if (!par) break; path.unshift(cu); cu = par.bag ? par.id : null; }
+    while (await p.locator('#main .bag-path').count()) await p.locator('#main button.back').first().click();   // back to the list's Rediger
+    for (const id of path) await p.locator(`#main [data-act="editBag"][data-bag="${id}"]`).click();
+    await expect(p.locator(`#main section[data-cat="${catId}"]`)).toHaveCount(1);
+  };
+  const reachItem = async (p, id) => { const L = (await lists(p)).find(x => x.cats.some(c => c.items.some(i => i.id === id))); await reach(p, L.cats.find(c => c.items.some(i => i.id === id)).id); };
+  const mcCat = async (p, cat) => { await reach(p, cat); await p.locator(`#main section[data-cat="${cat}"] [data-act="editCat"]`).click(); await p.locator('#panel [data-s="mc"]').click(); };
+  const mcItem = async (p, id) => { await reachItem(p, id); await p.locator(`#main li[data-item="${id}"] [data-act="renameItem"]`).click(); await p.locator('#panel [data-s="mc"]').click(); };
   const mode = (p, m) => p.locator(`#panel [data-mc="${m}"]`).click();
 
   test('Flytt eller kopier: a category goes inside another and out again; no «Gjør til pose» on a thing (0.50)', async ({browser}) => {
@@ -6292,8 +6304,10 @@ test.describe('poser 0.49', () => {
     let L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c3').bag).toBe(true);
     expect(L.cats.find(c => c.id === 'c2').items.map(i => [i.text, i.link || null])).toEqual([['Matpakke', null], ['Pakkpose', 'c3']]);
+    await reach(p, 'c3');
     await expect(p.locator('#main section[data-cat="c3"] .cat-note')).toHaveText('Ligger i Hovedrom');
     // a thing has no «Gjør til pose», only Flytt eller kopier and Slett
+    await reachItem(p, 'p3');
     await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
     await expect(p.locator('#panel .ei-more button')).toHaveText(['Flytt eller kopier …', 'Slett']);
     await expect(p.locator('#panel [data-s="bag"]')).toHaveCount(0);
@@ -6393,6 +6407,7 @@ test.describe('poser 0.49', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, NESTED());
     await edit(p);
+    await reachItem(p, 'h2');
     await p.locator('#main li[data-item="h2"] [data-act="renameItem"]').click();
     await p.locator('[data-s="del"]').click();
     await expect(p.getByRole('heading', {name:'Slette Pakkpose og alt i den?'})).toBeVisible();
@@ -6425,6 +6440,7 @@ test.describe('poser 0.49', () => {
     const bag = B.cats.find(c => c.bag && c.name === 'Pakkpose');
     expect(bag.items.find(i => i.text === 'Pakkpose igjen').link).toBeNull();   // the loop comes over as a plain row
     // Lag egen liste av denne on the bag itself
+    await reach(p, 'c3');
     await p.locator('#main section[data-cat="c3"] [data-act="editCat"]').click();
     await p.locator('[data-s="list"]').click();
     const all = await lists(p);
@@ -6451,6 +6467,7 @@ test.describe('poser 0.49', () => {
     await p.locator('#panel [data-s="cancel"]').click();
     // «Lag egen liste av denne» has no depth limit: it must copy each bag once
     const t0 = Date.now();
+    await reach(p, 'c2');
     await p.locator('#main section[data-cat="c2"] [data-act="editCat"]').click();
     await p.locator('[data-s="list"]').click();
     await expect(p.locator('#toast')).toContainText('Hovedrom');
@@ -6575,6 +6592,7 @@ test.describe('poser 0.49', () => {
     await centred();
     // a message with Angre keeps Angre at the right, and has no full stop at the end either
     await edit(p);
+    await reachItem(p, 't1');
     await p.locator('#main li[data-item="t1"] [data-act="renameItem"]').click();
     await p.locator('#panel [data-s="del"]').click();
     await expect(toast).not.toHaveClass(/\bmid\b/);
@@ -6587,7 +6605,9 @@ test.describe('poser 0.49', () => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign(NESTED(), {lang:'en'}));
     await edit(p);
+    await reach(p, 'c4');
     await expect(p.locator('#main section[data-cat="c4"] .cat-note')).toHaveText('Inside Pakkpose');
+    await reach(p, 'c1');
     await p.locator('#main section[data-cat="c1"] [data-act="editCat"]').click();
     await expect(p.locator('[data-s="mc"]')).toHaveText('Move or copy …');
     await p.locator('[data-s="mc"]').click();
@@ -6596,6 +6616,7 @@ test.describe('poser 0.49', () => {
     await expect(p.locator('#panel .calc-basis')).toHaveText('Tap a list for a category of its own, or a category to put it inside.');
     await expect(place(p, 0, 3)).toContainText('too deep');
     await p.locator('#panel [data-s="cancel"]').click();
+    await reachItem(p, 't1');
     await p.locator('#main li[data-item="t1"] [data-act="renameItem"]').click();
     await expect(p.locator('[data-s="mc"]')).toHaveText('Move or copy …');
     await p.locator('[data-s="cancel"]').click();
@@ -6936,6 +6957,218 @@ test.describe('utemodus-morf 0.52', () => {
     expect(await p.locator('body').getAttribute('class')).not.toMatch(/\bhm-/);
     await expect(p.locator('#hdrSet')).toBeHidden();
     expect(await H(p)).toBe(off);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+// Build 133 (0.53.0): main things you tick, the «Overskrift» switch, and inner categories as one row in Rediger.
+test.describe('lister 0.53', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  // Svein Atle's test list: «Mamma» with «Osteklokke» under it; Førstehjelp is a category inside Gaver
+  const JUL = (extra) => Object.assign({v:2, introDone:true, lang:'no', hidePacked:false, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
+    lists:[{id:'L1', name:'Jul', notes:'', modes:{}, cats:[
+      {id:'c1', name:'Gaver', open:true, items:[it('a', 'Hemmelig Nisse', {done:true}), it('b', 'Mamma'), it('c', 'Osteklokke', {sub:true}), it('d', 'Pappa'), it('e', 'Einar', {done:true}), it('g', 'Førstehjelp', {link:'c2'})]},
+      {id:'c2', name:'Førstehjelp', bag:true, open:true, items:[it('h', 'Plaster'), it('i', 'Teip')]}]}]}, extra || {});
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const gaver = p => p.locator('#main section[data-cat="c1"]');
+  const row = (p, t) => gaver(p).locator('li.item', {hasText:t});
+
+  test('stored groups stay headings, and every sub-item is indented under its group', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL());
+    expect((await stored(p)).lists[0].cats[0].items[1].head).toBe(true);   // marked once (headMig)
+    expect((await stored(p)).headMig).toBe(1);
+    await gaver(p).locator('.cat-head').click();
+    await expect(gaver(p).locator('li.subhead')).toHaveText('Mamma');
+    await expect(row(p, 'Osteklokke')).toHaveClass(/\bsub\b/);
+    await expect(row(p, 'Pappa')).not.toHaveClass(/\bsub\b/);
+    const L = t => row(p, t).locator('.mark').evaluate(e => e.getBoundingClientRect().left);
+    expect(await L('Osteklokke') - await L('Pappa')).toBeGreaterThan(20);
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/5');   // the heading does not count
+    await settle(p, err); await ctx.close();
+  });
+
+  test('«Overskrift» off: the main thing is ticked and counts, ticks itself, and only an automatic tick goes again', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL());
+    await p.locator('#main .lb-pen').click();
+    await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveText('overskrift');
+    await expect(row(p, 'Pappa').locator('.tt-tag')).toHaveCount(0);
+    // no switch on a thing without sub-items
+    await row(p, 'Pappa').locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#eiHead')).toHaveCount(0);
+    await p.locator('#panel [data-s="cancel"]').click();
+    await row(p, 'Mamma').locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#eiHead')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#panel')).toContainText('Overskrift');
+    await p.locator('#eiHead').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveCount(0);
+    expect((await stored(p)).lists[0].cats[0].items[1].head).toBeUndefined();
+    await p.locator('#tabbar [data-tab="list"]').click();   // Ferdig goes to Dine lister; the tab goes to Pakkliste
+    if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
+    await expect(gaver(p).locator('li.subhead')).toHaveCount(0);
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/6');
+    // the last sub-item ticks the main thing; unticking it takes that tick away
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('4/6');
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).not.toHaveClass(/\bdone\b/);
+    // ticked by hand, it stays when a sub-item is ticked and unticked
+    await row(p, 'Mamma').locator('.check').first().click();
+    await row(p, 'Osteklokke').locator('.check').click();
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
+    // Skjul pakket: a packed main thing stays while something under it is unpacked, and goes with it
+    await p.locator('#main [data-act="hideToggle"]').click();
+    await expect(row(p, 'Mamma')).toBeVisible();
+    await expect(row(p, 'Osteklokke')).toBeVisible();
+    await expect(row(p, 'Einar')).toHaveCount(0);
+    await row(p, 'Osteklokke').locator('.check').click();
+    await expect(row(p, 'Mamma')).toHaveCount(0);
+    // turning «Overskrift» on again takes the tick away
+    await p.locator('#main [data-act="hideToggle"]').click();
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#main .lb-pen').click();
+    await row(p, 'Mamma').locator('[data-act="renameItem"]').click();
+    await p.locator('#eiHead').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    const m = (await stored(p)).lists[0].cats[0].items[1];
+    expect(m.head).toBe(true); expect(m.done).toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a new group made after 0.53.0 is a thing you tick', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const st = JUL({headMig:1}); st.lists[0].cats[0].items[2].sub = false;   // no group yet
+    await start(p, st);
+    await p.locator('#main .lb-pen').click();
+    await row(p, 'Osteklokke').locator('[data-act="renameItem"]').click();
+    await p.locator('#eiSub').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveCount(0);
+    await p.locator('#tabbar [data-tab="list"]').click();   // Ferdig goes to Dine lister; the tab goes to Pakkliste
+    if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
+    await expect(row(p, 'Mamma').locator('.check')).toBeVisible();
+    await expect(row(p, 'Osteklokke')).toHaveClass(/\bsub\b/);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the standard list keeps its headings, also in a copy, a share link and a backup', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {v:2, introDone:true, lang:'no', hidePacked:false, lists:[], std:{done:{}, modes:{}, light:{}, open:{}}});
+    // Førstehjelpssett on the standard list: «Tabletter» is a heading, its things indented
+    await p.locator('#main [data-act="foldAll"]').click();
+    await p.locator('#main [data-act="openBag"]').first().click();
+    await expect(p.locator('#main li.subhead').first()).toBeVisible();
+    expect(await p.locator('#main li.item.sub').count()).toBeGreaterThan(0);
+    const heads = await p.locator('#main li.subhead').allTextContents();
+    await p.goto('./');
+    // a copy of the standard list keeps the same headings
+    await p.locator('#listBtn').click();
+    await p.locator('[data-la="new"]').click();
+    const std = p.locator('#panel [data-s="std"], #panel [data-c="std"]');
+    if (await std.count()) await std.first().click();
+    const copied = await stored(p);
+    const L = copied.lists.find(x => x.cats && x.cats.length > 3);
+    if (L){
+      const names = L.cats.flatMap(c => c.items.filter(i => i.head).map(i => i.text));
+      expect(names.length).toBeGreaterThan(10);
+      for (const h of heads) expect(names).toContain(h);
+    }
+    await p.goto('./');
+    // a share link: version 2 keeps the heading bit; an old version 1 link keeps its groups as headings
+    const base = await p.evaluate(() => location.origin + location.pathname);
+    const link = obj => base + '#share=j' + Buffer.from(JSON.stringify(obj)).toString('base64url');
+    const items = [['Mamma', 0, -1], ['Osteklokke', 1, -1], ['Pappa', 0, -1]];
+    const toLists = async () => { await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#listBtn').click(); };   // the app reopens where it was
+    const add = async (obj, name) => {
+      await toLists();
+      await p.locator('[data-la="backup"]').click();
+      await p.locator('#bkIn').fill(link(obj));
+      await p.locator('#bkRestore').click();
+      await expect(p.locator('#panel h3')).toContainText(name);
+      await p.locator('#panel [data-s="ok"]').click();
+      await expect.poll(async () => (await stored(p)).lists.some(x => x.name === name)).toBe(true);
+      return (await stored(p)).lists.find(x => x.name === name).cats[0].items[0];
+    };
+    expect((await add({v:2, n:'Ny lenke', o:'', c:[['Gaver', '', '', 0, '', items]]}, 'Ny lenke')).head).toBe(false);
+    await p.goto('./');
+    expect((await add({v:2, n:'Ny overskrift', o:'', c:[['Gaver', '', '', 0, '', [['Mamma', 4, -1], ['Osteklokke', 1, -1]]]]}, 'Ny overskrift')).head).toBe(true);
+    await p.goto('./');
+    expect((await add({v:1, n:'Gammel lenke', o:'', c:[['Gaver', '', '', 0, '', items]]}, 'Gammel lenke')).head).toBe(true);
+    // backups: version 3 keeps groups as headings, version 4 keeps what it says
+    await p.goto('./');
+    const bk = (ver, name, head) => JSON.stringify({app:'trip-checklist', version:ver, t:1, lists:[{id:'x', name, notes:'', modes:{}, cats:[{id:'k', name:'Gaver', items:[Object.assign({id:'m', text:'Mamma'}, head ? {head:true} : {}), {id:'o', text:'Osteklokke', sub:true}]}]}], notes:[]});
+    const restore = async text => {
+      await toLists();
+      await p.locator('[data-la="backup"]').click();
+      await p.locator('#bkIn').fill(text);
+      await p.locator('#bkRestore').click();
+      await expect(p.locator('#bkRStatus')).toHaveClass(/ok/);
+      await p.goto('./');
+    };
+    await restore(bk(3, 'Gammel kopi', false));
+    await restore(bk(4, 'Ny kopi', false));
+    const all = (await stored(p)).lists;
+    expect(all.find(x => x.name === 'Gammel kopi').cats[0].items[0].head).toBe(true);
+    expect(!!all.find(x => x.name === 'Ny kopi').cats[0].items[0].head).toBe(false);
+    // and a list shared from here is version 2 with the heading bit (the share button in Utemodus)
+    const ctx2 = await ctxFor(browser), p2 = await ctx2.newPage(), err2 = watchErrors(p2);
+    const sh = JUL({field:true, listLock:true});   // stored before 0.53.0: «Mamma» is marked a heading
+    await start(p2, sh);
+    await p2.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url || d.text; }; });
+    await p2.locator('#main .field-listhead .share-btn').click();
+    await expect.poll(() => p2.evaluate(() => window.__shared)).toContain('#share=');
+    const code = (await p2.evaluate(() => window.__shared)).split('#share=')[1];
+    const zlib = require('zlib');
+    const raw = code[0] === 'z' ? zlib.inflateRawSync(Buffer.from(code.slice(1), 'base64url')) : Buffer.from(code.slice(1), 'base64url');
+    const obj = JSON.parse(raw.toString());
+    expect(obj.v).toBe(2);
+    const its = obj.c.find(c => c[0] === 'Gaver')[5];
+    expect(its.find(i => i[0] === 'Mamma')[1] & 4).toBe(4);
+    expect(its.find(i => i[0] === 'Osteklokke')[1] & 1).toBe(1);
+    await settle(p2, err2); await ctx2.close();
+    await settle(p, err); await ctx.close();
+  });
+
+  test('an inner category is one row in Rediger: count, grip and ›, edited on its own page', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, JUL());
+    await p.locator('#main .lb-pen').click();
+    // no section of its own any more
+    await expect(p.locator('#main section[data-cat="c2"]')).toHaveCount(0);
+    const bagRow = row(p, 'Førstehjelp');
+    await expect(bagRow.locator('[data-act="editBag"]')).toHaveText(/0\/2/);
+    await expect(bagRow.locator('[data-act="editBag"]')).toHaveAccessibleName('Rediger Førstehjelp');
+    // the grip moves it to the top, like any thing
+    for (let k = 0; k < 5; k++){ await bagRow.locator('.grip').focus(); await p.keyboard.press('ArrowUp'); }
+    await expect.poll(async () => (await gaver(p).locator('li.item .txt').allTextContents())[0]).toContain('Førstehjelp');
+    // › opens it for editing on its own page, with the path; Back returns to the list
+    await bagRow.locator('[data-act="editBag"]').click();
+    await expect(p.locator('#listName')).toHaveText('Førstehjelp');
+    await expect(p.locator('#main .bag-path')).toHaveText('Jul › Gaver › Førstehjelp');
+    await expect(p.locator('#main section[data-cat="c2"]')).toHaveCount(1);
+    await expect(p.locator('#main [data-act="catOrder"]')).toHaveCount(0);
+    await expect(p.locator('#main .cat-grip')).toHaveCount(0);
+    await p.locator('#main section[data-cat="c2"] [data-add]').first().fill('Saks');
+    await p.locator('#main section[data-cat="c2"] [data-act="addItem"]').first().click();
+    await expect(p.locator('#main section[data-cat="c2"] li.item .txt')).toContainText(['Plaster', 'Teip', 'Saks']);
+    await expect(p.locator('#main button.back').first()).toHaveText(/Jul/);
+    await p.locator('#main button.back').first().click();
+    await expect(p.locator('#main section[data-cat="c1"]')).toBeVisible();
+    await expect(row(p, 'Førstehjelp').locator('[data-act="editBag"]')).toHaveText(/0\/3/);
+    // the phone's back too
+    await row(p, 'Førstehjelp').locator('[data-act="editBag"]').click();
+    await p.goBack();
+    await expect(p.locator('#main section[data-cat="c1"]')).toBeVisible();
     await settle(p, err); await ctx.close();
   });
 });

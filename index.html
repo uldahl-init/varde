@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7cc3g0DedQE6nA/0gsI2ff+KeJtZ0T6yoZMcjW6SQf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Xuf/3L50GLe1aLpt3BYLtHrSAWYaeEXMqrkY7KmeWZs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -558,6 +558,7 @@ header .list-switch.plain h1{font-size:1.9rem}
 main.sorting > section.cat{transition:transform .16s ease}
 main.sorting > section.cat.lifted{transition:none;position:relative;z-index:3;background:var(--surface);box-shadow:0 8px 22px rgba(0,0,0,.22);border-radius:12px;cursor:grabbing}
 main.editing .cat-head-row{-webkit-user-select:none;user-select:none}
+.check > .tt-tag{flex:none;margin-left:-8px}
 .tt-tag{font-family:var(--body);font-size:.72rem;font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .share-btn{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer}
 .share-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1313,8 +1314,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.52.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 132;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.53.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 133;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1411,7 +1412,7 @@ const UI = {
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
-    editItemT:'Edit the item', nameLbl:'Name', subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
+    editItemT:'Edit the item', nameLbl:'Name', headLbl:'Heading', headHint:'Only a heading for the items under it, not ticked', headTag:'heading', openInner:n => `Edit ${n}`, subLbl:'Sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
     mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, or a category to put it inside.', mcHintItem:'Tap a list to put it straight in the list, or a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
     editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
     editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, looseLbl:'No category', catUntitled:'(no heading)',
@@ -1664,7 +1665,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
-    editItemT:'Endre tingen', nameLbl:'Navn', subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
+    editItemT:'Endre tingen', nameLbl:'Navn', headLbl:'Overskrift', headHint:'Bare en overskrift for tingene under, uten avkryssing', headTag:'overskrift', openInner:n => `Rediger ${n}`, subLbl:'Underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
     mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.', mcHintItem:'Trykk på en liste for å legge den rett i listen, eller på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
     editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
     editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, looseLbl:'Uten kategori', catUntitled:'(uten overskrift)',
@@ -1960,7 +1961,7 @@ function cloneList(src, keepDone){
     const id = uid(); map[c.id] = id;
     return { id, icon: typeof c.icon === 'string' ? c.icon : null, name: c.name === '' ? '' : String(c.name || t().category), note: typeof c.note === 'string' ? c.note : '',
       mode: (typeof c.mode === 'string' && own(MODES, c.mode)) ? c.mode : null, bag: !!c.bag, lightOnly: !!c.lightOnly, open:true,
-      items: c.items.filter(i => i && i.text).map(i => ({ id:uid(), text:String(i.text), done: keepDone ? !!i.done : false, sub:!!i.sub, link: i.link || null, light:!!i.light })) };
+      items: c.items.filter(i => i && i.text).map(i => ({ id:uid(), text:String(i.text), done: keepDone ? !!i.done : false, sub:!!i.sub, head:!!i.head, link: i.link || null, light:!!i.light })) };
   });
   cats.forEach(c => c.items.forEach(i => { if (i.link) i.link = own(map, i.link) ? map[i.link] : null; }));
   const modes = {};
@@ -1990,7 +1991,7 @@ function rescueText(){ try { return localStorage.getItem(RESCUE_KEY); } catch(e)
 // Personal content, without ticks, folds and other state that changes on every trip.
 const BK_PLAN = ['calc', 'fuelCalc', 'foodCalc', 'wind'];
 const BK_REMIND_MS = 14 * 86400000, BK_SNOOZE_MS = 7 * 86400000;
-function listSig(L){ return [L.name, (L.cats || []).map(c => [c.name, c.note || '', (c.items || []).map(i => (i.sub ? '>' : '') + i.text)])]; }
+function listSig(L){ return [L.name, (L.cats || []).map(c => [c.name, c.note || '', (c.items || []).map(i => (i.sub ? '>' : '') + (i.head ? '^' : '') + i.text)])]; }   // build 133: ^ = a heading
 function strHash(str){ let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function personalSig(){
   return strHash(JSON.stringify([(state.lists || []).map(listSig), (state.notes || []).map(n => { const a = n.priv ? ['p', n.ct || '', !!n.pin] : (n.pin || n.rcv) ? [n.title, n.text, !!n.pin, n.rcv ? (n.rcv.n || '-') : ''] : [n.title, n.text]; if (n.c) a.push('c' + n.c); return a; }),
@@ -2039,7 +2040,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function bkData(){
   const plan = {};
   BK_PLAN.forEach(k => { if (state[k]) plan[k] = state[k]; });
-  return JSON.stringify(Object.assign({app:'trip-checklist', version:3, t:Date.now(), lists:state.lists, notes:state.notes, noteColors:state.noteColors || [],
+  return JSON.stringify(Object.assign({app:'trip-checklist', version:4, t:Date.now(), lists:state.lists, notes:state.notes, noteColors:state.noteColors || [],
     packW:{items:(state.packW || {}).items || []}, links:state.links || [], plan}, state.priv ? {priv:state.priv} : {}));
 }
 function bkFileName(){ return APP_NAME.toLowerCase() + '-' + (state.lang === 'no' ? 'sikkerhetskopi' : 'backup') + '-' + new Date().toISOString().slice(0, 10) + '.json'; }
@@ -2076,6 +2077,7 @@ function bkRestore(text){
   obj.lists.forEach(l => {
     if (!l || typeof l.name !== 'string' || !Array.isArray(l.cats)) return;
     const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn; notesFromList(c);
+    if (!(obj.version >= 4)) legacyHeads(c);   // build 133: a backup from before 0.53.0 keeps its groups as headings
     const sig = JSON.stringify(listSig(c));
     if (have.has(sig)) return;
     have.add(sig); state.lists.push(c); a.l++;
@@ -2134,6 +2136,7 @@ function stdList(){
     lightOnly: !!S.light[ids[c.key]], open: S.open[ids[c.key]] !== false,
     items: c.items.map(x => { const it = parseItem(x.t, ids); it.id = stdId(c.key, x.no); it.done = !!S.done[it.id]; return it; })
   }))};
+  stdCache.cats.forEach(c => c.items.forEach((i, n) => { if (!i.sub && c.items[n + 1] && c.items[n + 1].sub) i.head = true; }));   // build 133: the template's headings
   return stdCache;
 }
 const isStd = c => typeof c.id === 'string' && c.id.indexOf('std:') === 0;
@@ -2211,6 +2214,13 @@ function notesFromList(l){
   if (l) l.notes = '';
 }
 if (!state.notesMoved){ (state.lists || []).forEach(notesFromList); state.notesMoved = true; save(); }
+/* build 133 (0.53.0): once, every main thing with sub-items in the stored lists is marked as a heading, so the lists look
+   exactly as before; the «Overskrift» switch turns a group into a thing you tick. An up-to-date backup stays up to date. */
+if (!state.headMig){
+  const clean = state.bkSig && state.bkSig === personalSig();
+  (state.lists || []).forEach(legacyHeads);
+  state.headMig = 1; if (clean) state.bkSig = personalSig(); save();
+}
 /* 0.9.3: the notes overview keeps your order (array order; pinned first). Once: store the order it was shown in.
    A backup that was up to date stays up to date. */
 if (!state.noteOrder){
@@ -2259,7 +2269,15 @@ const modeName = k => { if (k.indexOf('L:') === 0){ const L = ownList(k.slice(2)
 const $ = id => document.getElementById(id);
 const main = $('main'), overlay = $('overlay'), panel = $('panel');
 
-function cur(){ return (view && view.indexOf('edit:') === 0 && ownList(view.slice(5))) || mainList(); }
+// build 133: Rediger for a list is 'edit:<list id>'; for a category inside it (a bag) 'edit:<list id>/<bag id>'
+function editOf(v){
+  if (typeof v !== 'string' || v.indexOf('edit:') !== 0) return null;
+  const [lid, bid] = v.slice(5).split('/'), L = ownList(lid);
+  if (!L) return null;
+  const bag = bid ? L.cats.find(c => c.id === bid && c.bag) || null : null;
+  return {L, bag, bid: bid || null};
+}
+function cur(){ const e = editOf(view); return (e && e.L) || mainList(); }
 let extraFrom = new Map(), tripGrp = new Map(), tripMark = new Set();
 // build 127 (0.47.0): the list's own categories first, then the chosen trip types in the order of the choices.
 // A built-in trip type is one category (tripMark: the small «turtype» mark); an own list added as a trip type is
@@ -2287,11 +2305,30 @@ function shownItems(c){
   });
   return c.items.filter(i => keep.has(i));
 }
+// build 133 (0.53.0): a thing with sub-items is a heading only when it is marked as one (i.head: the standard list's
+// headings, and the «Overskrift» switch in «Endre tingen»); otherwise it is a thing you tick, and it counts
 function headingIds(c){
   const h = new Set();
-  c.items.forEach((i, n) => { if (!i.sub && c.items[n + 1] && c.items[n + 1].sub) h.add(i.id); });
+  c.items.forEach((i, n) => { if (!i.sub && i.head && c.items[n + 1] && c.items[n + 1].sub) h.add(i.id); });
   return h;
 }
+// build 133: a main thing (not a heading) ticks itself when everything under it is ticked (autoDone marks that), and
+// that automatic tick goes again when one of its sub-items is unticked; a tick you set yourself stays. Own lists only:
+// the standard list has no groups that are things.
+function tickFollow(c, i){
+  if (isStd(c)) return;
+  if (!i.sub){ delete i.autoDone; return; }
+  const p = parentOf(c, i); if (!p || p.head) return;
+  const subs = subsOf(c, p);
+  if (i.done && subs.every(x => x.done) && !p.done){ p.done = true; p.autoDone = true; }
+  else if (!i.done && p.done && p.autoDone){ p.done = false; delete p.autoDone; }
+}
+// the sub-items under a main thing (the rows right after it with sub set)
+function subsOf(c, i){ const k = c.items.indexOf(i), out = []; if (k < 0 || i.sub) return out; for (let n = k + 1; n < c.items.length && c.items[n].sub; n++) out.push(c.items[n]); return out; }
+function parentOf(c, i){ const k = c.items.indexOf(i); if (k < 0 || !i.sub) return null; for (let n = k - 1; n >= 0; n--) if (!c.items[n].sub) return c.items[n]; return null; }
+// build 133: lists made before 0.53.0 (stored, from a backup or an old share link) kept every main thing with sub-items as
+// a heading, so they are marked as headings once and look as before; new groups are things you tick
+function legacyHeads(L){ (L && Array.isArray(L.cats) ? L.cats : []).forEach(c => (c.items || []).forEach((i, n) => { if (!i.sub && c.items[n + 1] && c.items[n + 1].sub) i.head = true; })); return L; }
 function countCats(cats){
   let tot = 0, d = 0;
   cats.forEach(c => { const h = headingIds(c); shownItems(c).forEach(i => { if (h.has(i.id)) return; tot++; if (i.done) d++; }); });
@@ -2498,20 +2535,25 @@ function render(){
   stdCache = null; extraFrom = new Map(); tripGrp = new Map(); tripMark = new Set();
   if (view === 'lists') return renderLists();
   if (view === 'howto') return renderHowto();
-  const editL = view && view.indexOf('edit:') === 0 && !state.field ? ownList(view.slice(5)) : null;
+  const ep = view && view.indexOf('edit:') === 0 && !state.field ? editOf(view) : null;
+  const editL = ep ? ep.L : null;
   if (view && view.indexOf('edit:') === 0 && (!editL || state.field)) view = null;
+  else if (ep && ep.bid && !ep.bag) view = 'edit:' + editL.id;   // the inner category is gone (moved out or deleted)
+  const editBag = ep && ep.bag ? ep.bag : null;
   editing = !!editL;
   main.classList.toggle('editing', editing);
   const l = editL || mainList();
   looseOf(l);   // build 131: the loose things first (only reorders; makes nothing)
   const bag = (!editL && view) ? findCat(view) : null;
   if (view && !editL && !bag) view = null;
-  const cats = editL ? l.cats : bag ? [bag] : visibleCats(l);
+  // build 133: in Rediger an inner category is a row in its place (edited on its own page), not a section of its own;
+  // one that no row opens (only a crafted list can make that) still shows, so nothing is ever out of reach
+  const cats = editL ? (editBag ? [editBag] : l.cats.filter(c => !(c.bag && bagParent(l, c)))) : bag ? [bag] : visibleCats(l);
   const {t:tot, d} = bag ? deepCount(bag) : countCats(cats);   // build 129: a bag page counts its inner bags too
   // 0.22.0: the page name in Utemodus. Build 127: with Utemodus off the main page's header is the way to Dine lister,
   // and the list's name stands in its box on the page
   const mainPage = !editL && !view;
-  $('listName').textContent = state.field ? T.tabList : mainPage ? T.yourLists : l.name;
+  $('listName').textContent = state.field ? T.tabList : mainPage ? T.yourLists : editBag ? editBag.name : l.name;
   $('lsLbl').hidden = mainPage && !state.field;
   // 0.23.1: the breath runs each time Pakkliste with the list name comes on screen from somewhere else
   // (start, the Pakkliste tab, back from Dine lister or Innstillinger), not on redraws while you are on it
@@ -2526,7 +2568,14 @@ function render(){
   let html = '';
   if (editL){
     html += `${backBtn(T.yourLists)}
-      <div class="edit-bar"><span>${T.editing}</span>${namedCats(l).length > 1 ? `<button class="chip" data-act="catOrder">${T.catOrder}</button>` : ''}<button class="chip field-on" data-act="back">${T.doneEdit}</button></div>`;
+      <div class="edit-bar"><span>${T.editing}</span>${!editBag && namedCats(l).length > 1 ? `<button class="chip" data-act="catOrder">${T.catOrder}</button>` : ''}<button class="chip field-on" data-act="back">${T.doneEdit}</button></div>`;
+    // build 133: an inner category's own page in Rediger shows where it lies, as on Pakkliste
+    if (editBag){
+      const path = [editBag.name]; let cu = editBag; const seen = new Set();
+      while (cu && cu.bag && !seen.has(cu)){ seen.add(cu); const pp = bagParent(l, cu); if (!pp) break; path.unshift(catLabel(pp.cat)); cu = pp.cat; }
+      path.unshift(l.name);
+      html += `<p class="bag-path">${path.map(esc).join(' › ')}</p>`;
+    }
   } else if (bag){
     html += `${backBtn(esc(l.name))}`;
     // build 129: where the bag is, «Dagstur › Hovedrom › Pakkpose»
@@ -2597,8 +2646,8 @@ function render(){
   let grpOpen = null;
   const grpEnd = () => { if (grpOpen){ html += '</div>'; grpOpen = null; } };
   // build 131: in Rediger the list's own add line is always first, also before the loose part is made
-  const namedN = editing ? namedCats(l).length : 0;
-  if (editing && !l.cats.some(isLoose)) html += `<section class="cat plain loose">${namedN ? `<p class="loose-lbl">${T.looseLbl}</p>` : ''}<ul class="items">` +
+  const namedN = editing && !editBag ? namedCats(l).length : 0;
+  if (editing && !editBag && !l.cats.some(isLoose)) html += `<section class="cat plain loose">${namedN ? `<p class="loose-lbl">${T.looseLbl}</p>` : ''}<ul class="items">` +
     `<li class="add-row"><input type="text" placeholder="${esc(T.addItemPh)}" aria-label="${esc(T.newItem(l.name))}" data-add="loose:${l.id}"><button class="btn" data-act="addItem">${T.add}</button></li></ul></section>`;
   drawn.forEach(c => {
     const gid = (!editing && !bag) ? tripGrp.get(c.id) : null;
@@ -2637,15 +2686,21 @@ function render(){
     let shown = 0, pending = null;
     list.forEach(i => {
       if (!editing && heads.has(i.id)){ pending = i; return; }
-      if (state.hidePacked && i.done && !editing) return;
+      // build 133: a packed main thing stays (greyed) while something under it is unpacked, so its sub-items keep their place
+      if (state.hidePacked && i.done && !editing && !(!i.sub && subsOf(c, i).some(x => !x.done))) return;
       if (pending && i.sub){ html += `<li class="subhead">${esc(pending.text)}</li>`; if (SUB_NOTES[pending.id] && T[SUB_NOTES[pending.id]]) html += `<li class="subhead-note">${T[SUB_NOTES[pending.id]]}</li>`; }
       pending = null;
       shown++;
       const target = i.link ? findCat(i.link) : null;
-      html += `<li class="item${i.done ? ' done' : ''}${i.sub && (editing || !heads.size) ? ' sub' : ''}" data-item="${i.id}">${editing ? `<button class="grip" data-grip aria-label="${esc(T.moveX(i.text))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}
+      html += `<li class="item${i.done ? ' done' : ''}${i.sub ? ' sub' : ''}" data-item="${i.id}">${editing ? `<button class="grip" data-grip aria-label="${esc(T.moveX(i.text))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}
         <button class="check" data-act="toggleItem" role="checkbox" aria-checked="${i.done}">
-          <span class="mark">${T_MARK}</span><span class="txt">${esc(i.text)}</span>
+          <span class="mark">${T_MARK}</span><span class="txt">${esc(i.text)}</span>${editing && heads.has(i.id) ? `<span class="tt-tag">${T.headTag}</span>` : ''}
         </button>`;
+      // build 133: in Rediger a row that opens a category inside shows its count and ›, which opens it for editing
+      if (target && editing && target.bag && l.cats.includes(target)){
+        const st = deepCount(target, l);
+        html += `<button class="link-btn bag-edit" data-nav data-act="editBag" data-bag="${target.id}" aria-label="${esc(T.openInner(target.name))}">${st.d}/${st.t}${CHEV_R}</button>`;
+      }
       if (target && !editing){
         const st = deepCount(target);   // build 129: inner bags included
         html += `<button class="link-btn${st.t && st.d === st.t ? ' complete' : ''}" data-nav data-act="openBag" data-bag="${target.id}" aria-label="${esc(T.openList(target.name))}">${st.d}/${st.t}${CHEV_R}</button>`;
@@ -4086,16 +4141,17 @@ function stopCompass(){
 /* ---------- sharing ---------- */
 function packList(L){
   const idx = new Map(); L.cats.forEach((c, n) => idx.set(c.id, n));
-  return {v:1, n:L.name, o:L.notes || '', c:L.cats.map(c => [c.name, c.note || '', c.mode || '', c.bag ? 1 : 0, c.icon || '',
-    c.items.map(i => [i.text, (i.sub ? 1 : 0) | (i.light ? 2 : 0), i.link && idx.has(i.link) ? idx.get(i.link) : -1])])};
+  return {v:2, n:L.name, o:L.notes || '', c:L.cats.map(c => [c.name, c.note || '', c.mode || '', c.bag ? 1 : 0, c.icon || '',
+    c.items.map(i => [i.text, (i.sub ? 1 : 0) | (i.light ? 2 : 0) | (i.head ? 4 : 0), i.link && idx.has(i.link) ? idx.get(i.link) : -1])])};   // build 133: v 2, bit 4 = heading
 }
 function unpackList(p){
   if (!p || !Array.isArray(p.c)) throw new Error('bad');
   const ids = p.c.map(() => uid());
-  return bagTidy({id:uid(), name:String(p.n || APP_NAME), notes:String(p.o || ''), modes:{}, tripType:false, cats:p.c.map((c, n) => ({
+  const L = bagTidy({id:uid(), name:String(p.n || APP_NAME), notes:String(p.o || ''), modes:{}, tripType:false, cats:p.c.map((c, n) => ({
     id:ids[n], name:String(c[0] || ''), note:String(c[1] || ''), mode:own(MODES, c[2]) ? c[2] : null, bag:!!c[3], icon:typeof c[4] === 'string' && c[4] ? c[4] : null, lightOnly:false, open:true,
-    items:(Array.isArray(c[5]) ? c[5] : []).map(i => ({id:uid(), text:String(i[0] || ''), done:false, sub:!!(i[1] & 1), light:!!(i[1] & 2), link:(i[2] >= 0 && ids[i[2]]) ? ids[i[2]] : null}))
+    items:(Array.isArray(c[5]) ? c[5] : []).map(i => ({id:uid(), text:String(i[0] || ''), done:false, sub:!!(i[1] & 1), light:!!(i[1] & 2), head:!!(i[1] & 4), link:(i[2] >= 0 && ids[i[2]]) ? ids[i[2]] : null}))
   }))});
+  return p.v >= 2 ? L : legacyHeads(L);   // build 133: a link from before 0.53.0 keeps its groups as headings
 }
 function b64u(bytes){ let b = ''; for (let i = 0; i < bytes.length; i++) b += String.fromCharCode(bytes[i]); return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function unb64u(str){ str = str.replace(/-/g,'+').replace(/_/g,'/'); while (str.length % 4) str += '='; const bin = atob(str), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
@@ -7183,6 +7239,7 @@ main.addEventListener('click', async e => {
     const all = cs.every(c => c.open) && gs.every(g => grpIsOpen(ml, g));
     cs.forEach(c => setOpen(c, !all)); gs.forEach(g => grpSetOpen(ml, g, !all)); if (all) modesOpen = false; save(); render(); return;
   }
+  if (act === 'editBag'){ const L = cur(); if (L && isBag(L, b.dataset.bag)) go('list', 'edit:' + L.id + '/' + b.dataset.bag); return; }   // build 133
   if (act === 'toggleGrp'){ const ml = mainList(), g = b.dataset.grpHead; if (g){ grpSetOpen(ml, g, !grpIsOpen(ml, g)); save(); render(); } return; }
   if (act === 'openPlan'){ glowMark(b); planFrom = b.dataset.from || null; go('plan', 'tool:' + b.dataset.tool); return; }
   if (act === 'windStep'){ const w = windState(), k = b.dataset.k; w[k] = Math.round((w[k] + (+b.dataset.d)) * 10) / 10; if (k === 'v' && w.v < 0) w.v = 0; save(); renderWind(); return; }
@@ -7324,7 +7381,7 @@ main.addEventListener('click', async e => {
   else if (act === 'toggleItem'){
     if (state.listLock && !editing){ lockToast(T.lockedMsg, true); return; }
     if (state.field && !tapOk()) return;
-    setDone(cat, item, !item.done); save(); render();
+    setDone(cat, item, !item.done); tickFollow(cat, item); save(); render();
   }
   else if (act === 'indentItem'){ item.sub = !item.sub; save(); render(); }
   else if (act === 'noteCat'){
@@ -7403,7 +7460,7 @@ function looseOf(L, make){
   return c || null;
 }
 const namedCats = L => L.cats.filter(c => !isLoose(c));
-function copyItemNew(i, keepLink){ return {id:uid(), text:String(i.text), done:false, sub:!!i.sub, link: keepLink ? (i.link || null) : null, light:!!i.light}; }
+function copyItemNew(i, keepLink){ return {id:uid(), text:String(i.text), done:false, sub:!!i.sub, head:!!i.head, link: keepLink ? (i.link || null) : null, light:!!i.light}; }
 // the thing and, for a main item, the sub-items that follow it
 function itemBlock(c, item){
   const k = c.items.indexOf(item);
@@ -7421,17 +7478,21 @@ function catMarks(c, here){
 }
 async function editItemSheet(L, cat, item){
   const T = t(), k = cat.items.indexOf(item), first = k === 0;
+  const hasSubs = !item.sub && subsOf(cat, item).length > 0;   // build 133: «Overskrift» only for a thing with sub-items
   const r = await new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.editItemT)}</h3>
       <label class="f-lbl" for="askInput">${T.nameLbl}</label><input type="text" id="askInput" value="${esc(item.text)}">
       <div class="role ei-sub"><button class="switch" id="eiSub" aria-pressed="${!!item.sub}" aria-labelledby="eiSubL"${first && !item.sub ? ' disabled' : ''}><i></i></button>
         <div><b id="eiSubL">${T.subLbl}</b><span>${first && !item.sub ? T.subFirst : T.subHint}</span></div></div>
+      ${hasSubs ? `<div class="role ei-head"><button class="switch" id="eiHead" aria-pressed="${!!item.head}" aria-labelledby="eiHeadL"><i></i></button>
+        <div><b id="eiHeadL">${T.headLbl}</b><span>${T.headHint}</span></div></div>` : ''}
       <div class="row-btns ei-more"><button class="btn" data-s="mc">${T.mcBtn}</button><button class="btn danger" data-s="del">${T.del}</button></div>
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
-    const inp = $('askInput'), sw = $('eiSub');
+    const inp = $('askInput'), sw = $('eiSub'), hw = $('eiHead');
     sw.onclick = () => sw.setAttribute('aria-pressed', String(sw.getAttribute('aria-pressed') !== 'true'));
-    const val = () => { const v = inp.value.trim(); return v ? {text:v, sub: sw.getAttribute('aria-pressed') === 'true'} : null; };
+    if (hw) hw.onclick = () => hw.setAttribute('aria-pressed', String(hw.getAttribute('aria-pressed') !== 'true'));
+    const val = () => { const v = inp.value.trim(); return v ? {text:v, sub: sw.getAttribute('aria-pressed') === 'true', head: hw ? hw.getAttribute('aria-pressed') === 'true' : !!item.head} : null; };
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet({how:'ok', val:val()});
     panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:val()});
     panel.querySelector('[data-s=mc]').onclick = () => closeSheet({how:'mc', val:val()});
@@ -7441,8 +7502,9 @@ async function editItemSheet(L, cat, item){
     setTimeout(() => inp.select(), 40);
   });
   if (!r) return;
-  const changed = v => !!v && (v.text !== item.text || v.sub !== !!item.sub);
-  const apply = v => { item.text = v.text; item.sub = v.sub; save(); render(); };
+  const changed = v => !!v && (v.text !== item.text || v.sub !== !!item.sub || v.head !== !!item.head);
+  // build 133: a heading is never ticked, so turning «Overskrift» on takes away its tick
+  const apply = v => { item.text = v.text; item.sub = v.sub; if (v.head){ item.head = true; item.done = false; delete item.autoDone; } else delete item.head; save(); render(); };
   if (r.how === 'del'){
     // build 129: a row that opens a category inside takes it and everything in it, so it asks first
     const gone = bagsIn(L, [item]);
@@ -7714,8 +7776,9 @@ function pageTitle(tb, v){
     const bc = typeof v === 'string' && v.indexOf('edit:') !== 0 ? findCat(v) : null;
     if (bc && bc.bag) return bc.name;
     if (state.field) return T.tabList;
-    const L = typeof v === 'string' && v.indexOf('edit:') === 0 ? ownList(v.slice(5)) : null;
-    return (L || mainList()).name;
+    const e = editOf(v);   // build 133: an inner category's edit page is named by the category
+    if (e && e.bag) return e.bag.name;
+    return ((e && e.L) || mainList()).name;
   }
   if (typeof v === 'string' && v.indexOf('tool:') === 0){
     const k = v.slice(5), old = {knots:T.knotTool, fishing:T.fishTool, sun:T.sunTool, winter:T.winterTool, stoveboard:T.sbTool, phone:T.phoneTool, water:T.water, wind:T.windTool, fuel:T.fuelTool, food:T.foodTool, weight:T.weightTool};
