@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yws63vVGEVZd0aqWJ3xja5sWQlOX5OsfFSCCpKY+IXw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7cc3g0DedQE6nA/0gsI2ff+KeJtZ0T6yoZMcjW6SQf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -509,16 +509,16 @@ header .list-switch.long .ls-lbl{display:none}
 header .list-switch.plain{background:none;padding:4px 0;pointer-events:none}
 header .list-switch.plain .ls-ic,header .list-switch.plain .ls-lbl,header .list-switch.plain .ls-chev{display:none}
 header .list-switch.plain h1{font-size:1.9rem}
-.hdr-field{display:none;flex:none;width:36px;height:36px;margin-left:10px;border-radius:50%;border:2px solid var(--red);color:var(--red);background:none;padding:0;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.hdr-field{display:none;flex:none;width:44px;height:44px;margin-left:8px;border-radius:50%;border:0;color:var(--red);background:none;padding:0;align-items:center;justify-content:center;cursor:pointer;position:relative} /* build 132: 44 px, as the gear */
 /* 0.23.0: the sign is a button (48 px target) that opens a small panel with Avslutt utemodus */
 .hdr-field::after{content:'';position:absolute;inset:-8px}
 .hdr-field[aria-expanded="true"]{background:var(--red);color:var(--on-red,#fff)}
 .title-row{position:relative}
-.field-end{position:absolute;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 6px 0 18px;border:0;border-radius:999px;background:var(--red);color:var(--on-red,#fff);font-weight:600;font-size:1rem;line-height:1.1;text-align:right;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);clip-path:inset(0 0 0 calc(100% - 48px) round 999px);transition:clip-path .28s ease-out}
+.field-end{position:absolute;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 6px 0 18px;border:0;border-radius:999px;background:var(--red);color:var(--on-red,#fff);font-weight:600;font-size:1rem;line-height:1.1;text-align:right;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);clip-path:inset(0 0 0 calc(100% - 52px) round 999px);transition:clip-path .28s ease-out}
 .field-end[hidden]{display:none}
 .field-end.open{clip-path:inset(0 round 999px)}
 .field-end span{flex:1;min-width:0}
-.field-end i{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid currentColor}
+.field-end i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:2px solid currentColor}
 .field-end svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
 @media (prefers-reduced-motion: reduce){.field-end{transition:none}}
 /* 0.23.0: in Utemodus the list name is a plain heading, with a share button for lists that can be shared */
@@ -544,7 +544,9 @@ header .list-switch.plain h1{font-size:1.9rem}
 /* build 127: an own list added as a trip type is its own group under its name, with a line along the side */
 /* build 128: a trip type stands at the same level as the list's own categories; its name is in the accent colour, and
    an own list's categories sit behind a line in the same colour */
-.tg-head{display:flex;align-items:center;gap:10px;margin-top:20px;padding:6px 2px}
+.tg-head{width:100%;display:flex;align-items:center;gap:10px;margin-top:20px;padding:6px 2px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
+.tg-head .chev{flex:none}
+.tg-head[aria-expanded="true"] .chev{transform:rotate(180deg)} /* build 132: the group heading folds, chevron as every fold */
 .tg-head h3{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.35rem;line-height:1.2}
 .tg-head h3, .cat.trip .cat-head h2{color:var(--red);color:color-mix(in srgb,var(--red) 75%,var(--ink))}
 .tg-head .count{color:var(--muted);font-size:.9rem}
@@ -569,7 +571,25 @@ body.night.ngreen{--lit:#00ff00}
 #listName.breathe,.field-listhead h2.breathe,.list-box h2.breathe{animation:breathe 2.6s ease-in-out 1}
 @media (prefers-reduced-motion: reduce){#listName.breathe,.field-listhead h2.breathe,.list-box h2.breathe{animation:none}}
 body.field .hdr-field{display:flex}
-.hdr-field svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+.hdr-field svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+.hdr-field svg.hf-ring{position:absolute;inset:0;width:44px;height:44px}
+.hdr-field .hf-ring circle{stroke-dasharray:132;stroke-dashoffset:0}
+/* build 132 (0.52.0): switching Utemodus morphs the gear into the sign and back (body.hm-on / hm-off, about half a second):
+   the one going out stands over the other's place while it turns and shrinks away; the ring draws itself, the mountain
+   rises in, and Regnlås fades in */
+body.hm-on.field .hdr-set, body.hm-off:not(.field) .hdr-field{display:flex;position:absolute;right:0;top:50%;margin-top:-22px;pointer-events:none}
+@keyframes hm-gear{from{opacity:1;transform:none}to{opacity:0;transform:rotate(90deg) scale(.45)}}
+@keyframes hm-ring{from{stroke-dashoffset:132}to{stroke-dashoffset:0}}
+@keyframes hm-mtn{0%,25%{opacity:0;transform:translateY(6px) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes hm-fade{from{opacity:0;transform:translateX(8px)}to{opacity:.95;transform:none}}
+body.hm-on .hdr-set svg{animation:hm-gear .52s cubic-bezier(.4,0,.2,1) both}
+body.hm-off .hdr-set svg{animation:hm-gear .52s cubic-bezier(.4,0,.2,1) reverse both}
+body.hm-on .hdr-field .hf-ring circle{animation:hm-ring .52s cubic-bezier(.4,0,.2,1) both}
+body.hm-off .hdr-field .hf-ring circle{animation:hm-ring .52s cubic-bezier(.4,0,.2,1) reverse both}
+body.hm-on .hdr-field .hf-mtn{animation:hm-mtn .52s ease both}
+body.hm-off .hdr-field .hf-mtn{animation:hm-mtn .52s ease reverse both}
+body.hm-on .hdr-rain{animation:hm-fade .52s ease both}
+@media (prefers-reduced-motion: reduce){body.hm-on.field .hdr-set, body.hm-off:not(.field) .hdr-field{display:none}body.hm-on *, body.hm-off *{animation:none}}
 .hdr-rain{display:none;flex:none;align-items:center;gap:8px;margin-left:12px;padding:10px 20px;min-height:48px;border-radius:999px;border:2px solid var(--rain,#74B4EA);background:none;color:inherit;font-weight:600;font-size:1rem;cursor:pointer;opacity:.95}
 body.field .hdr-rain{display:flex}
 /* 0.22.0: the gear (Innstillinger og Om Varde) at the right end, only with Utemodus off; the Utemodus sign takes its spot */
@@ -886,13 +906,36 @@ body.night :is(.mwsky svg:not(.c-was), svg.was-mwsky) .dial line{stroke:var(--in
 .sheet-x{flex:none;width:48px;height:48px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer}
 html,body{touch-action:manipulation}
 .unlock{touch-action:none;-webkit-touch-callout:none}
-.field-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;padding:14px 18px;border:2px solid var(--red);border-radius:16px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
-.field-btn svg{flex:none;width:30px;height:30px;stroke:var(--red);fill:none;stroke-width:2;stroke-linejoin:round}
-.field-btn span{font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.1}
-.field-btn small{display:block;color:var(--muted);font-size:.85rem;font-weight:600}
-.field-btn.on{background:var(--red);color:var(--on-red,#fff)}
-.field-btn.on svg{stroke:var(--on-red,#fff)}
-.field-btn.on small{color:var(--on-red,#fff)}
+/* build 132 (0.52.0): one size in both modes. The subtitle stands under «Utemodus», and both subtitles share one grid cell
+   (only one is seen), so the button is as tall as the taller of the two whatever the text size, on and off. Switching
+   morphs it: the red pours out from the icon (.fb-fill) and the subtitles change places (.fm, about half a second). */
+.field-btn{--fb-on:var(--on-red,#fff);--fb-on2:var(--on-red,#fff);position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:14px;margin-top:16px;padding:8px 18px;border:2px solid var(--red);border-radius:16px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.field-btn .fb-fill{position:absolute;inset:0;background:var(--red);clip-path:circle(0% at 33px 50%);pointer-events:none}
+.field-btn.on .fb-fill{clip-path:circle(150% at 33px 50%)}
+.field-btn > svg{position:relative;flex:none;width:30px;height:30px;stroke:var(--red);fill:none;stroke-width:2;stroke-linejoin:round}
+.field-btn .fb-tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+.field-btn .fb-t{font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.1}
+.field-btn .fb-s{display:grid}
+.field-btn .fb-s small{grid-area:1/1;display:block;color:var(--muted);font-size:.85rem;font-weight:600;line-height:1.2}
+.field-btn .fb-b{opacity:0;visibility:hidden}
+.field-btn.on{color:var(--fb-on);background:var(--red)}
+.field-btn.fm.on{background:var(--surface)} /* while the red pours out, the fill carries the colour */
+.field-btn.on > svg{stroke:var(--fb-on)}
+.field-btn.on .fb-s small{color:var(--fb-on2)}
+.field-btn.on .fb-a{opacity:0;visibility:hidden}
+.field-btn.on .fb-b{opacity:1;visibility:visible}
+@keyframes fb-fill{from{clip-path:circle(0% at 33px 50%)}to{clip-path:circle(150% at 33px 50%)}}
+@keyframes fb-ink{0%,8%{color:var(--ink)}35%,100%{color:var(--fb-on)}}
+@keyframes fb-ic{0%{stroke:var(--red)}10%,100%{stroke:var(--fb-on)}}
+@keyframes fb-sa{0%{opacity:1;transform:none;color:var(--muted);visibility:visible}60%,100%{opacity:0;transform:translateY(-6px);color:var(--fb-on2);visibility:visible}}
+@keyframes fb-sb{0%,35%{opacity:0;transform:translateY(6px);visibility:visible}100%{opacity:1;transform:none;visibility:visible}}
+.field-btn.fm .fb-fill{animation:fb-fill .52s cubic-bezier(.4,0,.2,1) var(--fm-d,0ms) backwards}
+.field-btn.fm{animation:fb-ink .52s ease var(--fm-d,0ms) backwards}
+.field-btn.fm > svg{animation:fb-ic .52s ease var(--fm-d,0ms) backwards}
+.field-btn.fm .fb-a{animation:fb-sa .52s ease var(--fm-d,0ms) backwards}
+.field-btn.fm .fb-b{animation:fb-sb .52s ease var(--fm-d,0ms) backwards}
+.field-btn.fm:not(.on), .field-btn.fm:not(.on) .fb-fill, .field-btn.fm:not(.on) > svg, .field-btn.fm:not(.on) .fb-a, .field-btn.fm:not(.on) .fb-b{animation-direction:reverse}
+@media (prefers-reduced-motion: reduce){.field-btn.fm, .field-btn.fm .fb-fill, .field-btn.fm > svg, .field-btn.fm .fb-a, .field-btn.fm .fb-b{animation:none}}
 .field-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .field-tools .lt-btn{border-radius:16px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:10px 6px;text-align:center;line-height:1.15;white-space:normal;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .lt-btn svg{width:24px;height:24px;flex:none;stroke:var(--lc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1124,7 +1167,7 @@ body.night{--moon-lit:var(--moon);--moon-dark:var(--line)}
 body.night{--moon:#ff4a3d;--sun:#ff4a3d}
 /* Grønt nattlys (v30): pure green only (no red or blue), so the screen uses its green subpixel */
 :root body.night.night.ngreen{--hd-btn:rgba(0,255,0,.13);--hd-track:rgba(0,255,0,.18);--hdt:#00d000;--chip:#001a00;--surface:#000f00;--ink:#00d000;--muted:#008a00;--line:#002800;--line-strong:#004000;--red:#00f000;--lichen:#00b000;--moon:#00f000;--sun:#00f000}
-body.night.ngreen .field-btn.on{color:#000}body.night.ngreen .field-btn.on svg{stroke:#000}body.night.ngreen .field-btn.on small{color:rgba(0,0,0,.7)}
+body.night.ngreen .field-btn{--fb-on:#000;--fb-on2:rgba(0,0,0,.7)}
 body.field .ls-lbl{display:none}
 body.night.ngreen .sb-fig{--sb-board:#002800;--sb-foam:#003300;--sb-strap:#006000;--sb-alu:#004000;--sb-heavy:#001000}
 body.night.ngreen .knot-img.photo img{filter:grayscale(1) brightness(.55) sepia(1) hue-rotate(75deg) saturate(4)}
@@ -1239,7 +1282,7 @@ textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-h
         <svg class="ls-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="hdr-rain" id="hdrLock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 7.5a3.75 3.75 0 0 1 .5 7.47"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/></svg><span id="hdrRainTxt"></span></button>
-      <button class="hdr-field" id="hdrField" aria-expanded="false" aria-controls="fieldEndBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l7-11 4 6 3-4 6 9z"/><circle cx="17" cy="6" r="2.5"/></svg></button>
+      <button class="hdr-field" id="hdrField" aria-expanded="false" aria-controls="fieldEndBtn"><svg class="hf-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" transform="rotate(-90 22 22)"/></svg><svg class="hf-mtn" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l7-11 4 6 3-4 6 9z"/><circle cx="17" cy="6" r="2.5"/></svg></button>
       <button class="field-end" id="fieldEndBtn" hidden><span id="fieldEndTxt"></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 20l7-11 4 6 3-4 6 9z"/><circle cx="17" cy="6" r="2.5"/></svg></i></button>
       <button class="hdr-set" id="hdrSet" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.48 10.47 L21.48 13.53 L19.07 13.38 L17.97 16.02 L19.78 17.62 L17.62 19.78 L16.02 17.97 L13.38 19.07 L13.53 21.48 L10.47 21.48 L10.62 19.07 L7.98 17.97 L6.38 19.78 L4.22 17.62 L6.03 16.02 L4.93 13.38 L2.52 13.53 L2.52 10.47 L4.93 10.62 L6.03 7.98 L4.22 6.38 L6.38 4.22 L7.98 6.03 L10.62 4.93 L10.47 2.52 L13.53 2.52 L13.38 4.93 L16.02 6.03 L17.62 4.22 L19.78 6.38 L17.97 7.98 L19.07 10.62Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
@@ -1270,8 +1313,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.51.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 131;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.52.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 132;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2096,6 +2139,12 @@ function stdList(){
 const isStd = c => typeof c.id === 'string' && c.id.indexOf('std:') === 0;
 function setDone(c, i, v){ if (isStd(c)){ if (v) state.std.done[i.id] = true; else delete state.std.done[i.id]; } else i.done = v; stdCache = null; }
 function setOpen(c, v){ if (isStd(c)) state.std.open[c.id] = v; else c.open = v; stdCache = null; }
+// build 132 (0.52.0): a trip-type group (an own list added as a trip type) folds as one, under its heading. Kept per main
+// list in state.tgOpen ({main list id or 'std': {trip list id: true}}), only open ones; foldStart() empties it.
+const grpKey = l => (l && l.std) ? 'std' : (l ? l.id : 'std');
+function grpIsOpen(l, gid){ const m = state.tgOpen && own(state.tgOpen, grpKey(l)) ? state.tgOpen[grpKey(l)] : null; return !!(m && own(m, gid) && m[gid]); }
+function grpSetOpen(l, gid, v){ const k = grpKey(l); const t = state.tgOpen = (state.tgOpen && typeof state.tgOpen === 'object') ? state.tgOpen : {}; const m = t[k] = (own(t, k) && t[k] && typeof t[k] === 'object') ? t[k] : {}; if (v) m[gid] = true; else delete m[gid]; }
+function grpIds(l, cats){ return [...new Set(cats.map(c => tripGrp.get(c.id)).filter(Boolean))]; }
 function setLight(c, v){ if (isStd(c)) state.std.light[c.id] = v; else c.lightOnly = v; stdCache = null; }
 function mainList(){ return (state.main && state.main !== 'std' && state.lists.find(l => l.id === state.main)) || stdList(); }
 function ownList(id){ return state.lists.find(l => l.id === id); }
@@ -2194,6 +2243,7 @@ function foldStart(){
   state.fieldList = false;
   state.gOpen = {}; // 0.15.0: Guider groups fold too
   state.fo = {};    // build 122: the folds on pages (guide sections, Om kompasset, Planlegg) close again
+  state.tgOpen = {};   // build 132: trip-type groups fold again
   delete state.folds;   // the old Kompass fold memory (before build 122)
   stdCache = null;
 }
@@ -2494,7 +2544,9 @@ function render(){
     // 0.32.0: supermoons and eclipses the day before and on the day, in both modes
     html += skyNotesHtml();
     // 0.22.0: Utemodus keeps its place and size in both modes; Nødmodus comes right under it while Utemodus is on
-    html += `<button class="field-btn${state.field ? ' on' : ''}" data-act="fieldToggle" aria-pressed="${!!state.field}">${ICON_FIELD}<span>${T.field}</span><small>${state.field ? T.fieldOn : T.fieldOff}</small></button>`;
+    // build 132: both subtitles are always there (one seen), so the button keeps its size; .fm runs the morph after a switch
+    const fmT = Date.now() - fbMorphAt, fm = fmT < FB_MORPH_MS ? ` fm" style="--fm-d:-${fmT}ms` : '';
+    html += `<button class="field-btn${state.field ? ' on' : ''}${fm}" data-act="fieldToggle" aria-pressed="${!!state.field}"><i class="fb-fill" aria-hidden="true"></i>${ICON_FIELD}<span class="fb-tx"><span class="fb-t">${T.field}</span><span class="fb-s"><small class="fb-a"${state.field ? ' aria-hidden="true"' : ''}>${T.fieldOff}</small><small class="fb-b"${state.field ? '' : ' aria-hidden="true"'}>${T.fieldOn}</small></span></span></button>`;
     if (state.field) html += sosBtn(false);
     if (state.field){
       const hue = state.night ? (state.nightHue === 'green' ? 'green' : 'red') : null;
@@ -2527,8 +2579,10 @@ function render(){
       html += '</div>';
     }
     const folds = cats.filter(c => c.name !== '');   // build 131: loose things never fold
-    const allOpen = folds.length > 1 && folds.every(c => c.open);
-    html += `<div class="sub-tools">${folds.length > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
+    const grps = grpIds(l, cats);   // build 132: trip-type groups fold too
+    const nFold = folds.length + grps.length;
+    const allOpen = nFold > 1 && folds.every(c => c.open) && grps.every(g => grpIsOpen(l, g));
+    html += `<div class="sub-tools">${nFold > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
   }
   if (tot && d === tot && !editing){
     html += `<div class="done-banner">${T_MARK}<span>${T.allDone}</span></div>`;
@@ -2552,7 +2606,9 @@ function render(){
       grpEnd();
       if (gid){
         const gc = cats.filter(x => tripGrp.get(x.id) === gid), gs = countCats(gc);
-        html += `<div class="tg-head${gs.t && gs.d === gs.t ? ' complete' : ''}" data-grp-head="${gid}"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span></div><div class="trip-grp" data-grp="${gid}">`;
+        // build 132: the heading folds the whole group (its loose things and its categories); starts closed
+        const gOp = grpIsOpen(l, gid);
+        html += `<button class="tg-head${gs.t && gs.d === gs.t ? ' complete' : ''}" data-nav data-act="toggleGrp" data-grp-head="${gid}" aria-expanded="${gOp}" aria-controls="tg-${gid}"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span>${CHEV}</button><div class="trip-grp" id="tg-${gid}" data-grp="${gid}"${gOp ? '' : ' hidden'}>`;
         grpOpen = gid;
       }
     }
@@ -2660,8 +2716,19 @@ function addFlush(d){
 }
 
 /* ---------- 0.23.0: Utemodus on/off, the header panel, the title wave ---------- */
+// build 132 (0.52.0): the Utemodus button and the header morph when the mode is switched (not on a fresh start or Start på nytt)
+const FB_MORPH_MS = 520;
+let fbMorphAt = 0, hmT = null;
 function setField(on){
+  const was = !!state.field;
   state.field = on;
+  if (was !== !!on && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    fbMorphAt = Date.now();
+    clearTimeout(hmT); document.body.classList.remove('hm-on', 'hm-off');
+    void document.body.offsetWidth;   // restart the animations if switched again at once
+    document.body.classList.add(on ? 'hm-on' : 'hm-off');
+    hmT = setTimeout(() => { document.body.classList.remove('hm-on', 'hm-off'); document.querySelectorAll('.field-btn.fm').forEach(e => { e.classList.remove('fm'); e.style.removeProperty('--fm-d'); }); }, FB_MORPH_MS + 40);
+  }
   titleNow = false;   // 0.23.2: the list name breathes when you switch mode on Pakkliste (header in one mode, heading on the page in the other)
   // v30: Lås listen is on in Utemodus and goes back to how it was afterwards
   if (state.field){ state.lockPrev = !!state.listLock; state.listLock = true; }
@@ -7110,7 +7177,13 @@ main.addEventListener('click', async e => {
   if (act === 'cSkyNow'){ state.skyNow = !skyOn('now'); save(); renderCompass(); return; }
   if (act === 'cRiseSet'){ state.skyRiseSet = !skyOn('rs'); save(); renderCompass(); return; }
   if (act === 'fieldToggle'){ setField(!state.field); return; }
-  if (act === 'foldAll'){ const cs = visibleCats(mainList()), all = cs.every(c => c.open); cs.forEach(c => setOpen(c, !all)); if (all) modesOpen = false; save(); render(); return; }
+  if (act === 'foldAll'){
+    // build 131: loose things never fold; build 132: the trip-type groups open and close with the categories
+    const ml = mainList(), cs = visibleCats(ml).filter(c => c.name !== ''), gs = grpIds(ml, visibleCats(ml));
+    const all = cs.every(c => c.open) && gs.every(g => grpIsOpen(ml, g));
+    cs.forEach(c => setOpen(c, !all)); gs.forEach(g => grpSetOpen(ml, g, !all)); if (all) modesOpen = false; save(); render(); return;
+  }
+  if (act === 'toggleGrp'){ const ml = mainList(), g = b.dataset.grpHead; if (g){ grpSetOpen(ml, g, !grpIsOpen(ml, g)); save(); render(); } return; }
   if (act === 'openPlan'){ glowMark(b); planFrom = b.dataset.from || null; go('plan', 'tool:' + b.dataset.tool); return; }
   if (act === 'windStep'){ const w = windState(), k = b.dataset.k; w[k] = Math.round((w[k] + (+b.dataset.d)) * 10) / 10; if (k === 'v' && w.v < 0) w.v = 0; save(); renderWind(); return; }
   if (act === 'windSign'){ const w = windState(); w.t = -w.t; save(); renderWind(); return; }
