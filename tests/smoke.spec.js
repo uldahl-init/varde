@@ -2620,7 +2620,9 @@ test.describe('regnlås og tilgjengelighet', () => {
       await p.locator('#tabbar [data-tab="compass"]').click(); await check('compass');
       await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#hdrSet').click(); await check('innstillinger');
       await p.locator('#main [data-act="back"]').click();
-      await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#main [data-act="fieldToggle"]').click(); await check('utemodus');
+      await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#main [data-act="fieldToggle"]').click();
+      await expect(p.locator('body')).not.toHaveClass(/\bhm-on\b/);   // build 132: the colours once the morph has ended
+      await check('utemodus');
       await ctx.close();
     }
     expect(found).toEqual({});
@@ -6673,10 +6675,12 @@ test.describe('lister 0.47', () => {
     expect(acc).not.toBe(await css('#main section[data-cat="a1"] .cat-head h2', 'color'));
     expect(await css('#main section[data-cat="m1"] .cat-head h2', 'color')).toBe(acc);
     expect(await grp.evaluate(g => getComputedStyle(g).borderLeftColor)).toBe(acc);
-    // Åpne alle opens the categories in the group too; the group heading itself does not fold
+    // build 132: the group starts closed under its heading; Åpne alle opens it and the categories in it
+    await expect(gh).toHaveAttribute('aria-expanded', 'false');
+    await expect(grp).toBeHidden();
     await p.locator('#main [data-act="foldAll"]').click();
+    await expect(grp).toBeVisible();
     await expect(p.locator('#main section.cat.closed')).toHaveCount(0);
-    await expect(gh.locator('button')).toHaveCount(0);
     await settle(p, err); await ctx.close();
   });
 
@@ -6774,6 +6778,164 @@ test.describe('lister 0.47', () => {
     await expect(p.locator('#main .edit-bar')).toBeVisible();
     await expect(p.locator('#main .cat-grip')).toHaveCount(0);
     await expect(p.locator('#main li.item .grip')).toHaveCount(1);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+// Build 132 (0.52.0): a list added as a trip type folds as one group under its heading, and the Utemodus button and the
+// header morph between the modes, keeping their size.
+test.describe('turtype-fold 0.52', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  // the standard list as main list, with an own list of loose things only (no category) switched on as a trip type
+  const ST = () => ({v:2, introDone:true, lang:'no', hidePacked:false, main:'std', std:{done:{}, modes:{'L:T1':true}, light:{}, open:{}},
+    lists:[{id:'T1', name:'Kanotur', tripType:true, notes:'', modes:{}, cats:[
+      {id:'t0', name:'', items:[{id:'z1', text:'Padleåre', done:false}, {id:'z2', text:'Vannsekk', done:false}]}]}]});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const head = p => p.locator('#main .tg-head[data-grp-head="T1"]'), grp = p => p.locator('#main .trip-grp[data-grp="T1"]');
+
+  test('a trip type with only loose things starts closed, opens, and is remembered until a fresh start', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await expect(head(p)).toHaveAttribute('aria-expanded', 'false');
+    await expect(head(p).locator('.chev')).toHaveCount(1);
+    await expect(head(p).locator('.count')).toHaveText('0/2');
+    await expect(grp(p)).toBeHidden();
+    await head(p).click();
+    await expect(head(p)).toHaveAttribute('aria-expanded', 'true');
+    await expect(grp(p).locator('li.item')).toHaveText([/Padleåre/, /Vannsekk/]);
+    // the chevron turns as every fold's
+    expect(await head(p).locator('.chev').evaluate(e => getComputedStyle(e).transform)).not.toBe('none');
+    // packing everything in it colours the count, and the group stays open
+    await grp(p).locator('[data-item="z1"] .check').click();
+    await grp(p).locator('[data-item="z2"] .check').click();
+    await expect(head(p)).toHaveClass(/complete/);
+    await expect(grp(p)).toBeVisible();
+    // left and back: still open; and after a reload
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await expect(grp(p)).toBeVisible();
+    await p.reload();
+    await expect(grp(p)).toBeVisible();
+    // it closes again on a tap
+    await head(p).click();
+    await expect(grp(p)).toBeHidden();
+    await head(p).click();
+    // a fresh start (a new window long after the app went to the background) closes it again
+    const p2 = await ctx.newPage(), err2 = watchErrors(p2);
+    await p2.addInitScript(k => { try { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = Date.now() - 16 * 60000; localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, KEY);
+    await p2.goto('./');
+    await expect(head(p2)).toHaveAttribute('aria-expanded', 'false');
+    await expect(grp(p2)).toBeHidden();
+    // Start på nytt empties the memory
+    await head(p2).click();
+    await p2.locator('#hdrSet').click();
+    await p2.locator('#main [data-la="startOver"]').click();
+    await p2.locator('#panel [data-s="ok"]').click();
+    await expect.poll(() => p2.evaluate(k => JSON.parse(localStorage.getItem(k)).tgOpen, KEY)).toEqual({});
+    await settle(p2, err.concat(err2)); await ctx.close();
+  });
+
+  test('Åpne alle and Lukk alle take the group with them; it works in Utemodus', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const all = p.locator('#main [data-act="foldAll"]');
+    await expect(all).toHaveText('Åpne alle');
+    await all.click();
+    await expect(grp(p)).toBeVisible();
+    await expect(p.locator('#main section.cat.closed')).toHaveCount(0);
+    await expect(all).toHaveText('Lukk alle');
+    await all.click();
+    await expect(grp(p)).toBeHidden();
+    await expect(head(p)).toHaveAttribute('aria-expanded', 'false');
+    // Utemodus: inside the list row the group still folds by its heading
+    await p.locator('#main [data-act="fieldToggle"]').click();
+    await p.locator('#main [data-act="fieldList"]').click();
+    await expect(head(p)).toBeVisible();
+    await head(p).click();
+    await expect(grp(p)).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('utemodus-morf 0.52', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = async (p) => {
+    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], hidePacked:false, introDone:true})); } catch(e){} }, [KEY]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const H = p => p.locator('#main .field-btn').evaluate(e => Math.round(e.getBoundingClientRect().height * 10) / 10);
+
+  for (const [w, scale] of [[390, 100], [360, 100], [360, 115]]){
+    test(`the Utemodus button keeps one size on, off and through the morph (${w} px, ${scale} % text)`, async ({browser}) => {
+      const ctx = await ctxFor(browser, {viewport:{width:w, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+      await start(p);
+      if (scale !== 100) await p.addStyleTag({content:`html{font-size:${scale}%}`});
+      const btn = p.locator('#main .field-btn');
+      const off = await H(p);
+      expect(off).toBeGreaterThanOrEqual(62);
+      // both subtitles are there, one seen; the hidden one is hidden from screen readers too
+      await expect(btn.locator('.fb-a')).toHaveText('For regn, kulde og hansker');
+      await expect(btn.locator('.fb-b')).toHaveAttribute('aria-hidden', 'true');
+      await btn.click();
+      await expect(btn).toHaveClass(/\bfm\b/);
+      await expect(p.locator('body')).toHaveClass(/\bhm-on\b/);
+      const during = [];
+      for (let k = 0; k < 4; k++){ during.push(await H(p)); await p.waitForTimeout(90); }
+      await expect(p.locator('body')).not.toHaveClass(/\bhm-on\b/);
+      expect(await H(p)).toBe(off);
+      for (const h of during) expect(h).toBe(off);
+      await expect(btn.locator('.fb-a')).toHaveAttribute('aria-hidden', 'true');
+      expect(await btn.locator('.fb-b').evaluate(e => getComputedStyle(e).opacity)).toBe('1');
+      // and back
+      await btn.click();
+      await expect(p.locator('body')).toHaveClass(/\bhm-off\b/);
+      for (let k = 0; k < 4; k++){ expect(await H(p)).toBe(off); await p.waitForTimeout(90); }
+      await expect(p.locator('body')).not.toHaveClass(/\bhm-off\b/);
+      expect(await btn.locator('.fb-a').evaluate(e => getComputedStyle(e).opacity)).toBe('1');
+      await settle(p, err); await ctx.close();
+    });
+  }
+
+  test('the Utemodus sign is the size of the gear, in its place, and the gear morphs into it', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p);
+    const r = sel => p.locator(sel).evaluate(e => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.right), Math.round(b.top + b.height / 2)]; });
+    const gear = await r('#hdrSet');
+    await p.locator('#main .field-btn').click();
+    // during the morph the gear stands over the sign's place and turns away
+    await expect(p.locator('#hdrSet')).toBeVisible();
+    expect(await r('#hdrSet')).toEqual(await r('#hdrField'));
+    await expect(p.locator('body')).not.toHaveClass(/\bhm-on\b/);
+    await expect(p.locator('#hdrSet')).toBeHidden();
+    expect(await r('#hdrField')).toEqual(gear);
+    // the pill's sign is the same size, so it does not change when Avslutt utemodus opens
+    await p.locator('#hdrField').click();
+    expect(await p.locator('#fieldEndBtn i').evaluate(e => Math.round(e.getBoundingClientRect().width))).toBe(44);
+    await p.waitForTimeout(500);
+    await p.locator('#fieldEndBtn').click();
+    await expect(p.locator('body')).toHaveClass(/\bhm-off\b/);
+    await expect(p.locator('#hdrField')).toBeVisible();
+    await expect(p.locator('body')).not.toHaveClass(/\bhm-off\b/);
+    await expect(p.locator('#hdrField')).toBeHidden();
+    expect(await r('#hdrSet')).toEqual(gear);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('no morph when the phone asks for reduced motion', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p);
+    const off = await H(p);
+    await p.locator('#main .field-btn').click();
+    await expect(p.locator('#main .field-btn')).toHaveClass(/\bon\b/);
+    await expect(p.locator('#main .field-btn')).not.toHaveClass(/\bfm\b/);
+    expect(await p.locator('body').getAttribute('class')).not.toMatch(/\bhm-/);
+    await expect(p.locator('#hdrSet')).toBeHidden();
+    expect(await H(p)).toBe(off);
     await settle(p, err); await ctx.close();
   });
 });
