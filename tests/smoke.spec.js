@@ -46,6 +46,12 @@ test.describe('static', () => {
     expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  test('CLAUDE.md stays short', () => {
+    // Loaded into every Claude session. Rules only; feature notes go in docs/notes/ (see CLAUDE.md).
+    const size = fs.statSync(path.join(ROOT, 'CLAUDE.md')).size;
+    expect(size, 'CLAUDE.md is over 30 KB: move details to docs/notes/').toBeLessThanOrEqual(30000);
+  });
+
   test('storage KEY is unchanged', () => {
     expect((HTML.match(/const KEY\s*=\s*'([^']+)'/) || [])[1]).toBe(KEY);
   });
