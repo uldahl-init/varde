@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The sky in the calendar for travellers (build 134, 0.54.0)
+Svein Atle 5 Dec 2026 asked for meteor showers in the calendar: they had been in the file since 0.42.0, but no text said so and the button stood only by eclipses and the Moon. He agreed that most people download once, so the additions are for travellers.
+- **Only showers seen where you are** (`meteorSeen()`): with a position, a strong shower goes into the sky line and the file only if its radiant reaches 20° (`MET_SEEN_ALT`) while the sun is 12° or more below the horizon (`MET_DARK`) on the peak night, checked every 20 minutes from noon to noon. From Stavanger and Oslo this leaves out the Eta Aquariids; from Tromsø and Alta also the Perseids (no dark night in mid-August); Sydney keeps the Eta Aquariids and loses the Quadrantids and Perseids. Without a position the line keeps all four.
+- **Texts and buttons:** the line under the button in Månen and a new one at the end of the Stjerneskudd section name «de største meteorsvermene» / «the biggest meteor showers»; the Stjerneskudd section ends with the button; the Stjerneskudd group on Stjerner og planeter has it under the list (`.st-ics`); on Kompass it ends the sky fold whenever there is a position (before, only under Formørkelser).
+- **Innstillinger** gets «Himmelen i kalenderen» / «The sky in your calendar» after Sikkerhetskopi (`.ics-set`, `T.icsSec`, `T.icsSecTxt`), Utemodus off only.
+- **The place line:** every event's description ends with «Gjelder der du var da filen ble laget.» / «For where you were when the file was made.» (`T.icsPlace`).
+- **The far-away notice:** a download stores `state.icsAt` (the position rounded to 0.01°; on the phone only, not in backups, cleared by Start på nytt). When the saved position is more than 500 km from it (`icsFar()`, `distKm()`, `ICS_FAR_KM`), Innstillinger shows `T.icsFar` and the button gets the running light, unless the backup button already has it (one light at a time). A new download removes both at once. A new file adds and updates events but cannot delete any.
+- Still to check on phones: whether opening a second file updates the events or doubles them (Android, then iPhone).
+- Smoke test `kalender-blyant-morf 0.54`.
+
 ## Himmelen: night sky guides (from build 60, 0.13.0)
 - **Group:** `GUIDE_GROUPS` key `sky` («Himmelen» / «The sky»), after Vær og sikkerhet: three guides for a clearly new use (the sky at night), so a new group under the Guider order rule. Colour `--gsky` (violet #7B4AA0, dark #C59BE6; `--ink` in both Nattlys rules), stripe and heading like the other groups.
 - **Guides** (text guides in `GUIDE_TXT`): `nightdir` Retning om natta / Directions at night (sections `north`, `south`, `eastwest`, `moon`, `measure`, `stories`; short and practical for the field, links to Kart og kompass); `nightsky` Nattehimmelen / The night sky (`before`, `north`, `northst`, `south`, `southst`, `stars`, `milky`, `moving`, `planets`, `moon`; from build 100 `milky` is only a few lines and «Om Melkeveien ›», and `milkyst` moved to the Melkeveien guide); `aurora` Nordlys / Northern lights (`what`, `when`, `tips`, `stories`). The three link to each other with `openGuide` buttons.

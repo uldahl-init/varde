@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Xuf/3L50GLe1aLpt3BYLtHrSAWYaeEXMqrkY7KmeWZs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jw/zx9u6ZLneREhwt17Yh00ZmopU9cl+PdyfwIgILL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -119,6 +119,7 @@ section.cat.plain{margin-top:12px}
 
 .items{list-style:none;margin:4px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .item{display:flex;align-items:center;border-top:1px solid var(--line)}
+.item.leaving{overflow:hidden;pointer-events:none} /* build 134: the copy of a row that folds away */
 .items > li:first-child{border-top:0}
 .check{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 14px;background:none;border:0;text-align:left;cursor:pointer}
 .mark{flex:none;width:26px;height:26px;border:2px solid var(--line-strong);border-radius:6px;display:grid;place-items:center;background:var(--bg)}
@@ -546,6 +547,12 @@ header .list-switch.plain h1{font-size:1.9rem}
    an own list's categories sit behind a line in the same colour */
 .tg-head{width:100%;display:flex;align-items:center;gap:10px;margin-top:20px;padding:6px 2px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
 .tg-head .chev{flex:none}
+/* build 134: the pencil after «turtype»: a slot in the heading's text, and the button laid over it (no change in size) */
+.tg-row{position:relative}
+.tg-pen-slot{display:inline-block;width:24px;height:16px;vertical-align:-2px}
+.tg-pen{position:absolute;left:0;top:0;width:40px;height:40px;margin:0;padding:0;transform:translate(-50%,-50%);display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;visibility:hidden}
+.tg-pen.placed{visibility:visible}
+.tg-pen svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tg-head[aria-expanded="true"] .chev{transform:rotate(180deg)} /* build 132: the group heading folds, chevron as every fold */
 .tg-head h3{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.35rem;line-height:1.2}
 .tg-head h3, .cat.trip .cat-head h2{color:var(--red);color:color-mix(in srgb,var(--red) 75%,var(--ink))}
@@ -1314,8 +1321,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.53.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 133;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.54.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 134;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1425,7 +1432,7 @@ const UI = {
 appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP_NAME}`, setLink:`Settings and about ${APP_NAME}`, aboutApp:`About ${APP_NAME}`, fgHint:'How often someone drops by the fire.', fg:{off:'Off', rare:'Rarely', some:'Now and then', often:'Often'}, landTxt:'The landscape at the bottom shows Rondeslottet seen from Tron.', photosTitle:'The pictures', photosTxt:'The pictures in the app are real photos, and several drawings are made from photos. All are by the app\'s maker unless stated otherwise.', tabCompass:'Compass', cStart:'Start compass', cHold:'Hold reading', cRelease:'Release', cSkyNow:'Sun and moon now', cRiseSet:'Sunrise and sunset', cSkyNoPos:'Needs your position: tap Get position further down.', cPosNone:ic => `No position. Tap ${ic} for sun, moon and true north.`, cPosAt:w => `Position from ${w}`, cPosToday:'today', cPosYday:'yesterday', cPosOld:(d, n) => `Position from ${d} · ${n} ${n === 1 ? 'day' : 'days'} old`, cFlat:'Held flat: shows the direction of the top of the phone', cUp:'Held upright: shows the direction you are looking',
     cTrue:d => `True north · declination ${d}`, cMagN:'Magnetic north · get your position for true north', cStars:'Stars and planets',
     stTitle:'Stars and planets', stNoPos:'The stars need your position. Get it on the Compass page, under The sky.', stDay:'The sun is up, so the stars cannot be seen. The ring still shows where they are.',
-    stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, skyMoonGuide:'The night sky: The Moon ›', dayDirBtn:'Directions by day ›', eclTitle:'Eclipses', eclBtn:'Eclipses ›', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonTonight:(a, b, m, k) => `Lunar eclipse tonight, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Kompass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Kompass first: eclipses and moonrise depend on where you are.', icsCal:'Varde – the sky', icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:'Varde: the sky tomorrow', icsSoon:'Varde: in an hour', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars', stGrpMW:'Milky Way', stGrpMet:'Meteor showers', metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', starS:{m31:'Andromeda'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stSortedB:'Sorted by brightness', stSortedH:'Sorted by height', stNone:'None of these are above the horizon right now.',
+    stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, skyMoonGuide:'The night sky: The Moon ›', dayDirBtn:'Directions by day ›', eclTitle:'Eclipses', eclBtn:'Eclipses ›', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonTonight:(a, b, m, k) => `Lunar eclipse tonight, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Kompass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Kompass first: eclipses and moonrise depend on where you are.', icsCal:'Varde – the sky', icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:'Varde: the sky tomorrow', icsSoon:'Varde: in an hour', icsPlace:'For where you were when the file was made.', icsSec:'The sky in your calendar', icsSecTxt:'Supermoons, the biggest meteor showers and eclipses where you are, up to 2040, with a reminder the day before and an hour before. The times come from the saved position, so download again after a long trip.', icsFar:'You\'re far from where the calendar file was made. Download again.', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars', stGrpMW:'Milky Way', stGrpMet:'Meteor showers', metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', starS:{m31:'Andromeda'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stSortedB:'Sorted by brightness', stSortedH:'Sorted by height', stNone:'None of these are above the horizon right now.',
     stLow:'low on the horizon', stHigh:'nearly overhead', stAlt:(h, f) => `${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`,
     mwName:'Milky Way', mwFrom:(a, b) => `from ${a} to ${b}`, gcName:'Centre of the Milky Way (Sagittarius)', gcBelow:'below the horizon now', gcHighest:(h, d) => `highest ${h}° up in the ${d}`, gcBarely:h => `only just clears the horizon here (highest ${h}°)`, gcNever:'never rises above the horizon here', mwTop:(d, h, f) => `highest in the ${d} · ${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`, mwTopHigh:'highest nearly overhead', mwLow:'The Milky Way lies low along the horizon now, and is hard to see.', mwMoon:'The moon is bright now, so the Milky Way is hard to see.',
     stNote:'<p>Directions are from true north. The sky turns about 15° an hour, and the page updates every minute. A fist at arm\'s length covers about 10°: count fists up from the horizon.</p><p>The ring shows only what is above the horizon, and only directions; heights are in the list. The moon in the middle shows its phase right now. The [[g:milkyway|Milky Way]] is drawn inside the compass: the middle is straight overhead, and the edge is the horizon. The two triangles on the outer edge point to where the Milky Way meets the horizon.</p><p>Planets move slowly against [[g:nightsky|the stars]], so they are not on fixed star charts.</p>',
@@ -1678,7 +1685,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
 appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om ${APP_NAME}`, setLink:`Innstillinger og om ${APP_NAME}`, aboutApp:`Om ${APP_NAME}`, fgHint:'Hvor ofte noen kommer innom bålet.', fg:{off:'Av', rare:'Sjelden', some:'Av og til', often:'Ofte'}, photosTitle:'Bildene', landTxt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.', photosTxt:'Bildene i appen er ekte foto, og flere av tegningene er laget etter foto. Alle er tatt av utvikleren av appen, om ikke annet er oppgitt.', tabCompass:'Kompass', cStart:'Start kompasset', cHold:'Hold retningen', cRelease:'Slipp', cSkyNow:'Sol og måne nå', cRiseSet:'Soloppgang og solnedgang', cSkyNoPos:'Trenger posisjonen din: trykk Hent posisjon lenger ned.', cPosNone:ic => `Ingen posisjon. Trykk ${ic} for sol, måne og sann nord.`, cPosAt:w => `Posisjon hentet ${w}`, cPosToday:'i dag', cPosYday:'i går', cPosOld:(d, n) => `Posisjon fra ${d} · ${n} døgn gammel`, cFlat:'Holdt flatt: viser retningen til toppen av mobilen', cUp:'Holdt oppreist: viser retningen du ser',
     cTrue:d => `Sann nord · misvisning ${d}`, cMagN:'Magnetisk nord · hent posisjonen for sann nord', cStars:'Stjerner og planeter',
     stTitle:'Stjerner og planeter', stNoPos:'Stjernene trenger posisjonen din. Hent den på Kompass-siden, under Himmelen.', stDay:'Sola er oppe, så stjernene synes ikke. Ringen viser likevel hvor de står.',
-    stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, skyMoonGuide:'Nattehimmelen: Månen ›', dayDirBtn:'Retning om dagen ›', eclTitle:'Formørkelser', eclBtn:'Formørkelser ›', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonTonight:(a, b, m, k) => `Måneformørkelse i natt, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på telefonen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:'Varde – himmelen', icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:'Varde: himmelen i morgen', icsSoon:'Varde: om en time', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner', stGrpMW:'Melkeveien', stGrpMet:'Stjerneskudd', metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', starS:{m31:'Andromeda'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stSortedB:'Sortert etter lysstyrke', stSortedH:'Sortert etter høyde', stNone:'Ingen av disse står over horisonten akkurat nå.',
+    stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, skyMoonGuide:'Nattehimmelen: Månen ›', dayDirBtn:'Retning om dagen ›', eclTitle:'Formørkelser', eclBtn:'Formørkelser ›', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonTonight:(a, b, m, k) => `Måneformørkelse i natt, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på telefonen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:'Varde – himmelen', icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:'Varde: himmelen i morgen', icsSoon:'Varde: om en time', icsPlace:'Gjelder der du var da filen ble laget.', icsSec:'Himmelen i kalenderen', icsSecTxt:'Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040, med påminnelse dagen før og en time før. Tidene regnes fra den lagrede posisjonen, så last ned på nytt etter en lang reise.', icsFar:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner', stGrpMW:'Melkeveien', stGrpMet:'Stjerneskudd', metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', starS:{m31:'Andromeda'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stSortedB:'Sortert etter lysstyrke', stSortedH:'Sortert etter høyde', stNone:'Ingen av disse står over horisonten akkurat nå.',
     stLow:'lavt over horisonten', stHigh:'nesten rett over deg', stAlt:(h, f) => `${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`,
     mwName:'Melkeveien', mwFrom:(a, b) => `fra ${a} til ${b}`, gcName:'Melkeveiens sentrum (Skytten)', gcBelow:'under horisonten nå', gcHighest:(h, d) => `høyest ${h}° opp i ${d}`, gcBarely:h => `kommer bare så vidt over horisonten her (høyest ${h}°)`, gcNever:'kommer aldri over horisonten her', mwTop:(d, h, f) => `høyest i ${d} · ${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`, mwTopHigh:'høyest nesten rett over deg', mwLow:'Melkeveien ligger lavt langs horisonten nå, og er vanskelig å se.', mwMoon:'Månen er lys nå, så Melkeveien er vanskelig å se.',
     stNote:'<p>Retningene er fra sant nord. Himmelen dreier omtrent 15° i timen, og siden oppdateres hvert minutt. En knyttneve på strak arm dekker omtrent 10°: tell knyttnever opp fra horisonten.</p><p>Ringen viser bare det som står over horisonten, og bare retningene; høyden står i listen. Månen i midten viser fasen akkurat nå. [[g:milkyway|Melkeveien]] er tegnet inne i kompasset: midten er rett over deg, og kanten er horisonten. De to trekantene på ytterkanten peker dit Melkeveien møter horisonten.</p><p>Planetene flytter seg sakte mellom [[g:nightsky|stjernene]], så de finnes ikke på faste stjernekart.</p>',
@@ -2472,6 +2479,67 @@ function bodyClasses(){
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', night ? '#000000' : getComputedStyle(document.body).getPropertyValue('--hd').trim() || '#1F3532');
 }
+/* ---------- build 134: morphs (see «Morphing» in the notes). A thing that changes in place morphs: about half a second,
+   the same size before, during and after, taps are taken at once, nothing with reduced motion or in Nødmodus. ---------- */
+const morphOff = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || typeof Element.prototype.animate !== 'function'; } catch(e){ return true; } };
+const MORPH_EASE = 'cubic-bezier(.2,.7,.2,1)';
+const sosOpenNow = () => !sosEl.hidden;   // Nødmodus never morphs
+// A: rows with data-k glide from their old places to their new ones after fn() redraws the box; a new row fades in
+function flipRows(box, fn){
+  if (morphOff()){ fn(); return; }
+  const old = new Map();
+  box.querySelectorAll('li[data-k]').forEach(li => old.set(li.dataset.k, li.getBoundingClientRect().top));
+  fn();
+  box.querySelectorAll('li[data-k]').forEach(li => {
+    const o = old.get(li.dataset.k), y = li.getBoundingClientRect().top;
+    if (o === undefined) li.animate([{opacity:0}, {opacity:1}], {duration:400, easing:'ease-out'});
+    else if (Math.abs(o - y) > 1) li.animate([{transform:`translateY(${(o - y).toFixed(1)}px)`}, {transform:'none'}], {duration:400, easing:MORPH_EASE});
+  });
+}
+/* B and C on Pakkliste: fn() changes the state and redraws. A row that left (Skjul pakket) folds away as an inert copy laid
+   where it stood (a ticked one shows its tick first); a row that came back unfolds; a main thing that ticked or cleared
+   itself (tickFollow) changes a moment after the row you tapped. The real rows are drawn at once, so taps land as they stand. */
+function rowsMorph(fn, tapped){
+  if (tab !== 'list' || morphOff() || sosOpenNow()){ fn(); return; }
+  const before = new Map();
+  main.querySelectorAll('li.item[data-item]').forEach(li => {
+    const h = li.getBoundingClientRect().height;
+    if (!h) return;
+    const pv = li.previousElementSibling, sec = li.closest('[data-cat]');
+    before.set(li.dataset.item, {li:li.cloneNode(true), done:li.classList.contains('done'), h, prev:pv && pv.dataset && pv.dataset.item || null, cat:sec ? sec.dataset.cat : null});
+  });
+  fn();
+  if (!before.size) return;
+  const now = new Map();
+  main.querySelectorAll('li.item[data-item]').forEach(li => now.set(li.dataset.item, li));
+  const ticked = tapped !== undefined;
+  now.forEach((li, id) => {
+    const b = before.get(id), h = li.getBoundingClientRect().height;
+    if (!b){   // came back: unfold
+      if (h) li.animate([{height:'0px', opacity:0, overflow:'hidden'}, {height:h + 'px', opacity:1, overflow:'hidden'}], {duration:300, easing:MORPH_EASE});
+      return;
+    }
+    if (id === tapped || b.done === li.classList.contains('done')) return;
+    // C: the main thing follows its sub-items a moment later (its old look is held for 0.25 s)
+    const on = li.classList.contains('done'), mk = li.querySelector('.mark'), sv = mk && mk.querySelector('svg'), tx = li.querySelector('.txt');
+    const o = {delay:250, duration:200, easing:'ease-out', fill:'backwards'}, f = (a, z) => on ? [a, z] : [z, a];
+    if (mk) mk.animate(f({background:'var(--bg)', borderColor:'var(--line-strong)'}, {background:'var(--red)', borderColor:'var(--red)'}), o);
+    if (sv) sv.animate(f({opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1)'}), o);
+    if (tx) tx.animate(f({color:'var(--ink)', textDecorationColor:'transparent'}, {color:'var(--muted)', textDecorationColor:'var(--line-strong)'}), o);
+  });
+  before.forEach((b, id) => {
+    if (now.has(id)) return;
+    const ul = b.cat && main.querySelector(`[data-cat="${CSS.escape(b.cat)}"] ul.items`);
+    if (!ul) return;
+    const c = b.li, after = b.prev && now.get(b.prev);
+    c.removeAttribute('data-item'); c.setAttribute('aria-hidden', 'true'); c.inert = true; c.classList.add('leaving');
+    if (ticked){ c.classList.add('done'); const ck = c.querySelector('.check'); if (ck) ck.setAttribute('aria-checked', 'true'); }
+    if (after && after.parentNode === ul) after.after(c); else ul.prepend(c);
+    const hold = ticked ? [{height:b.h + 'px', opacity:1, offset:0.35}] : [];
+    const a = c.animate([{height:b.h + 'px', opacity:1}].concat(hold, [{height:'0px', opacity:0}]), {duration:ticked ? 460 : 300, easing:'ease-in'});
+    a.onfinish = a.oncancel = () => c.remove();
+  });
+}
 function render(){
   titleWas = titleNow; titleNow = false;
   // build 121: every tab title breathes once when the tab comes on screen (Pakkliste keeps its own rule below)
@@ -2480,6 +2548,7 @@ function render(){
   // build 122: the Turtype panel is a tool for the moment you choose; it closes when you leave Pakkliste
   if (tab !== 'list' || view) modesOpen = false;
   queueMicrotask(foldsApply);   // build 122: reopen the folds you left open (after this draw)
+  queueMicrotask(tgPenPlace);   // build 134: lay the trip-type pencils over their slots
   const T = t();
   state.lastNav = {tab, view};
   if (!(tab === 'guide' && view && view.indexOf('tool:') === 0)) sosBack = false;
@@ -2657,7 +2726,10 @@ function render(){
         const gc = cats.filter(x => tripGrp.get(x.id) === gid), gs = countCats(gc);
         // build 132: the heading folds the whole group (its loose things and its categories); starts closed
         const gOp = grpIsOpen(l, gid);
-        html += `<button class="tg-head${gs.t && gs.d === gs.t ? ' complete' : ''}" data-nav data-act="toggleGrp" data-grp-head="${gid}" aria-expanded="${gOp}" aria-controls="tg-${gid}"><h3>${esc(extraFrom.get(c.id) || '')} <span class="tt-tag">${T.tripTag}</span></h3><span class="count">${gs.d}/${gs.t}</span>${CHEV}</button><div class="trip-grp" id="tg-${gid}" data-grp="${gid}"${gOp ? '' : ' hidden'}>`;
+        // build 134: a small pencil right after «turtype» opens the list's Rediger (Utemodus off); it is a button of its own
+        // laid over a slot in the heading (tgPenPlace), so the heading keeps its size and the rest of it still folds
+        const gName = extraFrom.get(c.id) || '', pen = !state.field && ownList(gid);
+        html += `<div class="tg-row"><button class="tg-head${gs.t && gs.d === gs.t ? ' complete' : ''}" data-nav data-act="toggleGrp" data-grp-head="${gid}" aria-expanded="${gOp}" aria-controls="tg-${gid}"><h3>${esc(gName)} <span class="tt-tag">${T.tripTag}</span>${pen ? '<span class="tg-pen-slot" aria-hidden="true"></span>' : ''}</h3><span class="count">${gs.d}/${gs.t}</span>${CHEV}</button>${pen ? `<button class="tg-pen" data-act="editGrp" data-id="${gid}" aria-label="${esc(T.editListX(gName))}">${PEN}</button>` : ''}</div><div class="trip-grp" id="tg-${gid}" data-grp="${gid}"${gOp ? '' : ' hidden'}>`;
         grpOpen = gid;
       }
     }
@@ -2942,6 +3014,20 @@ function landRise(){
 function landWatch(){ if (!landRaf) landRaf = requestAnimationFrame(landRise); }
 addEventListener('scroll', landWatch, {passive:true});
 addEventListener('resize', landWatch);
+// build 134: each trip-type pencil sits over the slot after «turtype», wherever the heading's text ends (also after a wrap)
+function tgPenPlace(){
+  document.querySelectorAll('#main .tg-row').forEach(r => {
+    const s = r.querySelector('.tg-pen-slot'), b = r.querySelector('.tg-pen');
+    if (!s || !b) return;
+    const a = r.getBoundingClientRect(), q = s.getBoundingClientRect();
+    if (!q.width) return;
+    b.style.left = (q.left - a.left + q.width / 2).toFixed(1) + 'px';
+    b.style.top = (q.top - a.top + q.height / 2).toFixed(1) + 'px';
+    b.classList.add('placed');
+  });
+}
+addEventListener('resize', tgPenPlace);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(tgPenPlace);
 try { document.fonts.ready.then(landWatch); } catch(e){}
 function renderSettings(){
   const T = t();
@@ -2961,6 +3047,11 @@ function renderSettings(){
     <p class="tool-tip">${T.langNote}</p>`);
   // build 101: the backup also here (not only on Dine lister), right after Utseende and Språk: the data lives only on this phone
   if (!state.field) html += sec(T.bkSec, bkSecBody());
+  // build 134: the sky in the calendar; the far line and the running light for a traveller (the backup's light comes first)
+  if (!state.field){
+    const far = icsFar(), lit = far && !bkOverdue();
+    html += sec(T.icsSec, `<div class="ics-set"><p class="tool-tip">${T.icsSecTxt}</p>${far ? `<p class="tool-tip ics-far">${T.icsFar}</p>` : ''}<div class="row-btns"><button class="btn${lit ? ' runlight' : ''}" data-act="skyIcs">${T.icsBtn}</button></div><p class="calc-basis">${T.icsNote}</p></div>`);
+  }
   // 0.16.1: auto-relock, off by default (state.autoRelock); a setting, so kept out of the backup and Start på nytt
   html += sec(T.lockScreen, `<div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
     <div><b>${T.relockOn}</b><span>${T.relockHint}</span></div></div>`);
@@ -3273,9 +3364,9 @@ const GUIDE_TXT = {
       ["Klare stjerner", "<figure class=\"sb-fig\"><div data-svgsrc=\"guides/sky-orion.svg\"></div></figure><ul><li><b>Sirius</b>, den klareste stjerna: følg Orions belte nedover mot venstre (sett fra nord). Motsatt vei peker beltet mot Aldebaran og Pleiadene.</li><li><b>Arcturus og Spica:</b> følg buen i håndtaket på Karlsvogna til den oransje Arcturus, og fortsett like langt til den blåhvite Spica.</li><li>Andre å kjenne: Vega, Capella, Betelgeuse (rødlig) og Rigel i Orion.</li><li>I sør: Canopus, den nest klareste stjerna (ses ikke fra Norge, bare sør for omtrent 37° nord), og Alfa Centauri.</li></ul><p><b>Fra fortellingene:</b> mange stjernenavn kommer fra arabisk. Aldebaran betyr «den som følger»: den ser ut til å følge etter Pleiadene over himmelen. Mintaka betyr «beltet». Arcturus er jegeren Fávdna i samisk tradisjon.</p>", "stars"],
       ["Melkeveien", "<p>[[g:milkyway|Melkeveien]] er vår egen galakse, sett fra innsiden: et svakt, lysende bånd rundt hele himmelen. Fra Norge ses den best på mørke høst- og vinterkvelder, langt fra lys og uten måne.</p>", "milky"],
       ["Lys som beveger seg", "<ul><li><b>Satellitt:</b> et jevnt, hvitt punkt som glir rolig over himmelen uten å blinke, på noen få minutter. Det kan forsvinne brått når det går inn i jordas skygge. Den internasjonale romstasjonen er den klareste, nesten like klar som Venus. En rad med like punkter etter hverandre er satellitter skutt opp sammen.</li><li><b>Fly:</b> blinkende lys, ofte rødt og grønt på vingespissene, og det kan endre retning.</li><li><b>Stjerneskudd (meteor):</b> en rask strek som er borte på et sekund eller to. Mer under [[g:nightsky#meteors|Stjerneskudd]].</li></ul>", "moving"],
-      ["Stjerneskudd", "<ul><li><b>Hva det er:</b> et korn fra en komet eller en asteroide, fra et sandkorn til en ert i størrelse og som oftest lettere enn ett gram. Det treffer lufta i opptil 70 km i sekundet, lyser opp rundt 100 km over bakken og brenner opp.</li><li><b>Meteorsvermer:</b> noen netter hvert år går jorda gjennom støvet langs banen til en komet. Da ser stjerneskuddene ut til å komme fra samme punkt på himmelen, radianten, og svermen har navn etter stjernebildet der: Perseidene fra Perseus, Geminidene fra Tvillingene. Geminidene kommer fra asteroiden Phaethon, de fleste andre fra kometer.</li><li><b>De største hvert år:</b> Kvadrantidene rundt 3.–4. januar, Perseidene rundt 12.–13. august (i Norge ofte i lyse netter) og Geminidene rundt 14. desember. Månen avgjør hvor mange du ser.</li><li><b>Tallet i timen:</b> appen viser hvor mange du kan se under helt mørk himmel med radianten rett over deg. I praksis ser du færre, særlig med måne, bylys eller lav radiant. Jo høyere radianten står, jo flere ser du.</li><li><b>Slik ser du dem:</b> finn mørk himmel og gi øynene [[g:nightsky#before|20–30 minutter i mørket]]. Se litt til siden for radianten, ikke rett på den. Du trenger ikke kikkert. Kle deg varmt, og ta med noe å sitte eller ligge på.</li><li><b>I appen:</b> i [[g:@stars|Stjerner og planeter]] står radianten til svermer som pågår, som et lite strålemerke på ringen, og svermen står under Stjerneskudd i listen. Dagen før og natta for toppen til de fire sterkeste kommer en linje øverst på Pakkliste.</li></ul>", "meteors"],
+      ["Stjerneskudd", "<ul><li><b>Hva det er:</b> et korn fra en komet eller en asteroide, fra et sandkorn til en ert i størrelse og som oftest lettere enn ett gram. Det treffer lufta i opptil 70 km i sekundet, lyser opp rundt 100 km over bakken og brenner opp.</li><li><b>Meteorsvermer:</b> noen netter hvert år går jorda gjennom støvet langs banen til en komet. Da ser stjerneskuddene ut til å komme fra samme punkt på himmelen, radianten, og svermen har navn etter stjernebildet der: Perseidene fra Perseus, Geminidene fra Tvillingene. Geminidene kommer fra asteroiden Phaethon, de fleste andre fra kometer.</li><li><b>De største hvert år:</b> Kvadrantidene rundt 3.–4. januar, Perseidene rundt 12.–13. august (i Norge ofte i lyse netter) og Geminidene rundt 14. desember. Månen avgjør hvor mange du ser.</li><li><b>Tallet i timen:</b> appen viser hvor mange du kan se under helt mørk himmel med radianten rett over deg. I praksis ser du færre, særlig med måne, bylys eller lav radiant. Jo høyere radianten står, jo flere ser du.</li><li><b>Slik ser du dem:</b> finn mørk himmel og gi øynene [[g:nightsky#before|20–30 minutter i mørket]]. Se litt til siden for radianten, ikke rett på den. Du trenger ikke kikkert. Kle deg varmt, og ta med noe å sitte eller ligge på.</li><li><b>I appen:</b> i [[g:@stars|Stjerner og planeter]] står radianten til svermer som pågår, som et lite strålemerke på ringen, og svermen står under Stjerneskudd i listen. Dagen før og natta for toppen til de sterkeste svermene som kan sees der du er, kommer en linje øverst på Pakkliste.</li></ul><div class='row-btns'><button class='btn' data-act='skyIcs'>Legg i kalenderen</button></div><p class='calc-basis'>Supermåner, de største meteorsvermene og formørkelser der du er, med påminnelse dagen før. Filen lages på telefonen og sendes ingen steder.</p>", "meteors"],
       ["Planetene", "<ul><li><b>Venus:</b> klarest etter månen. Står aldri langt fra sola, så den ses i vest etter solnedgang («aftenstjerna») eller i øst før soloppgang («morgenstjerna»), aldri midt på natta.</li><li><b>Jupiter:</b> svært klar og rolig, kan være oppe hele natta.</li><li><b>Mars:</b> tydelig rødlig. Lysstyrken varierer mye; den er klarest når den står nærmest jorda, omtrent hvert annet år.</li><li><b>Saturn:</b> gulaktig og svakere. Lysstyrken følger også hvor mye vi ser av ringene.</li><li><b>Tommelfingerregel:</b> stjerner blinker, planeter lyser roligere. Nær horisonten kan begge blinke. Planetene står alltid langs samme bånd over himmelen som sola og månen. De flytter seg, så de finnes ikke på faste stjernekart.</li></ul><p>Fra norrøn tid er det nesten ikke bevart egne navn på planetene: middelalderens islandske skrivere brukte de latinske navnene.</p>", "planets"],
-      ["Månen", "<ul><li><b>Fasene:</b> halve månen er alltid opplyst av sola. Hvor mye av den lyse halvdelen vi ser, endrer seg gjennom omtrent 29,5 dager, fra nymåne til fullmåne og tilbake.</li><li><b>Den lyse siden peker mot sola:</b> derfor ligger månesigden ulikt gjennom året og fra sted til sted. I Norge står kveldssigden oftest på skrå eller på siden; nær ekvator kan den ligge som en båt. I Australia er sigden speilvendt: den lyser fra venstre.</li><li><b>Ansiktet snur seg:</b> månen viser oss alltid samme side, men den står ikke alltid likt. Gjennom natta dreier den sakte mens den går over himmelen, og gjennom året lener aksen seg skiftevis mot øst og vest. Sett fra Norge når fullmånen står høyest i sør, flytter krateret Tycho seg fra nede til venstre om høsten til rett ned, eller litt til høyre, om våren.</li><li><b>Vi ser litt mer enn halve månen:</b> månen vugger litt (librasjon), fordi banen er avlang og aksen står litt på skrå mot banen, rundt 6,7 grader. Over tid ser vi rundt 59 prosent av overflaten.</li><li><b>I sør står den på hodet:</b> fra Australia ser du de samme havene, men opp ned, fordi du ser nordover mot månen. Ved ekvator går fullmånen nesten rett over hodet, og hvordan den står da, avhenger av hvilken vei du snur deg. Når den står opp eller går ned, ligger den på siden.</li><li><b>Det du ser med det blotte øye:</b> de mørke flatene er «hav», størknet lava. Det klareste krateret ved fullmåne er Tycho, med lyse stråler ut over den sørlige delen.</li><li><b>Supermåne og minimåne:</b> månebanen er avlang, så avstanden til månen varierer mellom rundt 356 000 og 407 000 km. En fullmåne nær det nærmeste punktet kalles supermåne, nær det fjerneste minimåne. Det finnes ingen offisiell definisjon; appen bruker den vanligste, minst 90 prosent av veien mot det nærmeste punktet. En supermåne er rundt 14 prosent større og 30 prosent klarere enn en minimåne, men uten noe å sammenligne med er forskjellen vanskelig å se.</li><li><b>Navn på fullmånene:</b> navn som Wolf Moon (januar) og Beaver Moon (november) kommer fra nordamerikanske tradisjoner og ble spredt av amerikanske almanakker på 1900-tallet. De brukes over hele verden i nyheter og stjerneapper, men er ingen nordisk tradisjon.</li></ul><div class='row-btns'><button class='btn' data-act='skyIcs'>Legg i kalenderen</button></div><p class='calc-basis'>Supermåner og formørkelser der du er, med påminnelse dagen før. Filen lages på telefonen og sendes ingen steder.</p><div class='moon-anim' data-anim='full'></div><div class='moon-anim' data-anim='cres'></div>", "moon"]]},
+      ["Månen", "<ul><li><b>Fasene:</b> halve månen er alltid opplyst av sola. Hvor mye av den lyse halvdelen vi ser, endrer seg gjennom omtrent 29,5 dager, fra nymåne til fullmåne og tilbake.</li><li><b>Den lyse siden peker mot sola:</b> derfor ligger månesigden ulikt gjennom året og fra sted til sted. I Norge står kveldssigden oftest på skrå eller på siden; nær ekvator kan den ligge som en båt. I Australia er sigden speilvendt: den lyser fra venstre.</li><li><b>Ansiktet snur seg:</b> månen viser oss alltid samme side, men den står ikke alltid likt. Gjennom natta dreier den sakte mens den går over himmelen, og gjennom året lener aksen seg skiftevis mot øst og vest. Sett fra Norge når fullmånen står høyest i sør, flytter krateret Tycho seg fra nede til venstre om høsten til rett ned, eller litt til høyre, om våren.</li><li><b>Vi ser litt mer enn halve månen:</b> månen vugger litt (librasjon), fordi banen er avlang og aksen står litt på skrå mot banen, rundt 6,7 grader. Over tid ser vi rundt 59 prosent av overflaten.</li><li><b>I sør står den på hodet:</b> fra Australia ser du de samme havene, men opp ned, fordi du ser nordover mot månen. Ved ekvator går fullmånen nesten rett over hodet, og hvordan den står da, avhenger av hvilken vei du snur deg. Når den står opp eller går ned, ligger den på siden.</li><li><b>Det du ser med det blotte øye:</b> de mørke flatene er «hav», størknet lava. Det klareste krateret ved fullmåne er Tycho, med lyse stråler ut over den sørlige delen.</li><li><b>Supermåne og minimåne:</b> månebanen er avlang, så avstanden til månen varierer mellom rundt 356 000 og 407 000 km. En fullmåne nær det nærmeste punktet kalles supermåne, nær det fjerneste minimåne. Det finnes ingen offisiell definisjon; appen bruker den vanligste, minst 90 prosent av veien mot det nærmeste punktet. En supermåne er rundt 14 prosent større og 30 prosent klarere enn en minimåne, men uten noe å sammenligne med er forskjellen vanskelig å se.</li><li><b>Navn på fullmånene:</b> navn som Wolf Moon (januar) og Beaver Moon (november) kommer fra nordamerikanske tradisjoner og ble spredt av amerikanske almanakker på 1900-tallet. De brukes over hele verden i nyheter og stjerneapper, men er ingen nordisk tradisjon.</li></ul><div class='row-btns'><button class='btn' data-act='skyIcs'>Legg i kalenderen</button></div><p class='calc-basis'>Supermåner, de største meteorsvermene og formørkelser der du er, med påminnelse dagen før. Filen lages på telefonen og sendes ingen steder.</p><div class='moon-anim' data-anim='full'></div><div class='moon-anim' data-anim='cres'></div>", "moon"]]},
     eclipses:{title:"Formørkelser", short:"Sol- og måneformørkelser, og når de kommer der du er", sub:"Formørkelser kan regnes ut mange år fram i tid. Appen viser dem som kan sees der du er.", secs:[
       ["Neste der du er", "<div data-ecl></div><p class=\"calc-basis\">Tabellen går til 2040.</p>", "next"],
       ["Solformørkelse", "<ul><li>Ved nymåne kan månen gå rett foran sola. Sola er rundt 400 ganger større enn månen, men også rundt 400 ganger lenger unna, så de ser nesten like store ut.</li><li><b>Total:</b> månen dekker hele sola, og det blir mørkt som i skumringen. Det ses bare fra en smal stripe på jorda, og varer noen få minutter.</li><li><b>Ringformet:</b> månen står så langt unna at den ikke dekker hele sola, og en ring av sollys blir igjen.</li><li><b>Delvis:</b> månen dekker bare en del av sola. Det er det vanlige i Norge. 21. juni 2039 er formørkelsen ringformet i deler av Nordland.</li></ul>", "solar"],
@@ -3422,9 +3513,9 @@ const GUIDE_TXT = {
       ["Bright stars", "<figure class=\"sb-fig\"><div data-svgsrc=\"guides/sky-orion.svg\"></div></figure><ul><li><b>Sirius</b>, the brightest star: follow Orion's Belt down and to the left (seen from the north). The other way, the Belt points to Aldebaran and the Pleiades.</li><li><b>Arcturus and Spica:</b> follow the curve of the Big Dipper's handle to orange Arcturus, then go on as far again to blue-white Spica.</li><li>Others worth knowing: Vega, Capella, Betelgeuse (reddish) and Rigel in Orion.</li><li>In the south: Canopus, the second-brightest star (not visible from Norway, only south of about 37° N), and Alpha Centauri.</li></ul><p><b>From the stories:</b> many star names come from Arabic. Aldebaran means «the follower»: it seems to follow the Pleiades across the sky. Mintaka means «the belt». Arcturus is the hunter Fávdna in Sámi tradition.</p>", "stars"],
       ["The Milky Way", "<p>The [[g:milkyway|Milky Way]] is our own galaxy, seen from the inside: a faint, glowing band all round the sky. From Norway it is best seen on dark autumn and winter evenings, far from lights and without the moon.</p>", "milky"],
       ["Moving lights", "<ul><li><b>Satellite:</b> a steady white point gliding smoothly across the sky without blinking, over a few minutes. It can vanish suddenly as it enters Earth's shadow. The International Space Station is the brightest, almost as bright as Venus. A row of similar points following each other is satellites launched together.</li><li><b>Aircraft:</b> blinking lights, often red and green on the wingtips, and it can change direction.</li><li><b>Shooting star (meteor):</b> a quick streak gone in a second or two. More under [[g:nightsky#meteors|Shooting stars]].</li></ul>", "moving"],
-      ["Shooting stars", "<ul><li><b>What it is:</b> a grain from a comet or an asteroid, from a grain of sand to a pea in size and usually lighter than a gram. It hits the air at up to 70 km a second, lights up about 100 km above the ground and burns up.</li><li><b>Meteor showers:</b> on some nights each year Earth passes through the dust along a comet's path. The shooting stars then seem to come from one point in the sky, the radiant, and the shower is named after the constellation there: the Perseids from Perseus, the Geminids from Gemini. The Geminids come from the asteroid Phaethon, most others from comets.</li><li><b>The biggest each year:</b> the Quadrantids around 3–4 January, the Perseids around 12–13 August (in Norway often in light nights) and the Geminids around 14 December. The Moon decides how many you see.</li><li><b>The number an hour:</b> the app shows how many you could see under a fully dark sky with the radiant straight overhead. In practice you see fewer, especially with the Moon, city lights or a low radiant. The higher the radiant, the more you see.</li><li><b>How to watch:</b> find a dark sky and give your eyes [[g:nightsky#before|20–30 minutes in the dark]]. Look a little to the side of the radiant, not straight at it. You do not need binoculars. Dress warmly, and bring something to sit or lie on.</li><li><b>In the app:</b> in [[g:@stars|Stars and planets]] the radiant of a shower that is on shows as a small burst on the ring, and the shower is listed under Meteor showers. The day before and the night of the peak of the four strongest, a line shows at the top of Packing.</li></ul>", "meteors"],
+      ["Shooting stars", "<ul><li><b>What it is:</b> a grain from a comet or an asteroid, from a grain of sand to a pea in size and usually lighter than a gram. It hits the air at up to 70 km a second, lights up about 100 km above the ground and burns up.</li><li><b>Meteor showers:</b> on some nights each year Earth passes through the dust along a comet's path. The shooting stars then seem to come from one point in the sky, the radiant, and the shower is named after the constellation there: the Perseids from Perseus, the Geminids from Gemini. The Geminids come from the asteroid Phaethon, most others from comets.</li><li><b>The biggest each year:</b> the Quadrantids around 3–4 January, the Perseids around 12–13 August (in Norway often in light nights) and the Geminids around 14 December. The Moon decides how many you see.</li><li><b>The number an hour:</b> the app shows how many you could see under a fully dark sky with the radiant straight overhead. In practice you see fewer, especially with the Moon, city lights or a low radiant. The higher the radiant, the more you see.</li><li><b>How to watch:</b> find a dark sky and give your eyes [[g:nightsky#before|20–30 minutes in the dark]]. Look a little to the side of the radiant, not straight at it. You do not need binoculars. Dress warmly, and bring something to sit or lie on.</li><li><b>In the app:</b> in [[g:@stars|Stars and planets]] the radiant of a shower that is on shows as a small burst on the ring, and the shower is listed under Meteor showers. The day before and the night of the peak of the strongest showers that can be seen where you are, a line shows at the top of Packing.</li></ul><div class='row-btns'><button class='btn' data-act='skyIcs'>Add to calendar</button></div><p class='calc-basis'>Supermoons, the biggest meteor showers and eclipses where you are, with a reminder the day before. The file is made on the phone and sent nowhere.</p>", "meteors"],
       ["The planets", "<ul><li><b>Venus:</b> brightest after the Moon. Never far from the Sun, so seen in the west after sunset («evening star») or in the east before sunrise («morning star»), never in the middle of the night.</li><li><b>Jupiter:</b> very bright and steady, can be up all night.</li><li><b>Mars:</b> clearly reddish. Its brightness varies a lot; it is brightest when closest to Earth, about every two years.</li><li><b>Saturn:</b> yellowish and fainter. Its brightness also follows how much of the rings we see.</li><li><b>Rule of thumb:</b> stars twinkle, planets shine more steadily. Near the horizon both can twinkle. The planets always lie along the same band across the sky as the Sun and Moon. They move, so they are not on fixed star charts.</li></ul><p>Almost no native Norse names for the planets survive: medieval Icelandic writers used the Latin names.</p>", "planets"],
-      ["The Moon", "<ul><li><b>The phases:</b> half of the Moon is always lit by the Sun. How much of the lit half we see changes over about 29.5 days, from new moon to full moon and back.</li><li><b>The lit side points to the Sun:</b> so the crescent lies differently through the year and from place to place. In Norway the evening crescent mostly stands slanted or on its side; near the equator it can lie like a boat. In Australia the crescent is mirrored: it is lit from the left.</li><li><b>The face turns:</b> the Moon always shows us the same side, but it does not always stand the same way. Through the night it turns slowly as it crosses the sky, and through the year its axis leans east and west in turn. Seen from Norway when the full moon stands highest in the south, the crater Tycho moves from lower left in autumn to straight down, or a little to the right, in spring.</li><li><b>We see a little more than half the Moon:</b> it rocks a little (libration), because its orbit is oval and its axis is tilted a little to its orbit, about 6.7 degrees. Over time we see about 59 per cent of its surface.</li><li><b>In the south it stands on its head:</b> from Australia you see the same seas, but upside down, because you look north to the Moon. At the equator the full moon passes almost straight overhead, and how it stands then depends on which way you face. As it rises or sets, it lies on its side.</li><li><b>What you see with the naked eye:</b> the dark patches are «seas», solidified lava. The clearest crater at full moon is Tycho, with bright rays across the southern part.</li><li><b>Supermoon and micromoon:</b> the Moon's orbit is oval, so its distance varies between about 356,000 and 407,000 km. A full moon near the closest point is called a supermoon, near the farthest a micromoon. There is no official definition; the app uses the most common one, at least 90 per cent of the way to the closest point. A supermoon is about 14 per cent larger and 30 per cent brighter than a micromoon, but with nothing to compare it with, the difference is hard to see.</li><li><b>Full moon names:</b> names such as Wolf Moon (January) and Beaver Moon (November) come from North American traditions and were spread by American almanacs in the 1900s. They are used worldwide in the news and in sky apps, but they are not a Nordic tradition.</li></ul><div class='row-btns'><button class='btn' data-act='skyIcs'>Add to calendar</button></div><p class='calc-basis'>Supermoons and eclipses where you are, with a reminder the day before. The file is made on the phone and sent nowhere.</p><div class='moon-anim' data-anim='full'></div><div class='moon-anim' data-anim='cres'></div>", "moon"]]},
+      ["The Moon", "<ul><li><b>The phases:</b> half of the Moon is always lit by the Sun. How much of the lit half we see changes over about 29.5 days, from new moon to full moon and back.</li><li><b>The lit side points to the Sun:</b> so the crescent lies differently through the year and from place to place. In Norway the evening crescent mostly stands slanted or on its side; near the equator it can lie like a boat. In Australia the crescent is mirrored: it is lit from the left.</li><li><b>The face turns:</b> the Moon always shows us the same side, but it does not always stand the same way. Through the night it turns slowly as it crosses the sky, and through the year its axis leans east and west in turn. Seen from Norway when the full moon stands highest in the south, the crater Tycho moves from lower left in autumn to straight down, or a little to the right, in spring.</li><li><b>We see a little more than half the Moon:</b> it rocks a little (libration), because its orbit is oval and its axis is tilted a little to its orbit, about 6.7 degrees. Over time we see about 59 per cent of its surface.</li><li><b>In the south it stands on its head:</b> from Australia you see the same seas, but upside down, because you look north to the Moon. At the equator the full moon passes almost straight overhead, and how it stands then depends on which way you face. As it rises or sets, it lies on its side.</li><li><b>What you see with the naked eye:</b> the dark patches are «seas», solidified lava. The clearest crater at full moon is Tycho, with bright rays across the southern part.</li><li><b>Supermoon and micromoon:</b> the Moon's orbit is oval, so its distance varies between about 356,000 and 407,000 km. A full moon near the closest point is called a supermoon, near the farthest a micromoon. There is no official definition; the app uses the most common one, at least 90 per cent of the way to the closest point. A supermoon is about 14 per cent larger and 30 per cent brighter than a micromoon, but with nothing to compare it with, the difference is hard to see.</li><li><b>Full moon names:</b> names such as Wolf Moon (January) and Beaver Moon (November) come from North American traditions and were spread by American almanacs in the 1900s. They are used worldwide in the news and in sky apps, but they are not a Nordic tradition.</li></ul><div class='row-btns'><button class='btn' data-act='skyIcs'>Add to calendar</button></div><p class='calc-basis'>Supermoons, the biggest meteor showers and eclipses where you are, with a reminder the day before. The file is made on the phone and sent nowhere.</p><div class='moon-anim' data-anim='full'></div><div class='moon-anim' data-anim='cres'></div>", "moon"]]},
     eclipses:{title:"Eclipses", short:"Solar and lunar eclipses, and when they come where you are", sub:"Eclipses can be worked out many years ahead. The app shows the ones you can see where you are.", secs:[
       ["Next where you are", "<div data-ecl></div><p class=\"calc-basis\">The table runs to 2040.</p>", "next"],
       ["Solar eclipse", "<ul><li>At new moon the Moon can pass straight in front of the Sun. The Sun is about 400 times bigger than the Moon, but also about 400 times further away, so they look almost the same size.</li><li><b>Total:</b> the Moon covers the whole Sun, and it gets as dark as at dusk. It is seen only from a narrow strip of the Earth, and lasts a few minutes.</li><li><b>Annular:</b> the Moon is so far away that it does not cover the whole Sun, and a ring of sunlight is left.</li><li><b>Partial:</b> the Moon covers only part of the Sun. That is the usual kind in Norway. On 21 June 2039 the eclipse is annular in parts of Nordland.</li></ul>", "solar"],
@@ -5124,12 +5215,13 @@ function skyEvents(from, to){
     }
     out.push(e);
   }
-  // 0.42.0: the four strong meteor showers, on the night of the peak
+  // 0.42.0: the four strong meteor showers, on the night of the peak; build 134: with a position, only those seen there
   for (const sh of METEORS){
     if (sh.zhr < MET_STRONG) continue;
     for (let y = new Date(from).getFullYear() - 1; y <= new Date(to).getFullYear(); y++){
       const w = meteorYear(sh, y), n0 = meteorNight(w);
       if (n0 + 86400000 < from || n0 > to) continue;
+      if (p && !meteorSeen(sh, w, p.lat, p.lon)) continue;
       out.push({kind:'meteor', id:'met-' + sh.k + '-' + ymdOf(w.peak), anchor:ymdOf(n0), part:'night', at:n0 + 22 * 3600000, sh, w});
     }
   }
@@ -5204,7 +5296,8 @@ function icsBuild(now){
     }
     const eve = new Date(ev.anchor + 'T18:00:00'); eve.setDate(eve.getDate() - 1);
     L.push('BEGIN:VEVENT', 'UID:' + ev.id + '@varde', 'DTSTAMP:' + icsT(now), 'DTSTART:' + icsT(start), 'DTEND:' + icsT(end), 'SUMMARY:' + icsEsc(sum));
-    if (desc) L.push('DESCRIPTION:' + icsEsc(desc));
+    desc = (desc ? desc + '\n' : '') + T.icsPlace;   // build 134: every event says what it is based on
+    L.push('DESCRIPTION:' + icsEsc(desc));
     L.push('TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(T.icsRemind + ': ' + sum), 'TRIGGER;VALUE=DATE-TIME:' + icsT(eve.getTime()), 'END:VALARM',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(T.icsSoon + ': ' + sum), 'TRIGGER:-PT1H', 'END:VALARM', 'END:VEVENT');
@@ -5219,9 +5312,24 @@ function icsDownload(){
     const a = document.createElement('a');
     a.href = url; a.download = 'varde-himmel.ics'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+    // build 134: where the file was made (on the phone only, not in backups), so Innstillinger can tell a traveller to download again
+    state.icsAt = {lat:Math.round(state.pos.lat * 100) / 100, lon:Math.round(state.pos.lon * 100) / 100}; persist();
+    document.querySelectorAll('.ics-far').forEach(x => x.remove());
+    document.querySelectorAll('.ics-set .runlight').forEach(x => x.classList.remove('runlight'));
   } catch(e){ showToast(t().icsNoPos); }
 }
 const icsBtnHtml = () => `<div class="row-btns"><button class="btn" data-act="skyIcs">${t().icsBtn}</button></div><p class="calc-basis">${t().icsNote}</p>`;
+// build 134: more than 500 km from where the last calendar file was made (great-circle distance, km)
+const ICS_FAR_KM = 500;
+function distKm(a1, o1, a2, o2){
+  const h = Math.sin((a2 - a1) * RAD / 2) ** 2 + Math.cos(a1 * RAD) * Math.cos(a2 * RAD) * Math.sin((o2 - o1) * RAD / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function icsFar(){
+  const a = state.icsAt, p = state.pos;
+  if (!a || !p || typeof a !== 'object' || !isFinite(a.lat) || !isFinite(a.lon)) return false;
+  return distKm(+a.lat, +a.lon, p.lat, p.lon) > ICS_FAR_KM;
+}
 // 0.31.0: the eclipses at the saved position, from a local day (ms), cached; the date and the texts for one eclipse
 let eclCache = null;
 function eclHere(after){
@@ -5741,7 +5849,7 @@ const ST_PLANETS = ['venus', 'jupiter', 'mars', 'saturn'];
    The IMO Working List (J. Rendtel, IMO Meteor Shower Calendar 2026): active from a to b (month, day), the peak as the
    Sun's ecliptic longitude λ⊙ (J2000), ZHR, speed (km/s), and the radiant (α, δ in degrees) by date from the Calendar's
    Table 6, taken in a straight line between its dates. The peak is worked out each year from λ⊙, so no dates go stale.
-   The four with ZHR 50 or more get the sky notice line and go into the calendar file. */
+   The four with ZHR 50 or more get the sky notice line and go into the calendar file, if seen there (build 134, meteorSeen). */
 const METEORS = [
   {k:'qua', a:[12, 28], b:[1, 12], lam:283.15, zhr:80, v:41, rad:[[1, 0, 228, 50], [1, 5, 231, 49], [1, 10, 234, 48]]},
   {k:'lyr', a:[4, 14], b:[4, 30], lam:32.32, zhr:18, v:49, rad:[[4, 15, 263, 34], [4, 20, 269, 34], [4, 25, 274, 34], [4, 30, 279, 34]]},
@@ -5786,6 +5894,19 @@ function meteorsNow(now){
 }
 // the night of a peak: the evening before the midnight nearest to it
 const meteorNight = w => dayStartOf(w.peak - H12);
+// build 134: a strong shower counts where you are only if its radiant reaches 20° while the sun is 12° or more below the
+// horizon on the peak night (from Norway this leaves out the Eta Aquariids); checked every 20 minutes from noon to noon
+const MET_SEEN_ALT = 20, MET_DARK = -12;
+function meteorSeen(sh, w, lat, lon){
+  const n0 = meteorNight(w);
+  for (let ms = n0 + H12; ms <= n0 + 3 * H12; ms += 1200000){
+    const d = new Date(ms);
+    if (sunPos(d, lat, lon).el > MET_DARK) continue;
+    const r = meteorRad(sh, w, ms);
+    if (azAlt(r[0] * RAD, r[1] * RAD, d, lat, lon).alt >= MET_SEEN_ALT) return true;
+  }
+  return false;
+}
 function meteorRow(o){
   const T = t(), loc = state.lang === 'no' ? 'nb-NO' : 'en-GB', pk = new Date(o.w.peak);
   const h = new Date(Math.round(o.w.peak / 3600000) * 3600000);
@@ -5793,7 +5914,7 @@ function meteorRow(o){
   const mp = Math.round(moonIllum(pk).fraction * 100), moon = mp < 3 ? T.metNoMoon : T.metMoon(mp);
   const ht = o.alt < 3 ? T.stLow : o.alt > 80 ? T.stHigh : T.stAlt(Math.round(o.alt), Math.max(1, Math.round(o.alt / 10)));
   const pos = o.alt > 0 ? `${T.cDirs[Math.round(o.az / 45) % 8]} · ${Math.round(o.az) % 360}°<small>${ht}</small>` : `<small>${T.metDown}</small>`;
-  return `<li class="st-row st-met"><svg class="st-sym" viewBox="-14 -14 28 28" aria-hidden="true">${stSym(o, 0, 0)}</svg><span class="st-name">${esc(T.starN[o.k])}</span>
+  return `<li class="st-row st-met" data-k="${esc(o.k)}"><svg class="st-sym" viewBox="-14 -14 28 28" aria-hidden="true">${stSym(o, 0, 0)}</svg><span class="st-name">${esc(T.starN[o.k])}</span>
       <span class="st-pos">${pos}</span><small class="st-met-sub">${when} · ${T.metRate(o.sh.zhr)} · ${moon}</small></li>`;
 }
 function skyVisible(now){
@@ -5903,7 +6024,7 @@ function starRow(o, tag, note){
   const nm = tag ? `<span class="st-name">${PIN_IC}<span>${esc(T.starN[o.k] || o.k)}</span></span>` : `<span class="st-name">${esc(T.starN[o.k] || o.k)}</span>`;
   // 0.42.0: note = a plain line under the name (the Andromeda Galaxy), without the pin
   const sm = tag || note;
-  return `<li class="st-row"><svg class="st-sym" viewBox="-14 -14 28 28" aria-hidden="true">${stSym(o, 0, 0)}</svg>${sm ? `<span class="st-nm">${nm}<small class="st-tag">${sm}</small></span>` : nm}
+  return `<li class="st-row" data-k="${esc(o.k)}"><svg class="st-sym" viewBox="-14 -14 28 28" aria-hidden="true">${stSym(o, 0, 0)}</svg>${sm ? `<span class="st-nm">${nm}<small class="st-tag">${sm}</small></span>` : nm}
       <span class="st-pos">${T.cDirs[Math.round(o.az / 45) % 8]} · ${Math.round(o.az) % 360}°<small>${ht}</small></span></li>`;
 }
 function starList(objs, mw, now){
@@ -5916,7 +6037,7 @@ function starList(objs, mw, now){
   const nav = pol ? `<div class="st-pin"><ul class="st-list st-nav" data-g="nav">${starRow(pol, T.stNav)}</ul></div>` : '';
   const sub = `<h4 class="st-sorted" data-g="sort">${stHigh() ? T.stSortedH : T.stSortedB}</h4>`;
   return (objs.length ? '' : `<p class="tool-sub">${T.stNone}</p>`)
-    + grp('mp', T.stGrpMP, mp.map(o => starRow(o)).join('')) + grp('mt', T.stGrpMet, met.map(meteorRow).join(''))
+    + grp('mp', T.stGrpMP, mp.map(o => starRow(o)).join('')) + grp('mt', T.stGrpMet, met.map(meteorRow).join('')) + (met.length ? `<div class="st-ics">${icsBtnHtml()}</div>` : '')
     + grp('st', T.stGrpSt, st.map(o => starRow(o, null, o.gal ? T.m31Note : '')).join(''), nav, sub)
     + (mw ? grp('mw', T.stGrpMW, mwRow(mw, now) + gcRow(galCentre(now))) : '');   // build 111: Om Melkeveien is a word link in the note under the list
 }
@@ -6155,7 +6276,8 @@ function sunHtml(){
   // the date and the share covered only: with the times the row is too wide for a phone (the times are in the guide and on the day)
   if (eSun) eRows.push([wordLink('eclipses', null, T.eclSun), `${eclDate(eSun.max)} · ${eclPct(eSun)} %${eSun.type !== 'partial' ? ' · ' + T.eclTypes[eSun.type] : ''}`]);
   if (eMoon) eRows.push([eSun ? T.eclMoon : wordLink('eclipses', null, T.eclMoon), `${eclDate(eMoon.max)} · ${T.eclTypes[eMoon.type]} · ${hm(new Date(eMoon.max))}`]);
-  if (eRows.length) h += `<h3 class="grp">${T.eclTitle}</h3>${list(eRows)}${icsBtnHtml()}`;
+  if (eRows.length) h += `<h3 class="grp">${T.eclTitle}</h3>${list(eRows)}`;
+  if (state.pos) h += icsBtnHtml();   // build 134: the calendar is for more than eclipses
   h += '</div></details>';
   // 3. settings
   const pt = new Date(p.t), dec = x => x.toFixed(2).replace('.', state.lang === 'no' ? ',' : '.');
@@ -6898,6 +7020,7 @@ async function listAction(a, id){
         state.main = 'std'; selList = 'std';
         state.field = false; state.night = false; state.rainLocked = false; rainLocked = false;
         state.hidePacked = false; state.listLock = false; delete state.lockPrev; editing = false;
+        delete state.icsAt;   // build 134
         stdCache = null; tab = 'list'; view = null;
       });
       history.replaceState({tab:'list', view:null, depth:0}, '');
@@ -7224,7 +7347,8 @@ main.addEventListener('click', async e => {
   if (act === 'stSort'){
     state.stSort = b.dataset.v === 'high' ? 'high' : 'bright'; save();
     document.querySelectorAll('[data-act="stSort"]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.v === 'high') === stHigh())));
-    const n = new Date(); if ($('stList') && state.pos) $('stList').innerHTML = starList(skyVisible(n), milkyWay(n), n);
+    const n = new Date(), box = $('stList');
+    if (box && state.pos) flipRows(box, () => { box.innerHTML = starList(skyVisible(n), milkyWay(n), n); });   // build 134: the rows glide
     return;
   }
   if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
@@ -7244,12 +7368,19 @@ main.addEventListener('click', async e => {
   if (act === 'openPlan'){ glowMark(b); planFrom = b.dataset.from || null; go('plan', 'tool:' + b.dataset.tool); return; }
   if (act === 'windStep'){ const w = windState(), k = b.dataset.k; w[k] = Math.round((w[k] + (+b.dataset.d)) * 10) / 10; if (k === 'v' && w.v < 0) w.v = 0; save(); renderWind(); return; }
   if (act === 'windSign'){ const w = windState(); w.t = -w.t; save(); renderWind(); return; }
-  if (act === 'hideToggle'){ state.hidePacked = !state.hidePacked; save(); render(); return; }
+  if (act === 'hideToggle'){ rowsMorph(() => { state.hidePacked = !state.hidePacked; save(); render(); }); return; }   // build 134: rows fold away and back
   if (act === 'lockToggle'){ state.listLock = !state.listLock; save(); render(); lockToast(state.listLock ? T.lockedOn : T.lockedOff, state.listLock); return; }
   if (act === 'sosReturn'){ sosBack = false; history.back(); return; } // 0.11.1: the Nødmodus entry is right below the guide
   if (act === 'modesToggle'){ modesOpen = !modesOpen; render(); return; }
   // build 127: the pencil in the list box opens Rediger for the main list, with Dine lister under it,
   // so Back and Ferdig go to Dine lister
+  // build 134: the pencil on a trip-type heading opens that list's Rediger straight from Pakkliste, so Back returns there
+  if (act === 'editGrp'){
+    const L = state.field ? null : ownList(b.dataset.id);
+    if (!L) return;
+    selList = L.id; go('list', 'edit:' + L.id);
+    return;
+  }
   if (act === 'editMain'){
     const L = state.field ? null : ownList(state.main);
     if (!L) return;
@@ -7381,7 +7512,7 @@ main.addEventListener('click', async e => {
   else if (act === 'toggleItem'){
     if (state.listLock && !editing){ lockToast(T.lockedMsg, true); return; }
     if (state.field && !tapOk()) return;
-    setDone(cat, item, !item.done); tickFollow(cat, item); save(); render();
+    rowsMorph(() => { setDone(cat, item, !item.done); tickFollow(cat, item); save(); render(); }, item.id);   // build 134
   }
   else if (act === 'indentItem'){ item.sub = !item.sub; save(); render(); }
   else if (act === 'noteCat'){
