@@ -2,6 +2,9 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## No folding rows in Utemodus (build 135, 0.54.1)
+Svein Atle 6 Dec 2026, phone check of 0.54.0: ticking quickly under Skjul pakket in Utemodus hit the wrong row, since the rows below slid up while a ticked row folded away. As the spec allowed, `rowsMorph()` now skips B (folding away and unfolding) when `state.field`, so Utemodus hides rows at once as before; C (the main thing's delayed tick) stays, since nothing moves. The Morph rule in CLAUDE.md now says: nothing that moves rows under a finger in Utemodus. Also: the stale `'varde-b52'` in the comment by `APP_BUILD`. Smoke test `utemodus-rader 0.54.1`.
+
 ## Morphing (build 134, 0.54.0)
 Svein Atle 5 Dec 2026: morphing «adds some life to the app»; asked where else it fits without overdoing it, and wanted it a rule for future design choices. The rule (one line in CLAUDE.md): a thing that changes state or form in place morphs instead of jumping, about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus; new pages, sheets and messages don't morph. The compass modes (build 118), the Utemodus button and the gear into the sign (build 132) already met it. He chose three more:
 - **A. The sort switch on Stjerner og planeter** (`flipRows(box, fn)`): the rows carry `data-k` (`starRow()`, `meteorRow()`); their tops are read before the list is redrawn, and each row that moved glides from its old place (Web Animations, 0.4 s); a new row fades in.

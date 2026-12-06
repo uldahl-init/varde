@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jw/zx9u6ZLneREhwt17Yh00ZmopU9cl+PdyfwIgILL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CclO0/xAhmiCIHSG9JAWJcDub3ITYndycQlBQT7UoUA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1321,8 +1321,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.54.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 134;         // raised on every commit, together with CACHE ('varde-b52') in sw.js
+const APP_VERSION = '0.54.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 135;         // raised on every commit, together with CACHE ('varde-b135') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2498,7 +2498,8 @@ function flipRows(box, fn){
 }
 /* B and C on Pakkliste: fn() changes the state and redraws. A row that left (Skjul pakket) folds away as an inert copy laid
    where it stood (a ticked one shows its tick first); a row that came back unfolds; a main thing that ticked or cleared
-   itself (tickFollow) changes a moment after the row you tapped. The real rows are drawn at once, so taps land as they stand. */
+   itself (tickFollow) changes a moment after the row you tapped. The real rows are drawn at once, so taps land as they stand.
+   Build 135: in Utemodus rows never fold away or unfold (quick ticks with gloves hit a row that was sliding up); C stays. */
 function rowsMorph(fn, tapped){
   if (tab !== 'list' || morphOff() || sosOpenNow()){ fn(); return; }
   const before = new Map();
@@ -2512,11 +2513,11 @@ function rowsMorph(fn, tapped){
   if (!before.size) return;
   const now = new Map();
   main.querySelectorAll('li.item[data-item]').forEach(li => now.set(li.dataset.item, li));
-  const ticked = tapped !== undefined;
+  const ticked = tapped !== undefined, fold = !state.field;   // build 135: no folding rows in Utemodus
   now.forEach((li, id) => {
     const b = before.get(id), h = li.getBoundingClientRect().height;
     if (!b){   // came back: unfold
-      if (h) li.animate([{height:'0px', opacity:0, overflow:'hidden'}, {height:h + 'px', opacity:1, overflow:'hidden'}], {duration:300, easing:MORPH_EASE});
+      if (h && fold) li.animate([{height:'0px', opacity:0, overflow:'hidden'}, {height:h + 'px', opacity:1, overflow:'hidden'}], {duration:300, easing:MORPH_EASE});
       return;
     }
     if (id === tapped || b.done === li.classList.contains('done')) return;
@@ -2527,7 +2528,7 @@ function rowsMorph(fn, tapped){
     if (sv) sv.animate(f({opacity:0, transform:'scale(.4)'}, {opacity:1, transform:'scale(1)'}), o);
     if (tx) tx.animate(f({color:'var(--ink)', textDecorationColor:'transparent'}, {color:'var(--muted)', textDecorationColor:'var(--line-strong)'}), o);
   });
-  before.forEach((b, id) => {
+  if (fold) before.forEach((b, id) => {
     if (now.has(id)) return;
     const ul = b.cat && main.querySelector(`[data-cat="${CSS.escape(b.cat)}"] ul.items`);
     if (!ul) return;

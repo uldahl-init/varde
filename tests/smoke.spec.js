@@ -7407,3 +7407,48 @@ test.describe('kalender-blyant-morf 0.54', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+// Build 135 (0.54.1): in Utemodus rows on Pakkliste never fold away or unfold under Skjul pakket (quick ticks with gloves
+// hit a row that was sliding up); the main thing's delayed tick (C) stays.
+test.describe('utemodus-rader 0.54.1', () => {
+  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, hidePacked:true, field:true, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
+    lists:[{id:'L1', name:'Jul', notes:'', modes:{}, cats:[{id:'c1', name:'Gaver', open:true, items:[it('b', 'Mamma'), it('c', 'Osteklokke', {sub:true}), it('d', 'Pappa'), it('e', 'Einar', {done:true})]}]}]}, extra || {});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    if (await p.locator('#main .list-toggle').getAttribute('aria-expanded') !== 'true') await p.locator('#main .list-toggle').click();
+    const sec = p.locator('#main section[data-cat="c1"]');
+    if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
+  };
+  test('a ticked row goes at once, with no folding copy; the main thing still ticks itself a moment later', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const r = await p.evaluate(() => {
+      document.querySelector('#main section[data-cat="c1"] li.item[data-item="d"] .check').click();
+      const sec = document.querySelector('#main section[data-cat="c1"]');
+      return {real:sec.querySelectorAll('li.item[data-item="d"]').length, copies:sec.querySelectorAll('li.item.leaving').length};
+    });
+    expect(r).toEqual({real:0, copies:0});
+    await p.waitForTimeout(400);   // the strict tap filter in Utemodus
+    await p.locator('#main section[data-cat="c1"] li.item[data-item="c"] .check').click();
+    await expect(p.locator('#main section[data-cat="c1"] li.item.leaving')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('Skjul pakket off and on in Utemodus: no unfolding and no folding', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const run = () => p.evaluate(() => {
+      document.querySelector('#main [data-act="hideToggle"]').click();
+      const sec = document.querySelector('#main section[data-cat="c1"]');
+      return {copies:sec.querySelectorAll('li.item.leaving').length, anim:[...sec.querySelectorAll('li.item')].filter(l => l.getAnimations().length).length};
+    });
+    expect(await run()).toEqual({copies:0, anim:0});   // off: Einar comes back without unfolding
+    await expect(p.locator('#main li.item[data-item="e"]')).toHaveCount(1);
+    expect(await run()).toEqual({copies:0, anim:0});   // on again: it goes without folding
+    await expect(p.locator('#main li.item[data-item="e"]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
