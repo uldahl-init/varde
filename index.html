@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CclO0/xAhmiCIHSG9JAWJcDub3ITYndycQlBQT7UoUA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rGEkkd4GDhk05a+EBMzHQjFnV6vvMyw7NKNndfXw68w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -120,6 +120,7 @@ section.cat.plain{margin-top:12px}
 .items{list-style:none;margin:4px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .item{display:flex;align-items:center;border-top:1px solid var(--line)}
 .item.leaving{overflow:hidden;pointer-events:none} /* build 134: the copy of a row that folds away */
+.mode-gone{position:absolute;height:0;pointer-events:none} /* build 136: the Utemodus block fading out behind the list */
 .items > li:first-child{border-top:0}
 .check{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 14px;background:none;border:0;text-align:left;cursor:pointer}
 .mark{flex:none;width:26px;height:26px;border:2px solid var(--line-strong);border-radius:6px;display:grid;place-items:center;background:var(--bg)}
@@ -529,7 +530,8 @@ header .list-switch.plain h1{font-size:1.9rem}
 /* build 127 (0.47.0): the list box under Utemodus: the name, the packed count and «Turtype (n)» (Utemodus off, a tap
    opens the trip types below it), with the pencil (Utemodus off) or share (Utemodus on) at the right edge */
 .list-box{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.list-box.field-listhead{display:block;margin-top:20px}
+.list-box.field-listhead{display:block}   /* build 136: the same box, place and size as with Utemodus off */
+.list-box h2.breathe.lb-wait{animation-delay:.48s!important}   /* build 136: the name breathes once the box has landed */
 .list-box .lb-row{display:flex;align-items:stretch;min-height:64px}
 .list-box .lb-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:14px}
 .list-box div.lb-main{cursor:default}
@@ -1321,8 +1323,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.54.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 135;         // raised on every commit, together with CACHE ('varde-b135') in sw.js
+const APP_VERSION = '0.55.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 136;         // raised on every commit, together with CACHE ('varde-b136') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2675,13 +2677,15 @@ function render(){
     // Build 127 (0.47.0): the list box under Utemodus, in both modes. Utemodus off: the name, the packed count and
     // «Turtype (n)»; a tap opens the trip types below it, the pencil opens Rediger with Dine lister under it.
     // Utemodus on: the name with the share button (0.23.0), and the list under one fold-out row (0.10.0).
+    // Build 136 (0.55.0): with Utemodus on it is the same box: the name, the packed count and a chevron in one button that
+    // folds the list (`fieldList`), the share button at the right edge; the separate «Pakkliste» row is gone.
     const bw = Date.now() - breathAt, br = bw < 2600 ? ` class="breathe" style="animation-delay:-${bw}ms"` : '';
     const keys = state.field ? [] : [...new Set(l.cats.filter(c => c.mode && MODES[c.mode]).map(c => c.mode))]
       .concat(state.lists.filter(L => L.tripType && L.id !== l.id).map(L => 'L:' + L.id));
     const canOpen = keys.length > 0, isOpen = canOpen && modesOpen;
     if (state.field){
-      html += `<div class="list-box field-listhead"><div class="lb-row"><div class="lb-main"><h2${br}>${esc(l.name)}</h2></div>${l.std ? '' : `<button class="lb-side share-btn" data-la="share" data-id="${l.id}" aria-label="${esc(T.shareThis(l.name))}">${SHARE_IC}</button>`}</div></div>`;
-      html += `<button class="modes-toggle list-toggle" data-nav data-act="fieldList" aria-expanded="${!!state.fieldList}"><span>${T.listRow}</span><span class="mt-val">${tot ? T.packed(d, tot) : T.noItems}</span>${CHEV}</button>`;
+      const fo = !!state.fieldList;
+      html += `<div class="list-box field-listhead${fo ? ' open' : ''}"><div class="lb-row"><button class="lb-main" data-nav data-act="fieldList" aria-expanded="${fo}"><h2${br}>${esc(l.name)}</h2><span class="lb-sub"><span>${tot ? T.packed(d, tot) : T.noItems}</span><span class="lb-tt">${CHEV}</span></span></button>${l.std ? '' : `<button class="lb-side share-btn" data-la="share" data-id="${l.id}" aria-label="${esc(T.shareThis(l.name))}">${SHARE_IC}</button>`}</div></div>`;
       if (!state.fieldList){ main.innerHTML = html; return; }
     } else {
       const nOn = keys.filter(k => l.modes && l.modes[k]).length;
@@ -2843,6 +2847,38 @@ function addFlush(d){
   return true;
 }
 
+/* ---------- build 136 (0.55.0): the list slides with the mode switch ----------
+   With Utemodus on, Nødmodus, the light row and its hint open between the Utemodus button and the list box: the list box
+   and everything under it glide down from where they stood while the new block fades in behind them; switching off, the
+   block fades out (an inert copy where it stood) while the list glides back up. One beat with the Utemodus button's morph
+   (FB_MORPH_MS); only on Pakkliste's main view, never with reduced motion (setField decides) and the name's breath waits. */
+const FIELD_BLOCK = '.sos-btn, .field-tools, .field-hint';
+function modeSlide(on, draw){
+  const box0 = on !== null && tab === 'list' && !view && !morphOff() ? main.querySelector(':scope > .list-box') : null;
+  if (!box0){ draw(); return; }
+  const top0 = box0.getBoundingClientRect().top;
+  const gone = on ? [] : [...main.querySelectorAll(':scope > ' + FIELD_BLOCK.split(', ').join(', :scope > '))].map(e => ({c:e.cloneNode(true), r:e.getBoundingClientRect()}));
+  draw();
+  const box = main.querySelector(':scope > .list-box');
+  if (!box) return;
+  const dy = top0 - box.getBoundingClientRect().top, D = FB_MORPH_MS;
+  if (Math.abs(dy) < 1) return;
+  const h2 = box.querySelector('h2.breathe'); if (h2) h2.classList.add('lb-wait');
+  for (let e = box; e; e = e.nextElementSibling) e.animate([{transform:`translateY(${dy.toFixed(1)}px)`}, {transform:'none'}], {duration:D, easing:MORPH_EASE});
+  if (on) main.querySelectorAll(':scope > ' + FIELD_BLOCK.split(', ').join(', :scope > ')).forEach(e => e.animate([{opacity:0}, {opacity:1}], {delay:D * 0.35, duration:D * 0.65, easing:'ease-out', fill:'backwards'}));
+  else if (gone.length){
+    const w = document.createElement('div');
+    w.className = 'mode-gone'; w.setAttribute('aria-hidden', 'true'); w.inert = true;
+    main.prepend(w);
+    const m2 = main.getBoundingClientRect(), op = (w.offsetParent || document.body).getBoundingClientRect();
+    w.style.left = (m2.left - op.left).toFixed(1) + 'px'; w.style.top = (m2.top - op.top).toFixed(1) + 'px'; w.style.width = m2.width.toFixed(1) + 'px';
+    gone.forEach(g => { g.c.style.cssText = `position:absolute;left:${(g.r.left - m2.left).toFixed(1)}px;top:${(g.r.top - m2.top).toFixed(1)}px;width:${g.r.width.toFixed(1)}px;margin:0`; w.appendChild(g.c); });
+    const a = w.animate([{opacity:1}, {opacity:0}], {duration:D * 0.6, easing:'ease-in', fill:'forwards'});
+    setTimeout(() => w.remove(), D + 60);
+    void a;
+  }
+}
+
 /* ---------- 0.23.0: Utemodus on/off, the header panel, the title wave ---------- */
 // build 132 (0.52.0): the Utemodus button and the header morph when the mode is switched (not on a fresh start or Start på nytt)
 const FB_MORPH_MS = 520;
@@ -2850,7 +2886,8 @@ let fbMorphAt = 0, hmT = null;
 function setField(on){
   const was = !!state.field;
   state.field = on;
-  if (was !== !!on && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const morph = was !== !!on && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (morph){
     fbMorphAt = Date.now();
     clearTimeout(hmT); document.body.classList.remove('hm-on', 'hm-off');
     void document.body.offsetWidth;   // restart the animations if switched again at once
@@ -2861,7 +2898,9 @@ function setField(on){
   // v30: Lås listen is on in Utemodus and goes back to how it was afterwards
   if (state.field){ state.lockPrev = !!state.listLock; state.listLock = true; }
   else { rainLocked = false; state.rainLocked = false; state.listLock = !!state.lockPrev; delete state.lockPrev; }
-  editing = false; save(); render(); updateWake();
+  editing = false; save();
+  modeSlide(morph ? on : null, () => render());
+  updateWake();
   // v31: no toast; Lås listen pulses for about 3 s when Utemodus locked it
   if (state.field && !state.lockPrev) pulseLock();
 }

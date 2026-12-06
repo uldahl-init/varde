@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## One list box in Utemodus, and the list slides with the mode switch (build 136, 0.55.0)
+Svein Atle 6 Dec 2026: with Utemodus off the list's name, count and Turtype sat in one box that folds out, while with Utemodus on the name stood in its own box and the list folded from a separate «Pakkliste» row; make it one field that folds out. He then suggested the list name sliding down to reveal Nødmodus and the light row as part of the mode morph.
+- **One box:** with Utemodus on, `.list-box.field-listhead` is the same box as with it off: `.lb-main` is a button (`data-nav`, `data-act="fieldList"`, `aria-expanded`) holding the name, the packed count and a chevron (`.lb-tt`); `.open` turns the chevron; the share button stays at the edge. The `.list-toggle` row is gone. The box has the same margin, height and width in both modes. The «Pakkliste's top» rule in CLAUDE.md says so.
+- **The slide** (`modeSlide(on, draw)` from `setField()`, only when the mode really changes, without reduced motion, on Pakkliste's main view): the list box's top is read before the redraw; afterwards the list box and every later child of `main` glide from the old top (Web Animations, `FB_MORPH_MS`, `MORPH_EASE`). Switching on, `.sos-btn`, `.field-tools` and `.field-hint` fade in after a third of the beat (`fill:'backwards'`), behind the gliding list. Switching off, copies of them are laid where they stood in `.mode-gone` (absolute, inert, `aria-hidden`) and fade out, then are removed. The name's breath gets `.lb-wait` (starts 0.48 s later). Nødmodus and the lights need a hold, so a stray tap during the slide triggers nothing.
+- Smoke test `listeboks-ute 0.55`; the Utemodus page-order test in `innstillinger 0.22` updated.
+
 ## No folding rows in Utemodus (build 135, 0.54.1)
 Svein Atle 6 Dec 2026, phone check of 0.54.0: ticking quickly under Skjul pakket in Utemodus hit the wrong row, since the rows below slid up while a ticked row folded away. As the spec allowed, `rowsMorph()` now skips B (folding away and unfolding) when `state.field`, so Utemodus hides rows at once as before; C (the main thing's delayed tick) stays, since nothing moves. The Morph rule in CLAUDE.md now says: nothing that moves rows under a finger in Utemodus. Also: the stale `'varde-b52'` in the comment by `APP_BUILD`. Smoke test `utemodus-rader 0.54.1`.
 

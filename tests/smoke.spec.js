@@ -1056,7 +1056,8 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#hdrSet')).toBeHidden();
     await expect(p.locator('#listName')).toHaveText('Pakkliste');
     const order = await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]));
-    expect(order.slice(0, 6)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'list-box', 'modes-toggle']);
+    expect(order.slice(0, 5)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'list-box']);   // build 136: the list folds from the box itself
+    await expect(p.locator('#main .list-toggle')).toHaveCount(0);
     const sos = await p.locator('#main .sos-btn').boundingBox();
     expect(Math.abs(sos.height - fieldOn.height)).toBeLessThan(2);
     await expect(p.locator('#main .field-listhead h2')).toHaveText(LONG);   // build 82: a plain heading
@@ -6735,7 +6736,7 @@ test.describe('lister 0.47', () => {
     await expect(box(p).locator('h2')).toHaveText('Hyttetur');
     await expect(box(p).locator('.lb-pen')).toHaveCount(0);
     await expect(box(p).locator('.share-btn')).toHaveCount(1);
-    await expect(box(p).locator('.lb-tt')).toHaveCount(0);
+    await expect(box(p).locator('.lb-tt')).not.toContainText('Turtype');   // build 136: .lb-tt holds only the fold chevron
     await settle(p, err); await ctx.close();
     // the standard list: no pencil, and no share
     const ctx2 = await ctxFor(browser), q = await ctx2.newPage(), err2 = watchErrors(q);
@@ -7310,7 +7311,7 @@ test.describe('kalender-blyant-morf 0.54', () => {
   test('no pencil in Utemodus', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign(TT(), {field:true}));
-    if (await p.locator('#main .list-toggle').getAttribute('aria-expanded') !== 'true') await p.locator('#main .list-toggle').click();
+    if (await p.locator('#main [data-act="fieldList"]').getAttribute('aria-expanded') !== 'true') await p.locator('#main [data-act="fieldList"]').click();
     await expect(head(p)).toBeVisible();
     await expect(p.locator('#main .tg-pen')).toHaveCount(0);
     expect(err).toEqual([]); await ctx.close();
@@ -7419,7 +7420,7 @@ test.describe('utemodus-rader 0.54.1', () => {
     await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-    if (await p.locator('#main .list-toggle').getAttribute('aria-expanded') !== 'true') await p.locator('#main .list-toggle').click();
+    if (await p.locator('#main [data-act="fieldList"]').getAttribute('aria-expanded') !== 'true') await p.locator('#main [data-act="fieldList"]').click();
     const sec = p.locator('#main section[data-cat="c1"]');
     if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
   };
@@ -7449,6 +7450,95 @@ test.describe('utemodus-rader 0.54.1', () => {
     await expect(p.locator('#main li.item[data-item="e"]')).toHaveCount(1);
     expect(await run()).toEqual({copies:0, anim:0});   // on again: it goes without folding
     await expect(p.locator('#main li.item[data-item="e"]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+// Build 136 (0.55.0): one list box in Utemodus (the name, the count and a chevron fold the list; share at the edge), the
+// same size in both modes, and the list sliding with the mode switch while Nødmodus and the light row open or close.
+test.describe('listeboks-ute 0.55', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
+    lists:[{id:'L1', name:'Påsketur', notes:'', modes:{}, cats:[{id:'c1', name:'Klær', open:false, items:[it('a', 'Lue', {done:true}), it('b', 'Votter')]}]}]}, extra || {});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const box = p => p.locator('#main .list-box'), fold = p => p.locator('#main .list-box [data-act="fieldList"]');
+
+  test('one box folds the list in Utemodus, remembered after a reload; share does not fold', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({field:true}));
+    await expect(box(p)).toHaveCount(1);
+    await expect(p.locator('#main .list-toggle')).toHaveCount(0);
+    await expect(fold(p).locator('h2')).toHaveText('Påsketur');
+    await expect(fold(p).locator('.lb-sub')).toContainText('1 av 2 pakket');
+    await expect(fold(p)).toHaveAttribute('aria-expanded', 'false');
+    await expect(p.locator('#main section.cat')).toHaveCount(0);
+    await fold(p).click();
+    await expect(fold(p)).toHaveAttribute('aria-expanded', 'true');
+    await expect(box(p)).toHaveClass(/\bopen\b/);
+    await expect(p.locator('#main section[data-cat="c1"]')).toBeVisible();
+    await p.reload();
+    await expect(fold(p)).toHaveAttribute('aria-expanded', 'true');
+    await box(p).locator('.share-btn').click();
+    await expect(p.locator('#panel')).toBeVisible();
+    await p.keyboard.press('Escape');
+    await expect(fold(p)).toHaveAttribute('aria-expanded', 'true');
+    await fold(p).click();
+    await expect(p.locator('#main section.cat')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the box has the same size with Utemodus on and off', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const off = await box(p).boundingBox();
+    await p.locator('#main [data-act="fieldToggle"]').click();
+    await expect(fold(p)).toBeVisible();
+    const on = await box(p).boundingBox();
+    expect(Math.abs(on.height - off.height)).toBeLessThan(1);
+    expect(Math.abs(on.width - off.width)).toBeLessThan(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('switching on: the list glides down while the block fades in, and the name breathes after; switching off: the block fades out', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const on = await p.evaluate(() => {
+      document.querySelector('#main [data-act="fieldToggle"]').click();
+      const b = document.querySelector('#main > .list-box'), s = document.querySelector('#main > .sos-btn');
+      const tr = b.getAnimations().map(a => a.effect.getKeyframes()[0].transform).find(Boolean) || '';
+      return {dy:parseFloat((tr.match(/translateY\((-?[\d.]+)px\)/) || [])[1]), fade:s.getAnimations().length, wait:!!b.querySelector('h2.breathe.lb-wait')};
+    });
+    expect(on.dy).toBeLessThan(-100);   // it starts where it stood, higher up
+    expect(on.fade).toBeGreaterThan(0);
+    expect(on.wait).toBe(true);
+    await p.waitForTimeout(800);
+    const off = await p.evaluate(() => {
+      document.querySelector('#main [data-act="fieldToggle"]').click();
+      const g = document.querySelector('#main > .mode-gone'), b = document.querySelector('#main > .list-box');
+      const tr = b.getAnimations().map(a => a.effect.getKeyframes()[0].transform).find(Boolean) || '';
+      return {gone:!!g, inert:!!g && g.inert && g.getAttribute('aria-hidden') === 'true', copies:g ? g.querySelectorAll('.sos-btn, .field-tools').length : 0, dy:parseFloat((tr.match(/translateY\((-?[\d.]+)px\)/) || [])[1])};
+    });
+    expect(off).toEqual(expect.objectContaining({gone:true, inert:true, copies:2}));
+    expect(off.dy).toBeGreaterThan(100);
+    await expect(p.locator('#main > .mode-gone')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('reduced motion: no slide, no copy', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const r = await p.evaluate(() => {
+      document.querySelector('#main [data-act="fieldToggle"]').click();
+      const a = document.querySelector('#main > .list-box').getAnimations().length;
+      document.querySelector('#main [data-act="fieldToggle"]').click();
+      return {a, gone:!!document.querySelector('#main > .mode-gone')};
+    });
+    expect(r).toEqual({a:0, gone:false});
     expect(err).toEqual([]); await ctx.close();
   });
 });

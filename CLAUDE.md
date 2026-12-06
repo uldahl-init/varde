@@ -6,7 +6,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 
 ## Files
 - `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1 MB: never read it whole, search it). No build step, no external dependencies apart from Google Fonts.
-- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b135`), `ASSETS` lists every file the app needs offline.
+- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b136`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»).
 - `tests/` – the smoke test (`smoke.spec.js`, about 480 KB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.
@@ -29,7 +29,7 @@ Every page, feature and text follows these; when a rule changes, change it here 
 - **Navigation:** new screens and sheets use `go()` or `openSheet()` so the Android back keeps working (History API: `go`, `goBack`, `popstate`); sheets followed by navigation leave no history entry (`go()` reuses a closed sheet's entry). The app reopens the last page (`state.lastNav`); a fresh start opens Pakkliste (see «Start state and the Utemodus page»).
 - **Nothing is moved or deleted unless the user clearly chooses it.** Every copy leaves the original where it is; copies start unticked.
 - **Deleting:** a list, a category or a note asks first and can be undone with Angre; so do Start på nytt and Nullstill. A single row, a link or a weight item goes at once, with Angre only.
-- **Pakkliste's top:** the header is the way to Dine lister («Dine lister ›» with Utemodus off, «Pakkliste» with it on); the list's name stands in its box under the Utemodus button. Trip types come after the list's own categories, at the same level, told apart by the accent colour and the «turtype» mark; an own list added as a trip type folds as one group under its heading.
+- **Pakkliste's top:** the header is the way to Dine lister («Dine lister ›» with Utemodus off, «Pakkliste» with it on); the list's name stands in its box under the Utemodus button, the same box in both modes (with Utemodus on, a tap on it folds the list; share at its edge). Trip types come after the list's own categories, at the same level, told apart by the accent colour and the «turtype» mark; an own list added as a trip type folds as one group under its heading.
 - **Main things and headings:** a thing with sub-items is a thing you tick (it counts, and ticks itself when everything under it is ticked) unless its «Overskrift» switch makes it a heading (`i.head`); the standard list's headings are headings. Sub-items are always indented under their group.
 - **Rediger: the grip moves, the pencil edits, the add line adds.** A row is grip, tickbox, name and pencil; a category heading is grip, name and pencil; the pencils open «Endre tingen» / «Endre kategorien», both with «Flytt eller kopier …»; no other buttons on rows or under headings. Rekkefølge stays beside Ferdig.
 - **Bags inside bags:** a bag is a row with its count that opens its own page; a category can go inside another, and that one can hold one more (`BAG_MAX` 2). A copy of a bag is a new bag, never a link. In Rediger a bag is one row with its count and ›, edited on its own page (`edit:<list id>/<bag id>`). **No noun on screen:** the user names each part; texts say «Ligger i …», «… og alt i den». Internally it stays «bag».
@@ -41,7 +41,7 @@ Every page, feature and text follows these; when a rule changes, change it here 
 - **One meaning per style** (see «Pinned notes move …»). The running light means «waiting for you, or happening now», one at a time, never in Utemodus or Nødmodus; every tab title breathes once on arrival; while Angre shows, the others wait.
 - **Texts:** every string in Bokmål and English, written for a wide audience. Recurring words, always in this form: sola (not solen), månen, Utemodus, Regnlås, Nattlys (Rødt/Grønt nattlys), Nødmodus, Angre, Pakkliste, Dine lister, Turtype, Innstillinger.
 - **Start på nytt** resets every fold, choice and view to its default.
-- **Morph:** a thing that changes state or form in place morphs instead of jumping: about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus, and nothing that moves rows under a finger in Utemodus; new pages, sheets and messages don't morph (`flipRows()`, `rowsMorph()`, see «Morphing»).
+- **Morph:** a thing that changes state or form in place morphs instead of jumping: about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus, and nothing that moves rows under a finger in Utemodus; new pages, sheets and messages don't morph (`flipRows()`, `rowsMorph()`, `modeSlide()`, see «Morphing»).
 
 ## Folding
 A fold is for what you don't need every time, so every fold starts closed; what must be seen every time is not a fold.
