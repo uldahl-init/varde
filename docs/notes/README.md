@@ -58,6 +58,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (21 KB)
+- Easier lists and calmer pages (build 137, 0.56.0)
 - One list box in Utemodus, and the list slides with the mode switch (build 136, 0.55.0)
 - No folding rows in Utemodus (build 135, 0.54.1)
 - Morphing (build 134, 0.54.0)

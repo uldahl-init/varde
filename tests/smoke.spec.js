@@ -6316,7 +6316,7 @@ test.describe('poser 0.49', () => {
     // a thing has no «Gjør til pose», only Flytt eller kopier and Slett
     await reachItem(p, 'p3');
     await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
-    await expect(p.locator('#panel .ei-more button')).toHaveText(['Flytt eller kopier …', 'Slett']);
+    await expect(p.locator('#panel .ei-more button')).toHaveText(['+ Legg til underpunkt', 'Flytt eller kopier …', 'Slett']);   // build 137: + Legg til underpunkt
     await expect(p.locator('#panel [data-s="bag"]')).toHaveCount(0);
     await p.locator('#panel [data-s="cancel"]').click();
     // and out again: the list's name makes it one of the list's own, the row in Hovedrom goes
@@ -7539,6 +7539,161 @@ test.describe('listeboks-ute 0.55', () => {
       return {a, gone:!!document.querySelector('#main > .mode-gone')};
     });
     expect(r).toEqual({a:0, gone:false});
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+test.describe('lister-sider 0.56', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), main:'std', std:{done:{}, modes:{'L:L2':true}, light:{}, open:{}},
+    lists:[{id:'L1', name:'Fjelltur', notes:'', modes:{}, cats:[{id:'c1', name:'Kjøkken', open:true, items:[it('a', 'Brenner'), it('b', 'Gass', {done:true}), it('c', 'Kopp')]}]},
+           {id:'L2', name:'Foto', tripType:true, notes:'', modes:{}, cats:[{id:'c2', name:'Ting', open:true, items:[it('d', 'Kamera', {done:true})]}]},
+           {id:'L3', name:'Bil', tripType:true, notes:'', modes:{}, cats:[{id:'c3', name:'Ting', open:true, items:[it('e', 'Kjetting', {done:true})]}]}]}, extra || {});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const toLists = async p => { await p.locator('#listBtn').click(); await expect(p.locator('#main .lcard').first()).toBeVisible(); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  test('Dine lister: pencils on own lists in one column, opening Rediger; none on the standard list, none in Utemodus; no «Rediger liste» in the fold-out', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await toLists(p);
+    await expect(p.locator('#main .lc-pen')).toHaveCount(3);
+    await expect(p.locator('#main .lcard:has([data-sel="std"]) .lc-pen')).toHaveCount(0);
+    const xs = await p.locator('#main .lc-pen').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().left)));
+    expect(new Set(xs).size).toBe(1);
+    await p.locator('#main [data-sel="L1"]').click();
+    await expect(p.locator('#main .lcard.sel [data-la="rename"]')).toBeVisible();
+    await expect(p.locator('#main .lcard.sel .lc-actions [data-la="edit"]')).toHaveCount(0);
+    await expect(p.locator('#main .lcard.sel [data-la="reset"]')).toHaveText('Fjern avkrysninger');
+    await p.locator('#main .lc-pen[data-id="L1"]').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    expect(err).toEqual([]); await ctx.close();
+    const c2 = await ctxFor(browser), q = await c2.newPage(), e2 = watchErrors(q);
+    await start(q, ST({field:true, hiddenAt:Date.now(), lastNav:{tab:'list', view:'lists'}}));   // back within the return window: the app reopens Dine lister
+    await expect(q.locator('#main .lcard').first()).toBeVisible();
+    await expect(q.locator('#main .lc-pen')).toHaveCount(0);
+    expect(e2).toEqual([]); await c2.close();
+  });
+
+  test('active lists: the main list and trip types switched on are tinted, with the «Aktiv» key; they glow on arrival only', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await toLists(p);
+    await expect(p.locator('#main .tool-sub')).toHaveCount(0);
+    await expect(p.locator('#main .act-key .act-pill')).toHaveText('Aktiv');
+    await expect(p.locator('#main .lcard.act')).toHaveCount(2);
+    await expect(p.locator('#main .lcard.act [data-sel="std"]')).toHaveCount(1);
+    await expect(p.locator('#main .lcard.act [data-sel="L2"]')).toHaveCount(1);
+    await expect(p.locator('#main .lcard:has([data-sel="L3"])')).not.toHaveClass(/\bact\b/);
+    await expect(p.locator('#main .lcard.act.glow')).toHaveCount(2);
+    await expect(p.locator('#main .act-pill.glow')).toHaveCount(1);
+    const bg = await p.locator('#main .lcard:has([data-sel="L1"])').evaluate(e => getComputedStyle(e).backgroundColor);
+    const bgA = await p.locator('#main .lcard:has([data-sel="L2"])').evaluate(e => getComputedStyle(e).backgroundColor);
+    expect(bgA).not.toBe(bg);
+    await p.locator('#main [data-sel="L1"]').click();   // a redraw on the same page does not glow again
+    await expect(p.locator('#main .lcard.glow')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('«Fjern avkrysninger» on the main list also clears the trip types that are on, and Angre brings them back', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({main:'L1', std:{done:{}, modes:{}, light:{}, open:{}}, lists:ST().lists.map((l, n) => n === 0 ? Object.assign({}, l, {modes:{'L:L2':true}}) : l)}));
+    await toLists(p);
+    await p.locator('#main [data-sel="L1"]').click();
+    await p.locator('#main .lcard.sel [data-la="reset"]').click();
+    await expect(p.locator('#panel')).toContainText('turtypene som er slått på');
+    await p.locator('#panel .btn.primary, #panel .btn.danger').last().click();
+    await expect(p.locator('#toast button')).toBeVisible();
+    let s = await stored(p);
+    expect(s.lists[0].cats[0].items.some(i => i.done)).toBe(false);
+    expect(s.lists[1].cats[0].items[0].done).toBe(false);   // Foto: on as a trip type
+    expect(s.lists[2].cats[0].items[0].done).toBe(true);    // Bil: off, left alone
+    await p.locator('#toast button').click();
+    s = await stored(p);
+    expect(s.lists[0].cats[0].items[1].done).toBe(true);
+    expect(s.lists[1].cats[0].items[0].done).toBe(true);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('«+ Legg til underpunkt» opens a focused line under the thing; typed lines land as its sub-items', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await toLists(p);
+    await p.locator('#main .lc-pen[data-id="L1"]').click();
+    await p.locator('#main [data-act="renameItem"]').first().click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await expect(p.locator('#panel [data-s="sub"]')).toHaveText('+ Legg til underpunkt');
+    await p.locator('#panel [data-s="sub"]').click();
+    const line = p.locator('#main [data-add="c1|a"]');
+    await expect(line).toBeFocused();
+    await expect(line).toHaveAttribute('placeholder', 'Legg til under Brenner');
+    await line.fill('Vindskjerm'); await line.press('Enter');
+    await expect(p.locator('#main [data-add="c1|a"]')).toBeFocused();
+    await p.locator('#main [data-add="c1|a"]').fill('Tennstål'); await p.locator('#main [data-add="c1|a"]').press('Enter');
+    const s = await stored(p);
+    expect(s.lists[0].cats[0].items.map(i => i.text + (i.sub ? '>' : ''))).toEqual(['Brenner', 'Vindskjerm>', 'Tennstål>', 'Gass', 'Kopp']);
+    // a sub-item's sheet hides the button; turning «Underpunkt» on hides it too
+    await p.locator('#main [data-act="renameItem"]').nth(1).click();
+    await expect(p.locator('#panel [data-s="sub"]')).toBeHidden();
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('no intro line on Notater, Planlegg and Guider', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    for (const k of ['notes', 'plan', 'guide']){
+      await p.locator(`#tabbar [data-tab="${k}"]`).click();
+      await expect(p.locator(`#tabbar [data-tab="${k}"]`)).toHaveAttribute('aria-current', 'page');
+      await expect(p.locator('#main > .tool-sub, #main .gs-sub')).toHaveCount(0);
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Guider: the magnifier shares the Nødmodus row; the field grows out under it and shrinks back; a tap on Nødmodus grows over the magnifier', async ({browser}) => {
+    const ctx = await ctxFor(browser, {hasTouch:true}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    const row = p.locator('#main > .g-sosrow');
+    await expect(row.locator('.sos-btn')).toBeVisible();
+    await expect(row.locator('.gs-btn')).toBeVisible();
+    const sb = await row.locator('.sos-btn').boundingBox(), gb = await row.locator('.gs-btn').boundingBox();
+    expect(Math.abs(sb.y - gb.y)).toBeLessThan(2);
+    const morph = await p.evaluate(() => { document.querySelector('#main .gs-btn').click(); const f = document.querySelector('#main .gs-field'); return f ? f.getAnimations().length : -1; });
+    expect(morph).toBeGreaterThan(0);
+    await expect(p.locator('#gsInput')).toBeFocused();
+    await expect(row.locator('.sos-btn')).toBeVisible();
+    const fb = await p.locator('#main .gs-field').boundingBox();
+    expect(fb.y).toBeGreaterThan(sb.y + sb.height - 1);   // under the row, never over Nødmodus
+    await p.locator('#main .gs-x').click();
+    await expect(p.locator('#gsInput')).toHaveCount(0);
+    await expect(row.locator('.gs-btn')).toHaveAttribute('aria-expanded', 'false');
+    await row.locator('.sos-btn').tap();
+    await expect(row.locator('.sos-btn')).toHaveClass(/\bgrow\b/);
+    await p.waitForTimeout(400);
+    const big = await row.locator('.sos-btn').boundingBox();
+    expect(big.x + big.width).toBeGreaterThan(gb.x + gb.width - 2);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Angre stands centred, with the message under it', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await toLists(p);
+    await p.locator('#main .lc-pen[data-id="L1"]').click();
+    await p.locator('#main [data-act="renameItem"]').last().click();
+    await p.locator('#panel [data-s="del"]').click();
+    const btn = p.locator('#toast button'), msg = p.locator('#toast span');
+    await expect(btn).toBeVisible();
+    const b = await btn.boundingBox(), m = await msg.boundingBox(), vw = 390;
+    expect(Math.abs(b.x + b.width / 2 - vw / 2)).toBeLessThan(3);
+    expect(m.y).toBeGreaterThan(b.y + b.height - 1);
+    expect(Math.abs(m.x + m.width / 2 - vw / 2)).toBeLessThan(3);
     expect(err).toEqual([]); await ctx.close();
   });
 });
