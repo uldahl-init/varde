@@ -7697,3 +7697,77 @@ test.describe('lister-sider 0.56', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+test.describe('lister-sider 0.56.1', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  const many = (p, n, d) => Array.from({length:n}, (_, i) => it(p + i, p + i, {done:i < d}));
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), main:'R', std:{done:{}, modes:{}, light:{}, open:{}},
+    lists:[{id:'R', name:'Roadtrip', notes:'', modes:{'L:D':true}, cats:[{id:'c0', name:'T', open:true, items:many('r', 28, 15)}]},
+           {id:'D', name:'Dagstursekk', tripType:true, notes:'', modes:{}, cats:[{id:'c1', name:'T', open:true, items:many('d', 8, 8)}]},
+           {id:'B', name:'Blabøabøabøablablabøablabøabøabøa', tripType:true, notes:'', modes:{}, cats:[{id:'c2', name:'T', open:true, items:many('b', 1, 0)}]}]}, extra || {});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+
+  test('the «Aktiv» key glows longer than the cards, with a halo', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#listBtn').click();
+    const r = await p.evaluate(() => {
+      const k = document.querySelector('#main .act-pill.glow'), c = document.querySelector('#main .lcard.act.glow');
+      const d = el => parseFloat(getComputedStyle(el).animationDuration);
+      return {k:d(k), c:d(c), name:getComputedStyle(k).animationName};
+    });
+    expect(r.name).toBe('act-key');
+    expect(r.k).toBeGreaterThan(r.c);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a long name ends in … and never meets its badge or pencil; every pencil in one column', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#listBtn').click();
+    await expect(p.locator('#main .lc-pen')).toHaveCount(3);
+    const r = await p.evaluate(() => {
+      const card = document.querySelector('#main .lc-top[data-sel="B"]').closest('.lcard');
+      const n = card.querySelector('.lc-name'), b = card.querySelector('.badge'), pen = card.querySelector('.lc-pen');
+      const rn = n.getBoundingClientRect(), rb = b.getBoundingClientRect(), rp = pen.getBoundingClientRect();
+      const meets = (a, z) => a.left < z.right && z.left < a.right && a.top < z.bottom && z.top < a.bottom;
+      return {cut:n.scrollWidth > n.clientWidth, badge:meets(rn, rb), pen:rn.right > rp.left,
+        pens:[...document.querySelectorAll('#main .lc-pen')].map(e => Math.round(e.getBoundingClientRect().left)),
+        counts:[...document.querySelectorAll('#main .lc-count')].map(e => Math.round(e.getBoundingClientRect().width))};
+    });
+    expect(r.cut).toBe(true);
+    expect(r.badge).toBe(false);
+    expect(r.pen).toBe(false);
+    expect(new Set(r.pens).size).toBe(1);
+    expect(new Set(r.counts).size).toBe(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Nødmodus on Guider pushes the guides down and back; on Pakkliste in Utemodus nothing below moves', async ({browser}) => {
+    const ctx = await ctxFor(browser, {hasTouch:true}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    const g = p.locator('#main .ix-group').first();
+    const y0 = (await g.boundingBox()).y;
+    await p.locator('#main .sos-btn').tap();
+    await expect(p.locator('#main .sos-btn')).toHaveClass(/\bgrow\b/);
+    await p.waitForTimeout(450);
+    expect((await g.boundingBox()).y).toBeGreaterThan(y0 + 60);
+    await expect.poll(async () => Math.round((await g.boundingBox()).y), {timeout:6000}).toBe(Math.round(y0));
+    expect(err).toEqual([]); await ctx.close();
+    const c2 = await ctxFor(browser, {hasTouch:true, reducedMotion:'reduce'}), q = await c2.newPage(), e2 = watchErrors(q);
+    await start(q, ST({field:true}));
+    const box = q.locator('#main .list-box');
+    const b0 = (await box.boundingBox()).y;
+    await q.locator('#main .sos-btn').tap();
+    await expect(q.locator('#main .sos-btn')).toHaveClass(/\bgrow\b/);
+    await q.waitForTimeout(450);
+    expect(Math.abs((await box.boundingBox()).y - b0)).toBeLessThan(1);
+    expect(e2).toEqual([]); await c2.close();
+  });
+});
