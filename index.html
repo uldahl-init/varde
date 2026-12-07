@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8UyZcg9xOAojBqnRU5jO6W7xUjmmGlH+BmVYZtdidIk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Sk8S/eoB5ClLUmq8tl9Ekf+Drb/3dqGYOEWnmWHHX/I='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1071,9 +1071,15 @@ body.listlock .items .mark{opacity:.55}
    width so every pencil stands in the same column */
 .lc-head{display:flex;align-items:stretch}
 .lc-head .lc-top{flex:1;width:auto;min-width:0;padding-right:4px;color:inherit}
-.lc-tail{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px 0 2px;border:0;background:none;color:inherit;cursor:pointer}
-.lc-tail .lc-count{min-width:3.4em;text-align:right}
-.lc-pen{flex:none;width:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
+/* build 138: a long name ends in … on one line; when name and badge do not fit side by side, the badge goes to a line under it */
+.lc-head .lc-top{flex-wrap:wrap;row-gap:6px;align-content:center}
+.lc-head .lc-name{flex:0 1 auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-head .lc-top .badge{margin-left:auto}
+.lc-head .lc-top .badge + .badge{margin-left:0}
+.lc-tail{flex:none;display:flex;align-items:center;gap:6px;padding:0 16px 0 0;border:0;background:none;color:inherit;cursor:pointer}
+/* build 138: the count column is as wide as the widest count on the page (--lc-cw, set in renderLists), so every pencil lines up close to it */
+.lc-tail .lc-count{min-width:var(--lc-cw,3.4em);text-align:right}
+.lc-pen{flex:none;width:40px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
 .lc-pen svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* build 137: active lists: a faint tint of the skin's accent; the key «Aktiv» in the same tint where the top line was.
    On arrival at Dine lister both glow once (a stronger tint fading to rest). Off in Nattlys. */
@@ -1083,7 +1089,10 @@ body.listlock .items .mark{opacity:.55}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lcard.act,:root:not([data-theme="light"]) .act-pill{--act:color-mix(in srgb,var(--red) 20%,var(--surface))}}
 :root[data-theme="dark"] .lcard.act,:root[data-theme="dark"] .act-pill{--act:color-mix(in srgb,var(--red) 20%,var(--surface))}
 @keyframes act-glow{from{background:color-mix(in srgb,var(--red) 38%,var(--surface))}to{background:var(--act)}}
-.lcard.act.glow,.act-pill.glow{animation:act-glow 1.5s ease-out .3s backwards}
+.lcard.act.glow{animation:act-glow 1.5s ease-out .3s backwards}
+/* build 138: the key stands out more than the cards: a stronger tint for about 3 s and a soft halo in the same accent tint */
+@keyframes act-key{0%,20%{background:color-mix(in srgb,var(--red) 55%,var(--surface));box-shadow:0 0 0 1px var(--line),0 0 16px 4px color-mix(in srgb,var(--red) 45%,transparent)}100%{background:var(--act);box-shadow:0 0 0 1px var(--line),0 0 0 0 transparent}}
+.act-pill.glow{animation:act-key 3s ease-out .3s backwards}
 @media (prefers-reduced-motion: reduce){.lcard.act.glow,.act-pill.glow{animation:none}}
 body.night .lcard.act,body.night .act-pill{background:var(--surface)}
 body.night .lcard.act.glow,body.night .act-pill.glow{animation:none}
@@ -1353,8 +1362,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.56.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 137;         // raised on every commit, together with CACHE ('varde-b137') in sw.js
+const APP_VERSION = '0.56.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 138;         // raised on every commit, together with CACHE ('varde-b138') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3056,6 +3065,14 @@ function renderLists(){
   if (!state.field) html += sec(T.bkSec, bkSecBody());
   main.innerHTML = html;
   const f = main.querySelector('.pg-sec'); if (f) f.classList.add('first');
+  // build 138: one width for every count column, the widest count's (again once the fonts are in)
+  lcCountWidth();
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (view === 'lists') lcCountWidth(); });
+}
+function lcCountWidth(){
+  main.style.setProperty('--lc-cw', '0px');   // measure the counts' own widths
+  const cw = Math.max(0, ...[...main.querySelectorAll('.lc-count')].map(c => c.getBoundingClientRect().width));
+  if (cw) main.style.setProperty('--lc-cw', Math.ceil(cw) + 'px');
 }
 /* 0.24.1: the landscape that closes Innstillinger: the ridges of the app icon (design/icons/landscape-*.svg, all three
    variants share them), without the sun, in the page's text colour. Six shapes, five ridges: the first two (Rondeslottet and
@@ -9507,7 +9524,9 @@ sosEl.addEventListener('click', e => {
       const up = Math.min(GROW_H - h, Math.max(0, room)), down = GROW_H - h - up;
       b.dataset.gh = h; b.style.height = h + 'px'; void b.offsetHeight; // start from its own height
       b.classList.add('grow');
-      b.style.height = GROW_H + 'px'; b.style.marginTop = (mt - up) + 'px'; b.style.marginBottom = (mb - down) + 'px';
+      // build 138: on Guider (the shared row) it pushes the guides down instead of covering them; elsewhere it grows on top,
+      // so list rows never move under a finger in Utemodus
+      b.style.height = GROW_H + 'px'; b.style.marginTop = (mt - up) + 'px'; b.style.marginBottom = (row ? mb : mb - down) + 'px';
       if (side) b.style.marginRight = -(side.offsetWidth + (parseFloat(getComputedStyle(row).columnGap) || 0)) + 'px';
       gBtn = b;
     }

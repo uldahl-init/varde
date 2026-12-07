@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Dine lister and Nødmodus on Guider, from the phone check (build 138, 0.56.1)
+Svein Atle 7–8 Dec 2026, phone check of 0.56.0 (screenshots in the chat): the tint is faint but fine; give the «Aktiv» key more effect; a long list name ran under its badge; the pencil sat towards the middle and counts of different lengths took different room; Nødmodus on Guider covered the guides while the search field pushes them.
+- **The key:** `.act-pill.glow` runs `act-key` (3 s, a stronger tint and a soft halo in the accent tint, not `--lit`); the cards keep `act-glow` (1.5 s).
+- **Long names:** `.lc-top` wraps; `.lc-name` is one line with an ellipsis; the badge has `margin-left:auto`, so it stays at the right, on the name's line or under it.
+- **Count column:** `lcCountWidth()` after each `renderLists()` (and again on `document.fonts.ready`) measures the counts at their own width and sets `--lc-cw` on `main`, so every `.lc-count` has the widest one's width and every pencil one left edge; the gap is smaller (pencil 40 px, gap 6 px).
+- **Nødmodus on Guider pushes:** in `grow()`, inside `.g-sosrow` the bottom margin is not made negative, so the row grows and the guides move down, back with `shrink()`; it still covers the magnifier. Elsewhere (Pakkliste in Utemodus) it grows on top as before, so list rows never move under a finger (the build 135 lesson).
+- CLAUDE.md: the `CACHE` example now says `varde-b138`.
+- Smoke test `lister-sider 0.56.1`.
+
 ## Easier lists and calmer pages (build 137, 0.56.0)
 Svein Atle 7 Dec 2026, after testing: the most used list action should be one tap away, the per-list «Nullstill» («Start over» in English) was unclear, adding the first sub-item took a detour, the intro line at the top of the tab pages felt self-explanatory by now, and Angre should stand where «Lagret» stands. Mockups on build 136 were shown in the chat.
 - **Pencil on Dine lister:** `listCard()` draws the head as three parts in `.lc-head`: `.lc-top` (name and badges, folds), `.lc-pen` (own lists only, `data-la="edit"`, not in Utemodus) and `.lc-tail` (count and chevron, folds too, `tabindex=-1`, `aria-hidden`), so the pencil is never inside a button. `.lc-tail .lc-count` has a fixed width, so every pencil stands in one column. «Rediger liste» left the fold-out menu; Friluftsliv has no pencil (it cannot be edited).
