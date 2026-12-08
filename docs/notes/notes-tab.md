@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The colour row's morph, and a colour chosen in a long note (build 141, 0.58.1)
+Svein Atle 8 Dec 2026, phone check of 0.58.0: in the morph the pencil dropped to a second line and jumped back; the sign stayed while the colours came out, so nothing seemed to spread; he wanted each colour to drift out of the sign while it vanishes. Choosing a colour while editing a long note jumped to the top (as typing once did, build 110).
+- **No wrap:** `.nc-filter` never wraps (`flex-wrap:nowrap`), so nothing drops to a second line while the width grows.
+- **Open, the sign is gone:** the open row is the colours, the line and the pencil. A colour closes it (and shows only that colour, or all again); so does a tap anywhere outside the row (a capture `click` listener that leaves taps on buttons, the tab bar, the header and sheets alone, so a tap on a note still opens it).
+- **Morph across the redraw:** `ncHeadPts()` reads the centre and size of each of the sign's five drops (or the one ringed colour) before the redraw. Opening: a fixed copy of the sign (`ncGhost()`) fades and grows a little while each colour starts at its own drop (red and white from the middle of the sign) and drifts to its place, as the width grows (`ncSpread()`). Closing (`ncClose(change)`): fixed copies of the colours drift into the sign's drops (or the ringed colour) and fade while the sign comes back and the width shrinks; the line and the pencil fade in after. When the notes above changed height (a colour chosen), the row has moved, so the copies fade where they are instead of crossing the page. Off with reduced motion and in Utemodus; the copies take no taps and are removed after.
+- **A colour in the editor:** `noteC` marks the chosen dot in place (`aria-pressed`) instead of drawing the page again, so a long note keeps its place and the text as typed.
+- **Review nit from #88:** `noteMeta()` accepts only whole colours 1–7 (`Number.isInteger`).
+- Smoke test `farger 0.58.1`; `farger 0.58.0` now closes the row with a tap outside and checks that the sign is gone while it is open.
+
 ## Seven note colours and a colour row that folds (build 140, 0.58.0)
 Svein Atle 8 Dec 2026, phone check of 0.57.0: more note colours (red, perhaps white); the colour row could fold to a small sign with the pencil and morph open; of four signs (flower, drops, palette, colour ring) he chose the drops, spreading into the colours as the row opens; a chosen colour closes the row by itself.
 - **Seven colours:** `NC_N = 7`; `ncKeys()` gives 1–7 for the editor's colour row, the names sheet, the colour row and its Lagre check. Red `--nc6` (#C23B2E, dark #F0877C); white `--nc7`: a white dot with its edge, and on a light page its stripe `--nc7s` is light grey and its name `--nc7t` grey text, since white would vanish on a white card (dark: #F4F4F4). Nattlys maps red to `--red` and white to `--ink`. `state.noteColors` keeps any old names and is padded or cut to seven; backups and imported notes accept colours 1–7.
