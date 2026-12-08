@@ -64,6 +64,16 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 - Keyboard and screen readers: the grip is a button («Flytt …»); arrow up and down move one step by the same rules.
 - From build 124: copying rows to another category or list (Kopier til in «Endre tingen») and the order of whole categories (Rekkefølge); see build 124. From build 130 both go through «Flytt eller kopier» (see build 130).
 
+## Testing points of 8 Dec (build 139, 0.57.0)
+Svein Atle's test notes of 8 Dec 2026 (screenshot in the chat). Tags for many lists went to Ideas, an outdoor word list into the guides review, and no word check of Varde's own (the keyboard's spell check already underlines while writing).
+- **A new category when moving:** in `moveCopySheet()` each list gets a row «+ Ny kategori» (`.mc-new`, `data-nw`) under its name, only for a thing (never a whole category). It asks for the name with `askText(T.newCat, '', T.addCat)`; the category is made inside the `withUndo()` change, last in that list, so Angre takes it away with the move. Avbryt in the name sheet changes nothing.
+- **Loose things fold:** `looseFold(L, c, cats)`: the list's own loose things (`isLoose`) on Pakkliste, with something else drawn beside them (categories, bags or trip types), get the heading «Ting» / «Items» (`T.looseHead`) and fold like a category (`c.open`, Åpne alle / Lukk alle). A list of only loose things keeps no heading. Rediger keeps «Uten kategori»; a trip type's loose things stay under its group heading.
+- **Order of the lists:** on Dine lister, hold a card's `.lc-top` and drag (`listsSortStart()`, the notes engine `sortLift()`), inside its own section (own lists, shared lists). `listMoveTo()` gives that section's lists the same places in `state.lists` in the new order, every other list staying where it is, with Angre. `state.lists` also orders the trip types under Turtype and their groups on Pakkliste. Not in Utemodus. Cards carry `data-lid`.
+- **Colour row in Notater:** under the notes, a centred pill narrower than the cards (`.nc-filter`) with a dot per colour in use and a pencil (the colour names sheet, `noteCNames`). A tap on a dot shows only that colour (`ncFilter`, a plain variable: kept while the app is open, never saved); a tap again shows all. Moving notes is off while a colour is shown, so hidden notes never move. Not in Utemodus.
+- **Nødmodus in the Nødsituasjon guide:** `grow()` pushes down (no room taken above, no negative bottom margin) everywhere but Pakkliste (`tab !== 'list'`), so the guide's text is never covered; on Pakkliste in Utemodus it still grows on top (the build 135 lesson). The top of Guider kept its build 138 behaviour.
+- **«Aktiv»:** `.act-key` has 12 px below it, so the key no longer touches the Hovedliste heading.
+- Smoke test `testpunkter 0.57.0`.
+
 ## A pencil on trip-type headings (build 134, 0.54.0)
 Svein Atle 5 Dec 2026: a small pencil next to «turtype», like the list box's, small enough that nothing on the name row grows.
 - An own list added as a trip type gets `.tg-pen` (`data-act="editGrp"`, `aria-label` `T.editListX(name)`) after the «turtype» tag, with Utemodus off only; built-in trip types have none (the standard list cannot be edited).

@@ -10,6 +10,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (53 KB)
 - Data model (from varde-v7)
 - Sorting in Rediger (from build 44, 0.9.0)
+- Testing points of 8 Dec (build 139, 0.57.0)
 - A pencil on trip-type headings (build 134, 0.54.0)
 - Main things, the Overskrift switch and inner categories as one row (build 133, 0.53.0)
 - Trip types fold, and the Utemodus morph (build 132, 0.52.0)
