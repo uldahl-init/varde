@@ -22,6 +22,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
 ## `notes-tab.md` – Notater, private notes and encryption (17 KB)
+- Seven note colours and a colour row that folds (build 140, 0.58.0)
 - Notater: your order, moving and colours (from build 47, 0.9.3)
 - Private notes and encryption (build 70, 0.18.0)
 - Angre keeps the password lockout (build 90, 0.24.3)

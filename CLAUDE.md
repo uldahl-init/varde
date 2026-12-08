@@ -6,7 +6,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 
 ## Files
 - `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1 MB: never read it whole, search it). No build step, no external dependencies apart from Google Fonts.
-- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b139`), `ASSETS` lists every file the app needs offline.
+- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b140`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»).
 - `tests/` – the smoke test (`smoke.spec.js`, about 480 KB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.

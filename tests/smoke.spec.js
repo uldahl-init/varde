@@ -7876,26 +7876,31 @@ test.describe('testpunkter 0.57.0', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
+  // build 140: the row folds (closed: the sign and the pencil), and closes by itself when a colour is chosen
   test('Notater: a row of the colours in use under the notes filters by colour; the pencil names the colours', async ({browser}) => {
-    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
     const n = (id, c) => ({id, title:'Notat ' + id, text:'x', t:Date.now(), c});
     await start(p, ST({noteOrder:1, notes:[n('1', 1), n('2', 3), n('3', 0), n('4', 1)]}));
     await p.locator('#tabbar [data-tab="notes"]').click();
-    const dots = p.locator('#main .nc-filter .nc-dot');
-    await expect(dots).toHaveCount(2);
+    const dots = p.locator('#main .nc-filter .nc-dot[data-c]');
+    await expect(dots).toHaveCount(0);
     const r = await p.evaluate(() => { const f = document.querySelector('#main .nc-filter').getBoundingClientRect(), c = document.querySelector('#main .notes-ix > button').getBoundingClientRect(), l = [...document.querySelectorAll('#main .notes-ix > button')].pop().getBoundingClientRect();
       return {narrow:f.width < c.width, left:f.left - c.left, right:c.right - f.right, below:f.top - l.bottom}; });
     expect(r.narrow).toBe(true);
     expect(r.left).toBeGreaterThan(16); expect(r.right).toBeGreaterThan(16);
     expect(Math.abs(r.left - r.right)).toBeLessThan(2);
     expect(r.below).toBeGreaterThan(12);
+    await p.locator('#main .nc-sign').click();
+    await expect(dots).toHaveCount(2);
     await dots.first().click();
     await expect(p.locator('#main .notes-ix > button')).toHaveCount(2);
-    await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(dots).toHaveCount(0);
+    await expect(p.locator('#main .nc-filter .nc-cur.nc-1')).toHaveAttribute('aria-pressed', 'true');
+    await p.locator('#main .nc-filter .nc-cur').click();
     await dots.first().click();
     await expect(p.locator('#main .notes-ix > button')).toHaveCount(4);
     await p.locator('#main .nc-filter .nc-pen').click();
-    await expect(p.locator('#panel .nc-names input')).toHaveCount(5);
+    await expect(p.locator('#panel .nc-names input')).toHaveCount(7);
     expect(err).toEqual([]); await ctx.close();
   });
 
@@ -7914,6 +7919,78 @@ test.describe('testpunkter 0.57.0', () => {
     expect(b.y).toBeGreaterThanOrEqual(s0.y + s0.height - 1);
     expect(n1.y).toBeGreaterThan(n0.y + 60);
     expect(b.y + b.height).toBeLessThanOrEqual(n1.y + 1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 140 (0.58.0): seven note colours, the colour row folds, lists lifted from the name ---------- */
+test.describe('farger 0.58.0', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const n = (id, c) => Object.assign({id, title:'Notat ' + id, text:'x', t:Date.now()}, c ? {c} : {});
+  const it = (id, text) => ({id, text, done:false});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, lists:[], notes:[]}, extra || {});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  test('seven colours: red and white in the editor and the names sheet; five old names are kept', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({noteColors:['Tur', '', 'Mat', '', ''], notes:[n('a', 7), n('b', 6)]}));
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    expect((await saved(p)).noteColors).toEqual(['Tur', '', 'Mat', '', '', '', '']);
+    const st = await p.evaluate(() => { const b = [...document.querySelectorAll('#main .notes-ix > button')]; return b.map(x => getComputedStyle(x).borderLeftColor); });
+    expect(st[0]).not.toBe('rgb(255, 255, 255)');   // white is a light grey stripe on a light page
+    expect(st[1]).not.toBe(st[0]);
+    await p.locator('#main .notes-ix > button').first().click();
+    await p.locator('#main [data-act="editNote"]').first().click();
+    await expect(p.locator('#main .nc-row .nc-dot')).toHaveCount(8);
+    await p.locator('#main .nc-row .nc-6').click();
+    await p.locator('#main [data-act="noteSave"]').click();
+    await expect.poll(async () => (await saved(p)).notes.find(x => x.id === 'a').c).toBe(6);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the colour row: closed on arrival, the drops spread out and gather back, seven colours on one line', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({notes:[1, 2, 3, 4, 5, 6, 7].map(c => n('n' + c, c))}));
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    const f = p.locator('#main .nc-filter');
+    await expect(f.locator('.nc-sign svg circle')).toHaveCount(5);
+    const w0 = (await f.boundingBox()).width;
+    await f.locator('.nc-sign').click();
+    await expect(f.locator('.nc-dot[data-c]')).toHaveCount(7);
+    expect(await p.evaluate(() => document.querySelector('#main .nc-filter').getAnimations({subtree:true}).length)).toBeGreaterThan(0);
+    await p.waitForTimeout(800);
+    const box = await f.boundingBox(), pen = await f.locator('.nc-pen').boundingBox(), sg = await f.locator('.nc-sign').boundingBox();
+    expect(box.width).toBeGreaterThan(w0 + 100);
+    expect(Math.abs(pen.y - sg.y)).toBeLessThan(2);   // one line, also with seven colours at 360 px
+    await f.locator('.nc-sign').click();
+    await expect(f.locator('.nc-dot[data-c]')).toHaveCount(0, {timeout:3000});
+    await f.locator('.nc-sign').click();
+    await expect(f.locator('.nc-dot[data-c]')).toHaveCount(7);
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    await expect(f.locator('.nc-dot[data-c]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Dine lister: the list name is never selected, and a hold on it lifts the card', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const L = (id, name) => ({id, name, notes:'', modes:{}, cats:[{id:'c' + id, name:'', note:'', mode:null, bag:false, open:true, items:[it('i' + id, 'x')]}]});
+    await start(p, ST({lists:[L('A', 'En liste med et veldig langt navn som fyller linjen'), L('B', 'Bil'), L('C', 'Sykkel')]}));
+    await p.locator('#listBtn').click();
+    expect(await p.evaluate(() => getComputedStyle(document.querySelector('#main .lc-head')).userSelect)).toBe('none');
+    const a = await p.locator('#main .lcard[data-lid="A"] .lc-name').boundingBox(), c = await p.locator('#main .lcard[data-lid="C"] .lc-top').boundingBox();
+    await p.mouse.move(a.x + 30, a.y + a.height / 2);
+    await p.mouse.down();
+    await p.waitForTimeout(550);
+    for (let k = 1; k <= 10; k++){ await p.mouse.move(a.x + 30, a.y + a.height / 2 + (c.y - a.y + 20) * k / 10); await p.waitForTimeout(30); }
+    await p.mouse.up();
+    await expect.poll(async () => (await saved(p)).lists.map(l => l.id).join()).toBe('B,C,A');
+    expect(await p.evaluate(() => String(getSelection()))).toBe('');
     expect(err).toEqual([]); await ctx.close();
   });
 });
