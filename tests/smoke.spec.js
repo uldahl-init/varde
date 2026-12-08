@@ -6159,18 +6159,22 @@ test.describe('løse ting 0.51', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  test('Pakkliste: loose things first with no heading; empty loose things are not drawn; Åpne alle counts folds only', async ({browser}) => {
+  // build 139: beside categories the loose things are first under «Ting» and fold (see testpunkter 0.57.0)
+  test('Pakkliste: loose things first, under «Ting» beside categories; empty loose things are not drawn; Åpne alle counts folds only', async ({browser}) => {
     const err = [], ctxs = [];
     const open = async cats => { const ctx = await ctxFor(browser), p = await ctx.newPage(); ctxs.push(ctx); err.push(watchErrors(p)); const A = L1(); A.cats = cats(A.cats); await boot(p, [A], {main:'L1'}); return p; };
     let p = await open(cs => [cat('lo', '', [it('m', 'Kart')])].concat(cs));
     const first = p.locator('#main > section.cat').first();
-    await expect(first).toHaveClass(/plain/);
-    await expect(first.locator('.cat-head')).toHaveCount(0);
-    await expect(first.locator('li.item')).toHaveText([/Kart/]);
-    await expect(p.locator('#main [data-act="foldAll"]')).toHaveCount(1);   // two categories that fold
-    // one category besides the loose things: no Åpne alle
+    await expect(first).not.toHaveClass(/plain/);
+    await expect(first.locator('.cat-head h2')).toHaveText('Ting');
+    await expect(p.locator('#main [data-act="foldAll"]')).toHaveCount(1);   // «Ting» and two categories fold
+    // one category besides the loose things: two folds, so Åpne alle
     p = await open(cs => [cat('lo', '', [it('m', 'Kart')]), cs[0]]);
     await expect(p.locator('#main > section.cat')).toHaveCount(2);
+    await expect(p.locator('#main [data-act="foldAll"]')).toHaveCount(1);
+    // only loose things: no heading, no Åpne alle
+    p = await open(() => [cat('lo', '', [it('m', 'Kart')])]);
+    await expect(p.locator('#main > section.cat.plain li.item')).toHaveText([/Kart/]);
     await expect(p.locator('#main [data-act="foldAll"]')).toHaveCount(0);
     // empty loose things on a list with categories draw nothing
     p = await open(cs => [cat('lo', '', [])].concat(cs));
@@ -7769,5 +7773,147 @@ test.describe('lister-sider 0.56.1', () => {
     await q.waitForTimeout(450);
     expect(Math.abs((await box.boundingBox()).y - b0)).toBeLessThan(1);
     expect(e2).toEqual([]); await c2.close();
+  });
+});
+
+/* ---------- build 139 (0.57.0): testing points of 8 Dec ---------- */
+test.describe('testpunkter 0.57.0', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
+  const loose = items => ({id:'lo', name:'', note:'', mode:null, bag:false, open:true, items});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), main:'M', std:{done:{}, modes:{}, light:{}, open:{}},
+    lists:[{id:'M', name:'Min tur', notes:'', modes:{}, cats:[loose([it('a', 'Sekk'), it('b', 'Kart'), it('k', 'Kompass', {done:true})]), {id:'c1', name:'Klær', open:true, items:[it('l', 'Lue')]}]},
+           {id:'A', name:'Skitur', tripType:true, notes:'', modes:{}, cats:[loose([it('s', 'Ski')])]},
+           {id:'B', name:'Fisketur', tripType:true, notes:'', modes:{}, cats:[loose([it('f', 'Stang')])]},
+           {id:'C', name:'Sykkeltur', notes:'', modes:{}, cats:[loose([it('y', 'Pumpe')])]}]}, extra || {});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  test('loose things fold under «Ting» beside categories, and in Åpne alle; a plain list has no heading', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const head = p.locator('#main section.cat[data-cat="lo"] .cat-head');
+    await expect(head.locator('h2')).toHaveText('Ting');
+    const row = p.locator('#main li.item', {hasText:'Sekk'});
+    if (!(await row.isVisible())) await head.click();
+    await expect(row).toBeVisible();
+    await head.click();
+    await expect(row).toBeHidden();
+    expect((await saved(p)).lists[0].cats[0].open).toBe(false);
+    await p.locator('#main [data-act="foldAll"]').click();
+    await expect(row).toBeVisible();
+    expect(err).toEqual([]); await ctx.close();
+    // only loose things: no heading, always open
+    const c2 = await ctxFor(browser), q = await c2.newPage(), e2 = watchErrors(q);
+    await start(q, ST({main:'C'}));
+    await expect(q.locator('#main li.item', {hasText:'Pumpe'})).toBeVisible();
+    await expect(q.locator('#main section.cat[data-cat="lo"] .cat-head')).toHaveCount(0);
+    expect(e2).toEqual([]); await c2.close();
+  });
+
+  test('English: the loose things heading is «Items»', async ({browser}) => {
+    const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({lang:'en'}));
+    await expect(p.locator('#main section.cat[data-cat="lo"] .cat-head h2')).toHaveText('Items');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('move a thing into a new category, made in the list; Angre takes the category away too', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main li.item', {hasText:'Kart'}).locator('[data-act="renameItem"]').click();
+    await p.locator('#panel button', {hasText:'Flytt eller kopier'}).click();
+    await expect(p.locator('#mcPlaces .mc-new')).toHaveCount(4);
+    await p.locator('#mcPlaces .mc-new').first().click();
+    await p.locator('#askInput').fill('Navigasjon');
+    await p.locator('#askInput').press('Enter');
+    await expect.poll(async () => (await saved(p)).lists[0].cats.map(c => [c.name, c.items.map(i => i.text).join()]).join('|')).toBe(',Sekk,Kompass|Klær,Lue|Navigasjon,Kart');
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await saved(p)).lists[0].cats.length).toBe(2);
+    expect((await saved(p)).lists[0].cats[0].items.map(i => i.text)).toEqual(['Sekk', 'Kart', 'Kompass']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a category being moved gets no «+ Ny kategori»; Avbryt in the name sheet changes nothing', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main li.item', {hasText:'Kart'}).locator('[data-act="renameItem"]').click();
+    await p.locator('#panel button', {hasText:'Flytt eller kopier'}).click();
+    await p.locator('#mcPlaces .mc-new').nth(1).click();
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect((await saved(p)).lists[1].cats.length).toBe(1);
+    expect((await saved(p)).lists[0].cats[0].items.length).toBe(3);
+    await p.locator('#main [data-act="editCat"]').first().click();
+    await p.locator('#panel button', {hasText:'Flytt eller kopier'}).click();
+    await expect(p.locator('#mcPlaces .mc-row').first()).toBeVisible();
+    await expect(p.locator('#mcPlaces .mc-new')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Dine lister: the «Aktiv» key has room below it, and own lists are put in order by hold and drag', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#listBtn').click();
+    const gap = await p.evaluate(() => { const k = document.querySelector('#main .act-key').getBoundingClientRect(), h = document.querySelector('#main .sec-lbl').getBoundingClientRect(); return h.top - k.bottom; });
+    expect(gap).toBeGreaterThanOrEqual(10);
+    const card = id => p.locator(`#main .lcard[data-lid="${id}"] .lc-top`);
+    const a = await card('A').boundingBox(), c = await card('C').boundingBox();
+    await p.mouse.move(a.x + 40, a.y + a.height / 2);
+    await p.mouse.down();
+    await p.waitForTimeout(550);
+    for (let k = 1; k <= 10; k++){ await p.mouse.move(a.x + 40, a.y + a.height / 2 + (c.y - a.y + 10) * k / 10); await p.waitForTimeout(30); }
+    await p.mouse.up();
+    await expect.poll(async () => (await saved(p)).lists.map(l => l.id).join()).toBe('M,B,C,A');
+    // the trip types follow the new order under Turtype
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await saved(p)).lists.map(l => l.id).join()).toBe('M,A,B,C');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Notater: a row of the colours in use under the notes filters by colour; the pencil names the colours', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const n = (id, c) => ({id, title:'Notat ' + id, text:'x', t:Date.now(), c});
+    await start(p, ST({noteOrder:1, notes:[n('1', 1), n('2', 3), n('3', 0), n('4', 1)]}));
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    const dots = p.locator('#main .nc-filter .nc-dot');
+    await expect(dots).toHaveCount(2);
+    const r = await p.evaluate(() => { const f = document.querySelector('#main .nc-filter').getBoundingClientRect(), c = document.querySelector('#main .notes-ix > button').getBoundingClientRect(), l = [...document.querySelectorAll('#main .notes-ix > button')].pop().getBoundingClientRect();
+      return {narrow:f.width < c.width, left:f.left - c.left, right:c.right - f.right, below:f.top - l.bottom}; });
+    expect(r.narrow).toBe(true);
+    expect(r.left).toBeGreaterThan(16); expect(r.right).toBeGreaterThan(16);
+    expect(Math.abs(r.left - r.right)).toBeLessThan(2);
+    expect(r.below).toBeGreaterThan(12);
+    await dots.first().click();
+    await expect(p.locator('#main .notes-ix > button')).toHaveCount(2);
+    await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+    await dots.first().click();
+    await expect(p.locator('#main .notes-ix > button')).toHaveCount(4);
+    await p.locator('#main .nc-filter .nc-pen').click();
+    await expect(p.locator('#panel .nc-names input')).toHaveCount(5);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Nødmodus inside the Nødsituasjon guide pushes the text down and covers nothing', async ({browser}) => {
+    const ctx = await ctxFor(browser, {hasTouch:true}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main button', {hasText:'Helse og nød'}).first().click();
+    await p.locator('#main button:visible', {hasText:'Nødsituasjon'}).last().click();
+    const sub = p.locator('#main .tool-sub').first(), next = p.locator('#main .sos-btn + *');
+    const s0 = await sub.boundingBox(), n0 = await next.boundingBox();
+    await p.locator('#main .sos-btn').tap();
+    await expect(p.locator('#main .sos-btn')).toHaveClass(/\bgrow\b/);
+    await p.waitForTimeout(450);
+    const b = await p.locator('#main .sos-btn').boundingBox(), n1 = await next.boundingBox();
+    expect(b.y).toBeGreaterThanOrEqual(s0.y + s0.height - 1);
+    expect(n1.y).toBeGreaterThan(n0.y + 60);
+    expect(b.y + b.height).toBeLessThanOrEqual(n1.y + 1);
+    expect(err).toEqual([]); await ctx.close();
   });
 });
