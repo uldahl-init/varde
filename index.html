@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5YteLVMObJDN3fyY5HbdBzCei+4mMzkE8Ejfm/1A1Qw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SY7VyH3gvbK7ceD0tAzhwwbLN8/AFjHUtoz+y5SBkoA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -312,7 +312,7 @@ body{--nc1:#2F6FB0;--nc2:#2E8B57;--nc3:#B8861B;--nc4:#7B4FB0;--nc5:#1E8C8C;--nc6
 .nc-sign{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:none;padding:0;cursor:pointer}
 .nc-sign svg{width:32px;height:32px}
 .nc-sep{flex:none;width:1px;height:24px;background:var(--line)}
-.nc-filter{gap:8px;max-width:calc(100% - 24px);border-radius:26px}
+.nc-filter{gap:8px;max-width:calc(100% - 24px);border-radius:26px;flex-wrap:nowrap}   /* build 141: never wraps while it grows */
 .nc-filter .nc-dot{width:30px;height:30px}
 .nc-filter .nc-pen,.nc-filter .nc-sign{width:38px;height:38px}
 /* six or seven colours in use: a little tighter, so the open row stays on one line on a narrow phone */
@@ -1390,8 +1390,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.58.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 140;         // raised on every commit, together with CACHE ('varde-b140') in sw.js
+const APP_VERSION = '0.58.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 141;         // raised on every commit, together with CACHE ('varde-b141') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2127,7 +2127,7 @@ function noteMeta(nn, src){
   if (src.rcv && typeof src.rcv === 'object') nn.rcv = {n:String(src.rcv.n || '').slice(0, 40), t:+src.rcv.t || nn.t};
   if (+src.shT) nn.shT = +src.shT;
   if (+src.shN >= 1) nn.shN = Math.min(9999, Math.floor(+src.shN));
-  if (+src.c >= 1 && +src.c <= NC_N) nn.c = +src.c;   // build 140: seven colours
+  if (Number.isInteger(+src.c) && +src.c >= 1 && +src.c <= NC_N) nn.c = +src.c;   // build 140: seven colours; build 141: whole numbers only (review nit)
   return nn;
 }
 // build 58: planner figures from a file keep only what the planners store themselves: finite numbers, true/false,
@@ -4073,51 +4073,87 @@ function renderNotes(){
   if (!used.length) ncOpen = false;
   if (used.length){
     const nm = k => ncName(k) || T.colorN(k);
-    const head = ncFilter && !ncOpen
+    // build 141: open, the sign is gone (its drops became the colours); a colour or a tap outside the row closes it
+    const head = ncOpen ? '' : ncFilter
       ? `<button class="nc-dot nc-${ncFilter} nc-cur" data-act="ncToggle" aria-pressed="true" aria-expanded="false" aria-label="${esc(T.ncShown(nm(ncFilter)))}" title="${esc(nm(ncFilter))}"></button>`
-      : `<button class="nc-sign" data-act="ncToggle" aria-expanded="${ncOpen}" aria-label="${esc(T.ncFilterL)}" title="${esc(T.ncFilterL)}">${NC_SIGN}</button>`;
+      : `<button class="nc-sign" data-act="ncToggle" aria-expanded="false" aria-label="${esc(T.ncFilterL)}" title="${esc(T.ncFilterL)}">${NC_SIGN}</button>`;
     const dots = ncOpen ? used.map(k => `<button class="nc-dot nc-${k}" data-act="ncFilter" data-c="${k}" aria-pressed="${ncFilter === k}" aria-label="${esc(nm(k))}" title="${esc(nm(k))}"></button>`).join('') : '';
     h += `<div class="nc-filter${ncOpen ? ' open' : ''}${used.length > 5 ? ' many' : ''}" role="group" aria-label="${esc(T.ncFilterL)}">${head}${dots}<span class="nc-sep" aria-hidden="true"></span><button class="nc-pen" data-act="noteCNames" aria-label="${esc(T.nameColors)}" title="${esc(T.nameColors)}">${PEN}</button></div>`;
   }
   main.innerHTML = h;
-  if (ncMorph){ const w = ncMorph.w; ncMorph = null; if (ncMorphOk()) ncSpread(w); }
+  if (ncMorph){ const m = ncMorph; ncMorph = null; if (ncMorphOk()) ncSpread(m); else if (m.ghost) m.ghost.remove(); }
 }
 /* build 140: the drops sign, and the morph of the colour row: the colours spread out of the sign when it opens and gather
    back into it when it closes, with the row's width following (about half a second; off with reduced motion) */
 const NC_SIGN = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="10" cy="11" r="6.5" fill="var(--nc1)" opacity=".85"/><circle cx="19" cy="10" r="5.5" fill="var(--nc2)" opacity=".85"/><circle cx="21" cy="19" r="6" fill="var(--nc3)" opacity=".85"/><circle cx="12" cy="20" r="5.5" fill="var(--nc4)" opacity=".85"/><circle cx="15.5" cy="15" r="4" fill="var(--nc5)" opacity=".85"/></svg>';
-let ncBusy = false;
 const ncMorphOk = () => !morphOff() && !document.body.classList.contains('field');
 function ncRow(){ return main.querySelector('.nc-filter'); }
+// the closed head's drops (the sign's five, or the one ringed colour): centre and size on the screen
+function ncHeadPts(f){
+  const sg = f && f.querySelector('.nc-sign'), cur = f && f.querySelector('.nc-cur');
+  const pt = el => { const r = el.getBoundingClientRect(); return {x:r.left + r.width / 2, y:r.top + r.height / 2, d:r.width}; };
+  return sg ? [...sg.querySelectorAll('circle')].map(pt) : cur ? [pt(cur)] : [];
+}
+const ncMid = pts => pts.length ? {x:pts.reduce((a, p) => a + p.x, 0) / pts.length, y:pts.reduce((a, p) => a + p.y, 0) / pts.length, d:Math.min(...pts.map(p => p.d))} : null;
+// a copy of an element, fixed where it is now, for a morph across a redraw (no taps, removed after)
+function ncGhost(el, cls){
+  const r = el.getBoundingClientRect(), g = cls ? document.createElement('span') : el.cloneNode(true);
+  if (cls) g.className = cls;
+  g.removeAttribute('data-act'); g.setAttribute('aria-hidden', 'true');
+  Object.assign(g.style, {position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', margin:'0', zIndex:'7', pointerEvents:'none', boxSizing:'border-box'});
+  document.body.appendChild(g);
+  return g;
+}
 function ncWidth(f, from){
   const to = f.getBoundingClientRect().width;
   if (!from || Math.abs(from - to) < 1) return;
   f.style.overflow = 'hidden';
-  const a = f.animate([{width:from + 'px'}, {width:to + 'px'}], {duration:420, easing:'cubic-bezier(.2,.8,.2,1)'});
+  const a = f.animate([{width:from + 'px'}, {width:to + 'px'}], {duration:440, easing:'cubic-bezier(.2,.8,.2,1)'});
   a.onfinish = a.oncancel = () => { f.style.overflow = ''; };
 }
-function ncSpread(from){
-  const f = ncRow(), sg = f && f.querySelector('.nc-sign'); if (!f || !sg) return;
-  const c = sg.getBoundingClientRect(), cx = c.left + c.width / 2;
-  ncWidth(f, from);
+// opening: the sign fades away while each colour drifts out of its own drop (red and white from the middle)
+function ncSpread(m){
+  const f = ncRow(); if (!f){ if (m.ghost) m.ghost.remove(); return; }
+  ncWidth(f, m.w);
+  if (m.ghost){ const g = m.ghost; g.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(1.25)'}], {duration:340, easing:'ease-out', fill:'forwards'}).onfinish = () => g.remove(); }
+  const fromSign = m.pts.length > 1, mid = ncMid(m.pts);
   f.querySelectorAll('.nc-dot[data-c]').forEach((d, i) => {
-    const r = d.getBoundingClientRect();
-    d.animate([{transform:`translateX(${cx - (r.left + r.width / 2)}px) scale(.35)`, opacity:0}, {transform:'none', opacity:1}],
-      {duration:460, delay:i * 35, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'});
+    const k = +d.dataset.c, src = (fromSign && m.pts[k - 1]) || mid; if (!src) return;
+    const r = d.getBoundingClientRect(), dx = src.x - (r.left + r.width / 2), dy = src.y - (r.top + r.height / 2);
+    d.animate([{transform:`translate(${dx}px, ${dy}px) scale(${(src.d / r.width).toFixed(3)})`, opacity:.8}, {transform:'none', opacity:1}],
+      {duration:480, delay:i * 30, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'});
   });
 }
-function ncGather(done){
-  const f = ncRow(), sg = f && f.querySelector('.nc-sign'), dots = f ? [...f.querySelectorAll('.nc-dot[data-c]')] : [];
-  if (!sg || !dots.length || !ncMorphOk()){ done(); return; }
-  ncBusy = true;
-  const c = sg.getBoundingClientRect(), cx = c.left + c.width / 2, from = f.getBoundingClientRect().width;
-  let last = null;
-  dots.forEach((d, i) => {
-    const r = d.getBoundingClientRect();
-    last = d.animate([{transform:'none', opacity:1}, {transform:`translateX(${cx - (r.left + r.width / 2)}px) scale(.35)`, opacity:0}],
-      {duration:260, delay:(dots.length - 1 - i) * 25, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards'});
+// closing: the colours drift back into the sign (or into the colour now shown) while it comes back; change() sets the filter
+function ncClose(change){
+  const f = ncRow(), ok = f && ncMorphOk();
+  const w = f ? f.getBoundingClientRect().width : 0, y0 = f ? f.getBoundingClientRect().top : 0;
+  const old = ok ? [...f.querySelectorAll('.nc-dot[data-c]')].map(d => ({k:+d.dataset.c, g:ncGhost(d, 'nc-dot nc-' + d.dataset.c)})) : [];
+  old.forEach(o => o.g.style.visibility = 'hidden');
+  change(); ncOpen = false; render();
+  const g = ok && ncRow(); if (!g){ old.forEach(o => o.g.remove()); return; }
+  const head = g.querySelector('.nc-sign, .nc-cur'), pts = ncHeadPts(g), fromSign = pts.length > 1, mid = ncMid(pts);
+  // when the list of notes changed height the row has moved: the colours fade where they were instead of crossing the page
+  const far = Math.abs(g.getBoundingClientRect().top - y0) > 24;
+  if (!far) ncWidth(g, w);
+  if (head) head.animate([{opacity:0, transform:'scale(.6)'}, {opacity:1, transform:'none'}], {duration:380, delay:120, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'});
+  // the line and the pencil wait until the colours have left their place
+  g.querySelectorAll('.nc-sep, .nc-pen').forEach(x => x.animate([{opacity:0}, {opacity:1}], {duration:260, delay:200, easing:'ease-out', fill:'backwards'}));
+  old.forEach((o, i) => {
+    o.g.style.visibility = '';
+    const dst = (fromSign && pts[o.k - 1]) || mid, r = o.g.getBoundingClientRect();
+    if (!dst || far){ o.g.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.6)'}], {duration:260, easing:'ease-out', fill:'forwards'}).onfinish = () => o.g.remove(); return; }
+    const dx = dst.x - (r.left + r.width / 2), dy = dst.y - (r.top + r.height / 2);
+    o.g.animate([{transform:'none', opacity:1}, {transform:`translate(${dx}px, ${dy}px) scale(${(dst.d / r.width).toFixed(3)})`, opacity:0}],
+      {duration:400, delay:i * 20, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'}).onfinish = () => o.g.remove();
   });
-  last.onfinish = last.oncancel = () => { ncBusy = false; done(); const g = ncRow(); if (g) ncWidth(g, from); };
 }
+// a tap outside the open row closes it (a tap on a note or a tab goes on as usual, and Notater opens closed next time)
+document.addEventListener('click', e => {
+  if (!ncOpen || tab !== 'notes' || view || e.target.closest('#main .nc-filter')) return;
+  if (e.target.closest('#main [data-act], #tabbar, header, #panel, #overlay, #toast')) return;
+  ncClose(() => {});
+}, true);
 /* 0.6.0: share one note. Step 1 shows exactly what is sent (title, text and the optional name, empty by default);
    step 2 is Rediger først or Del. Nothing else from the app goes into the link. */
 function askShareNote(n, req){
@@ -7650,13 +7686,15 @@ main.addEventListener('click', async e => {
     if (lost) noteToast(T.noteDiscarded, () => { noteCommit(ed); render(); });
     return;
   }
-  if (act === 'noteC'){ if (noteEdit){ noteEdit.c = +b.dataset.c || 0; render(); } return; }
+  // build 141: the choice is marked in place, not by drawing the page again, so a long note stays where it was
+  if (act === 'noteC'){ if (noteEdit){ noteEdit.c = +b.dataset.c || 0; main.querySelectorAll('.nc-row .nc-dot[data-act="noteC"]').forEach(d => d.setAttribute('aria-pressed', String((+d.dataset.c || 0) === noteEdit.c))); } return; }
   // build 139: a colour shows only its notes, again shows all; build 140: the row closes by itself, the sign opens and closes it
-  if (act === 'ncFilter'){ if (ncBusy) return; const c = +b.dataset.c || 0; ncGather(() => { ncFilter = ncFilter === c ? 0 : c; ncOpen = false; render(); }); return; }
+  if (act === 'ncFilter'){ const c = +b.dataset.c || 0; ncClose(() => { ncFilter = ncFilter === c ? 0 : c; }); return; }
   if (act === 'ncToggle'){
-    if (ncBusy) return;
-    if (ncOpen){ ncGather(() => { ncOpen = false; render(); }); return; }
-    const f = ncRow(); ncMorph = {w: f ? f.getBoundingClientRect().width : 0}; ncOpen = true; render(); return;
+    if (ncOpen) return;
+    const f = ncRow(), head = f && f.querySelector('.nc-sign, .nc-cur');
+    ncMorph = f ? {w:f.getBoundingClientRect().width, pts:ncHeadPts(f), ghost: head && ncMorphOk() ? ncGhost(head) : null} : null;
+    ncOpen = true; render(); return;
   }
   if (act === 'noteCNames'){
     const r = await askColorNames();
