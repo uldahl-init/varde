@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Keyboard guard for every field, colour on a new note, colour bar folds back, Bål in the middle (build 144, 0.58.4)
+From testers' feedback, 10 Dec 2026, approved by Svein Atle the same day.
+- **Keyboard guard:** the guard that kept the note text's caret above the keyboard (build 121) only watched `#neText`, so the sub-item add line (build 137) scrolled into view once, before the keyboard had opened, and could end up under it. `keepField(el)` now covers every focused text field, text box or editable element: on `focusin`, on every `visualViewport` resize and on `selectionchange` in a text box it moves the field (a text box: its caret line) under the header and above the tab bar and the keyboard. On the page it scrolls the page; in a sheet the overlay stands on the keyboard (`overlay.style.bottom`) and the sheet scrolls itself. When the keyboard lies over the page instead of shrinking it, `--kb` adds that height under `main.wrap` so the last field can still scroll up. `keepCaret()` stays as a thin wrapper. Rule line in CLAUDE.md under «Typing saves itself».
+- **Colour on a new note:** the Nytt notat sheet has the same colour row as the edit view (`ncPick()`, `data-nc` in the sheet, `data-act="noteC" data-c` in the edit view), without «Navngi farger» since that is a sheet of its own. `draftVals()` carries `c`; `draftFlush()` stores it; Avbryt drops it with the text, and its Angre brings it back.
+- **Colour bar folds back:** an open colour row on Notater closes with its usual morph after 5 s (`NC_IDLE_MS`) without a touch in it (`ncArm()`); a touch in the row starts the 5 s again, and an open sheet (Navngi farger) holds it open. A tap outside still closes it at once.
+- **Light row:** Rødt nattlys · Bål · Grønt nattlys (was Rødt · Grønt · Bål): balanced, Bål in the easiest reach, and every light needs a hold, so a near miss starts nothing.
+- No new texts.
+
 ## List fixes from the review, and a question before removing a link (build 143, 0.58.3)
 From the December review and Svein Atle's phone check of 0.58.2, approved 10 Dec 2026.
 - **Automatic ticks follow the group (B1):** `groupSync()` runs in every `save()`. A main thing ticked by the app (`autoDone`) loses that tick when its group gets an unticked sub-item (added, moved in, or switched on with «Underpunkt»); a group with no sub-items left keeps its tick as an ordinary one. Ticks set by hand are never touched, so a manual untick is never ticked again behind your back.

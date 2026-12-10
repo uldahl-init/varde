@@ -8,6 +8,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Smoke test: what it checks, by build
 
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (53 KB)
+- Keyboard guard for every field, colour on a new note, colour bar folds back, Bål in the middle (build 144, 0.58.4)
 - List fixes from the review, and a question before removing a link (build 143, 0.58.3)
 - Data model (from varde-v7)
 - Sorting in Rediger (from build 44, 0.9.0)
