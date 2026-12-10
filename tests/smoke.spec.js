@@ -8269,3 +8269,95 @@ test.describe('review 0.58.3', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+test.describe('review 0.58.4', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const many = Array.from({length:24}, (_, k) => ({id:'i' + k, text:'Ting ' + k, done:false}));
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
+    lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:many.concat([{id:'last', text:'Siste', done:false}])}]}]}, extra || {});
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  // the free part of the screen above the keyboard: under the header, above the tab bar (or the visible screen)
+  const clear = (p, sel) => p.evaluate(s => {
+    const el = document.querySelector(s), r = el.getBoundingClientRect(), vv = window.visualViewport;
+    const hb = document.querySelector('header.top').getBoundingClientRect().bottom, bt = document.querySelector('.tabbar').getBoundingClientRect().top;
+    const inPanel = !!el.closest('#panel'), bot = Math.min(vv.offsetTop + vv.height, inPanel ? Infinity : bt), top = inPanel ? vv.offsetTop : hb;
+    return {ok: r.top >= top - 1 && Math.min(r.bottom, r.top + 40) <= bot + 1, top:r.top, bottom:r.bottom, lim:[top, bot]};
+  }, sel);
+
+  test('the keyboard guard keeps a sub-item line and a new note above the keyboard', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main li.item', {hasText:'Siste'}).locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#panel [data-s="sub"]').click();
+    const line = '#main [data-add="c1|last"]';
+    await expect(p.locator(line)).toBeFocused();
+    await p.setViewportSize({width:360, height:430});   // the keyboard takes the lower part of the screen
+    await expect.poll(async () => (await clear(p, line)).ok, {timeout:3000}).toBe(true);
+    await p.setViewportSize({width:360, height:780});
+    await p.locator(line).press('Escape');
+    // a new note: the text box in the sheet stays above the keyboard too
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    await p.locator('#main [data-act="newNote"]').click();
+    await expect(p.locator('#noteTitle')).toBeFocused();
+    await p.locator('#noteText').focus();
+    await p.setViewportSize({width:360, height:400});
+    await expect.poll(async () => (await clear(p, '#noteText')).ok, {timeout:3000}).toBe(true);
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a new note gets its colour in the sheet; Avbryt drops it', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    await p.locator('#main [data-act="newNote"]').click();
+    await expect(p.locator('#noteTitle')).toBeFocused();
+    await expect(p.locator('#panel .nc-row .nc-label')).toHaveText('Farge');
+    await expect(p.locator('#panel .nc-dot[data-nc="0"]')).toHaveAttribute('aria-pressed', 'true');
+    await p.locator('#noteTitle').fill('Fisketur');
+    await p.locator('#panel .nc-dot[data-nc="2"]').click();
+    await expect(p.locator('#panel .nc-dot[data-nc="2"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#panel .nc-dot[data-nc="0"]')).toHaveAttribute('aria-pressed', 'false');
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(async () => ((await saved(p)).notes.find(n => n.title === 'Fisketur') || {}).c).toBe(2);
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    await p.locator('#main [data-act="newNote"]').click();
+    await expect(p.locator('#noteTitle')).toBeFocused();
+    await p.locator('#noteTitle').fill('Bort');
+    await p.locator('#panel .nc-dot[data-nc="3"]').click();
+    await p.locator('#panel [data-s="cancel"]').click();
+    await expect(p.locator('#toast')).toContainText('Endringene er forkastet');
+    expect((await saved(p)).notes.map(n => n.title)).toEqual(['Fisketur']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the colour bar on Notater folds back after 5 seconds without use', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({notes:[{id:'a', title:'A', text:'x', t:1, c:1}, {id:'b', title:'B', text:'y', t:2, c:2}]}));
+    await p.locator('#tabbar [data-tab="notes"]').click();
+    const bar = p.locator('#main .nc-filter');
+    await p.locator('#main [data-act="ncToggle"]').click();
+    await expect(bar).toHaveClass(/open/);
+    await p.waitForTimeout(3500);
+    await bar.dispatchEvent('pointerdown');   // a touch in the row starts the 5 seconds again
+    await p.waitForTimeout(3000);
+    await expect(bar).toHaveClass(/open/);
+    await expect(bar).not.toHaveClass(/open/, {timeout:4000});
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Bål stands in the middle of the light row', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({field:true}));
+    await p.locator('#tabbar [data-tab="list"]').click();
+    expect(await p.locator('#main .field-tools .lt-btn').evaluateAll(b => b.map(x => x.dataset.light))).toEqual(['red', 'fire', 'green']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-glWFBNUIjCsuN9X4gEDdxoH4MO4v+oOZQqR2fVq9g5o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EFL139NOZVkw6YtIJPU3yvVpn4jXNz3zTOTUfH37XC4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -58,6 +58,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .prog-text{font-size:.9rem;color:inherit;opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 main.wrap{padding:4px 16px calc(110px + env(safe-area-inset-bottom,0px))}
+main.wrap{margin-bottom:var(--kb,0px)}
 /* 0.24.1: the landscape at the end of Innstillinger: out to the screen edges and down behind the tab bar, no text over it */
 .land{margin:8px -16px calc(-110px - env(safe-area-inset-bottom,0px));pointer-events:none;line-height:0;--l0:3.8%;--l1:8.1%;--l2:12.3%;--l3:16%;--l4:19.4%;--l5:22%}
 /* 0.24.2: each ridge is a solid shade between the page and the text colour, so a ridge in front hides the ones behind it.
@@ -1391,8 +1392,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.58.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 143;         // raised on every commit, together with CACHE ('varde-b143') in sw.js
+const APP_VERSION = '0.58.4';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 144;         // raised on every commit, together with CACHE ('varde-b144') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2804,7 +2805,7 @@ function render(){
     if (state.field){
       const hue = state.night ? (state.nightHue === 'green' ? 'green' : 'red') : null;
       const lb = (m, ic, lbl) => `<button class="chip lt-btn lt-${m}" data-light="${m}"${m === 'fire' ? '' : ` aria-pressed="${hue === m}"`}>${ic}<span>${lbl}</span><i class="fill"></i></button>`;
-      html += `<div class="field-tools">${lb('red', ICON_MOON, T.nightRed)}${lb('green', ICON_EYE, T.nightGreen)}${lb('fire', ICON_FLAME, T.campfire)}</div><p class="field-hint">${T.lampHint}</p>`;
+      html += `<div class="field-tools">${lb('red', ICON_MOON, T.nightRed)}${lb('fire', ICON_FLAME, T.campfire)}${lb('green', ICON_EYE, T.nightGreen)}</div><p class="field-hint">${T.lampHint}</p>`;
     }
     // Build 127 (0.47.0): the list box under Utemodus, in both modes. Utemodus off: the name, the packed count and
     // «Turtype (n)»; a tap opens the trip types below it, the pencil opens Rediger with Dine lister under it.
@@ -3893,15 +3894,23 @@ function askNote(title){
     openSheet(`<h3>${esc(title)}</h3>
       <input type="text" id="noteTitle" placeholder="${esc(T.noteTitlePh)}" value="">
       <textarea class="plain note-area" id="noteText" placeholder="${esc(T.noteTextPh)}"></textarea>
+      ${ncPick(0, 'nc')}
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
     panel.dataset.newnote = '1';
+    // build 144: the colour can be chosen while the note is written; it is saved with the text, Avbryt drops both
+    panel.querySelectorAll('.nc-dot[data-nc]').forEach(d => d.onclick = () => panel.querySelectorAll('.nc-dot[data-nc]').forEach(x => x.setAttribute('aria-pressed', String(x === d))));
     sheetNoX(false);   // build 125: Avbryt and Lagre, no ✕ (newnote has its own save on dismiss)
     sheetOnDismiss = () => Object.assign(draftVals(), {how:'auto'});
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(Object.assign(draftVals(), {how:'ok'}));
     panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(Object.assign(draftVals(), {how:'cancel'}));
   });
 }
-function draftVals(){ const a = $('noteTitle'), b = $('noteText'); return {title:a ? a.value.trim() : '', text:b ? b.value : ''}; }
+// the row of colour dots for one note: in the edit view (data-c with data-act) and in the Nytt notat sheet (data-nc)
+function ncPick(cur, attr, extra, tail){
+  const T = t();
+  return `<div class="nc-row" role="group" aria-label="${esc(T.noteColor)}"><span class="nc-label">${T.noteColor}</span>${[0].concat(ncKeys()).map(k => `<button class="nc-dot nc-${k}" ${extra || ''}data-${attr}="${k}" aria-pressed="${cur === k}" aria-label="${esc(k ? (ncName(k) || T.colorN(k)) : T.noColor)}" title="${esc(k ? (ncName(k) || T.colorN(k)) : T.noColor)}"></button>`).join('')}${tail || ''}</div>`;
+}
+function draftVals(){ const a = $('noteTitle'), b = $('noteText'), k = panel.querySelector('.nc-dot[data-nc][aria-pressed="true"]'); return {title:a ? a.value.trim() : '', text:b ? b.value : '', c:k ? +k.dataset.nc || 0 : 0}; }
 // writes the sheet's text into its note (made the first time there is text); an emptied draft removes the note again
 function draftFlush(d, v){
   let n = d.id ? state.notes.find(x => x.id === d.id) : null;
@@ -3911,6 +3920,7 @@ function draftFlush(d, v){
   }
   if (!n){ n = {id:uid(), title:v.title, text:v.text, t:Date.now()}; noteAddTop(n); d.id = n.id; }
   else if (n.title !== v.title || n.text !== v.text){ n.title = v.title; n.text = v.text; n.t = Date.now(); }
+  if (v.c) n.c = v.c; else delete n.c;
   save();
   return n;
 }
@@ -4021,20 +4031,40 @@ function caretBox(ta){
   m.remove();
   return {y, h};
 }
-function keepCaret(ta){
-  if (!ta || document.activeElement !== ta || !ta.isConnected) return;
-  const vv = window.visualViewport, c = caretBox(ta), r = ta.getBoundingClientRect();
-  const top = r.top + c.y, bot = top + c.h;   // the caret line, in page (layout viewport) terms
+/* build 144 (0.58.4): the keyboard guard covers every field, not only the note text. keepField() keeps the focused
+   field (a text box: its caret line) above the on-screen keyboard and clear of the header and the tab bar. On the page it
+   scrolls the page; in a sheet the sheet stands on the keyboard and scrolls itself. --kb gives the page room to scroll
+   when the keyboard lies over the page instead of shrinking it. Every new field gets this by itself: never rely on
+   scrollIntoView alone. */
+function isTyping(el){
+  if (!el || !el.isConnected) return false;
+  if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
+  return el.tagName === 'INPUT' && /^(text|search|url|email|number|password|tel)$/.test(el.type || 'text');
+}
+function keyboardH(){ const vv = window.visualViewport; return vv ? Math.max(0, Math.round(window.innerHeight - vv.offsetTop - vv.height)) : 0; }
+function keepField(el){
+  const kb = keyboardH();
+  document.documentElement.style.setProperty('--kb', kb > 80 ? kb + 'px' : '0px');
+  overlay.style.bottom = kb > 80 && !overlay.hidden ? kb + 'px' : '';
+  if (!isTyping(el) || document.activeElement !== el) return;
+  const vv = window.visualViewport, r = el.getBoundingClientRect();
+  const c = el.tagName === 'TEXTAREA' ? caretBox(el) : {y:0, h:r.height};
+  const top = r.top + c.y, bot = top + Math.min(c.h, r.height);   // the caret line (or the field), in layout viewport terms
   let vTop = vv ? vv.offsetTop : 0, vBot = vv ? vv.offsetTop + vv.height : window.innerHeight;
-  const hdr = document.querySelector('header.top'), bar = document.querySelector('.tabbar');
-  if (hdr){ const hb = hdr.getBoundingClientRect().bottom; if (hb > vTop && hb < vBot) vTop = hb; }
-  if (bar){ const bt = bar.getBoundingClientRect().top; if (bt > vTop && bt < vBot) vBot = bt; }
-  const room = c.h + 12;   // one line of air below the caret (above it too, when there is space)
+  const box = el.closest('#panel');
+  if (box){ const pr = box.getBoundingClientRect(); vTop = Math.max(vTop, pr.top); vBot = Math.min(vBot, pr.bottom); }
+  else {
+    const hdr = document.querySelector('header.top'), bar = document.querySelector('.tabbar');
+    if (hdr){ const hb = hdr.getBoundingClientRect().bottom; if (hb > vTop && hb < vBot) vTop = hb; }
+    if (bar){ const bt = bar.getBoundingClientRect().top; if (bt > vTop && bt < vBot) vBot = bt; }
+  }
+  const room = el.tagName === 'TEXTAREA' ? c.h + 12 : 12;   // one line of air below the caret, a little below a field
   let dy = 0;
   if (bot + room > vBot) dy = bot + room - vBot;
-  else if (top < vTop) dy = top - 12 - vTop;   // build 121: up only when the caret line is really hidden under the header
-  if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
+  else if (top < vTop) dy = top - 12 - vTop;   // build 121: up only when the line is really hidden under the header
+  if (Math.abs(dy) > 1){ if (box) box.scrollTop += Math.round(dy); else window.scrollBy(0, Math.round(dy)); }
 }
+function keepCaret(ta){ keepField(ta); }
 // the place in the note's text under a tap (the note body holds the text as one text node), or null
 function tapOffset(box, x, y){
   let node = null, off = 0;
@@ -4048,11 +4078,13 @@ function tapOffset(box, x, y){
 let caretRaf = 0;
 function keepCaretSoon(){
   cancelAnimationFrame(caretRaf);
-  caretRaf = requestAnimationFrame(() => keepCaret($('neText')));
+  caretRaf = requestAnimationFrame(() => keepField(document.activeElement));
 }
-// the keyboard opening (or the phone turning) changes the free part of the screen
+// the keyboard opening (or the phone turning) changes the free part of the screen; a field that gets the focus
+// while the keyboard is already up is checked at once, and again once a keyboard that is just opening has settled
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { keepCaretSoon(); setTimeout(keepCaretSoon, 250); });
-document.addEventListener('selectionchange', () => { const tx = $('neText'); if (tx && document.activeElement === tx) keepCaretSoon(); });
+document.addEventListener('focusin', e => { if (isTyping(e.target)){ keepCaretSoon(); setTimeout(keepCaretSoon, 350); } });
+document.addEventListener('selectionchange', () => { const tx = document.activeElement; if (tx && tx.tagName === 'TEXTAREA') keepCaretSoon(); });
 function renderNotes(){
   const T = t();
   $('listName').textContent = T.tabNotes;
@@ -4077,7 +4109,7 @@ function renderNotes(){
       h += `<article class="note-full note-edit${rcv}"><input type="text" id="neTitle" class="ne-title" placeholder="${esc(T.noteTitlePh)}" value="${esc(noteEdit.title)}">
         <p class="note-date">${noteDate(n.t)}</p>${tags ? `<p class="note-tags">${tags}</p>` : ''}
         <textarea class="plain ne-text" id="neText" placeholder="${esc(T.noteTextPh)}">${esc(noteEdit.text)}</textarea>
-        <div class="nc-row" role="group" aria-label="${esc(T.noteColor)}"><span class="nc-label">${T.noteColor}</span>${[0].concat(ncKeys()).map(k => `<button class="nc-dot nc-${k}" data-act="noteC" data-c="${k}" aria-pressed="${(noteEdit.c || 0) === k}" aria-label="${esc(k ? (ncName(k) || T.colorN(k)) : T.noColor)}" title="${esc(k ? (ncName(k) || T.colorN(k)) : T.noColor)}"></button>`).join('')}<button class="btn small" data-act="noteCNames">${T.nameColors}</button></div></article>
+        ${ncPick(noteEdit.c || 0, 'c', 'data-act="noteC" ', `<button class="btn small" data-act="noteCNames">${T.nameColors}</button>`)}</article>
         <div class="row-btns"><button class="btn" data-act="noteCancel">${T.cancel}</button><button class="btn primary" data-act="noteSave">${T.save}</button></div>`;
       main.innerHTML = h;
       const ti = $('neTitle'), tx = $('neText');
@@ -4209,6 +4241,19 @@ function ncClose(change){
       {duration:400, delay:i * 20, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'}), o.g);
   });
 }
+// build 144 (0.58.4): an open row left alone for 5 seconds folds back by itself (the same morph); a touch in the row
+// starts the 5 seconds again, and a sheet opened from it (Navngi farger) holds it open until it is closed
+let ncTimer = 0;
+function ncArm(){
+  clearTimeout(ncTimer);
+  ncTimer = setTimeout(() => {
+    if (!ncOpen || tab !== 'notes' || view) return;
+    if (!overlay.hidden) return ncArm();
+    ncClose(() => {});
+  }, NC_IDLE_MS);
+}
+const NC_IDLE_MS = 5000;
+document.addEventListener('pointerdown', e => { if (ncOpen && e.target.closest && e.target.closest('#main .nc-filter')) ncArm(); }, true);
 // a tap outside the open row closes it (a tap on a note or a tab goes on as usual, and Notater opens closed next time)
 document.addEventListener('click', e => {
   if (!ncOpen || tab !== 'notes' || view || e.target.closest('#main .nc-filter')) return;
@@ -7773,7 +7818,7 @@ main.addEventListener('click', async e => {
     if (v.how === 'cancel'){
       // 0.22.1: Avbryt throws it away (also a copy written when the app went to the background), with Angre
       draftFlush(d, {title:'', text:''});
-      if (v.title || v.text.trim()){ render(); noteToast(T.noteDiscarded, () => { const nn = {id:uid(), title:v.title, text:v.text, t:Date.now()}; noteAddTop(nn); save(); go('notes', 'note:' + nn.id); }); }
+      if (v.title || v.text.trim()){ render(); noteToast(T.noteDiscarded, () => { const nn = {id:uid(), title:v.title, text:v.text, t:Date.now()}; if (v.c) nn.c = v.c; noteAddTop(nn); save(); go('notes', 'note:' + nn.id); }); }
       return;
     }
     const nn = draftFlush(d, v);
@@ -7813,7 +7858,7 @@ main.addEventListener('click', async e => {
     if (ncOpen) return;
     const f = ncRow(), head = f && f.querySelector('.nc-sign, .nc-cur');
     ncMorph = f ? {w:f.getBoundingClientRect().width, pts:ncHeadPts(f), ghost: head && ncMorphOk() ? ncGhost(head) : null} : null;
-    ncOpen = true; render(); return;
+    ncOpen = true; render(); ncArm(); return;
   }
   if (act === 'noteCNames'){
     const r = await askColorNames();
@@ -8039,7 +8084,7 @@ async function editItemSheet(L, cat, item){
     subAddFor = item.id; render();
     const key = `${cat.id}|${item.id}`;
     const line = main.querySelector(`[data-add="${key}"]`);
-    if (line){ line.focus(); line.scrollIntoView({block:'nearest'}); }
+    if (line){ line.focus(); line.scrollIntoView({block:'nearest'}); keepCaretSoon(); }
     return;
   }
   await settleTyped(r, changed, apply);
