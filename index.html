@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IsU7dR2fQ9j5lqEHUgdHf/cFKzGaR+xNnVgiyXZenHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l6+YTZmFf1VgmRGc0VQoYaw6eQ7aOrZEGfVgWbfKD5Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -165,6 +165,9 @@ textarea.plain{font-family:var(--body);font-size:1rem;min-height:260px}
 .link-btn{flex:none;display:flex;align-items:center;gap:2px;margin-right:8px;padding:6px 8px 6px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg);font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
 .link-btn.complete{border-color:var(--red);color:var(--red)}
 .link-btn svg,.back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+.see-note{margin:10px 0 4px;color:var(--muted);font-size:.95rem;line-height:1.45}
+main.seeing .check.see{cursor:default}
+main.seeing .check.see .mark{display:none}
 .back-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .in-guides{display:inline-flex;align-items:center;gap:6px;margin-top:14px;min-height:40px;padding:6px 12px;border:1.5px solid var(--gc);border-radius:999px;background:none;color:var(--gc);font:inherit;font-weight:600;font-size:.9em;cursor:pointer;white-space:nowrap}
 .in-guides svg{width:18px;height:18px;flex:none}
@@ -1402,8 +1405,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.59.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 147;         // raised on every commit, together with CACHE ('varde-b147') in sw.js
+const APP_VERSION = '0.59.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 148;         // raised on every commit, together with CACHE ('varde-b148') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1478,6 +1481,7 @@ const UI = {
     empty:'This list is empty. Tap the pencil to add items.',
     rename:'Rename', delCat:'Delete category', catPacked:'All packed in this category.', catEmpty:'No items yet.',
     addItemPh:'Add an item', add:'Add', addCat:'Add category', cancel:'Cancel', save:'Save', ok:'OK', close:'Close',
+    seeList:'View list', seeStd:'View only. Make it your main list to tick things off, or make your own copy to change it.', seeOwn:'View only. Make it your main list to tick things off.',
     yourLists:'Your lists', duplicate:'Duplicate', del:'Delete', newList:'New list',
     backup:'Back up or restore', language:'Language',
     renameList:'Rename list', copyName:'Name of the copy', copySuffix:' (copy)',
@@ -1746,6 +1750,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     empty:'Listen er tom. Trykk på blyanten for å legge til ting.',
     rename:'Gi nytt navn', delCat:'Slett kategori', catPacked:'Alt i denne kategorien er pakket.', catEmpty:'Ingen ting ennå.',
     addItemPh:'Legg til en ting', add:'Legg til', addCat:'Legg til kategori', cancel:'Avbryt', save:'Lagre', ok:'OK', close:'Lukk',
+    seeList:'Se listen', seeStd:'Bare visning. Gjør den til hovedliste for å krysse av, eller lag din egen kopi for å endre den.', seeOwn:'Bare visning. Gjør den til hovedliste for å krysse av.',
     yourLists:'Dine lister', duplicate:'Dupliser', del:'Slett', newList:'Ny liste',
     backup:'Sikkerhetskopi', language:'Språk',
     renameList:'Gi listen nytt navn', copyName:'Navn på kopien', copySuffix:' (kopi)',
@@ -2212,11 +2217,13 @@ function bkPlanClean(k, src){
   const out = {}, okNum = v => typeof v === 'number' && isFinite(v);
   const pick = {calc:{mode:['mix', 'temp']}, fuelCalc:{fuel:Object.keys(FUELS), mode:['overnight', 'day']}, foodCalc:{season:['summer', 'winter']}, wind:{}, drinkCalc:{mode:['carry', 'refill'], method:DRINK_METHODS}}[k] || {};
   const nest = k === 'fuelCalc' ? {bottle:Object.keys(FUELS), perLc:Object.keys(FUELS), water:USE_KEYS} : {};
+  // build 148 (security review of #97): true/false only where the calculator has a switch; everywhere else numbers only
+  const bools = {foodCalc:['reserve', 'dog'], fuelCalc:['snow', 'dog'], drinkCalc:['night']}[k] || [];
   Object.keys(src).forEach(f => {
     const v = src[f];
     if (own(pick, f)){ if (pick[f].includes(v)) out[f] = v; }
     else if (own(nest, f)){ if (v && typeof v === 'object'){ const o = {}; nest[f].forEach(x => { if (okNum(v[x])) o[x] = v[x]; }); out[f] = o; } }
-    else if (/^\w+$/.test(f) && f !== '__proto__' && (okNum(v) || typeof v === 'boolean')) out[f] = v;
+    else if (/^\w+$/.test(f) && f !== '__proto__' && (okNum(v) || (typeof v === 'boolean' && bools.includes(f)))) out[f] = v;
   });
   return out;
 }
@@ -2301,6 +2308,15 @@ function grpIsOpen(l, gid){ const m = state.tgOpen && own(state.tgOpen, grpKey(l
 function grpSetOpen(l, gid, v){ const k = grpKey(l); const t = state.tgOpen = (state.tgOpen && typeof state.tgOpen === 'object') ? state.tgOpen : {}; const m = t[k] = (own(t, k) && t[k] && typeof t[k] === 'object') ? t[k] : {}; if (v) m[gid] = true; else delete m[gid]; }
 function grpIds(l, cats){ return [...new Set(cats.map(c => tripGrp.get(c.id)).filter(Boolean))]; }
 function setLight(c, v){ if (isStd(c)) state.std.light[c.id] = v; else c.lightOnly = v; stdCache = null; }
+// build 148 (0.59.1): «Se listen» shows a list that is not the main list, view only: 'see:<list id>' or 'see:<list id>/<bag id>'
+function seeOf(v){
+  if (typeof v !== 'string' || v.indexOf('see:') !== 0) return null;
+  const [lid, bid] = v.slice(4).split('/');
+  const L = lid === 'std' ? stdList() : ownList(lid);
+  if (!L || L.id === mainList().id) return null;
+  const bag = bid ? L.cats.find(c => c.id === bid && c.bag) || null : null;
+  return bid && !bag ? null : {L, bag};
+}
 function mainList(){ return (state.main && state.main !== 'std' && state.lists.find(l => l.id === state.main)) || stdList(); }
 function ownList(id){ return state.lists.find(l => l.id === id); }
 
@@ -2412,7 +2428,7 @@ function foldStart(){
   stdCache = null;
 }
 if (freshStart){ state.lastNav = {tab:'list', view:null}; foldStart(); save(); }
-let editing = false, subAddFor = null;   // build 137: subAddFor: the thing whose «Legg til under» line is opened from its sheet
+let editing = false, seeing = false, subAddFor = null;   // build 137: subAddFor: the thing whose «Legg til under» line is opened from its sheet
 // an empty line opened that way goes at the next redraw once you leave it
 document.addEventListener('focusout', e => { const f = e.target; if (f && f.dataset && f.dataset.subfor && !f.value.trim()) subAddFor = null; });
 let view = (state.lastNav && typeof state.lastNav.view === 'string') ? state.lastNav.view : null;
@@ -2788,13 +2804,18 @@ function render(){
   const editBag = ep && ep.bag ? ep.bag : null;
   editing = !!editL;
   main.classList.toggle('editing', editing);
-  const l = editL || mainList();
-  looseOf(l);   // build 131: the loose things first (only reorders; makes nothing)
-  const bag = (!editL && view) ? findCat(view) : null;
-  if (view && !editL && !bag) view = null;
+  const sp = !editL && view && view.indexOf('see:') === 0 ? seeOf(view) : null;   // build 148: Se listen
+  if (view && view.indexOf('see:') === 0 && !sp) view = 'lists';
+  if (view === 'lists') return renderLists();
+  seeing = !!sp;
+  main.classList.toggle('seeing', seeing);
+  const l = editL || (sp ? sp.L : mainList());
+  if (!sp || !sp.L.std) looseOf(l);   // build 131: the loose things first (only reorders; makes nothing)
+  const bag = sp ? sp.bag : (!editL && view) ? findCat(view) : null;
+  if (view && !editL && !bag && !sp) view = null;
   // build 133: in Rediger an inner category is a row in its place (edited on its own page), not a section of its own;
   // one that no row opens (only a crafted list can make that) still shows, so nothing is ever out of reach
-  const cats = editL ? (editBag ? [editBag] : l.cats.filter(c => !(c.bag && bagParent(l, c)))) : bag ? [bag] : visibleCats(l);
+  const cats = editL ? (editBag ? [editBag] : l.cats.filter(c => !(c.bag && bagParent(l, c)))) : bag ? [bag] : sp ? l.cats.filter(c => !c.bag && !c.mode) : visibleCats(l);
   const {t:tot, d} = bag ? deepCount(bag) : countCats(cats);   // build 129: a bag page counts its inner bags too
   // 0.22.0: the page name in Utemodus. Build 127: with Utemodus off the main page's header is the way to Dine lister,
   // and the list's name stands in its box on the page
@@ -2809,8 +2830,9 @@ function render(){
   document.title = l.name + ' · ' + T.app;
   $('barFill').style.width = tot ? (d / tot * 100) + '%' : '0';
   $('progText').textContent = tot ? T.packed(d, tot) : T.noItems;
+  if (sp){ $('listName').textContent = bag ? bag.name : l.name; $('lsLbl').hidden = true; $('listBtn').classList.remove('long'); }
 
-  if (editL) document.body.classList.add('notlist');
+  if (editL || sp) document.body.classList.add('notlist');
   let html = '';
   if (editL){
     html += `${backBtn(T.yourLists)}
@@ -2822,6 +2844,11 @@ function render(){
       path.unshift(l.name);
       html += `<p class="bag-path">${path.map(esc).join(' › ')}</p>`;
     }
+  } else if (sp && !bag){
+    // build 148: the view of a list that is not the main list: Back to Dine lister, the line, Åpne alle / Lukk alle only
+    html += `${backBtn(T.yourLists)}<p class="see-note">${l.std ? T.seeStd : T.seeOwn}</p>`;
+    const sf = cats.filter(c => c.name !== ''), sAll = sf.length > 1 && sf.every(c => c.open);
+    if (sf.length > 1) html += `<div class="sub-tools"><button class="chip small" data-nav data-act="foldAll" aria-expanded="${sAll}">${sAll ? T.foldAll : T.openAll}</button></div>`;
   } else if (bag){
     html += `${backBtn(esc(l.name))}`;
     // build 129: where the bag is, «Dagstur › Hovedrom › Pakkpose»
@@ -2832,9 +2859,9 @@ function render(){
       path.unshift(BL.name);
       html += `<p class="bag-path">${path.map(esc).join(' › ')}</p>`;
     }
-    html += '<div class="toolbar">';
+    if (!sp){ html += '<div class="toolbar">';
     if (hasLight(bag)) html += `<button class="chip${state.listLock ? ' lk' : ''}" data-act="lightToggle" aria-pressed="${!!bag.lightOnly}">${T.lightDay}</button>`;
-    html += `<button class="chip" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
+    html += `<button class="chip" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`; }
   } else {
     // 0.32.0: supermoons and eclipses the day before and on the day, in both modes
     html += skyNotesHtml();
@@ -2881,7 +2908,7 @@ function render(){
     const allOpen = nFold > 1 && folds.every(c => c.open) && grps.every(g => grpIsOpen(l, g));
     html += `<div class="sub-tools">${nFold > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
   }
-  if (tot && d === tot && !editing){
+  if (tot && d === tot && !editing && !seeing){
     html += `<div class="done-banner">${T_MARK}<span>${T.allDone}</span></div>`;
   }
   // build 131: empty loose things are not drawn on Pakkliste
@@ -2929,7 +2956,7 @@ function render(){
     if (loose && namedN) html += `<p class="loose-lbl">${T.looseLbl}</p>`;
     if (!plain) html += `${editing ? `<div class="cat-head-row">${namedN > 1 ? `<button class="grip cat-grip" data-catgrip aria-label="${esc(T.moveX(catLabel(c)))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}` : ''}
       <button class="cat-head" data-nav data-act="toggleCat" aria-expanded="${open}">
-        ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || (lf ? T.looseHead : ''))}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}${tripMark.has(c.id) && !editing ? ` <span class="tt-tag">${T.tripTag}</span>` : ''}</h2><span class="count">${cd}/${ct}</span>${(bag || editing) ? '' : CHEV}
+        ${c.icon && own(CAT_ICONS, c.icon) ? `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICONS[c.icon]}</svg>` : ''}<h2>${esc(c.name || from || (lf ? T.looseHead : ''))}${from && c.name && from !== c.name ? ` <span class="from">+ ${esc(from)}</span>` : ''}${tripMark.has(c.id) && !editing ? ` <span class="tt-tag">${T.tripTag}</span>` : ''}</h2><span class="count">${seeing ? ct : `${cd}/${ct}`}</span>${(bag || editing) ? '' : CHEV}
       </button>${editing ? `<button class="icon cat-pen" data-act="editCat" aria-label="${esc(T.editCatT + ': ' + c.name)}">${PEN}</button></div>` : ''}`;
     if (c.mode && editing) html += `<p class="cat-note">${T.tripType}: ${esc(modeName(c.mode))}</p>`;
     if (c.bag && editing){ const bp = bagParent(l, c); html += `<p class="cat-note">${bp ? esc(T.bagIn(catLabel(bp.cat))) : T.bagList}</p>`; }
@@ -2940,15 +2967,16 @@ function render(){
     list.forEach(i => {
       if (!editing && heads.has(i.id)){ pending = i; return; }
       // build 133: a packed main thing stays (greyed) while something under it is unpacked, so its sub-items keep their place
-      if (state.hidePacked && i.done && !editing && !(!i.sub && subsOf(c, i).some(x => !x.done))) return;
+      if (state.hidePacked && i.done && !editing && !seeing && !(!i.sub && subsOf(c, i).some(x => !x.done))) return;
       if (pending && i.sub){ html += `<li class="subhead">${esc(pending.text)}</li>`; if (SUB_NOTES[pending.id] && T[SUB_NOTES[pending.id]]) html += `<li class="subhead-note">${T[SUB_NOTES[pending.id]]}</li>`; }
       pending = null;
       shown++;
       const target = i.link ? findCat(i.link) : null;
-      html += `<li class="item${i.done ? ' done' : ''}${i.sub ? ' sub' : ''}" data-item="${i.id}">${editing ? `<button class="grip" data-grip aria-label="${esc(T.moveX(i.text))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}
-        <button class="check" data-act="toggleItem" role="checkbox" aria-checked="${i.done}">
+      // build 148: in Se listen a row is only its name (no tickbox, nothing to tap)
+      html += `<li class="item${i.done && !seeing ? ' done' : ''}${i.sub ? ' sub' : ''}" data-item="${i.id}">${editing ? `<button class="grip" data-grip aria-label="${esc(T.moveX(i.text))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}
+        ${seeing ? '<div class="check see">' : `<button class="check" data-act="toggleItem" role="checkbox" aria-checked="${i.done}">`}
           <span class="mark">${T_MARK}</span><span class="txt">${esc(i.text)}</span>${editing && heads.has(i.id) ? `<span class="tt-tag">${T.headTag}</span>` : ''}
-        </button>`;
+        ${seeing ? '</div>' : '</button>'}`;
       // build 133: in Rediger a row that opens a category inside shows its count and ›, which opens it for editing
       if (target && editing && target.bag && l.cats.includes(target)){
         const st = deepCount(target, l);
@@ -2956,7 +2984,8 @@ function render(){
       }
       if (target && !editing){
         const st = deepCount(target);   // build 129: inner bags included
-        html += `<button class="link-btn${st.t && st.d === st.t ? ' complete' : ''}" data-nav data-act="openBag" data-bag="${target.id}" aria-label="${esc(T.openList(target.name))}">${st.d}/${st.t}${CHEV_R}</button>`;
+        html += seeing ? `<button class="link-btn" data-nav data-act="seeBag" data-bag="${l.id}/${target.id}" aria-label="${esc(T.openList(target.name))}">${st.t}${CHEV_R}</button>`
+          : `<button class="link-btn${st.t && st.d === st.t ? ' complete' : ''}" data-nav data-act="openBag" data-bag="${target.id}" aria-label="${esc(T.openList(target.name))}">${st.d}/${st.t}${CHEV_R}</button>`;
       }
       if (!editing && typeof i.id === 'string' && GUIDE_LINKS[i.id]){
         const gl = GUIDE_LINKS[i.id].split('#');
@@ -3134,6 +3163,7 @@ function listCard(L){
   // are a second fold button, so the pencil is never inside a button
   const ml = mainList(), act = isMain || (!!L.tripType && L.id !== ml.id && !!(ml.modes && ml.modes['L:' + L.id]));
   const pen = !L.std && !state.field ? `<button class="lc-pen" data-la="edit" data-id="${L.id}" aria-label="${esc(T.editListX(L.name))}">${PEN}</button>` : '';
+  const seeB = isMain ? '' : `<button class="btn primary" data-nav data-act="seeList" data-id="${L.id}">${T.seeList}</button>`;   // build 148
   let h = `<div data-lid="${L.id}" class="lcard${sel ? ' sel' : ''}${isMain ? ' main' : ''}${act ? ' act' + (listsGlow ? ' glow' : '') : ''}">
     <div class="lc-head"><button class="lc-top" data-sel="${L.id}" aria-expanded="${sel}"><span class="lc-name">${esc(L.name)}</span>
       ${isMain ? `<span class="badge">${T.mainBadge}</span>` : ''}${L.tripType ? `<span class="badge own">${T.tripBadge}</span>` : ''}</button>${pen}<button class="lc-tail" data-selt="${L.id}" tabindex="-1" aria-hidden="true"><span class="lc-count">${d}/${tot}</span>${CHEV}</button></div>`;
@@ -3147,7 +3177,7 @@ function listCard(L){
       h += `<div class="role"><button class="switch" data-role="trip" data-id="${L.id}" aria-pressed="${!!L.tripType}"><i></i></button>
         <div><b>${T.useTrip}</b><span>${T.useTripHint}</span></div></div>`;
     }
-    h += '<div class="lc-actions">';
+    h += '<div class="lc-actions">' + seeB;
     if (locked){
       if (!L.std) h += `<button class="btn" data-la="share" data-id="${L.id}">${T.share}</button>`;
     } else if (L.std){
@@ -7913,6 +7943,8 @@ main.addEventListener('click', async e => {
   if (act === 'fieldToggle'){ setField(!state.field); return; }
   if (act === 'foldAll'){
     // build 131: loose things never fold; build 132: the trip-type groups open and close with the categories
+    const sv = seeing ? seeOf(view) : null;   // build 148: Se listen folds its own list's categories
+    if (sv){ const sc = sv.L.cats.filter(c => !c.bag && !c.mode && c.name !== ''), sa = sc.every(c => c.open); sc.forEach(c => setOpen(c, !sa)); saveView(); render(); return; }
     const ml = mainList(), vc = visibleCats(ml), cs = vc.filter(c => c.name !== '' || looseFold(ml, c, vc)), gs = grpIds(ml, vc);
     const all = cs.every(c => c.open) && gs.every(g => grpIsOpen(ml, g));
     cs.forEach(c => setOpen(c, !all)); gs.forEach(g => grpSetOpen(ml, g, !all)); if (all) modesOpen = false; saveView(); render(); return;
@@ -7950,6 +7982,8 @@ main.addEventListener('click', async e => {
   if (act === 'fuelSnow'){ const f = fuelState(); f.snow = !f.snow; save(); render(); return; }
   if (act === 'fuelDog'){ const f = fuelState(); f.dog = !f.dog; save(); render(); return; }
   if (act === 'openBag'){ go(tab, b.dataset.bag); return; }
+  if (act === 'seeList'){ go('list', 'see:' + b.dataset.id); return; }
+  if (act === 'seeBag'){ go('list', 'see:' + b.dataset.bag); return; }   // build 148
   if (act === 'wAddList' || act === 'wAddOwn' || act === 'wEdit'){ weightAction(act, b.dataset.id); return; }
   if (act === 'newNote'){
     if (state.field) return;
@@ -8080,7 +8114,7 @@ main.addEventListener('click', async e => {
   const itemEl = b.closest('[data-item]');
   const item = cat && itemEl ? cat.items.find(i => i.id === itemEl.dataset.item) : null;
 
-  if (act === 'toggleCat'){ if (!view){ setOpen(cat, !cat.open); saveView(); render(); } }
+  if (act === 'toggleCat'){ if (!view || (seeing && !(seeOf(view) || {}).bag)){ setOpen(cat, !cat.open); saveView(); render(); } }
   else if (act === 'toggleItem'){
     if (state.listLock && !editing){ lockToast(T.lockedMsg, true); return; }
     if (state.field && !tapOk()) return;
@@ -8506,6 +8540,8 @@ function pageTitle(tb, v){
   if (tb === 'list'){
     if (v === 'lists') return T.yourLists;
     if (v === 'howto') return T.howTool;
+    const sv = seeOf(v);   // build 148: Se listen, named by the list or its bag
+    if (sv) return sv.bag ? sv.bag.name : sv.L.name;
     // build 129: a bag's page is named by the bag, so Back from a bag inside it says «‹ Pakkpose»
     const bc = typeof v === 'string' && v.indexOf('edit:') !== 0 ? findCat(v) : null;
     if (bc && bc.bag) return bc.name;
