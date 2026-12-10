@@ -1239,13 +1239,15 @@ test.describe('datasikkerhet', () => {
     const errors = watchErrors(page);
     await page.addInitScript(([key]) => { if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, '{"lists":[ ødelagt'); } }, [KEY]);
     await page.goto('./');
-    // a new start shows the introduction first, then the notice
-    await page.locator('#intro [data-intro="skip"]').click();
+    // build 142: the notice comes first, before the introduction; the copy has a key of its own with the time
     await expect(page.locator('#panel h3')).toContainText('kunne ikke leses');
-    expect(await page.evaluate(k => localStorage.getItem(k + '-rescue'), KEY)).toBe('{"lists":[ ødelagt');
+    await expect(page.locator('#intro')).toBeHidden();
+    const rk = () => page.evaluate(k => Object.keys(localStorage).filter(x => x.indexOf(k + '-rescue-') === 0).map(x => localStorage.getItem(x)), KEY);
+    expect(await rk()).toEqual(['{"lists":[ ødelagt']);
     expect(JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY)).lists).toEqual([]);
     await page.locator('#panel [data-s="ok"]').click();
-    await expect(page.locator('#rsOut')).toHaveValue('{"lists":[ ødelagt');
+    await expect(page.locator('#rsOut0')).toHaveValue('{"lists":[ ødelagt');
+    await expect(page.locator('#panel .rs-when')).toContainText('Kopi fra');
     // a second start does not overwrite the copy or ask again
     await page.locator('[data-s="cancel"]').last().click();
     await page.waitForTimeout(400);
@@ -1253,14 +1255,16 @@ test.describe('datasikkerhet', () => {
     await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
     await page.waitForTimeout(300);
     await expect(page.locator('#overlay')).toBeHidden();
+    // the introduction was not seen yet (the notice led to Sikkerhetskopi), so it comes now
+    if (await page.locator('#intro').isVisible()) await page.locator('#intro [data-intro="skip"]').click();
     // delete the copy
     await page.locator('#listBtn').click();
     await page.locator('[data-la="backup"]').click();
-    await page.locator('#rsDel').click();
+    await page.locator('#rsDel0').click();
     await page.locator('#panel [data-s="ok"]').click();
     await expect(page.locator('#bkIn')).toBeVisible();
-    await expect(page.locator('#rsDel')).toHaveCount(0);
-    expect(await page.evaluate(k => localStorage.getItem(k + '-rescue'), KEY)).toBeNull();
+    await expect(page.locator('#rsDel0')).toHaveCount(0);
+    expect(await rk()).toEqual([]);
     await settle(page, errors);
   });
 
@@ -2993,7 +2997,7 @@ test.describe('privat', () => {
 
   // 0.25.1, from the security review of build 91: Angre after an unlock must not put back the v 1 wrap, untagged notes or a
   // plain sender's name. The clock is paused so the 7 s Angre stays through the slow unlock.
-  test('Angre after an unlock keeps the upgrade and the encrypted sender (0.25.1)', async ({page}) => {
+  test('an unlock while Angre shows keeps the upgrade and the encrypted sender (0.25.1, 0.58.2)', async ({page}) => {
     const errors = watchErrors(page);
     const raw = rand(32), wsalt = rand(16), w = await gcm(await kdf(PW, wsalt), raw);
     const dk = await wc.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
@@ -3021,8 +3025,9 @@ test.describe('privat', () => {
     await page.locator('#main .row-btns [data-act="privOpen"]').click(); await tick();
     await pwOk(page, PW); await tick(300);
     await expect(page.locator('#main .notes-ix')).toContainText('Gammel A');
-    await page.locator('#toast button').click(); await tick(300);
-    await expect.poll(async () => (await stored(page)).lists.map(l => l.name).join()).toBe('Tur');
+    // build 142 (review A1): the unlock is a save of its own, so Angre has closed and cannot roll it back; the list stays deleted
+    await expect(page.locator('#toast')).toBeHidden();
+    await expect.poll(async () => (await stored(page)).lists.length).toBe(0);
     const st = await stored(page), rawText = await page.evaluate(k => localStorage.getItem(k), KEY);
     expect(st.priv.v).toBe(2);
     expect(st.notes.every(n => n.ck)).toBe(true);
@@ -3843,14 +3848,14 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#main [data-act="wAddOwn"]').click(); await expect(p.locator('#wName')).toBeFocused(); await p.locator('#wG').fill('50'); await p.keyboard.press('Escape');
     await p.waitForTimeout(200);
     expect((await stored(p)).packW.items).toHaveLength(1);
-    // links: the address step closed with only «https://» saves nothing; with an address it saves
+    // links (build 142: one sheet): closed with only «https://» saves nothing and says so; with an address it saves
     await p.locator('#tabbar [data-tab="compass"]').click();
-    await p.locator('#main [data-act="addLink"]').click(); await p.locator('#askInput').fill('Vær'); await p.locator('#overlay [data-s="ok"]').click();
-    await expect(p.locator('#askInput')).toHaveValue('https://'); await p.keyboard.press('Escape');
-    await p.waitForTimeout(200);
+    await p.locator('#main [data-act="addLink"]').click(); await expect(p.locator('#lkName')).toBeFocused(); await p.locator('#lkName').fill('Vær');
+    await expect(p.locator('#lkUrl')).toHaveValue('https://'); await p.keyboard.press('Escape');
+    await expect(toast(p)).toContainText('adressen mangler');
     expect((await stored(p)).links || []).toHaveLength(0);
-    await p.locator('#main [data-act="addLink"]').click(); await p.locator('#askInput').fill('Vær'); await p.locator('#overlay [data-s="ok"]').click();
-    await p.locator('#askInput').fill('https://www.yr.no'); await p.keyboard.press('Escape');
+    await p.locator('#main [data-act="addLink"]').click(); await expect(p.locator('#lkName')).toBeFocused(); await p.locator('#lkName').fill('Vær');
+    await p.locator('#lkUrl').fill('https://www.yr.no'); await p.keyboard.press('Escape');
     await expect.poll(async () => ((await stored(p)).links || []).map(l => l.n + ' ' + l.u)).toEqual(['Vær https://www.yr.no']);
     await settle(p, err); await ctx.close();
   });
@@ -8024,6 +8029,140 @@ test.describe('farger 0.58.1', () => {
     expect(await p.evaluate(() => document.getElementById('neText').value.split('\n').length)).toBe(80);
     await p.locator('#main [data-act="noteSave"]').click();
     await expect.poll(() => p.evaluate(k => JSON.parse(localStorage.getItem(k)).notes[0].c, KEY)).toBe(6);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 142 (0.58.2): review fixes: Angre, rescue copies, typing sheets, copies, new categories ---------- */
+test.describe('review 0.58.2', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const LIST = {id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:[{id:'i1', text:'Kart', done:false}, {id:'i2', text:'Kompass', done:false}]}]};
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', lists:[LIST], notes:[]}, extra || {});
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const rescues = p => p.evaluate(k => Object.keys(localStorage).filter(x => x.indexOf(k + '-rescue-') === 0).map(x => localStorage.getItem(x)), KEY);
+
+  test('a copy gives «Kopiert» with Angre and no check mark; any other save closes Angre and is kept', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const dup = async () => {
+      if (!(await p.locator('#main [data-sel="A"]').isVisible())) await p.locator('#listBtn').click();
+      if (!(await p.locator('#main [data-la="dup"][data-id="A"]').isVisible())) await p.locator('#main [data-sel="A"]').click();
+      await p.locator('#main [data-la="dup"][data-id="A"]').click();
+      await expect(p.locator('#askInput')).toBeFocused();
+      await p.locator('[data-s="ok"]').last().click();
+    };
+    await dup();
+    await expect(p.locator('#toast')).toContainText('Kopiert: Tur');
+    await expect(p.locator('#toast button')).toBeVisible();
+    await expect(p.locator('#toast .ok-ic')).toHaveCount(0);
+    expect((await saved(p)).lists).toHaveLength(2);
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await saved(p)).lists.length).toBe(1);
+    // copy again, then tick a thing while Angre shows: Angre closes, and both the copy and the tick stay
+    await dup();
+    await expect(p.locator('#toast button')).toBeVisible();
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await expect(p.locator('#toast button')).toBeVisible();   // changing page is no save
+    const tick = p.locator('#main li.item[data-item="i1"] [data-act="toggleItem"]').first();
+    if (!(await tick.isVisible())) await p.locator('#main section.cat[data-cat="c1"] .cat-head').click();
+    await expect(p.locator('#toast button')).toBeVisible();   // opening a fold is no save either
+    await tick.click();
+    await expect(p.locator('#toast')).toBeHidden();
+    const s = await saved(p);
+    expect(s.lists).toHaveLength(2);
+    expect(s.lists[0].cats[0].items[0].done).toBe(true);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('«+ Ny kategori» closed without Lagre moves nothing and says so; a new category starts closed', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main li.item', {hasText:'Kart'}).locator('[data-act="renameItem"]').click();
+    await p.locator('#panel button', {hasText:'Flytt eller kopier'}).click();
+    await p.locator('#mcPlaces .mc-new').first().click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#askInput').fill('Navigasjon');
+    await p.keyboard.press('Escape');
+    await expect(p.locator('#toast')).toContainText('Ingenting er flyttet');
+    await expect(p.locator('#toast button')).toHaveCount(0);
+    let s = await saved(p);
+    expect(s.lists[0].cats.map(c => c.name)).toEqual(['Sekk']);
+    expect(s.lists[0].cats[0].items.map(i => i.text)).toEqual(['Kart', 'Kompass']);
+    // a category made in Rediger starts closed on Pakkliste (review R5)
+    await p.locator('#main [data-act="addCat"]').click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#askInput').fill('Kjøkken'); await p.keyboard.press('Enter');
+    await expect.poll(async () => (await saved(p)).lists[0].cats.map(c => c.name + ':' + c.open).join()).toBe('Sekk:false,Kjøkken:false');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('English: the copy and the nothing-moved messages', async ({browser}) => {
+    const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({lang:'en'}));
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main li.item', {hasText:'Kart'}).locator('[data-act="renameItem"]').click();
+    await p.locator('#panel button', {hasText:'Move or copy'}).click();
+    await p.locator('#panel [data-mc="copy"]').click();
+    await p.locator('#mcPlaces .mc-new').first().click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#panel [data-s="cancel"]').click();
+    await expect(p.locator('#toast')).toContainText('Nothing was copied');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a stored list with a broken entry is rescued under its own key, and the notice comes before the introduction', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const raw = JSON.stringify({v:2, lang:'no', lists:[null]});
+    await p.addInitScript(([key, r]) => { if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, r); } }, [KEY, raw]);
+    await p.goto('./');
+    await expect(p.locator('#panel h3')).toContainText('kunne ikke leses');
+    await expect(p.locator('#intro')).toBeHidden();
+    expect(await rescues(p)).toEqual([raw]);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('with no room for a rescue copy, nothing is saved over the old data and it is offered under Sikkerhetskopi', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const raw = '{"lists":[ ødelagt';
+    await p.addInitScript(([key, r]) => {
+      if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, r); }
+      const real = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k, v){ if (String(k).indexOf(key + '-rescue') === 0) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); };
+    }, [KEY, raw]);
+    await p.goto('./');
+    await expect(p.locator('#panel')).toContainText('ikke plass til en kopi');
+    expect(await p.evaluate(k => localStorage.getItem(k), KEY)).toBe(raw);
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#rsOut0')).toHaveValue(raw);
+    await expect(p.locator('#rsDel0')).toHaveCount(0);
+    await expect(p.locator('#rsFresh')).toBeDisabled();
+    await p.locator('#panel [data-s="cancel"]').last().click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(k => localStorage.getItem(k), KEY)).toBe(raw);
+    // a typed save that cannot be written says so, never «Lagret»
+    if (await p.locator('#intro').isVisible()) await p.locator('#intro [data-intro="skip"]').click();
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await p.locator('#main [data-act="addLink"]').click(); await expect(p.locator('#lkName')).toBeFocused();
+    await p.locator('#lkName').fill('Vær'); await p.locator('#lkUrl').fill('https://www.yr.no'); await p.keyboard.press('Escape');
+    await expect(p.locator('#toast')).toContainText('Kunne ikke lagre');
+    await expect(p.locator('#toast .ok-ic')).toHaveCount(0);
+    // «Start med tom liste» comes once the data is copied, asks first, and then the app saves again
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#listBtn').click();
+    await p.locator('[data-la="backup"]').click();
+    await p.locator('#rsCopy0').click();
+    await expect(p.locator('#rsFresh')).toBeEnabled();
+    await p.locator('#rsFresh').click();
+    await expect(p.locator('#panel')).toContainText('Har du kopiert dem');
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#rsFresh')).toHaveCount(0);
+    await expect.poll(() => p.evaluate(k => { try { return Array.isArray(JSON.parse(localStorage.getItem(k)).lists); } catch(e){ return false; } }, KEY)).toBe(true);
     expect(err).toEqual([]); await ctx.close();
   });
 });

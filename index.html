@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SY7VyH3gvbK7ceD0tAzhwwbLN8/AFjHUtoz+y5SBkoA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QIJyOVvaVZvsv14KuTcs+A0IkcLDskL6Lv9NPDd4d6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1390,8 +1390,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.58.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 141;         // raised on every commit, together with CACHE ('varde-b141') in sw.js
+const APP_VERSION = '0.58.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 142;         // raised on every commit, together with CACHE ('varde-b142') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1453,7 +1453,7 @@ const UI = {
     skyTitle:'The sky', moonTitle:'Moon', moonUp:'The moon is up', moonDown:'The moon is below the horizon', moonrise:'Moonrise', moonset:'Moonset', phaseLbl:'Phase', litLbl:'Lit', noneToday:'not this day',
     phases:['New moon','Waxing crescent','First quarter','Waxing moon','Full moon','Waning moon','Last quarter','Waning crescent'], lit:n=>`${n} % lit`,
     dateAndPos:'Date and position', posLbl:'Position', linksNoPos:'They match where you are once you have fetched your position.', avalancheLocal:'Check the local avalanche service where you are.', avalancheWord:'avalanche forecast',
-    addLink:'Add your own link', addLinkHint:'Add an aurora forecast, ski conditions or anything else you check before a trip.', openAll:'Expand all', foldAll:'Fold all', skyFold:'Sun and moon', privacy:'Privacy', privacyTxt:`${APP_NAME} has no account, no server and no tracking. Lists, notes and position stay on your phone and are only shared when you choose to (Share or backup). Before a note is shared, you see exactly what is sent. Private notes are encrypted on the phone with your password, and no one can open them without it. Share through Signal or similar if the content is private. The code is open, so anyone can check what the app does:`, privacyLink:`${APP_NAME} on GitHub`, linkName:'Name of the link', linkUrl:'Address', linkBad:'The address must start with https://', linkDeleted:'Link removed',
+    addLink:'Add your own link', addLinkHint:'Add an aurora forecast, ski conditions or anything else you check before a trip.', openAll:'Expand all', foldAll:'Fold all', skyFold:'Sun and moon', privacy:'Privacy', privacyTxt:`${APP_NAME} has no account, no server and no tracking. Lists, notes and position stay on your phone and are only shared when you choose to (Share or backup). Before a note is shared, you see exactly what is sent. Private notes are encrypted on the phone with your password, and no one can open them without it. Share through Signal or similar if the content is private. The code is open, so anyone can check what the app does:`, privacyLink:`${APP_NAME} on GitHub`, linkName:'Name of the link', linkUrl:'Address', linkNotAdded:'The link was not added, the address is missing', linkBad:'The address must start with https://', linkDeleted:'Link removed',
     editing:'Editing list', lockList:'Lock list', lockedOn:'The list is locked: ticks and trip types cannot be changed.', tripLocked:'The list is locked: trip types cannot be changed. Tap Lock list to unlock it.', lockedOff:'The list is unlocked.', lockedMsg:'The list is locked. Tap Lock list to unlock it.', editLocked:'Editing is locked in Outdoor mode, so nothing can be changed or deleted by accident. Switch Outdoor mode off to edit your lists.', fieldOn:'Switched on', fieldOff:'For rain, cold and gloves',
     tripHint:'Trip types add items to your list. Your own trip types are marked with +.', bagList:'Bag list: shown as one line in the main list',
     mainBadge:'Main list', tripBadge:'Trip type', stdHint:'The standard list follows the app language. To change it, make your own copy.',
@@ -1482,7 +1482,7 @@ const UI = {
     bkNothing:'Everything in this backup is already here.',
     saveFail:'Could not save. The phone may be full. Free up space, and take a backup.',
     rescueQ:'Saved data could not be read', rescueMsg:'The app has started with an empty list. A copy of the old data is kept on this phone. If you have a backup, restore it under Back up or restore.',
-    rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueDelQ:'Delete the copy of the data that could not be read?',
+    rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing for now. Under Back up or restore, copy the data, then choose «Start with an empty list». Deleting older copies there can also free up space', rescueFresh:'Start with an empty list', rescueFreshQ:'The data that could not be read is deleted from this phone, and the app saves again. Have you copied it?', rescueDelQ:'Delete the copy of the data that could not be read?',
     bkLast:d=>`Last backup: ${d}`, bkNever:'never', bkChanged:'You have changes that are not backed up.',
     bkRemind:'It is a while since your last backup, and you have changes that exist only on this phone.', bkLater:'Later',
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
@@ -1491,7 +1491,7 @@ const UI = {
     editItemT:'Edit the item', nameLbl:'Name', headLbl:'Heading', headHint:'Only a heading for the items under it, not ticked', headTag:'heading', openInner:n => `Edit ${n}`, subLbl:'Sub-item', addSubBtn:'+ Add sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
     mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, or a category to put it inside.', mcHintItem:'Tap a list to put it straight in the list, or a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
     editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
-    editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, looseLbl:'No category', looseHead:'Items', catUntitled:'(no heading)',
+    editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, nothingMoved:'Nothing was moved', nothingCopied:'Nothing was copied', copiedList:x => `Copied: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, looseLbl:'No category', looseHead:'Items', catUntitled:'(no heading)',
     copyInto:'Copy into another list', copyIntoT:'Copy into which list?', copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
     resetQ:'Clear ticks?', resetMsg:n=>`All ticks in "${n}", including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`, resetMsgT:n=>`All ticks in "${n}" and in the trip types that are on, including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`,
@@ -1706,7 +1706,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     skyTitle:'Himmelen', moonTitle:'Måne', moonUp:'Månen er oppe', moonDown:'Månen er under horisonten', moonrise:'Måneoppgang', moonset:'Månenedgang', phaseLbl:'Fase', litLbl:'Opplyst', noneToday:'ikke denne dagen',
     phases:['Nymåne','Voksende månesigd','Første kvarter','Voksende måne','Fullmåne','Minkende måne','Siste kvarter','Minkende månesigd'], lit:n=>`${n} % opplyst`,
     dateAndPos:'Dato og posisjon', posLbl:'Posisjon', linksNoPos:'De tilpasses der du er når du har hentet posisjon.', avalancheLocal:'Sjekk den lokale skredvarslingen der du er.', avalancheWord:'snøskredvarsel',
-    addLink:'Legg til egen lenke', addLinkHint:'Legg til nordlysvarsel, skiføre eller annet du sjekker før turen.', openAll:'Åpne alle', foldAll:'Lukk alle', skyFold:'Sol og måne', privacy:'Personvern', privacyTxt:`${APP_NAME} har ingen konto, ingen server og ingen sporing. Lister, notater og posisjon blir liggende på mobilen din, og deles bare når du selv velger det (Del eller sikkerhetskopi). Før et notat deles, ser du nøyaktig hva som sendes. Private notater krypteres på telefonen med passordet ditt, og ingen kan åpne dem uten det. Del via Signal eller lignende hvis innholdet er privat. Koden er åpen, så alle kan sjekke hva appen gjør:`, privacyLink:`${APP_NAME} på GitHub`, linkName:'Navn på lenken', linkUrl:'Adresse', linkBad:'Adressen må starte med https://', linkDeleted:'Lenke fjernet',
+    addLink:'Legg til egen lenke', addLinkHint:'Legg til nordlysvarsel, skiføre eller annet du sjekker før turen.', openAll:'Åpne alle', foldAll:'Lukk alle', skyFold:'Sol og måne', privacy:'Personvern', privacyTxt:`${APP_NAME} har ingen konto, ingen server og ingen sporing. Lister, notater og posisjon blir liggende på mobilen din, og deles bare når du selv velger det (Del eller sikkerhetskopi). Før et notat deles, ser du nøyaktig hva som sendes. Private notater krypteres på telefonen med passordet ditt, og ingen kan åpne dem uten det. Del via Signal eller lignende hvis innholdet er privat. Koden er åpen, så alle kan sjekke hva appen gjør:`, privacyLink:`${APP_NAME} på GitHub`, linkName:'Navn på lenken', linkUrl:'Adresse', linkNotAdded:'Lenken er ikke lagt til, adressen mangler', linkBad:'Adressen må starte med https://', linkDeleted:'Lenke fjernet',
     editing:'Redigerer liste', lockList:'Lås listen', lockedOn:'Listen er låst: avkrysninger og turtyper kan ikke endres.', tripLocked:'Listen er låst: turtypene kan ikke endres. Trykk Lås listen for å åpne den.', lockedOff:'Listen er åpnet igjen.', lockedMsg:'Listen er låst. Trykk Lås listen for å åpne den.', editLocked:'Redigering er låst i Utemodus, så ingenting kan endres eller slettes ved et uhell. Slå av Utemodus for å redigere listene.', fieldOn:'Slått på', fieldOff:'For regn, kulde og hansker',
     tripHint:'Turtyper legger til ting i listen din. Dine egne turtyper er merket med +.', bagList:'Pakkliste: vises som én linje i hovedlisten',
     mainBadge:'Hovedliste', tripBadge:'Turtype', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
@@ -1735,7 +1735,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     bkNothing:'Alt i denne sikkerhetskopien finnes her fra før.',
     saveFail:'Kunne ikke lagre. Mobilen kan være full. Frigjør plass, og ta en sikkerhetskopi.',
     rescueQ:'Lagrede data kunne ikke leses', rescueMsg:'Appen har startet med tom liste. En kopi av de gamle dataene er tatt vare på på denne mobilen. Har du en sikkerhetskopi, gjenoppretter du den under Sikkerhetskopi.',
-    rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
+    rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting foreløpig. Under Sikkerhetskopi kopierer du dataene og velger så «Start med tom liste». Å slette eldre kopier der kan også frigjøre plass', rescueFresh:'Start med tom liste', rescueFreshQ:'Dataene som ikke kunne leses, slettes fra denne mobilen, og appen lagrer igjen. Har du kopiert dem?', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
     bkLast:d=>`Sist sikkerhetskopi: ${d}`, bkNever:'aldri', bkChanged:'Du har endringer som ikke er sikkerhetskopiert.',
     bkRemind:'Det er en stund siden sist sikkerhetskopi, og du har endringer som bare finnes på denne mobilen.', bkLater:'Senere',
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
@@ -1744,7 +1744,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     editItemT:'Endre tingen', nameLbl:'Navn', headLbl:'Overskrift', headHint:'Bare en overskrift for tingene under, uten avkryssing', headTag:'overskrift', openInner:n => `Rediger ${n}`, subLbl:'Underpunkt', addSubBtn:'+ Legg til underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
     mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.', mcHintItem:'Trykk på en liste for å legge den rett i listen, eller på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
     editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
-    editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, looseLbl:'Uten kategori', looseHead:'Ting', catUntitled:'(uten overskrift)',
+    editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, nothingMoved:'Ingenting er flyttet', nothingCopied:'Ingenting er kopiert', copiedList:x => `Kopiert: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, looseLbl:'Uten kategori', looseHead:'Ting', catUntitled:'(uten overskrift)',
     copyInto:'Kopier inn i en annen liste', copyIntoT:'Kopier inn i hvilken liste?', copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
     resetQ:'Fjerne avkrysninger?', resetMsg:n=>`Alle avkrysninger i «${n}», også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`, resetMsgT:n=>`Alle avkrysninger i «${n}» og i turtypene som er slått på, også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
@@ -2036,7 +2036,7 @@ function cloneList(src, keepDone){
   const cats = (Array.isArray(src.cats) ? src.cats : []).filter(c => c && Array.isArray(c.items)).map(c => {
     const id = uid(); map[c.id] = id;
     return { id, icon: typeof c.icon === 'string' ? c.icon : null, name: c.name === '' ? '' : String(c.name || t().category), note: typeof c.note === 'string' ? c.note : '',
-      mode: (typeof c.mode === 'string' && own(MODES, c.mode)) ? c.mode : null, bag: !!c.bag, lightOnly: !!c.lightOnly, open:true,
+      mode: (typeof c.mode === 'string' && own(MODES, c.mode)) ? c.mode : null, bag: !!c.bag, lightOnly: !!c.lightOnly, open:false,
       items: c.items.filter(i => i && i.text).map(i => ({ id:uid(), text:String(i.text), done: keepDone ? !!i.done : false, sub:!!i.sub, head:!!i.head, link: i.link || null, light:!!i.light })) };
   });
   cats.forEach(c => c.items.forEach(i => { if (i.link) i.link = own(map, i.link) ? map[i.link] : null; }));
@@ -2046,22 +2046,56 @@ function cloneList(src, keepDone){
 }
 /* 0.14.1: data that cannot be read is kept aside under RESCUE_KEY (never overwritten by a later rescue),
    and a failed save says so once per session instead of failing quietly */
+/* build 142 (review A2, A3): every rescue gets a key of its own, RESCUE_KEY + '-' + time, so a second one never drops the
+   copy or keeps only an older one (RESCUE_KEY itself is the copy from before build 142, still shown and deletable). Data
+   whose lists hold something that is not a list, category or thing is rescued too, since start-up would stop on it. If no
+   copy could be written (full storage), nothing is saved over KEY in this session (noSave) and the data is offered from
+   KEY itself under Sikkerhetskopi. rescued: false, 'ok' or 'nocopy'. */
 const RESCUE_KEY = KEY + '-rescue';
-let rescued = false, saveWarned = false;
+let rescued = false, saveWarned = false, noSave = false;
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function shapeOk(s){
+  if (!isObj(s) || !Array.isArray(s.lists) || !s.lists.every(isObj)) return false;
+  if (s.notes !== undefined && !(Array.isArray(s.notes) && s.notes.every(isObj))) return false;
+  if (s.v !== 2) return true;   // older data is shaped by migrate()
+  return s.lists.every(L => Array.isArray(L.cats) && L.cats.every(c => isObj(c) && Array.isArray(c.items) && c.items.every(isObj)));
+}
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){ return null; }
   if (raw == null) return null;
-  try { const s = JSON.parse(raw); if (s && Array.isArray(s.lists)) return s; } catch(e){}
-  try { if (!localStorage.getItem(RESCUE_KEY)) localStorage.setItem(RESCUE_KEY, raw); rescued = true; } catch(e){}
+  try { const s = JSON.parse(raw); if (shapeOk(s)) return s; } catch(e){}
+  try { localStorage.setItem(RESCUE_KEY + '-' + Date.now(), raw); rescued = 'ok'; }
+  catch(e){ rescued = 'nocopy'; noSave = true; }
   return null;
 }
+// build 142 (security review of #91): saveOk tells savedToast() whether the last save went through, so a failed save
+// never shows «Lagret ✓»; while noSave holds, nothing is written until the person chooses «Start med tom liste»
+let saveOk = true;
 function persist(){
-  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-  catch(e){ if (!saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
+  if (noSave){ saveOk = false; return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
+  catch(e){ saveOk = false; if (!saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
 }
-function save(){ bkTrack(); persist(); }
-function rescueText(){ try { return localStorage.getItem(RESCUE_KEY); } catch(e){ return null; } }
+// build 142 (review A1): Angre puts back a copy of the whole state, so any other change saved while it shows would be
+// rolled back with it. The Angre message therefore closes as soon as anything else is saved.
+function save(){ bkTrack(); persist(); undoEnd(); }
+// a fold only changes what you see, so it saves without closing Angre
+function saveView(){ bkTrack(); persist(); }
+function undoEnd(){ const el = document.getElementById('toast'); if (el && el.classList.contains('ud')){ toastHeld = null; toastHide(); } }
+// build 142: every kept copy, newest first: {k, at, raw}; at is 0 for the copy from before build 142 and for unsaved KEY data
+function rescueList(){
+  const out = [];
+  try {
+    for (let n = 0; n < localStorage.length; n++){
+      const k = localStorage.key(n);
+      if (k === RESCUE_KEY) out.push({k, at:0, raw:localStorage.getItem(k)});
+      else if (k && k.indexOf(RESCUE_KEY + '-') === 0){ const at = +k.slice(RESCUE_KEY.length + 1); if (at > 0) out.push({k, at, raw:localStorage.getItem(k)}); }
+    }
+    if (noSave){ const raw = localStorage.getItem(KEY); if (raw) out.push({k:KEY, at:0, raw, live:true}); }
+  } catch(e){}
+  return out.filter(r => r.raw).sort((a, b) => b.at - a.at);
+}
 
 /* ---------- backup bookkeeping (v32) ---------- */
 // Personal content, without ticks, folds and other state that changes on every trip.
@@ -2473,7 +2507,7 @@ function copyRows(Ls, rows, Ld, inside, made){
     if (Ls && isBag(Ls, i.link) && !inside.has(i.link)){
       if (made.has(i.link)){ x.link = made.get(i.link).id; return x; }
       const b = Ls.cats.find(c => c.id === i.link);
-      const nb = {id:uid(), name:b.name, note:b.note || '', mode:null, bag:true, open:true, items:[]};
+      const nb = {id:uid(), name:b.name, note:b.note || '', mode:null, bag:true, open:false, items:[]};
       made.set(i.link, nb);
       Ld.cats.push(nb);
       nb.items = copyRows(Ls, b.items, Ld, new Set(inside).add(i.link), made);
@@ -4112,10 +4146,12 @@ function ncWidth(f, from){
   a.onfinish = a.oncancel = () => { f.style.overflow = ''; };
 }
 // opening: the sign fades away while each colour drifts out of its own drop (red and white from the middle)
+// build 142 (review of #89): a morph copy goes when its animation ends or is cancelled
+const animGone = (an, el) => { an.onfinish = an.oncancel = () => el.remove(); };
 function ncSpread(m){
   const f = ncRow(); if (!f){ if (m.ghost) m.ghost.remove(); return; }
   ncWidth(f, m.w);
-  if (m.ghost){ const g = m.ghost; g.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(1.25)'}], {duration:340, easing:'ease-out', fill:'forwards'}).onfinish = () => g.remove(); }
+  if (m.ghost){ const g = m.ghost; animGone(g.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(1.25)'}], {duration:340, easing:'ease-out', fill:'forwards'}), g); }
   const fromSign = m.pts.length > 1, mid = ncMid(m.pts);
   f.querySelectorAll('.nc-dot[data-c]').forEach((d, i) => {
     const k = +d.dataset.c, src = (fromSign && m.pts[k - 1]) || mid; if (!src) return;
@@ -4142,10 +4178,10 @@ function ncClose(change){
   old.forEach((o, i) => {
     o.g.style.visibility = '';
     const dst = (fromSign && pts[o.k - 1]) || mid, r = o.g.getBoundingClientRect();
-    if (!dst || far){ o.g.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.6)'}], {duration:260, easing:'ease-out', fill:'forwards'}).onfinish = () => o.g.remove(); return; }
+    if (!dst || far){ animGone(o.g.animate([{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.6)'}], {duration:260, easing:'ease-out', fill:'forwards'}), o.g); return; }
     const dx = dst.x - (r.left + r.width / 2), dy = dst.y - (r.top + r.height / 2);
-    o.g.animate([{transform:'none', opacity:1}, {transform:`translate(${dx}px, ${dy}px) scale(${(dst.d / r.width).toFixed(3)})`, opacity:0}],
-      {duration:400, delay:i * 20, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'}).onfinish = () => o.g.remove();
+    animGone(o.g.animate([{transform:'none', opacity:1}, {transform:`translate(${dx}px, ${dy}px) scale(${(dst.d / r.width).toFixed(3)})`, opacity:0}],
+      {duration:400, delay:i * 20, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'}), o.g);
   });
 }
 // a tap outside the open row closes it (a tap on a note or a tab goes on as usual, and Notater opens closed next time)
@@ -7187,6 +7223,16 @@ async function settleTyped(r, changed, apply){
   toastShow(T.noteDiscarded, () => { apply(r.val); }, 7000);
   return false;
 }
+/* build 142 (review R2): naming a copy is part of the copy, not a save of its own. Lagre, Enter or closing the sheet makes
+   the copy with «Kopiert: …» and Angre (which takes the copy away); Avbryt makes none (with a changed name, «Endringene er
+   forkastet» and its Angre makes it after all). make(name) adds the copy to state and returns what to open, or nothing. */
+async function askCopy(title, value, ok, make){
+  const T = t(), r = await askText(title, value, ok, false, true);
+  if (!r || !r.val) return;
+  const doIt = v => { let to = null; withUndo(T.copiedList(v), () => { to = make(v); }); if (to) go(to[0], to[1]); };
+  if (r.how === 'cancel'){ if (r.val !== (value || '').trim()) toastShow(T.noteDiscarded, () => doIt(r.val), 7000); return; }
+  doIt(r.val);
+}
 async function askEdit(title, value, ok, allowEmpty, apply){
   const r = await askText(title, value, ok, allowEmpty, true);
   return settleTyped(r, v => v !== (value || '').trim(), apply);
@@ -7215,10 +7261,15 @@ async function listAction(a, id){
       panel.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => closeSheet(b.dataset.tpl));
     });
     if (!choice) return;
-    await askEdit(T.nameList, choice === 'blank' ? T.myList : stdList().name, T.create, false, name => {
+    // build 142: a copy of the standard list gives Angre (askCopy); an empty list is no copy and keeps «Lagret»
+    if (choice !== 'blank') await askCopy(T.nameList, stdList().name, T.create, name => {
+      const nl = cloneList(stdList(), false); nl.name = name; nl.tripType = false;
+      state.lists.push(nl); selList = nl.id; return ['list', 'edit:' + nl.id];
+    });
+    else await askEdit(T.nameList, T.myList, T.create, false, name => {
       // build 124: an empty list is a plain list: one category without a name, so things can be added at once
-      const nl = choice === 'blank' ? {id:uid(), name, notes:'', modes:{}, cats:[plainCat()]} : cloneList(stdList(), false);
-      nl.name = name; nl.tripType = false;
+      const nl = {id:uid(), name, notes:'', modes:{}, cats:[plainCat()]};
+      nl.tripType = false;
       state.lists.push(nl); selList = nl.id; save();
       go('list', 'edit:' + nl.id);
     });
@@ -7242,19 +7293,18 @@ async function listAction(a, id){
       copy.cats = copy.cats.filter(c => !(isLoose(c) && !c.items.length));
       copy.cats.forEach(c => { if (c.name === '') c.name = src.name; });
       dst.cats.push(...copy.cats);
-    }, true);
+    });
   } else if (a === 'copy'){
-    await askEdit(T.nameList, stdList().name, T.create, false, name => {
+    await askCopy(T.nameList, stdList().name, T.create, name => {
       const nl = cloneList(stdList(), false); nl.name = name; nl.tripType = false;
-      state.lists.push(nl); selList = nl.id; save();
-      go('list', 'edit:' + nl.id);
+      state.lists.push(nl); selList = nl.id; return ['list', 'edit:' + nl.id];
     });
   } else if (a === 'edit' && L){
     go('list', 'edit:' + L.id);
   } else if (a === 'rename' && L){
     await askEdit(T.renameList, L.name, T.rename, false, v => { L.name = v; save(); render(); });
   } else if (a === 'dup' && L){
-    await askEdit(T.copyName, L.name + T.copySuffix, T.duplicate, false, v => { const c = cloneList(L, false); c.name = v; c.tripType = false; state.lists.push(c); selList = c.id; save(); render(); });
+    await askCopy(T.copyName, L.name + T.copySuffix, T.duplicate, v => { const c = cloneList(L, false); c.name = v; c.tripType = false; state.lists.push(c); selList = c.id; });
   } else if (a === 'share' && L){
     shareList(L);
   } else if (a === 'startOver'){
@@ -7306,7 +7356,7 @@ async function listAction(a, id){
 
 function backupSheet(){
   const T = t();
-  const plain = bkData(), rt = rescueText();
+  const plain = bkData(), rl = rescueList();
   let data = plain, sealed = false;   // 0.18.0: data becomes the locked copy after Lås kopien
   const canShare = !!navigator.share;
   openSheet(`<h3>${T.backup}</h3>
@@ -7334,21 +7384,30 @@ function backupSheet(){
       <label class="sh-lbl" for="bkRPw">${T.pwLbl}</label><input type="password" id="bkRPw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
       <p class="pw-st" id="bkRPwSt" role="alert"></p>
       <div class="row" style="justify-content:flex-start"><button class="btn primary" id="bkRPwOk">${T.bkRPwOk}</button><button class="btn" id="bkRPwSkip" hidden>${T.bkSkipPriv}</button></div></div>
-    ${rt ? `<div class="section-label">${T.rescueLbl}</div><p class="bk-covers">${T.rescueNote}</p>
-    <details class="bk-text"><summary>${T.bkShow}</summary><textarea id="rsOut" readonly>${esc(rt)}</textarea></details>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="rsCopy">${T.bkCopy}</button><button class="btn" id="rsDel">${T.rescueDel}</button></div>` : ''}
+    ${rl.length ? `<div class="section-label">${T.rescueLbl}</div><p class="bk-covers">${T.rescueNote}</p>` + rl.map((r, n) => `
+    ${r.at ? `<p class="bk-covers rs-when">${esc(T.rescueFrom(new Date(r.at).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'})))}</p>` : ''}
+    <details class="bk-text"><summary>${T.bkShow}</summary><textarea id="rsOut${n}" readonly>${esc(r.raw)}</textarea></details>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="rsCopy${n}">${T.bkCopy}</button>${r.live ? `<button class="btn" id="rsFresh" disabled>${T.rescueFresh}</button>` : `<button class="btn" id="rsDel${n}">${T.rescueDel}</button>`}</div>`).join('') : ''}
     <div class="row"><button class="btn" data-s="cancel">${T.close}</button></div>`);
-  if (rt){
-    $('rsCopy').onclick = async () => {
-      const ta = $('rsOut');
-      try { await navigator.clipboard.writeText(ta.value); $('rsCopy').textContent = T.bkDoneCopy; }
+  rl.forEach((r, n) => {
+    $('rsCopy' + n).onclick = async () => {
+      const ta = $('rsOut' + n);
+      try { await navigator.clipboard.writeText(ta.value); $('rsCopy' + n).textContent = T.bkDoneCopy; }
       catch(e){ ta.closest('details').open = true; ta.select(); try { document.execCommand('copy'); } catch(_){} }
+      if (r.live) $('rsFresh').disabled = false;   // the choice comes once the data has been copied
     };
-    $('rsDel').onclick = async () => {
-      if (await confirmBox(T.rescueDel, T.rescueDelQ, T.rescueDel)){ try { localStorage.removeItem(RESCUE_KEY); } catch(e){} }
+    // build 142: with no room for a copy, the person ends the no-save state: the unreadable data goes, and saving starts again
+    if (r.live) $('rsFresh').onclick = async () => {
+      if (!(await confirmBox(T.rescueFresh, T.rescueFreshQ, T.rescueFresh))) return backupSheet();
+      try { localStorage.removeItem(KEY); } catch(e){}
+      noSave = false; saveWarned = false; save(); render();
       backupSheet();
     };
-  }
+    if (!r.live) $('rsDel' + n).onclick = async () => {
+      if (await confirmBox(T.rescueDel, T.rescueDelQ, T.rescueDel)){ try { localStorage.removeItem(r.k); } catch(e){} }
+      backupSheet();
+    };
+  });
   const status = $('bkStatus');
   const say = (msg, ok) => { status.textContent = msg; status.className = 'bk-msg' + (ok ? ' ok' : ''); status.hidden = !msg; };
   const flash = (btn, label) => {
@@ -7537,16 +7596,44 @@ main.addEventListener('click', async e => {
   if (act === 'addLink' || act === 'sugLink'){
     // sugLink (v29): a suggested link from a guide, filled in; the user confirms or edits it
     const sug = act === 'sugLink';
-    // 0.24.0: two steps, so closing saves only once a real address is typed (step 2); Lagre works as before
-    const name = await askText(T.linkName, sug ? b.dataset.n : '', T.add); if (!name) return;
+    // build 142 (review C1): one sheet with the name and the address, so nothing typed is lost. Lagre or Enter checks the
+    // address; closing it any other way but Avbryt adds the link with «Lagret ✓» once the address is real (a link with no
+    // name takes the address as its name), and says that it was not added when only a name was typed. A suggestion
+    // closed unchanged adds nothing.
     const okUrl = u => /^https?:\/\/\S+\.\S+/.test(u);
-    const r = await askText(T.linkUrl, sug ? b.dataset.u : 'https://', T.add, false, true);
-    if (r && r.how === 'ok' && r.val && !okUrl(r.val)){ await confirmBox(T.addLink, T.linkBad, T.ok); return; }
-    await settleTyped(r, okUrl, url => {
-      if (!okUrl(url)) return;
-      if (!(state.links || []).some(l => l.u === url)) state.links = (state.links || []).concat([{n:name, u:url}]);
-      save(); if (tab === 'compass' && !view) renderCompass(); else render();
+    const n0 = sug ? b.dataset.n : '', u0 = sug ? b.dataset.u : 'https://';
+    const r = await new Promise(res => {
+      sheetResolve = res;
+      openSheet(`<h3>${T.addLink}</h3>
+        <label class="cfield"><span>${T.linkName}</span><input type="text" id="lkName" value="${esc(n0)}"></label>
+        <label class="cfield"><span>${T.linkUrl}</span><input type="url" id="lkUrl" value="${esc(u0)}"></label>
+        <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.add}</button></div>`);
+      const vals = () => ({n:$('lkName').value.trim(), u:$('lkUrl').value.trim()});
+      const ok = () => {
+        const v = vals();
+        if (!v.n && !okUrl(v.u)) return $('lkName').focus();
+        closeSheet({how:'ok', val:v});
+      };
+      panel.querySelector('[data-s=ok]').onclick = ok;
+      panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:vals()});
+      sheetNoX(); sheetOnDismiss = () => ({how:'auto', val:vals()});
+      ['lkName', 'lkUrl'].forEach(k => $(k).addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }));
+      setTimeout(() => $('lkName').select(), 40);
     });
+    if (!r || !r.val) return;
+    const v = r.val, changed = v.n !== n0 || v.u !== u0;
+    const add = () => {
+      if (!(state.links || []).some(l => l.u === v.u)) state.links = (state.links || []).concat([{n:(v.n || v.u.replace(/^https?:\/\//, '')).slice(0, 100), u:v.u}]);
+      save(); if (tab === 'compass' && !view) renderCompass(); else render();
+    };
+    if (r.how === 'ok'){
+      if (!okUrl(v.u)){ await confirmBox(T.addLink, T.linkBad, T.ok); return; }
+      add(); savedToast(); return;
+    }
+    if (!changed) return;
+    if (r.how === 'cancel'){ if (okUrl(v.u)) toastShow(T.noteDiscarded, add, 7000); return; }
+    if (okUrl(v.u)){ add(); savedToast(); }
+    else if (v.n) showToast(T.linkNotAdded);
     return;
   }
   if (act === 'delLink'){ const n = +b.dataset.n; withUndo(T.linkDeleted, () => { state.links.splice(n, 1); }); return; }
@@ -7611,10 +7698,10 @@ main.addEventListener('click', async e => {
     // build 131: loose things never fold; build 132: the trip-type groups open and close with the categories
     const ml = mainList(), vc = visibleCats(ml), cs = vc.filter(c => c.name !== '' || looseFold(ml, c, vc)), gs = grpIds(ml, vc);
     const all = cs.every(c => c.open) && gs.every(g => grpIsOpen(ml, g));
-    cs.forEach(c => setOpen(c, !all)); gs.forEach(g => grpSetOpen(ml, g, !all)); if (all) modesOpen = false; save(); render(); return;
+    cs.forEach(c => setOpen(c, !all)); gs.forEach(g => grpSetOpen(ml, g, !all)); if (all) modesOpen = false; saveView(); render(); return;
   }
   if (act === 'editBag'){ const L = cur(); if (L && isBag(L, b.dataset.bag)) go('list', 'edit:' + L.id + '/' + b.dataset.bag); return; }   // build 133
-  if (act === 'toggleGrp'){ const ml = mainList(), g = b.dataset.grpHead; if (g){ grpSetOpen(ml, g, !grpIsOpen(ml, g)); save(); render(); } return; }
+  if (act === 'toggleGrp'){ const ml = mainList(), g = b.dataset.grpHead; if (g){ grpSetOpen(ml, g, !grpIsOpen(ml, g)); saveView(); render(); } return; }
   if (act === 'openPlan'){ glowMark(b); planFrom = b.dataset.from || null; go('plan', 'tool:' + b.dataset.tool); return; }
   if (act === 'windStep'){ const w = windState(), k = b.dataset.k; w[k] = Math.round((w[k] + (+b.dataset.d)) * 10) / 10; if (k === 'v' && w.v < 0) w.v = 0; save(); renderWind(); return; }
   if (act === 'windSign'){ const w = windState(); w.t = -w.t; save(); renderWind(); return; }
@@ -7767,7 +7854,7 @@ main.addEventListener('click', async e => {
   const itemEl = b.closest('[data-item]');
   const item = cat && itemEl ? cat.items.find(i => i.id === itemEl.dataset.item) : null;
 
-  if (act === 'toggleCat'){ if (!view){ setOpen(cat, !cat.open); save(); render(); } }
+  if (act === 'toggleCat'){ if (!view){ setOpen(cat, !cat.open); saveView(); render(); } }
   else if (act === 'toggleItem'){
     if (state.listLock && !editing){ lockToast(T.lockedMsg, true); return; }
     if (state.field && !tapOk()) return;
@@ -7792,7 +7879,7 @@ main.addEventListener('click', async e => {
   }
   else if (act === 'addCat'){
     await askEdit(T.newCat, '', T.addCat, false, v => {
-      const nc = {id:uid(), name:v, note:'', mode:null, bag:false, open:true, items:[]};
+      const nc = {id:uid(), name:v, note:'', mode:null, bag:false, open:false, items:[]};
       // build 131: the loose things stay as they are, first and without a heading (build 124 named them «Ting»)
       cur().cats.push(nc); save(); render();
       const inp = main.querySelector(`[data-add="${nc.id}"]`); if (inp) inp.focus();
@@ -7831,13 +7918,13 @@ main.addEventListener('paste', e => {
       if (under) addAt(c, under, it);
       else { it.sub = ln.sub && (n > 0 || c.items.length > 0); c.items.push(it); }
     });
-  }, true);
+  });
   const again = main.querySelector(`[data-add="${key}"]`); if (again) again.focus();
 });
 /* ---------- build 124: the lists update (Rediger: the grip moves, the pencil edits, the add line adds) ----------
    Standing rule (1 Dec): nothing is moved or deleted unless the user clearly chooses it, so every copy leaves the
    original where it is. Copies are unticked and get new ids; a link to a bag is kept only within the same list. */
-function plainCat(){ return {id:uid(), name:'', note:'', mode:null, bag:false, open:true, items:[]}; }
+function plainCat(){ return {id:uid(), name:'', note:'', mode:null, bag:false, open:false, items:[]}; }
 /* build 131 (0.51.0): loose things. Every own list has a place for things without a category: its category without a
    name, always first, never a heading or a fold. It is made when the first thing goes there, so a list can be a plain
    list, categories only, or both; deleting every category leaves the list and its add line. */
@@ -7992,7 +8079,14 @@ async function moveCopySheet(L0, cat0, item){
   if (!pick) return;
   const L = lists[pick.li], same = L === L0, target = pick.ci >= 0 ? L.cats[pick.ci] : null;
   // build 139: «+ Ny kategori» asks for the name; the category is made inside the change, so Angre takes it away too
-  const nwName = pick.nw && !isCat ? await askText(T.newCat, '', T.addCat) : null;
+  // build 142 (review R1): the name is part of the move, so typing does not save itself here: only Lagre or Enter with a
+  // name goes on; any other way out moves or copies nothing and says so (plain information, no Angre)
+  let nwName = null;
+  if (pick.nw && !isCat){
+    const r = await askText(T.newCat, '', T.addCat, false, true);
+    nwName = r && r.how === 'ok' ? r.val : null;
+    if (!nwName){ showToast(move ? T.nothingMoved : T.nothingCopied); return; }
+  }
   if (pick.nw && !nwName) return;
   if (!nwName && (target ? catWhy(L, target) : !listOk(L))) return;
   const where = target ? catLabel(target) : (nwName || '');
@@ -8004,7 +8098,7 @@ async function moveCopySheet(L0, cat0, item){
   if (!isCat){
     withUndo(done, () => {
       let c = target;
-      if (!c && nwName){ c = {id:uid(), name:nwName.slice(0, 100), note:'', mode:null, bag:false, open:true, items:[]}; L.cats.push(c); }
+      if (!c && nwName){ c = {id:uid(), name:nwName.slice(0, 100), note:'', mode:null, bag:false, open:false, items:[]}; L.cats.push(c); }
       if (!c) c = looseOf(L, true);
       if (move && same){
         cat0.items = cat0.items.filter(i => !block.includes(i));
@@ -8013,7 +8107,7 @@ async function moveCopySheet(L0, cat0, item){
       }
       copyRows(L0, block, L).forEach((x, n) => { if (n === 0) x.sub = false; c.items.push(x); });
       if (move){ cat0.items = cat0.items.filter(i => !block.includes(i)); L0.cats = L0.cats.filter(b => !inside.includes(b)); }
-    }, true);
+    });
     return;
   }
   withUndo(done, () => {
@@ -8027,7 +8121,7 @@ async function moveCopySheet(L0, cat0, item){
       } else { cat0.bag = false; L0.cats.push(cat0); }
       return;
     }
-    const nc = {id:uid(), name:cat0.name, note:cat0.note || '', mode:null, bag:!!target, open:true, items:[]};
+    const nc = {id:uid(), name:cat0.name, note:cat0.note || '', mode:null, bag:!!target, open:false, items:[]};
     if (target) L.cats.splice(L.cats.indexOf(target) + 1, 0, nc); else L.cats.push(nc);
     nc.items = copyRows(L0, cat0.items, L, new Set([cat0.id]));
     if (target) target.items.push({id:uid(), text:name, done:false, sub:false, link:nc.id, light:false});
@@ -8035,7 +8129,7 @@ async function moveCopySheet(L0, cat0, item){
       unlink(L0, cat0.id);
       L0.cats = L0.cats.filter(c => c !== cat0 && !inside.includes(c));
     }
-  }, true);
+  });
 }
 async function editCatSheet(L, cat){
   const T = t();
@@ -8081,7 +8175,7 @@ async function editCatSheet(L, cat){
       const c = plainCat(), nl = {id:uid(), name, notes:'', modes:{}, cats:[c]};
       c.items = copyRows(L, cat.items, nl, new Set([cat.id]));   // build 129: what lies inside comes along as copies
       state.lists.push(nl);
-    }, true);
+    });
     return;
   }
   await settleTyped(r, changed, apply);
@@ -8125,7 +8219,7 @@ async function catOrderSheet(L){
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
   });
   render();
-  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, () => undoRestore(snap), 7000, true);
+  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, () => undoRestore(snap), 7000);
 }
 /* build 124: an add line's key is the category id, or «category id|subheading id» for the line that ends a group;
    addAt() puts a new thing last in the category, or last in that group as a sub-item */
@@ -8342,7 +8436,7 @@ function toastShow(msg, undo, ms, ok){
   toastTimer = setTimeout(toastHide, ms);
 }
 // build 125: «Lagret ✓» after every save of typed text (Lagre too); no Angre: Avbryt is the way to leave without keeping it
-function savedToast(){ toastShow(t().saved, null, 3000, true); }
+function savedToast(){ if (!saveOk){ toastShow(t().saveFail, null, 4000); return; } toastShow(t().saved, null, 3000, true); }
 function showToast(msg){ toastShow(msg, null, 3000); }
 function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
@@ -9730,8 +9824,15 @@ document.addEventListener('visibilitychange', updateWake);
 render();
 updateWake();
 // 0.14.1: tell once that stored data could not be read (a copy is kept, see the backup sheet)
-const startChecks = async () => { if (rescued){ rescued = false; const T = t(); if (await confirmBox(T.rescueQ, T.rescueMsg, T.backup)){ backupSheet(); return; } } await checkShared(); bkRemindPop(); };   // build 101: then the backup reminder
-if (!state.introDone) showIntro(0, startChecks); else startChecks();
+const startChecks = async () => { await checkShared(); bkRemindPop(); };   // build 101: then the backup reminder
+// build 142 (review A4): after a rescue its message comes first, before the introduction, so it does not look like a new phone
+(async () => {
+  if (rescued){
+    const T = t(), how = rescued; rescued = false;
+    if (await confirmBox(T.rescueQ, how === 'nocopy' ? T.rescueNoCopy : T.rescueMsg, T.backup)){ backupSheet(); return; }
+  }
+  if (!state.introDone) showIntro(0, startChecks); else startChecks();
+})();
 if (state.sosOpen) openSos(); // 0.11.0: closed while in Nødmodus → opens in Nødmodus again, no time limit
 // v32: ask the browser to keep the data when space runs low (installed app only; nothing is sent anywhere)
 try {
