@@ -5709,7 +5709,7 @@ test.describe('fold 0.44', () => {
   const openGuide = async (p, name) => {
     await tabGo(p, 'guide');
     const shut = p.locator('#main [data-gfold][aria-expanded="false"]');
-    for (let k = 0; k < 6 && await shut.count(); k++) await shut.first().click();
+    for (let k = 0; k < 12 && await shut.count(); k++) await shut.first().click();
     await p.locator('#main .index button').filter({hasText:name}).first().click();
     await expect(p.locator('#listName')).toHaveText(name);
   };
@@ -5719,7 +5719,7 @@ test.describe('fold 0.44', () => {
   test('every fold starts closed and has the chevron on the right, no triangle', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
-    for (const go of [async () => tabGo(p, 'compass'), async () => openGuide(p, 'Tarp'), async () => openGuide(p, 'Knuter'), async () => openPlan(p, 'Drivstoff'), async () => openPlan(p, 'Mat')]){
+    for (const go of [async () => tabGo(p, 'compass'), async () => openGuide(p, 'Tarp'), async () => openGuide(p, 'Knuter'), async () => openGuide(p, 'Brenner og drivstoff'), async () => openGuide(p, 'Mat på tur')]){
       await go();
       await expect(p.locator('#main details').first()).toBeAttached();
       expect(await openCount(p)).toBe(0);
@@ -5739,7 +5739,7 @@ test.describe('fold 0.44', () => {
     await p.locator('#main .pg-sec:last-of-type details > summary').first().click();   // Om kompasset: Slik bruker du kompasset
     await openGuide(p, 'Tarp');
     await p.locator('#main details > summary').nth(1).click();
-    await openPlan(p, 'Drivstoff');
+    await openGuide(p, 'Brenner og drivstoff');   // build 147: the fuel manual moved from Drivstoff to this guide
     await p.locator('#main section.manual details > summary').first().click();
     await tabGo(p, 'notes');
     const check = async () => {
@@ -5750,7 +5750,7 @@ test.describe('fold 0.44', () => {
       await openGuide(p, 'Tarp');
       await expect(p.locator('#main details').nth(1)).toHaveAttribute('open', '');
       expect(await openCount(p)).toBe(1);
-      await openPlan(p, 'Drivstoff');
+      await openGuide(p, 'Brenner og drivstoff');
       await expect(p.locator('#main section.manual details').first()).toHaveAttribute('open', '');
     };
     await check();
@@ -5758,7 +5758,7 @@ test.describe('fold 0.44', () => {
     await check();
     // closing it is remembered too
     await p.locator('#main section.manual details > summary').first().click();
-    await tabGo(p, 'notes'); await openPlan(p, 'Drivstoff');
+    await tabGo(p, 'notes'); await openGuide(p, 'Brenner og drivstoff');
     expect(await openCount(p)).toBe(0);
     // a fresh start (a new window, the app hidden more than 15 minutes ago) closes them all
     const p2 = await ctx.newPage(), e2 = watchErrors(p2);
@@ -5823,19 +5823,17 @@ test.describe('fold 0.44', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  test('page sections look the same everywhere; Om drivstofftypene and Pakking av mat are page sections', async ({browser}) => {
+  // build 147: Om drivstofftypene and Pakking av mat moved to guides; Fiske's rules are the page section inside .manual now
+  test('page sections look the same everywhere, also inside .manual', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
-    const look = sel => p.locator(sel).evaluate(el => { const c = getComputedStyle(el), s = getComputedStyle(el.closest('.pg-sec')); return [c.fontSize, c.fontFamily, s.borderTopStyle]; });
-    await openPlan(p, 'Drivstoff');
-    const fuel = await look('#main h2.sec-lbl');
-    await expect(p.locator('#main h2.sec-lbl')).toHaveText('Om drivstofftypene');
-    await openPlan(p, 'Mat');
-    await expect(p.locator('#main h2.sec-lbl')).toHaveText('Pakking av mat');
+    const look = sel => p.locator(sel).first().evaluate(el => { const c = getComputedStyle(el), s = getComputedStyle(el.closest('.pg-sec')); return [c.fontSize, c.fontFamily, s.borderTopStyle]; });
+    await openGuide(p, 'Fiske');
+    const fuel = await look('#main section.pg-sec.manual h2.sec-lbl');
     await tabGo(p, 'compass');
     const about = await look('#main .pg-sec:last-of-type h2.sec-lbl');
-    expect(fuel).toEqual(about);
-    expect(fuel[2]).toBe('solid');
+    expect(fuel.slice(0, 2)).toEqual(about.slice(0, 2));   // the rules section stands first in Fiske, with no line above
+    expect(about[2]).toBe('solid');
     expect(err).toEqual([]); await ctx.close();
   });
 
@@ -8438,6 +8436,109 @@ test.describe('kompass 0.58.6', () => {
     expect(m.pt).toBe(0); expect(m.pb).toBe(0);
     expect(m.lh, 'the text line fits inside the box').toBeLessThanOrEqual(m.h);
     expect(m.off, 'the text is centred in the box').toBeLessThanOrEqual(1.5);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 147 (0.59.0): Drikkevann, Mat og vann, Vis i Guider, Utemodus uses and never changes ---------- */
+test.describe('vann 0.59.0', () => {
+  const ctxNo = b => b.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ST0 = (x) => Object.assign({lists:[], introDone:true, lang:'no'}, x || {});
+  const begin = async (p, st) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, st]); await p.goto('./'); };
+
+  test('Drikkevann: carry it all with camp water, fill up on the way with every method', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, ST0());
+    await p.locator('#tabbar [data-tab="plan"]').click();
+    await p.locator('#main [data-open="drinking"]').click();
+    const out = p.locator('#drinkOut .sum-big');
+    await expect(out).toHaveText('1,5 l');   // 3 h × 0.5 l × 1
+    await p.locator('#main [data-drink="people"]').fill('2');
+    await expect(out).toHaveText('3 l');
+    await p.locator('#main [data-drink="hours"]').fill('1');
+    await expect(p.locator('#drinkOut .calc-basis')).toContainText('1 time ×');
+    // every method has its own line; Ubehandlet links to «Velg vannet»
+    for (const m of ['boil', 'chem', 'uv', 'raw']){
+      await p.locator(`#main [data-drinkmethod="${m}"]`).click();
+      await expect(p.locator(`#main [data-drinkmethod="${m}"]`)).toHaveAttribute('aria-pressed', 'true');
+    }
+    await expect(p.locator('#main .wlink[data-guide="drinkwater"][data-sec="source"]')).toBeVisible();
+    await p.locator('#main [data-drinkmethod="filter"]').click();
+    await p.locator('#main [data-drink="flow"]').fill('0,5');
+    await expect(p.locator('#drinkFilter')).toContainText('ca. 2 minutter');
+    // Bære alt: the night adds Drivstoff's own camp water
+    await p.locator('#main [data-drinkmode="carry"]').click();
+    await p.locator('#main [data-act="drinkNight"]').click();
+    await expect(p.locator('#main .calc-basis', {hasText:'Leir og matlaging'}).first()).toBeVisible();
+    const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    expect(st.drinkCalc.mode).toBe('carry'); expect(st.drinkCalc.night).toBe(true); expect(st.drinkCalc.method).toBe('filter');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Mat og vann on Guider; Mat, Drivstoff and Vindkjøling hold no guide folds', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, ST0());
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main [data-gfold="food"]').click();
+    for (const k of ['drinkwater', 'trailfood', 'stove', 'stoveboard']) await expect(p.locator(`#gx-food [data-open="${k}"]`)).toBeVisible();
+    await expect(p.locator('#gx-gear [data-open="stoveboard"]')).toHaveCount(0);
+    await p.locator('#tabbar [data-tab="plan"]').click();
+    for (const k of ['food', 'fuel', 'wind']){
+      await p.locator(`#main [data-open="${k}"]`).click();
+      await expect(p.locator('#main details')).toHaveCount(0);
+      await p.locator('#main [data-act="back"]').click();
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Vis i Guider opens the group with the row glowing, and Back returns to the guide', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, ST0());
+    await p.locator('#tabbar [data-tab="plan"]').click();
+    await p.locator('#main [data-open="fuel"]').click();
+    await p.locator('#main .wlink[data-guide="stove"]').click();
+    const btn = p.locator('#main .back-row [data-act="inGuides"]');
+    await expect(btn).toHaveText('Vis i Guider');
+    await btn.click();
+    await expect(p.locator('#main [data-gfold="food"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(p.locator('#main [data-open="stove"]')).toHaveClass(/\bglow\b/);
+    await p.goBack();
+    await expect(p.locator('#main .back-row [data-act="inGuides"]')).toBeVisible();
+    // opened from Guider itself: no button
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main [data-open="stove"]').first().click();
+    await expect(p.locator('#main [data-act="inGuides"]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Sol og UV: skin sections first, the glasses chart kept, and the sunscreen line links to Huden og leppene', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, ST0());
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main [data-gfold="safety"]').click();
+    await p.locator('#main [data-open="sun"]').click();
+    await expect(p.locator('#listName')).toHaveText('Sol og UV');
+    await expect(p.locator('#main details > summary').first()).toHaveText('Når trenger du vern?');
+    await expect(p.locator('#main details[data-sec="cat"] .lchart')).toHaveCount(1);
+    expect(HTML.includes("'std:general:solkrem og leppepomade med solfaktor':'sun#skin'")).toBe(true);
+    expect(HTML.includes("['Solkrem og leppepomade med solfaktor','Sunscreen and lip balm with SPF']")).toBe(true);
+    await p.evaluate(() => { const b = document.createElement('button'); b.className = 'link-btn'; b.dataset.nav = ''; b.dataset.act = 'openGuide'; b.dataset.guide = 'sun'; b.dataset.sec = 'skin'; b.id = 'tSun'; document.getElementById('main').prepend(b); });
+    await p.locator('#tSun').click();
+    await expect(p.locator('#main details[data-sec="skin"]')).toHaveAttribute('open', '');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Sekkvekt in Utemodus is read-only and says why', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, ST0({field:true, packW:{unit:'g', items:[{id:'w1', name:'Telt', g:1800, cat:''}]}}));
+    await p.locator('#tabbar [data-tab="plan"]').click();
+    await p.locator('#main [data-open="weight"]').click();
+    await expect(p.locator('#main [data-act="wAddOwn"]')).toHaveCount(0);
+    await expect(p.locator('#main [data-wid="w1"]')).toHaveAttribute('readonly', '');
+    await p.locator('#main [data-act="wEdit"]').click();
+    await expect(p.locator('#toast')).toHaveText('Slå av Utemodus for å endre');
+    await expect(p.locator('#toast')).toHaveClass(/\blk\b/);
+    await expect(p.locator('#overlay')).toBeHidden();
     expect(err).toEqual([]); await ctx.close();
   });
 });
