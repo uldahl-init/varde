@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## List fixes from the review, and a question before removing a link (build 143, 0.58.3)
+From the December review and Svein Atle's phone check of 0.58.2, approved 10 Dec 2026.
+- **Automatic ticks follow the group (B1):** `groupSync()` runs in every `save()`. A main thing ticked by the app (`autoDone`) loses that tick when its group gets an unticked sub-item (added, moved in, or switched on with «Underpunkt»); a group with no sub-items left keeps its tick as an ordinary one. Ticks set by hand are never touched, so a manual untick is never ticked again behind your back.
+- **A move keeps ticks (B4, B5):** `copyRows(…, keep)` / `copyItemNew(i, keepLink, keep)` keep `done` and `autoDone` on a move to another list, and a moved bag keeps `lightOnly`. Copies still start unticked. The message names the target: «Flyttet til <liste> · <kategori>: …» / «Moved to <list> · <category>: …».
+- **One name for a bag row and its bag (B6):** `bagNameSync()` renames the bag when its row is renamed in «Endre tingen», and every row that opens a bag when the bag is renamed in «Endre kategorien».
+- **One way to count (B7, B8):** `countCats()` counts each bag row as itself plus everything inside (`deepCount()`), like the bag chip; a bag already among the categories counted is counted once. Category headings on Pakkliste count deep too (not in Rediger), and «Slette kategorien?» names everything that goes, bags included.
+- **Removing a link asks first:** ✕ on an own link asks «Slette lenken?» / «Delete the link?» («Lenken «…» fjernes fra Dine lenker»), then «Lenke fjernet» with Angre. CLAUDE.md's Deleting rule now lists links among the things that ask first.
+- **Egen lenke sheet:** the two fields sit in `.lk-fields` with 14 px between them, so the name field no longer touches the «Adresse» label.
+- **Saving off (second security review of #91):** `withUndo()` and the restore result show the save failure when `saveOk` is false, never a message that something was done.
+
 ## Data model (from varde-v7)
 - `state.v = 2`. Older stored data is converted once by `migrate()`; lists that match the built-in template become the standard list (ticks, trip types and views kept), anything else is kept as an own list. Never remove the migration.
 - **Standard list:** built from `friluftsliv(lang)` on the fly by `stdList()`, always in the app language. Its ticks, trip types, light view and folded sections live in `state.std` (`done`, `modes`, `light`, `open`). Item ids are `std:<section key>:<Norwegian text in lower case>`, so ticks survive a language switch; changing the Norwegian text of a template item resets that item's tick.

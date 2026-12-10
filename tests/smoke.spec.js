@@ -6199,7 +6199,7 @@ test.describe('løse ting 0.51', () => {
     await mc('e');
     await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en liste for å legge den rett i listen, eller på en kategori for å legge den der.');
     await p.locator('#mcPlaces .mc-list[data-li="0"]').click();
-    await expect(toast(p)).toContainText('Flyttet: Lue');
+    await expect(toast(p)).toContainText(/Flyttet til .*: Lue/);
     await expect.poll(() => shape(p, 'L1')).toEqual([':Lue', 'Kjøkken:Kokesett', 'Tøy:']);
     // lying loose already: this list's name is greyed for Flytt, open for Kopier; the loose part is not listed as a category
     await mc('e');
@@ -6316,7 +6316,7 @@ test.describe('poser 0.49', () => {
     await expect(place(p, 0, null)).toContainText('er her nå');
     await expect(place(p, 0, 2)).toContainText('seg selv');
     await place(p, 0, 1).click();                                          // into Hovedrom, at once
-    await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
+    await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Pakkpose/);
     let L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c3').bag).toBe(true);
     expect(L.cats.find(c => c.id === 'c2').items.map(i => [i.text, i.link || null])).toEqual([['Matpakke', null], ['Pakkpose', 'c3']]);
@@ -6383,7 +6383,7 @@ test.describe('poser 0.49', () => {
     await expect(place(p, 0)).toBeEnabled();                        // build 131: a thing can go to a list's loose things
     await expect(place(p, 1)).toBeEnabled();
     await place(p, 0, 0).click();
-    await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
+    await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Pakkpose/);
     let L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c1').items.map(i => i.link || i.text)).toEqual(['Kart', 'c3']);
     expect(L.cats.find(c => c.id === 'c2').items.map(i => i.text)).toEqual(['Matpakke']);
@@ -6434,7 +6434,7 @@ test.describe('poser 0.49', () => {
     await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
     // the case back to a category: its row in Pakkpose goes, its things stay
     await mcCat(p, 'c4'); await place(p, 0, null).click();
-    await expect(p.locator('#toast')).toContainText('Flyttet: Powerbank-etui');
+    await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Powerbank\-etui/);
     const L = (await lists(p))[0];
     expect(L.cats.find(c => c.id === 'c4').bag).toBe(false);
     expect(L.cats.find(c => c.id === 'c3').items.map(i => i.text)).toEqual(['Ullgenser', 'Vindjakke']);
@@ -6546,15 +6546,16 @@ test.describe('poser 0.49', () => {
     await settle(p, err); await ctx.close();
   });
 
-  test('a category moved into a category in another list takes what lies inside; copied as its own, unticked; Angre (0.50)', async ({browser}) => {
+  test('a category moved into a category in another list takes what lies inside, ticks kept (0.58.3); copied as its own, unticked; Angre (0.50)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, NESTED());
+    const N0 = NESTED().lists[0], before = N0.cats[2].items.concat(N0.cats.find(c => c.id === 'c4').items).map(i => !!i.done);
     await edit(p);
     // Pakkpose (with the case inside) moved into Sekk in Tur 2
     await mcCat(p, 'c3');
     await expect(place(p, 1, null)).toBeEnabled();
     await place(p, 1, 0).click();
-    await expect(p.locator('#toast')).toContainText('Flyttet: Pakkpose');
+    await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Pakkpose/);
     let [A, B] = await lists(p);
     expect(A.cats.map(c => c.id)).toEqual(['c1', 'c2']);
     expect(A.cats[1].items.map(i => i.text)).toEqual(['Matpakke']);                 // the row that opened it went with it
@@ -6562,7 +6563,7 @@ test.describe('poser 0.49', () => {
     expect(bag.bag).toBe(true);
     const inner = B.cats.find(c => c.id === bag.items[2].link);
     expect(inner.bag).toBe(true);
-    expect(bag.items.concat(inner.items).every(i => !i.done)).toBe(true);            // copies start unticked
+    expect(bag.items.concat(inner.items).map(i => !!i.done)).toEqual(before);        // build 143: a move keeps the ticks
     await p.locator('#toast button').click();
     await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
     expect((await lists(p))[1].cats).toHaveLength(1);
@@ -6788,7 +6789,7 @@ test.describe('lister 0.47', () => {
     await expect(p.locator('#main section[data-cat="a2"]')).toHaveClass(/lifted/);
     await p.mouse.up();
     await expect.poll(order).toBe('a2,a1,m1');
-    await expect(p.locator('#toast')).toContainText('Flyttet: Mat');
+    await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Mat/);
     // nothing was ticked or renamed on the way
     await expect(p.locator('#main section[data-cat="a1"] li.item.done')).toHaveCount(1);
     // Angre puts it back
@@ -7006,7 +7007,7 @@ test.describe('lister 0.53', () => {
     await expect(row(p, 'Pappa')).not.toHaveClass(/\bsub\b/);
     const L = t => row(p, t).locator('.mark').evaluate(e => e.getBoundingClientRect().left);
     expect(await L('Osteklokke') - await L('Pappa')).toBeGreaterThan(20);
-    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/5');   // the heading does not count
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/7');   // the heading does not count; the bag row counts with what lies inside (0.58.3)
     await settle(p, err); await ctx.close();
   });
 
@@ -7030,11 +7031,11 @@ test.describe('lister 0.53', () => {
     await p.locator('#tabbar [data-tab="list"]').click();   // Ferdig goes to Dine lister; the tab goes to Pakkliste
     if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
     await expect(gaver(p).locator('li.subhead')).toHaveCount(0);
-    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/6');
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/8');
     // the last sub-item ticks the main thing; unticking it takes that tick away
     await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
-    await expect(gaver(p).locator('.cat-head .count')).toHaveText('4/6');
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('4/8');
     await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).not.toHaveClass(/\bdone\b/);
     // ticked by hand, it stays when a sub-item is ticked and unticked
@@ -8163,6 +8164,108 @@ test.describe('review 0.58.2', () => {
     await p.locator('#panel [data-s="ok"]').click();
     await expect(p.locator('#rsFresh')).toHaveCount(0);
     await expect.poll(() => p.evaluate(k => { try { return Array.isArray(JSON.parse(localStorage.getItem(k)).lists); } catch(e){ return false; } }, KEY)).toBe(true);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 143 (0.58.3): list fixes from the review, a question before removing a link ---------- */
+test.describe('review 0.58.3', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
+    lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[
+      {id:'c1', name:'Sekk', open:true, items:[{id:'m1', text:'Brenner', done:true, autoDone:true}, {id:'s1', text:'Vindskjerm', done:true, sub:true}, {id:'x', text:'Kopp', done:false}, {id:'r1', text:'Pose', done:false, link:'b1'}]},
+      {id:'b1', name:'Pose', bag:true, open:true, items:[{id:'p1', text:'Plaster', done:true}, {id:'p2', text:'Teip', done:false}]}]},
+      {id:'B', name:'Hytte', notes:'', modes:{}, cats:[{id:'c9', name:'Kasse', open:true, items:[]}]}]}, extra || {});
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const row = (p, t) => p.locator('#main li.item', {hasText:t});
+
+  test('counts go deep: the heading and «Slette kategorien?» count what lies in the bag', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await expect(p.locator('#main section[data-cat="c1"] .cat-head .count')).toHaveText('3/6');
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main [data-act="editCat"]').first().click();
+    await p.locator('#panel [data-s="del"]').click();
+    await expect(p.locator('#panel')).toContainText('6 ting');
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a new unticked sub-item takes the automatic tick away; renaming a bag row renames its bag', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await row(p, 'Brenner').locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#panel [data-s="sub"]').click();
+    const line = p.locator('#main [data-add="c1|m1"]');
+    await expect(line).toBeFocused();
+    await line.fill('Tennstål'); await line.press('Enter');
+    await expect.poll(async () => { const m = (await saved(p)).lists[0].cats[0].items[0]; return m.done + ':' + !!m.autoDone; }).toBe('false:false');
+    // the bag row and its bag share one name
+    await row(p, 'Pose').locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#askInput').fill('Pakkpose'); await p.locator('#askInput').press('Enter');
+    await expect.poll(async () => (await saved(p)).lists[0].cats.find(c => c.id === 'b1').name).toBe('Pakkpose');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a move to another list keeps the ticks and names the target', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await row(p, 'Brenner').locator('[data-act="renameItem"]').click();
+    await p.locator('#panel button', {hasText:'Flytt eller kopier'}).click();
+    await p.locator('#mcPlaces .mc-list[data-li="1"]').click();
+    await expect(p.locator('#toast')).toContainText('Flyttet til Hytte');
+    const B = (await saved(p)).lists[1];
+    const moved = B.cats.flatMap(c => c.items).filter(i => i.text === 'Brenner' || i.text === 'Vindskjerm');
+    expect(moved.map(i => i.text + ':' + !!i.done)).toEqual(['Brenner:true', 'Vindskjerm:true']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('removing a link asks first, then Angre; the link sheet has room between its fields', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({links:[{n:'Vær', u:'https://www.yr.no'}]}));
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await p.locator('#main [data-act="delLink"]').click();
+    await expect(p.locator('#panel h3')).toHaveText('Slette lenken?');
+    await expect(p.locator('#panel')).toContainText('«Vær»');
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect((await saved(p)).links).toHaveLength(1);
+    await p.locator('#main [data-act="delLink"]').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#toast')).toContainText('Lenke fjernet');
+    await expect(p.locator('#toast button')).toBeVisible();
+    expect((await saved(p)).links).toHaveLength(0);
+    await p.locator('#toast button').click();
+    await expect.poll(async () => (await saved(p)).links.length).toBe(1);
+    // the sheet: the name field stays clear of the «Adresse» label
+    await p.locator('#main [data-act="addLink"]').click(); await expect(p.locator('#lkName')).toBeFocused();
+    const gap = await p.evaluate(() => document.querySelectorAll('.lk-fields .cfield span')[1].getBoundingClientRect().top - document.getElementById('lkName').getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(12);
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('English: the link question and the move message', async ({browser}) => {
+    const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST({lang:'en', links:[{n:'Weather', u:'https://www.yr.no'}]}));
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await p.locator('#main [data-act="delLink"]').click();
+    await expect(p.locator('#panel h3')).toHaveText('Delete the link?');
+    await p.locator('#panel [data-s="cancel"]').click();
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#main [data-act="editMain"]').click();
+    await row(p, 'Kopp').locator('[data-act="renameItem"]').click();
+    await p.locator('#panel button', {hasText:'Move or copy'}).click();
+    await p.locator('#mcPlaces .mc-list[data-li="1"]').click();
+    await expect(p.locator('#toast')).toContainText('Moved to Hytte');
     expect(err).toEqual([]); await ctx.close();
   });
 });
