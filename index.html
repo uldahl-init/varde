@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QIJyOVvaVZvsv14KuTcs+A0IkcLDskL6Lv9NPDd4d6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-glWFBNUIjCsuN9X4gEDdxoH4MO4v+oOZQqR2fVq9g5o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -168,6 +168,7 @@ textarea.plain{font-family:var(--body);font-size:1rem;min-height:260px}
 .tool-sub{color:var(--muted);margin:6px 0 0}
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;align-items:end}
 .cfield{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted);font-weight:600}
+.lk-fields{display:flex;flex-direction:column;gap:14px}   /* build 143: the name field kept clear of the «Adresse» label */
 .cfield input{font-size:1.15rem;font-variant-numeric:tabular-nums}
 .calc-result{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
 .calc-result:empty{display:none}
@@ -1390,8 +1391,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.58.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 142;         // raised on every commit, together with CACHE ('varde-b142') in sw.js
+const APP_VERSION = '0.58.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 143;         // raised on every commit, together with CACHE ('varde-b143') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1453,7 +1454,7 @@ const UI = {
     skyTitle:'The sky', moonTitle:'Moon', moonUp:'The moon is up', moonDown:'The moon is below the horizon', moonrise:'Moonrise', moonset:'Moonset', phaseLbl:'Phase', litLbl:'Lit', noneToday:'not this day',
     phases:['New moon','Waxing crescent','First quarter','Waxing moon','Full moon','Waning moon','Last quarter','Waning crescent'], lit:n=>`${n} % lit`,
     dateAndPos:'Date and position', posLbl:'Position', linksNoPos:'They match where you are once you have fetched your position.', avalancheLocal:'Check the local avalanche service where you are.', avalancheWord:'avalanche forecast',
-    addLink:'Add your own link', addLinkHint:'Add an aurora forecast, ski conditions or anything else you check before a trip.', openAll:'Expand all', foldAll:'Fold all', skyFold:'Sun and moon', privacy:'Privacy', privacyTxt:`${APP_NAME} has no account, no server and no tracking. Lists, notes and position stay on your phone and are only shared when you choose to (Share or backup). Before a note is shared, you see exactly what is sent. Private notes are encrypted on the phone with your password, and no one can open them without it. Share through Signal or similar if the content is private. The code is open, so anyone can check what the app does:`, privacyLink:`${APP_NAME} on GitHub`, linkName:'Name of the link', linkUrl:'Address', linkNotAdded:'The link was not added, the address is missing', linkBad:'The address must start with https://', linkDeleted:'Link removed',
+    addLink:'Add your own link', addLinkHint:'Add an aurora forecast, ski conditions or anything else you check before a trip.', openAll:'Expand all', foldAll:'Fold all', skyFold:'Sun and moon', privacy:'Privacy', privacyTxt:`${APP_NAME} has no account, no server and no tracking. Lists, notes and position stay on your phone and are only shared when you choose to (Share or backup). Before a note is shared, you see exactly what is sent. Private notes are encrypted on the phone with your password, and no one can open them without it. Share through Signal or similar if the content is private. The code is open, so anyone can check what the app does:`, privacyLink:`${APP_NAME} on GitHub`, linkName:'Name of the link', linkUrl:'Address', linkNotAdded:'The link was not added, the address is missing', linkBad:'The address must start with https://', linkDeleted:'Link removed', delLinkQ:'Delete the link?', delLinkMsg:n => `The link «${n}» is removed from Your links`,
     editing:'Editing list', lockList:'Lock list', lockedOn:'The list is locked: ticks and trip types cannot be changed.', tripLocked:'The list is locked: trip types cannot be changed. Tap Lock list to unlock it.', lockedOff:'The list is unlocked.', lockedMsg:'The list is locked. Tap Lock list to unlock it.', editLocked:'Editing is locked in Outdoor mode, so nothing can be changed or deleted by accident. Switch Outdoor mode off to edit your lists.', fieldOn:'Switched on', fieldOff:'For rain, cold and gloves',
     tripHint:'Trip types add items to your list. Your own trip types are marked with +.', bagList:'Bag list: shown as one line in the main list',
     mainBadge:'Main list', tripBadge:'Trip type', stdHint:'The standard list follows the app language. To change it, make your own copy.',
@@ -1547,7 +1548,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       bat:'Save battery', batLvl:p => `Battery: ${p} %`, batTxt:'Use the phone only for what is needed, and keep it warm. Follow the advice from the emergency centre.'},
     field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockNote:'Rain lock is on: nothing can be changed. Hold Navigate to change page.', lockBlocked:'Locked. Hold Navigate to change page, or Unlock to switch the lock off.', patternOn:'Background pattern', patternHint:'A faint pattern on the page and in the header, different for each skin. Cards and text are always plain.', blackOn:'True black in dark mode', blackHint:'A black background when the phone is in dark mode. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navOpenNote:'Navigation is open for a few seconds. Ticks and changes are still locked.', navHold:'↔ Navigate', unlockTxt:'Unlock', holdShort:'hold 1 second', holdLong:'hold 1 second',
     startOver:'Start over', startOverHint:'Clears all ticks and trip types and makes the standard list the main list, as when the app was new. Lists, notes and settings stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks in all lists are cleared, trip types and Light day hike are switched off, the standard list becomes the main list and all categories are folded. Outdoor mode, Rain lock, Night light and Hide packed are turned off. Nothing is deleted: lists, notes, links, pack weight, planner figures, your position and settings stay.', startOverOk:'Start over', startOverDone:'The app has started over',
-    resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:n=>`Moved: ${n}`, listDeleted:'List deleted', undo:'Undo',
+    resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, listDeleted:'List deleted', undo:'Undo',
     phoneTool:'Your phone outdoors', phoneShort:'Rain, cold and gloves',
     phoneSub:'Make the phone work for you in bad weather, without depending on it for safety.',
     phone:[
@@ -1706,7 +1707,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     skyTitle:'Himmelen', moonTitle:'Måne', moonUp:'Månen er oppe', moonDown:'Månen er under horisonten', moonrise:'Måneoppgang', moonset:'Månenedgang', phaseLbl:'Fase', litLbl:'Opplyst', noneToday:'ikke denne dagen',
     phases:['Nymåne','Voksende månesigd','Første kvarter','Voksende måne','Fullmåne','Minkende måne','Siste kvarter','Minkende månesigd'], lit:n=>`${n} % opplyst`,
     dateAndPos:'Dato og posisjon', posLbl:'Posisjon', linksNoPos:'De tilpasses der du er når du har hentet posisjon.', avalancheLocal:'Sjekk den lokale skredvarslingen der du er.', avalancheWord:'snøskredvarsel',
-    addLink:'Legg til egen lenke', addLinkHint:'Legg til nordlysvarsel, skiføre eller annet du sjekker før turen.', openAll:'Åpne alle', foldAll:'Lukk alle', skyFold:'Sol og måne', privacy:'Personvern', privacyTxt:`${APP_NAME} har ingen konto, ingen server og ingen sporing. Lister, notater og posisjon blir liggende på mobilen din, og deles bare når du selv velger det (Del eller sikkerhetskopi). Før et notat deles, ser du nøyaktig hva som sendes. Private notater krypteres på telefonen med passordet ditt, og ingen kan åpne dem uten det. Del via Signal eller lignende hvis innholdet er privat. Koden er åpen, så alle kan sjekke hva appen gjør:`, privacyLink:`${APP_NAME} på GitHub`, linkName:'Navn på lenken', linkUrl:'Adresse', linkNotAdded:'Lenken er ikke lagt til, adressen mangler', linkBad:'Adressen må starte med https://', linkDeleted:'Lenke fjernet',
+    addLink:'Legg til egen lenke', addLinkHint:'Legg til nordlysvarsel, skiføre eller annet du sjekker før turen.', openAll:'Åpne alle', foldAll:'Lukk alle', skyFold:'Sol og måne', privacy:'Personvern', privacyTxt:`${APP_NAME} har ingen konto, ingen server og ingen sporing. Lister, notater og posisjon blir liggende på mobilen din, og deles bare når du selv velger det (Del eller sikkerhetskopi). Før et notat deles, ser du nøyaktig hva som sendes. Private notater krypteres på telefonen med passordet ditt, og ingen kan åpne dem uten det. Del via Signal eller lignende hvis innholdet er privat. Koden er åpen, så alle kan sjekke hva appen gjør:`, privacyLink:`${APP_NAME} på GitHub`, linkName:'Navn på lenken', linkUrl:'Adresse', linkNotAdded:'Lenken er ikke lagt til, adressen mangler', linkBad:'Adressen må starte med https://', linkDeleted:'Lenke fjernet', delLinkQ:'Slette lenken?', delLinkMsg:n => `Lenken «${n}» fjernes fra Dine lenker`,
     editing:'Redigerer liste', lockList:'Lås listen', lockedOn:'Listen er låst: avkrysninger og turtyper kan ikke endres.', tripLocked:'Listen er låst: turtypene kan ikke endres. Trykk Lås listen for å åpne den.', lockedOff:'Listen er åpnet igjen.', lockedMsg:'Listen er låst. Trykk Lås listen for å åpne den.', editLocked:'Redigering er låst i Utemodus, så ingenting kan endres eller slettes ved et uhell. Slå av Utemodus for å redigere listene.', fieldOn:'Slått på', fieldOff:'For regn, kulde og hansker',
     tripHint:'Turtyper legger til ting i listen din. Dine egne turtyper er merket med +.', bagList:'Pakkliste: vises som én linje i hovedlisten',
     mainBadge:'Hovedliste', tripBadge:'Turtype', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
@@ -1800,7 +1801,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, og hold den varm. Følg rådene fra nødsentralen.'},
     field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockNote:'Regnlås er på: ingenting kan endres. Hold Naviger for å bytte side.', lockBlocked:'Låst. Hold Naviger for å bytte side, eller Lås opp for å slå låsen av.', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster på siden og i toppen, ulikt for hvert utseende. Kortene og teksten er alltid glatte.', blackOn:'Helsvart i mørk modus', blackHint:'Svart bakgrunn når telefonen står i mørk modus. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navOpenNote:'Navigering er åpen i noen sekunder. Avkrysning og endringer er fortsatt låst.', navHold:'↔ Naviger', unlockTxt:'Lås opp', holdShort:'hold 1 sekund', holdLong:'hold 1 sekund',
     startOver:'Start på nytt', startOverHint:'Fjerner alle avkrysninger og turtyper og gjør standardlisten til hovedliste, som da appen var ny. Lister, notater og innstillinger blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger i alle lister fjernes, turtypene og Lett dagstur slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utemodus, Regnlås, nattlys og Skjul pakket slås av. Ingenting slettes: lister, notater, lenker, sekkvekt, tall i planleggerne, posisjonen din og innstillinger blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
-    resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:n=>`Flyttet: ${n}`, listDeleted:'Liste slettet', undo:'Angre',
+    resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
     phoneSub:'Få mobilen til å fungere i dårlig vær, uten å være avhengig av den for sikkerheten.',
     phone:[
@@ -2079,7 +2080,7 @@ function persist(){
 }
 // build 142 (review A1): Angre puts back a copy of the whole state, so any other change saved while it shows would be
 // rolled back with it. The Angre message therefore closes as soon as anything else is saved.
-function save(){ bkTrack(); persist(); undoEnd(); }
+function save(){ groupSync(); bkTrack(); persist(); undoEnd(); }
 // a fold only changes what you see, so it saves without closing Angre
 function saveView(){ bkTrack(); persist(); }
 function undoEnd(){ const el = document.getElementById('toast'); if (el && el.classList.contains('ud')){ toastHeld = null; toastHide(); } }
@@ -2437,15 +2438,29 @@ function tickFollow(c, i){
   if (i.done && subs.every(x => x.done) && !p.done){ p.done = true; p.autoDone = true; }
   else if (!i.done && p.done && p.autoDone){ p.done = false; delete p.autoDone; }
 }
+/* build 143 (review B1): a tick the app made itself (autoDone) is checked again on every save, so it goes when an unticked
+   sub-item is added, moved in or switched on with «Underpunkt»; when the group has no sub-items left, it stays ticked as
+   an ordinary tick. Ticks set by hand are never touched. */
+function groupSync(){
+  (state.lists || []).forEach(L => (L.cats || []).forEach(c => (c.items || []).forEach(p => {
+    if (!p.autoDone) return;
+    if (p.sub || p.head || !p.done){ delete p.autoDone; if (p.head) p.done = false; return; }
+    const s = subsOf(c, p);
+    if (!s.length){ delete p.autoDone; return; }
+    if (s.some(x => !x.done)){ p.done = false; delete p.autoDone; }
+  })));
+}
 // the sub-items under a main thing (the rows right after it with sub set)
 function subsOf(c, i){ const k = c.items.indexOf(i), out = []; if (k < 0 || i.sub) return out; for (let n = k + 1; n < c.items.length && c.items[n].sub; n++) out.push(c.items[n]); return out; }
 function parentOf(c, i){ const k = c.items.indexOf(i); if (k < 0 || !i.sub) return null; for (let n = k - 1; n >= 0; n--) if (!c.items[n].sub) return c.items[n]; return null; }
 // build 133: lists made before 0.53.0 (stored, from a backup or an old share link) kept every main thing with sub-items as
 // a heading, so they are marked as headings once and look as before; new groups are things you tick
 function legacyHeads(L){ (L && Array.isArray(L.cats) ? L.cats : []).forEach(c => (c.items || []).forEach((i, n) => { if (!i.sub && c.items[n + 1] && c.items[n + 1].sub) i.head = true; })); return L; }
+// build 143 (review B8): one way to count: a bag row counts as itself plus everything inside (deepCount), as its chip
+// does; a bag that is itself among the categories counted is counted once, as a category
 function countCats(cats){
-  let tot = 0, d = 0;
-  cats.forEach(c => { const h = headingIds(c); shownItems(c).forEach(i => { if (h.has(i.id)) return; tot++; if (i.done) d++; }); });
+  let tot = 0, d = 0; const seen = new Set(cats.map(c => c.id));
+  cats.forEach(c => { const r = deepCount(c, null, seen); tot += r.t; d += r.d; });
   return {t:tot, d};
 }
 function findCat(id){
@@ -2478,6 +2493,14 @@ function itemsHeight(L, items, seen){
   items.forEach(i => { if (!isBag(L, i.link) || seen.has(i.link)) return; seen.add(i.link); const b = L.cats.find(c => c.id === i.link); h = Math.max(h, 1 + itemsHeight(L, b.items, seen)); });
   return h;
 }
+/* build 143 (review B6): a bag row and its bag are one thing with one name: renaming the row renames the bag, and
+   renaming the bag renames every row that opens it, so the bag page, its path and the Back label follow */
+function bagNameSync(L, cat, row){
+  if (!L || !Array.isArray(L.cats)) return;
+  if (row){ const b = isBag(L, row.link) ? L.cats.find(c => c.id === row.link) : null; if (!b) return; b.name = String(row.text); cat = b; }
+  if (!cat || !cat.bag) return;
+  L.cats.forEach(c => c.items.forEach(i => { if (i.link === cat.id) i.text = cat.name; }));
+}
 // every bag inside a category or a set of rows, deepest included
 function bagsIn(L, items, out){
   out = out || [];
@@ -2500,17 +2523,18 @@ function deepCount(c, L, seen){
 // (a loop only a crafted share link or backup can make) comes over as a plain row; `made` maps each original bag to
 // its copy for the whole operation, so a bag two rows open is copied once and both rows open that copy, as they
 // opened one original (without it a crafted chain doubled at every level).
-function copyRows(Ls, rows, Ld, inside, made){
+function copyRows(Ls, rows, Ld, inside, made, keep){
   inside = inside || new Set(); made = made || new Map();
   return rows.map(i => {
-    const x = copyItemNew(i, false);
+    const x = copyItemNew(i, false, keep);
     if (Ls && isBag(Ls, i.link) && !inside.has(i.link)){
       if (made.has(i.link)){ x.link = made.get(i.link).id; return x; }
       const b = Ls.cats.find(c => c.id === i.link);
       const nb = {id:uid(), name:b.name, note:b.note || '', mode:null, bag:true, open:false, items:[]};
+      if (keep && b.lightOnly) nb.lightOnly = true;
       made.set(i.link, nb);
       Ld.cats.push(nb);
-      nb.items = copyRows(Ls, b.items, Ld, new Set(inside).add(i.link), made);
+      nb.items = copyRows(Ls, b.items, Ld, new Set(inside).add(i.link), made, keep);
       x.link = nb.id;
     }
     return x;
@@ -2849,7 +2873,8 @@ function render(){
     const list = editing ? c.items : shownItems(c);
     const heads = headingIds(c);
     const counted = list.filter(i => !heads.has(i.id));
-    const ct = counted.length, cd = counted.filter(i => i.done).length;
+    const dc = editing ? null : deepCount(c);   // build 143: the heading counts its bags too, as the header does
+    const ct = dc ? dc.t : counted.length, cd = dc ? dc.d : counted.filter(i => i.done).length;
     const complete = ct > 0 && cd === ct;
     // build 124: a category without a name is a plain list: no heading, never folded
     const from = gid ? null : extraFrom.get(c.id);   // build 127: in a group its name is the group's heading
@@ -7491,7 +7516,7 @@ function backupSheet(){
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
     if (!(a.l || a.n || a.w || a.k || a.p)){ sayR(a.pend ? '' : T.bkNothing, true); return; }
     save(); render();
-    sayR(T.bkAddedAll(a), true);
+    sayR(saveOk ? T.bkAddedAll(a) : T.saveFail, saveOk);   // build 143: never «added» when nothing could be stored
   };
   $('bkRPwSkip').onclick = () => { rPend = null; rBox(null); };
   $('bkRPwOk').onclick = async () => {
@@ -7605,8 +7630,8 @@ main.addEventListener('click', async e => {
     const r = await new Promise(res => {
       sheetResolve = res;
       openSheet(`<h3>${T.addLink}</h3>
-        <label class="cfield"><span>${T.linkName}</span><input type="text" id="lkName" value="${esc(n0)}"></label>
-        <label class="cfield"><span>${T.linkUrl}</span><input type="url" id="lkUrl" value="${esc(u0)}"></label>
+        <div class="lk-fields"><label class="cfield"><span>${T.linkName}</span><input type="text" id="lkName" value="${esc(n0)}"></label>
+        <label class="cfield"><span>${T.linkUrl}</span><input type="url" id="lkUrl" value="${esc(u0)}"></label></div>
         <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.add}</button></div>`);
       const vals = () => ({n:$('lkName').value.trim(), u:$('lkUrl').value.trim()});
       const ok = () => {
@@ -7636,7 +7661,14 @@ main.addEventListener('click', async e => {
     else if (v.n) showToast(T.linkNotAdded);
     return;
   }
-  if (act === 'delLink'){ const n = +b.dataset.n; withUndo(T.linkDeleted, () => { state.links.splice(n, 1); }); return; }
+  if (act === 'delLink'){
+    // build 143 (Svein Atle's phone check of 0.58.2): a link is typed by hand and its ✕ sits beside a link you tap to
+    // open, so it asks first, then Angre as before
+    const n = +b.dataset.n, l = (state.links || [])[n]; if (!l) return;
+    if (!(await confirmBox(T.delLinkQ, T.delLinkMsg(l.n), T.del))) return;
+    withUndo(T.linkDeleted, () => { const k = state.links.indexOf(l); if (k >= 0) state.links.splice(k, 1); });
+    return;
+  }
   if (act === 'cHold'){ cHeld = !cHeld; renderCompass(); return; }
   if (act === 'cStars'){ glowMark(b); go('compass', 'stars'); return; }
   if (act === 'mwLabels'){ const f = b.closest('.mw-photo'); if (f){ const on = f.classList.toggle('nolab'); b.setAttribute('aria-pressed', String(!on)); } return; }
@@ -7870,10 +7902,10 @@ main.addEventListener('click', async e => {
   else if (act === 'deleteItem'){ withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i.id !== item.id); }); }
   else if (act === 'addItem'){ const inp = b.parentNode.querySelector('[data-add]'); if (inp) addItem(inp.dataset.add); }
   else if (act === 'renameCat'){
-    await askEdit(T.renameCat, cat.name, T.save, false, v => { cat.name = v; save(); render(); });
+    await askEdit(T.renameCat, cat.name, T.save, false, v => { cat.name = v; bagNameSync(cur(), cat); save(); render(); });
   }
   else if (act === 'deleteCat'){
-    if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, cat.items.length), T.delCat)){
+    if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, deepCount(cat, cur()).t), T.delCat)){
       withUndo(T.catDeleted, () => { cur().cats = cur().cats.filter(c => c.id !== cat.id); if (view === cat.id) view = null; });
     }
   }
@@ -7940,7 +7972,8 @@ const namedCats = L => L.cats.filter(c => !isLoose(c));
 /* build 139: on Pakkliste the main list's loose things fold under «Ting» when something else is drawn beside them
    (categories, bags or trip types); a list of only loose things has no heading, since the whole list would be one fold */
 const looseFold = (L, c, cats) => !!L && !L.std && isLoose(c) && L.cats.includes(c) && c.items.length > 0 && cats.some(x => x !== c);
-function copyItemNew(i, keepLink){ return {id:uid(), text:String(i.text), done:false, sub:!!i.sub, head:!!i.head, link: keepLink ? (i.link || null) : null, light:!!i.light}; }
+// build 143 (review B4): keep = a move, which keeps the ticks; a copy starts unticked
+function copyItemNew(i, keepLink, keep){ const x = {id:uid(), text:String(i.text), done:keep ? !!i.done : false, sub:!!i.sub, head:!!i.head, link: keepLink ? (i.link || null) : null, light:!!i.light}; if (keep && i.autoDone) x.autoDone = true; return x; }
 // the thing and, for a main item, the sub-items that follow it
 function itemBlock(c, item){
   const k = c.items.indexOf(item);
@@ -7987,7 +8020,7 @@ async function editItemSheet(L, cat, item){
   if (!r) return;
   const changed = v => !!v && (v.text !== item.text || v.sub !== !!item.sub || v.head !== !!item.head);
   // build 133: a heading is never ticked, so turning «Overskrift» on takes away its tick
-  const apply = v => { item.text = v.text; item.sub = v.sub; if (v.head){ item.head = true; item.done = false; delete item.autoDone; } else delete item.head; save(); render(); };
+  const apply = v => { item.text = v.text; bagNameSync(L, null, item); item.sub = v.sub; if (v.head){ item.head = true; item.done = false; delete item.autoDone; } else delete item.head; save(); render(); };
   if (r.how === 'del'){
     // build 129: a row that opens a category inside takes it and everything in it, so it asks first
     const gone = bagsIn(L, [item]);
@@ -8090,7 +8123,7 @@ async function moveCopySheet(L0, cat0, item){
   if (pick.nw && !nwName) return;
   if (!nwName && (target ? catWhy(L, target) : !listOk(L))) return;
   const where = target ? catLabel(target) : (nwName || '');
-  const done = move ? T.movedX(name) : T.copiedX(name, L.name, where);
+  const done = move ? T.movedX(name, L.name, where) : T.copiedX(name, L.name, where);
   // the rows that open this category, wherever they are (one with sub-items under it stays as a plain row)
   const unlink = (Lx, id) => Lx.cats.forEach(c => {
     c.items = c.items.filter((i, n) => { if (i.link !== id) return true; if (!i.sub && c.items[n + 1] && c.items[n + 1].sub){ i.link = null; return true; } return false; });
@@ -8105,7 +8138,7 @@ async function moveCopySheet(L0, cat0, item){
         block.forEach((i, n) => { if (n === 0) i.sub = false; c.items.push(i); });
         return;
       }
-      copyRows(L0, block, L).forEach((x, n) => { if (n === 0) x.sub = false; c.items.push(x); });
+      copyRows(L0, block, L, null, null, move).forEach((x, n) => { if (n === 0) x.sub = false; c.items.push(x); });
       if (move){ cat0.items = cat0.items.filter(i => !block.includes(i)); L0.cats = L0.cats.filter(b => !inside.includes(b)); }
     });
     return;
@@ -8122,8 +8155,9 @@ async function moveCopySheet(L0, cat0, item){
       return;
     }
     const nc = {id:uid(), name:cat0.name, note:cat0.note || '', mode:null, bag:!!target, open:false, items:[]};
+    if (move && cat0.lightOnly) nc.lightOnly = true;
     if (target) L.cats.splice(L.cats.indexOf(target) + 1, 0, nc); else L.cats.push(nc);
-    nc.items = copyRows(L0, cat0.items, L, new Set([cat0.id]));
+    nc.items = copyRows(L0, cat0.items, L, new Set([cat0.id]), null, move);
     if (target) target.items.push({id:uid(), text:name, done:false, sub:false, link:nc.id, light:false});
     if (move){
       unlink(L0, cat0.id);
@@ -8155,9 +8189,9 @@ async function editCatSheet(L, cat){
   });
   if (!r) return;
   const changed = v => !!v && (v.name !== cat.name || v.note !== (cat.note || ''));
-  const apply = v => { cat.name = v.name; cat.note = v.note; save(); render(); };
+  const apply = v => { cat.name = v.name; cat.note = v.note; bagNameSync(L, cat); save(); render(); };
   if (r.how === 'del'){
-    if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, cat.items.length), T.delCat)){
+    if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, deepCount(cat, L).t), T.delCat)){
       // build 129: what lies inside goes with it, and so does the row that opened it
       const gone = [cat].concat(bagsIn(L, cat.items));
       withUndo(T.catDeleted, () => {
@@ -8442,7 +8476,8 @@ function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'o
 function withUndo(msg, fn, ok){
   const snap = JSON.stringify(state);
   fn(); stdCache = null; save(); render();
-  toastShow(msg, () => undoRestore(snap), 7000, ok);
+  // build 143 (second security review of #91): when the change could not be stored, say so; Angre still takes it back
+  toastShow(saveOk ? msg : t().saveFail, () => undoRestore(snap), 7000, ok);
 }
 /* 0.24.3 (security review 22 Nov): Angre puts back the copy taken before the change, but never a milder wrong-password
    counter. It keeps the stricter of the two (higher count, later wait), so Angre cannot reset the lockout; not simply the
