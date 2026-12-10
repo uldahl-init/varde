@@ -8422,3 +8422,22 @@ test.describe('review 0.58.5', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- build 146 (0.58.6): the compass start button in Utemodus ---------- */
+test.describe('kompass 0.58.6', () => {
+  test('«Start kompasset» keeps its text in the middle of its box in Utemodus', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({lists:[], introDone:true, lang:'no', field:true})); } catch(e){} }, KEY);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const go = p.locator('#main .c-read > .c-go').first();
+    await expect(go).toBeVisible();
+    const m = await go.evaluate(el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      const rg = document.createRange(); rg.selectNodeContents(el); const tr = rg.getBoundingClientRect();
+      return {pt:parseFloat(cs.paddingTop), pb:parseFloat(cs.paddingBottom), lh:parseFloat(cs.lineHeight), h:r.height, off:Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2)}; });
+    expect(m.pt).toBe(0); expect(m.pb).toBe(0);
+    expect(m.lh, 'the text line fits inside the box').toBeLessThanOrEqual(m.h);
+    expect(m.off, 'the text is centred in the box').toBeLessThanOrEqual(1.5);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

@@ -2,6 +2,9 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The start button's text in Utemodus (build 146, 0.58.6)
+From Svein Atle's phone check of 0.58.5 (10 Dec 2026): in Utemodus «Start kompasset» sat low in its button. `.c-read > .c-go` has a fixed `height:48px` with `padding:0 28px`, but `body.field .chip{padding:12px 18px}` won on specificity, so 24 px of padding plus the line no longer fitted and the text was pushed down (more on a phone with larger text). Older than 0.58.5. Fix: `body.field .c-read > .c-go{padding:0 28px}`. Smoke test `kompass 0.58.6`: no top or bottom padding in Utemodus, and the text centred in the box (fails without the fix).
+
 ## The sky in the calendar for travellers (build 134, 0.54.0)
 Svein Atle 5 Dec 2026 asked for meteor showers in the calendar: they had been in the file since 0.42.0, but no text said so and the button stood only by eclipses and the Moon. He agreed that most people download once, so the additions are for travellers.
 - **Only showers seen where you are** (`meteorSeen()`): with a position, a strong shower goes into the sky line and the file only if its radiant reaches 20° (`MET_SEEN_ALT`) while the sun is 12° or more below the horizon (`MET_DARK`) on the peak night, checked every 20 minutes from noon to noon. From Stavanger and Oslo this leaves out the Eta Aquariids; from Tromsø and Alta also the Perseids (no dark night in mid-August); Sydney keeps the Eta Aquariids and loses the Quadrantids and Perseids. Without a position the line keeps all four.

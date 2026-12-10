@@ -36,6 +36,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Long notes while editing (build 110, 0.36.1)
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (54 KB)
+- The start button's text in Utemodus (build 146, 0.58.6)
 - The sky in the calendar for travellers (build 134, 0.54.0)
 - Himmelen: night sky guides (from build 60, 0.13.0)
 - Melkeveien guide (build 95, 0.26.0)
