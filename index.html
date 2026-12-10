@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mpV8QyF3WPTjiI556aZUkOUYy1WGDJ9EKjBOAzO6G0Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IsU7dR2fQ9j5lqEHUgdHf/cFKzGaR+xNnVgiyXZenHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -165,6 +165,10 @@ textarea.plain{font-family:var(--body);font-size:1rem;min-height:260px}
 .link-btn{flex:none;display:flex;align-items:center;gap:2px;margin-right:8px;padding:6px 8px 6px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg);font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
 .link-btn.complete{border-color:var(--red);color:var(--red)}
 .link-btn svg,.back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+.back-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.in-guides{display:inline-flex;align-items:center;gap:6px;margin-top:14px;min-height:40px;padding:6px 12px;border:1.5px solid var(--gc);border-radius:999px;background:none;color:var(--gc);font:inherit;font-weight:600;font-size:.9em;cursor:pointer;white-space:nowrap}
+.in-guides svg{width:18px;height:18px;flex:none}
+body.field .in-guides{min-height:48px;padding:8px 16px;border-width:2px}
 .back{display:inline-flex;align-items:center;gap:4px;margin-top:14px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:6px 0}
 .tool-sub{color:var(--muted);margin:6px 0 0}
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;align-items:end}
@@ -385,8 +389,8 @@ button.ix-group::after{content:none}
 button.ix-group + .index{margin-top:4px}
 @media (prefers-reduced-motion: reduce){.ix-group .gf-ch{transition:none}}
 .tool-sub + .ix-group{margin-top:20px}
-.index button.g-gear,.index button.g-field,.index button.g-safety,.index button.g-health,.index button.g-sky{border-left:5px solid var(--gc)}
-.g-gear{--gc:var(--lichen)}.g-field{--gc:var(--red)}.g-safety{--gc:var(--gsafe)}.g-health{--gc:var(--ghealth)}.g-sky{--gc:var(--gsky)}
+.index button.g-gear,.index button.g-field,.index button.g-safety,.index button.g-food,.index button.g-health,.index button.g-sky{border-left:5px solid var(--gc)}
+.g-gear{--gc:var(--lichen)}.g-field{--gc:var(--red)}.g-safety{--gc:var(--gsafe)}.g-food{--gc:var(--gfood)}.g-health{--gc:var(--ghealth)}.g-sky{--gc:var(--gsky)}
 /* 0.7.0: Helse og nød, own colour (indigo, clear of the other groups and the Planlegg colours) and a heart with a pulse line */
 .ix-group .gh-ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .link-btn .gh-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -412,7 +416,7 @@ body.night.field .wlink{background:var(--surface)}
 .pg-sec .link-btn.g-health{color:color-mix(in srgb,var(--gc) 80%,var(--ink))} /* 0.22.0: contrast on Berg's grey page */
 body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--ink))}
 /* Nattlys: group colours become shades of the night light (pure red or green); --gsafe was left blue before 0.7.0 */
-:root body.night.night{--gsafe:var(--ink);--ghealth:var(--muted);--gsky:var(--ink)}
+:root body.night.night{--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink)}
 .link-btn .gh-ic{width:16px;height:16px;margin-right:4px}
 .em-list{list-style:none;margin:0;padding:0}
 .em-list li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
@@ -446,16 +450,16 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-lang{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted);vertical-align:1px}
 .gs-hit mark{color:inherit;font-weight:700;background:var(--line);background:color-mix(in srgb,var(--red) 22%,transparent);border-radius:3px;padding:0 1px}
 body.locked .gs-btn,body.locked .gs-field{opacity:.45}
-body{--gsafe:#3F7FA8;--ghealth:#4F55A8;--gsky:#7B4AA0}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--gsafe:#7FB2D4;--ghealth:#A3A8EC;--gsky:#C59BE6}}
-:root[data-theme="dark"] body{--gsafe:#7FB2D4;--ghealth:#A3A8EC;--gsky:#C59BE6}
+body{--gsafe:#3F7FA8;--gfood:#1E7F86;--ghealth:#4F55A8;--gsky:#7B4AA0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}}
+:root[data-theme="dark"] body{--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}
 .index svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2.5;stroke-linecap:round}
 /* Planlegg cards (v26): solid outline and icon in the calculator's own colour */
-body{--pc-food:#94700F;--pc-fuel:#BF5418;--pc-weight:#7352A6;--pc-water:#13807A;--pc-wind:#A23B7A}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--pc-food:#D9B45A;--pc-fuel:#F08A4E;--pc-weight:#B79DE2;--pc-water:#5CC2BA;--pc-wind:#E58AC2}}
-:root[data-theme="dark"] body{--pc-food:#D9B45A;--pc-fuel:#F08A4E;--pc-weight:#B79DE2;--pc-water:#5CC2BA;--pc-wind:#E58AC2}
-.pc-food{--pc:var(--pc-food)}.pc-fuel{--pc:var(--pc-fuel)}.pc-weight{--pc:var(--pc-weight)}.pc-water{--pc:var(--pc-water)}.pc-wind{--pc:var(--pc-wind)}
-body.night .pc-food,body.night .pc-fuel,body.night .pc-weight,body.night .pc-water,body.night .pc-wind{--pc:var(--red)}
+body{--pc-food:#94700F;--pc-drinking:#2F78B5;--pc-fuel:#BF5418;--pc-weight:#7352A6;--pc-water:#13807A;--pc-wind:#A23B7A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--pc-food:#D9B45A;--pc-drinking:#7DB4E6;--pc-fuel:#F08A4E;--pc-weight:#B79DE2;--pc-water:#5CC2BA;--pc-wind:#E58AC2}}
+:root[data-theme="dark"] body{--pc-food:#D9B45A;--pc-drinking:#7DB4E6;--pc-fuel:#F08A4E;--pc-weight:#B79DE2;--pc-water:#5CC2BA;--pc-wind:#E58AC2}
+.pc-food{--pc:var(--pc-food)}.pc-fuel{--pc:var(--pc-fuel)}.pc-weight{--pc:var(--pc-weight)}.pc-water{--pc:var(--pc-water)}.pc-drinking{--pc:var(--pc-drinking)}.pc-wind{--pc:var(--pc-wind)}
+body.night .pc-food,body.night .pc-fuel,body.night .pc-weight,body.night .pc-water,body.night .pc-drinking,body.night .pc-wind{--pc:var(--red)}
 .index button.pc{border:1.5px solid var(--pc)}
 .pc-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--pc)}
 .index .pc-ic svg{width:26px;height:26px;stroke:var(--pc);stroke-width:2;stroke-linejoin:round}
@@ -701,13 +705,13 @@ body[data-skin="eng"]{--bg:#F4EFF2;--surface:#FFFFFF;--ink:#2E2430;--muted:#6E60
 :root[data-theme="dark"] body[data-skin="eng"]{--bg:#1B1520;--surface:#251D2B;--ink:#F0E8F0;--muted:#AA9AAA;--line:#382C3F;--line-strong:#5A4862;--red:#EE6FA2;--lichen:#9CC07E;--hd:#120D16;--hdt:#F0E8F0;--chip:#2E2336}
 /* Berg / Rock (v27) and Lett bris / Soft breeze (v27, v28: cream page, light sky header with dark text, summer-blue accent). Berg has a faint stone grain, drawn in the app (offline), off in Nattlys. */
 body[data-skin="berg"]{--bg:#D3D0CA;--surface:#ECEAE6;--ink:#1E1F21;--muted:#55575A;--line:#BFBBB4;--line-strong:#8E8A83;--red:#A84A24;--lichen:#5F6E42;--hd:#26272A;--hdt:#E8E6E1;--chip:#3A3B3F}
-body[data-skin="bris"]{--rain:#1F5A8F;--bg:#FBF3D9;--surface:#FFFDF5;--ink:#23303A;--muted:#5E6A73;--line:#EDE3C6;--line-strong:#C9BC98;--red:#2E6FA3;--lichen:#5E8C4A;--hd:#A9D6F2;--hdt:#17324A;--chip:#3A75A6;--hd-btn:rgba(255,255,255,.5);--hd-track:rgba(23,50,74,.16);--gsafe:#B8652A}
+body[data-skin="bris"]{--rain:#1F5A8F;--bg:#FBF3D9;--surface:#FFFDF5;--ink:#23303A;--muted:#5E6A73;--line:#EDE3C6;--line-strong:#C9BC98;--red:#2E6FA3;--lichen:#5E8C4A;--hd:#A9D6F2;--hdt:#17324A;--chip:#3A75A6;--hd-btn:rgba(255,255,255,.5);--hd-track:rgba(23,50,74,.16);--gsafe:#B8652A;--gfood:#1E7F86}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"]) body[data-skin="berg"]{--bg:#161718;--surface:#1F2022;--ink:#E4E2DD;--muted:#9A9893;--line:#2E2F32;--line-strong:#4A4B4F;--red:#D9774A;--lichen:#A3B47E;--hd:#0E0F10;--hdt:#E4E2DD;--chip:#2A2B2E}
-:root:not([data-theme="light"]) body[data-skin="bris"]{--rain:#74B4EA;--bg:#1C1B16;--surface:#26251E;--ink:#F1EBD6;--muted:#A8A08A;--line:#35332A;--line-strong:#55513F;--red:#3E86C2;--lichen:#A5C58F;--hd:#1F3A50;--hdt:#F3ECD2;--chip:#2A4A63;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E}
+:root:not([data-theme="light"]) body[data-skin="bris"]{--rain:#74B4EA;--bg:#1C1B16;--surface:#26251E;--ink:#F1EBD6;--muted:#A8A08A;--line:#35332A;--line-strong:#55513F;--red:#3E86C2;--lichen:#A5C58F;--hd:#1F3A50;--hdt:#F3ECD2;--chip:#2A4A63;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E;--gfood:#6CC5CB}
 }
 :root[data-theme="dark"] body[data-skin="berg"]{--bg:#161718;--surface:#1F2022;--ink:#E4E2DD;--muted:#9A9893;--line:#2E2F32;--line-strong:#4A4B4F;--red:#D9774A;--lichen:#A3B47E;--hd:#0E0F10;--hdt:#E4E2DD;--chip:#2A2B2E}
-:root[data-theme="dark"] body[data-skin="bris"]{--rain:#74B4EA;--bg:#1C1B16;--surface:#26251E;--ink:#F1EBD6;--muted:#A8A08A;--line:#35332A;--line-strong:#55513F;--red:#3E86C2;--lichen:#A5C58F;--hd:#1F3A50;--hdt:#F3ECD2;--chip:#2A4A63;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E}
+:root[data-theme="dark"] body[data-skin="bris"]{--rain:#74B4EA;--bg:#1C1B16;--surface:#26251E;--ink:#F1EBD6;--muted:#A8A08A;--line:#35332A;--line-strong:#55513F;--red:#3E86C2;--lichen:#A5C58F;--hd:#1F3A50;--hdt:#F3ECD2;--chip:#2A4A63;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E;--gfood:#6CC5CB}
 /* 0.16.1: text on the accent colour (Utemodus on, primary buttons, Start kompasset) */
 body[data-skin="mose"],body[data-skin="fjord"]{--on-red:#111}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--on-red:#111}}
@@ -715,9 +719,9 @@ body[data-skin="mose"],body[data-skin="fjord"]{--on-red:#111}
 body.night .hdr-rain{--rain:var(--ink)}
 /* 0.34.0: Snø / Snow, neutral greys and white with a calm blue accent and a light header (like Lett bris), a hairline under the header.
    Vær og sikkerhet turns orange as in Lett bris, since the accent is blue. */
-body[data-skin="sno"]{--rain:#1F5A8F;--bg:#F2F2F4;--surface:#FFFFFF;--ink:#1C1C1E;--muted:#636366;--line:#E3E3E6;--line-strong:#B4B4BA;--red:#1F63C6;--lichen:#4E7A3E;--hd:#FAFAFB;--hdt:#1C1C1E;--chip:#E8E8EC;--hd-btn:rgba(28,28,30,.07);--hd-track:rgba(28,28,30,.12);--gsafe:#B8652A}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-skin="sno"]{--rain:#74B4EA;--bg:#121214;--surface:#1C1C1E;--ink:#EDEDF0;--muted:#9A9AA1;--line:#2C2C2F;--line-strong:#48484C;--red:#5B9EF0;--lichen:#9CC283;--hd:#1C1C1E;--hdt:#EDEDF0;--chip:#2C2C2F;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E}}
-:root[data-theme="dark"] body[data-skin="sno"]{--rain:#74B4EA;--bg:#121214;--surface:#1C1C1E;--ink:#EDEDF0;--muted:#9A9AA1;--line:#2C2C2F;--line-strong:#48484C;--red:#5B9EF0;--lichen:#9CC283;--hd:#1C1C1E;--hdt:#EDEDF0;--chip:#2C2C2F;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E}
+body[data-skin="sno"]{--rain:#1F5A8F;--bg:#F2F2F4;--surface:#FFFFFF;--ink:#1C1C1E;--muted:#636366;--line:#E3E3E6;--line-strong:#B4B4BA;--red:#1F63C6;--lichen:#4E7A3E;--hd:#FAFAFB;--hdt:#1C1C1E;--chip:#E8E8EC;--hd-btn:rgba(28,28,30,.07);--hd-track:rgba(28,28,30,.12);--gsafe:#B8652A;--gfood:#1E7F86}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-skin="sno"]{--rain:#74B4EA;--bg:#121214;--surface:#1C1C1E;--ink:#EDEDF0;--muted:#9A9AA1;--line:#2C2C2F;--line-strong:#48484C;--red:#5B9EF0;--lichen:#9CC283;--hd:#1C1C1E;--hdt:#EDEDF0;--chip:#2C2C2F;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E;--gfood:#6CC5CB}}
+:root[data-theme="dark"] body[data-skin="sno"]{--rain:#74B4EA;--bg:#121214;--surface:#1C1C1E;--ink:#EDEDF0;--muted:#9A9AA1;--line:#2C2C2F;--line-strong:#48484C;--red:#5B9EF0;--lichen:#9CC283;--hd:#1C1C1E;--hdt:#EDEDF0;--chip:#2C2C2F;--hd-btn:rgba(255,255,255,.13);--hd-track:rgba(255,255,255,.18);--gsafe:#E39A5E;--gfood:#6CC5CB}
 body[data-skin="sno"] header.top{border-bottom:1px solid var(--line)}
 /* 0.35.0: Sand, the eighth skin: a beach look, a header like dry dunes with dark text (as Lett bris and Snø), a warm beige page, sea green accent.
    From 0.36.0 its fine grain is one of the background patterns (TEXTURES below), shown only with the switch on. */
@@ -1352,7 +1356,7 @@ textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-h
    (Lett bris in dark mode kept Vær og sikkerhet orange; web links stayed blue in dark mode). This rule is stronger and last.
    Every colour that means something must be listed here or built from --ink, --muted, --red or --lichen. */
 :root body.night.night .btn.priv-btn{background:var(--surface);border-color:var(--lichen);color:var(--ink)}
-:root body.night.night.night{--gsafe:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--link:var(--ink);--nc1:var(--ink);--nc2:var(--red);--nc3:var(--lichen);--nc4:var(--muted);--nc5:var(--line-strong);--nc6:var(--red);--nc7:var(--ink);--nc7s:var(--ink);--nc7t:var(--ink)}
+:root body.night.night.night{--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--link:var(--ink);--nc1:var(--ink);--nc2:var(--red);--nc3:var(--lichen);--nc4:var(--muted);--nc5:var(--line-strong);--nc6:var(--red);--nc7:var(--ink);--nc7s:var(--ink);--nc7t:var(--ink)}
 </style>
 </head>
 <body>
@@ -1398,8 +1402,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.58.6';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 146;         // raised on every commit, together with CACHE ('varde-b146') in sw.js
+const APP_VERSION = '0.59.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 147;         // raised on every commit, together with CACHE ('varde-b147') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1567,11 +1571,13 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       ['Emergency functions on your phone','<p>Your phone has its own emergency functions. Learn them at home, since they work a little differently from phone to phone.</p><p><b>Emergency SOS:</b> on most Android phones, five quick presses on the power button start Emergency SOS, which can call the emergency number, alert your emergency contacts and play an alarm. On iPhone, hold the side button and a volume button, or press the side button five times if that is turned on. Check the settings: some phones call after a short countdown, so five presses by accident can become an emergency call.</p><p><b>Emergency information on the lock screen:</b> add emergency contacts and medical information, in the settings under safety and emergency (Android) or as Medical ID in the Health app (iPhone), and turn on showing it when the screen is locked. Rescuers can then see it without unlocking the phone, but so can anyone else who finds it.</p><p><b>Torch:</b> in the quick settings (Android) and in Control Centre (iPhone). The light can be used for the signals in Emergency.</p><p><b>Emergency mode in this app:</b> open Emergency mode once at home and allow location when the phone asks. Emergency mode fetches your position as soon as it opens, so you do not meet the question for the first time when it matters.</p><p><button class="btn small" data-nav data-act="openGuide" data-guide="emergency" data-sec="signals">Emergency: Signals ›</button></p>', 'sos']
     ],
     sunCond:['Snow / fog','Overcast','Partly sunny','Sun','Bright sun / glacier'], sunCat:'Cat.', sunVlt:'VLT is how much visible light the lens lets through. Many manufacturers publish an overview like this for their lenses: use it to choose lenses for the light conditions.',
-    sunTool:'Sunglasses', sunShort:'Choose the right glasses', sunSub:'Wrong glasses can cost you your sight for days, or make it hard to read the terrain. Choose for protection, not for looks.',
+    sunTool:'Sun and UV', sunShort:'Skin and eyes', sunSub:'The sun burns skin and eyes, even on cloudy days and on snow. Protect yourself by the UV index, not by the temperature.',
     sunKey:'Always choose glasses marked UV400 or 100 % UV protection. How dark the lens is (filter category) says nothing about UV protection: dark lenses without a UV filter are worse than no glasses, because the pupil opens and lets in more UV.',
     sun:[
+      ['When do you need protection?','<p>Protect yourself when the UV index is 3 or higher, even when it\'s cloudy: clouds stop the heat better than the UV. The UV index is in the forecast on yr.no.</p><ul><li><b>Snow</b> throws much of the light back, so you get sun from above and below. Late winter and spring in the mountains are the worst.</li><li><b>At altitude</b> the air is thinner and stops less UV.</li><li><b>Water and light sand</b> reflect too.</li><li>The sun is strongest in the middle of the day. In the dark season, when the sun is low, you don\'t need sunscreen.</li></ul>','uv'],
+      ['Skin and lips','<ul><li><b>Clothes first:</b> a hat or cap with a brim, a thin long-sleeved top, and shade where there is some. Sunscreen on what clothes don\'t cover.</li><li><b>Sunscreen:</b> at least SPF 30, with both UVA and UVB protection. Put it on 15–30 minutes before you go out, and generously: an adult needs about a handful for the whole body.</li><li><b>Reapply</b> at least every two hours, and after sweating, swimming, or when straps and gloves have rubbed it off.</li><li><b>Lip balm with SPF.</b> Lips, nose and ears burn easily. On snow, remember under the chin and nose too.</li><li>A high SPF doesn\'t mean you can stay out longer. Keep babies under one year out of direct sun.</li></ul>','skin'],
       ['Snow blindness','<p>Snow blindness is a sunburn of the cornea. Fresh snow reflects up to 80 % of UV radiation, and UV increases with altitude, so it can happen on overcast days too. Symptoms often come hours later: strong pain, a gritty feeling, watering eyes and sensitivity to light.</p>'],
-      ['Filter categories','<ul><li><b>0:</b> clear or faintly tinted. Evening and dark.</li><li><b>1:</b> lightly tinted. Overcast, flat light.</li><li><b>2:</b> medium. Normal daylight, forest and lowland.</li><li><b>3:</b> dark. Strong sun, mountains, sea and snow. The most used for hiking.</li><li><b>4:</b> extra dark. Glaciers, high mountains and extreme sun on snow. Not for driving.</li></ul>'],
+      ['Filter categories','<ul><li><b>0:</b> clear or faintly tinted. Evening and dark.</li><li><b>1:</b> lightly tinted. Overcast, flat light.</li><li><b>2:</b> medium. Normal daylight, forest and lowland.</li><li><b>3:</b> dark. Strong sun, mountains, sea and snow. The most used for hiking.</li><li><b>4:</b> extra dark. Glaciers, high mountains and extreme sun on snow. Not for driving.</li></ul>','cat'],
       ['Lens colour','<p>Brown, amber, copper and rose increase contrast, making it easier to read the terrain and the snow surface in flat light. Grey gives the most natural colours in strong sun. Yellow and orange in a low category help in fog and dusk. Mirror coating reduces glare in bright light.</p>'],
       ['Polarised and photochromic','<p><b>Polarised</b> lenses remove glare from water and wet surfaces, excellent for fishing, paddling and coastal trips. On snow and ice, they can hide icy patches and make the surface harder to read, and GPS and phone screens can be hard to see.</p><p><b>Photochromic</b> lenses adapt to the light, for example category 1–3. Useful when the light changes a lot, as on ski tours. They can change more slowly in the cold.</p>'],
       ['Choose by trip','<ul><li><b>Light summer hike</b> in forest and lowland: category 2–3, light sunglasses are fine.</li><li><b>Summer mountain hike:</b> category 3, preferably with good side coverage.</li><li><b>Winter hike and skiing:</b> category 3 in sun, category 1–2 in a contrast colour (amber, rose) in flat light. Goggles in wind and drifting snow.</li><li><b>Ski touring / randonee:</b> photochromic 1–3, or two pairs, since the light changes from forest to open mountainside. Goggles for the descent.</li><li><b>Glacier and high altitude:</b> category 4 with side protection (glacier glasses), and always a spare pair.</li><li><b>Water and fishing:</b> polarised category 3.</li></ul>'],
@@ -1638,7 +1644,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     dogChip:'Dog', mDog:'Dog food', dogs:'Dogs', dogG:'g per dog per day', dogNote:'The amount on the packet is for normal activity. Active trip days often need more, so adjust it to your dog.',
     fDogDays:(d,n)=>`${d} days × ${n} ${n === 1 ? 'dog' : 'dogs'}`,
     fuelDogL:'Dog: litres of water per day', fuelDogNote:'Water for the dog also comes from snow. Roughly 1 litre a day for a medium-sized dog, more when it works hard.', fuelDogBasis:l=>`Dog: + ${l} l per day from snow.`,
-    foodTool:'Food planner', foodShort:'Meals for the trip', foodSub:'Plan the food for the trip: the gauge shows if one day of food gives enough energy, and the list shows what to pack.',
+    foodTool:'Food planner', foodShort:'Meals for the trip', foodSub:'Plan the food for the trip: the gauge shows if one day of food gives enough energy, and the list shows what to [[g:trailfood|pack]].',
     oats:'Oats per breakfast (g)', lunchN:'Lunches per day', dinnerN:'Trail meals per day', snacks:'Energy snacks per day', reserve:'Reserve day',
     fBreakfasts:n=>`for ${n} breakfast${n===1?'':'s'}`, fLunch:'Lunches', fDinner:'Dinners (trail meals)', fSnacks:'Energy snacks',
     fBasis:(d,p,r)=>`${d} day${d===1?'':'s'}, ${p} ${p===1?'person':'people'}${r?', including 1 reserve day':''}`,
@@ -1652,7 +1658,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       ['One food bag','Keep all food together in one dry bag. It stays dry, is easy to find, and is easy to keep closed at camp, where mice and birds may be interested.'],
       ['Less packaging','Remove outer cardboard and extra packaging at home to save weight and rubbish, but keep the cooking instructions for trail meals. Bring a bag for rubbish and carry it home.']
     ],
-    fuelTool:'Fuel planner', fuelShort:'How much fuel for the trip', fuelSub:'Built from what you heat in a day. The figures are rules of thumb: adjust them to your own stove and habits.',
+    fuelTool:'Fuel planner', fuelShort:'How much fuel for the trip', fuelSub:'Built from what you heat in a day. The figures are rules of thumb: adjust them to your own [[g:stove|stove]] and habits.',
     fuelType:'Fuel', fGas:'Gas', fPetrol:'Petrol / multifuel', fSpirit:'Methylated spirit',
     days:'Days', people:'People', margin:'Safety margin (%)', bottle:'Bottle size (litres)',
     resetRate:'Reset to rule of thumb', fuelNames:{gas:'gas', petrol:'petrol', spirit:'methylated spirit'},
@@ -1665,7 +1671,20 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     manPetrol:['Petrol / multifuel','The most reliable choice in cold weather and high mountains, and fuel is available almost everywhere. Needs priming and some maintenance, and can soot. The first choice for winter trips and melting snow.'],
     manSpirit:['Methylated spirit','A simple, reliable burner with no moving parts: quiet and cheap. Gives less heat per litre than gas and petrol, so you need more, and it is slow in the cold. The flame is almost invisible in daylight.'],
     manSafety:['Safety','Never mix fuels, and label your bottles clearly. Never refuel near an open flame. Do not cook inside a closed tent: there is a risk of fire and carbon monoxide poisoning. If you must, use a well-ventilated vestibule. Do not fill fuel bottles completely to the top.'],
-    windTool:'Wind chill', windShort:'How cold the wind feels on bare skin', windSub:'Wind makes bare skin lose heat faster. Enter the temperature and the wind from the forecast to see how cold it feels and how quickly bare skin can freeze.',
+    // build 147 (0.59.0): Drikkevann, Utemodus lock message, Vis i Guider
+    drinkTool:'Drinking water', drinkShort:'How much water to carry', drinkSub:'Work out the [[g:drinkwater|water]] for the stretch ahead. The figures are starting values: change them for weather, terrain and yourself.',
+    drinkOut:'Water to carry', drinkPer:l => `${l} l per person`, drinkCarry:'Carry it all', drinkRefill:'Fill up on the way', drinkHours:'Hours on the trip', drinkHoursNext:'Hours to the next water source', drinkRate:'Litres per hour per person', drinkNight:'Overnight',
+    drinkBasis:(h, r, n, camp) => `${h} ${+h === 1 ? 'hour' : 'hours'} × ${r} l per hour × ${n} ${n === 1 ? 'person' : 'people'}${camp ? ` + camp and cooking ${camp} l × ${n} ${n === 1 ? 'person' : 'people'}` : ''}`,
+    drinkCamp:l => `Camp and cooking: ${l} l per person, the figures from the [[p:fuel|Fuel planner]]`,
+    drinkSweat:'Sweat during activity ranges from about half a litre to four litres an hour. 0.5 l is the low end: heat, sun and steep climbs need more.',
+    drinkTreat:'Treat the water', drinkM:{boil:'Boil', filter:'Filter', chem:'Chemical', uv:'UV', raw:'Untreated'},
+    drinkBoil:'A rolling boil for 1 minute, 3 minutes above 2,000 m.', drinkFlow:'Filter flow (l per minute, see the pack)',
+    drinkFilterOut:(m, l) => `<b>Filtering: about ${m} ${m === 1 ? 'minute' : 'minutes'}</b> for ${l} l.`,
+    drinkChem:'Wait the time given on the pack. Cold or cloudy water needs longer, and against the parasite Cryptosporidium it can take several hours.',
+    drinkUv:'Only in clear water. Filter cloudy water first.',
+    drinkRaw:'[[g:drinkwater#source|Choose running, clear water]] with no smell or taste, well away from grazing animals, dead animals, cabins and farmland. Untreated water is never fully safe, and the risk rises in heavy rain and snowmelt. Young children, older people and anyone with a weakened immune system should take extra care.',
+    fieldEditMsg:'Turn off Utemodus to make changes', inGuides:'Show in Guides',
+    windTool:'Wind chill', windShort:'How cold the wind feels on bare skin', windSub:'Wind makes bare skin lose heat faster. Enter the temperature and the wind from the forecast to see how cold it feels and how quickly [[g:winter|bare skin can freeze]].',
     windT:'Air temperature (°C)', windV:'Wind (m/s, mean wind as in the forecast)', windMinus:'Lower', windPlus:'Higher', windSign:'Switch between plus and minus',
     windOut:'Wind chill: feels like this on bare skin', windAir:'Air temperature', windWarm:'Wind chill applies at 10 °C or colder.', windCalm:'Below about 1.3 m/s it counts as calm, and the wind chill is the same as the air temperature.',
     windR0:'Low risk of frostbite.', windR1:'Low risk of frostbite, but a risk of hypothermia over time without good clothing.', windR2:'Bare skin can freeze within 10–30 minutes.', windR3:'Bare skin can freeze within 5–10 minutes.', windR4:'Bare skin can freeze within 2–5 minutes.', windR5:'Bare skin can freeze in under 2 minutes.',
@@ -1820,11 +1839,13 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       ['Nødfunksjoner på mobilen','<p>Mobilen har egne nødfunksjoner. Lær dem hjemme, for de virker litt ulikt fra mobil til mobil.</p><p><b>Nød-SOS:</b> på de fleste Android-mobiler starter fem raske trykk på av/på-knappen Nød-SOS, som kan ringe nødnummeret, varsle nødkontaktene dine og spille av en alarm. På iPhone holder du inne sideknappen og en volumknapp, eller trykker sideknappen fem ganger hvis det er slått på. Sjekk innstillingene: noen mobiler ringer etter en kort nedtelling, så fem trykk ved et uhell kan bli en nødsamtale.</p><p><b>Nødinformasjon på låseskjermen:</b> legg inn nødkontakter og medisinsk informasjon, i innstillingene under sikkerhet og nød (Android) eller som Medisinsk ID i Helse-appen (iPhone), og slå på at den vises når skjermen er låst. Da kan redningsfolk se den uten å låse opp mobilen, men det kan også alle andre som finner den.</p><p><b>Lommelykt:</b> ligger i hurtiginnstillingene (Android) og i Kontrollsenter (iPhone). Lyset kan brukes til signalene i Nødsituasjon.</p><p><b>Nødmodus i appen:</b> åpne Nødmodus én gang hjemme og tillat posisjon når mobilen spør. Nødmodus henter posisjonen med en gang den åpnes, og da slipper du å møte spørsmålet for første gang når det haster.</p><p><button class="btn small" data-nav data-act="openGuide" data-guide="emergency" data-sec="signals">Nødsituasjon: Signaler ›</button></p>', 'sos']
     ],
     sunCond:['Snø / tåke','Overskyet','Delvis sol','Sol','Sterk sol / bre'], sunCat:'Kat.', sunVlt:'VLT er hvor mye synlig lys glasset slipper gjennom. Mange produsenter har en oversikt som denne for sine glass: bruk den til å velge glass etter lysforholdene.',
-    sunTool:'Solbriller', sunShort:'Velg riktige briller', sunSub:'Feil briller kan koste deg synet i flere dager, eller gjøre det vanskelig å lese terrenget. Velg for beskyttelse, ikke for utseende.',
+    sunTool:'Sol og UV', sunShort:'Hud og øyne', sunSub:'Sola brenner hud og øyne, også på overskyede dager og på snø. Beskytt deg etter UV-indeksen, ikke etter temperaturen.',
     sunKey:'Velg alltid briller merket UV400 eller 100 % UV-beskyttelse. Hvor mørkt glasset er (filterkategori), sier ingenting om UV-beskyttelsen: mørke glass uten UV-filter er verre enn ingen briller, fordi pupillen åpner seg og slipper inn mer UV.',
     sun:[
+      ['Når trenger du vern?','<p>Beskytt deg når UV-indeksen er 3 eller høyere, også når det er overskyet: skyene stopper varmen bedre enn UV-strålingen. UV-indeksen står i varselet på yr.no.</p><ul><li><b>Snø</b> kaster mye av strålingen tilbake, så du får sol både ovenfra og nedenfra. Vårvinter og påskefjellet er verst.</li><li><b>I høyden</b> er lufta tynnere og stopper mindre UV.</li><li><b>Vann og lys sand</b> reflekterer også.</li><li>Sola er sterkest midt på dagen. I mørketida, når sola står lavt, trengs ikke solkrem.</li></ul>','uv'],
+      ['Huden og leppene','<ul><li><b>Klær først:</b> lue eller caps med skygge, en tynn langermet trøye, og skygge der det finnes. Solkrem på det klærne ikke dekker.</li><li><b>Solkrem:</b> minst faktor 30, med både UVA- og UVB-vern. Smør på 15–30 minutter før du går ut, og godt: en voksen trenger omtrent en neve til hele kroppen.</li><li><b>Smør på igjen</b> minst hver andre time, og etter svette, bading, eller når stropper og hansker har gnidd den av.</li><li><b>Leppepomade med solfaktor.</b> Lepper, nese og ører brenner lett. På snø må du også huske under haken og nesen.</li><li>Høy faktor betyr ikke at du kan være lenger i sola. Barn under ett år holdes ute av direkte sol.</li></ul>','skin'],
       ['Snøblindhet','<p>Snøblindhet er en solforbrenning av hornhinnen. Nysnø reflekterer opptil 80 % av UV-strålingen, og UV øker med høyden, så det kan skje også på overskyede dager. Symptomene kommer gjerne først etter noen timer: sterke smerter, sandfølelse, rennende øyne og lysømfintlighet.</p>'],
-      ['Filterkategorier','<ul><li><b>0:</b> klart eller svakt farget. Kveld og mørke.</li><li><b>1:</b> lett tonet. Overskyet, flatt lys.</li><li><b>2:</b> middels. Vanlig dagslys, skog og lavland.</li><li><b>3:</b> mørkt. Sterk sol, fjell, sjø og snø. Mest brukt på tur.</li><li><b>4:</b> ekstra mørkt. Bre, høyfjell og ekstrem sol på snø. Ikke til bilkjøring.</li></ul>'],
+      ['Filterkategorier','<ul><li><b>0:</b> klart eller svakt farget. Kveld og mørke.</li><li><b>1:</b> lett tonet. Overskyet, flatt lys.</li><li><b>2:</b> middels. Vanlig dagslys, skog og lavland.</li><li><b>3:</b> mørkt. Sterk sol, fjell, sjø og snø. Mest brukt på tur.</li><li><b>4:</b> ekstra mørkt. Bre, høyfjell og ekstrem sol på snø. Ikke til bilkjøring.</li></ul>','cat'],
       ['Farge på glasset','<p>Brun, rav, kobber og rosa øker kontrasten, og gjør det lettere å lese terrenget og snøoverflaten i flatt lys. Grå gir de mest naturlige fargene i sterk sol. Gul og oransje i lav kategori hjelper i tåke og skumring. Speilbelegg reduserer blending i sterkt lys.</p>'],
       ['Polarisert og selvtonende','<p><b>Polariserte</b> glass fjerner gjenskinn fra vann og våte flater, ypperlig til fiske, padling og kystturer. På snø og is kan de skjule isflekker og gjøre overflaten vanskeligere å lese, og skjermer på GPS og mobil kan bli vanskelige å se.</p><p><b>Selvtonende</b> (fotokromatiske) glass tilpasser seg lyset, for eksempel kategori 1–3. Praktisk når lyset skifter mye, som på topptur. De kan skifte tregere i kulde.</p>'],
       ['Velg etter tur','<ul><li><b>Lett sommertur</b> i skog og lavland: kategori 2–3, lette solbriller holder.</li><li><b>Fjelltur om sommeren:</b> kategori 3, gjerne med god dekning på sidene.</li><li><b>Vintertur og skitur:</b> kategori 3 i sol, kategori 1–2 i kontrastfarge (rav, rosa) i flatt lys. Goggles i vind og snøfokk.</li><li><b>Topptur / randonee:</b> selvtonende 1–3, eller to par, fordi lyset skifter fra skog til åpen fjellside. Goggles til nedkjøringen.</li><li><b>Bre og høyfjell:</b> kategori 4 med sidebeskyttelse (brebriller), og alltid et reservepar.</li><li><b>Vann og fiske:</b> polarisert kategori 3.</li></ul>'],
@@ -1891,7 +1912,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     dogChip:'Hund', mDog:'Hundemat', dogs:'Hunder', dogG:'g per hund per døgn', dogNote:'Mengden på pakken gjelder vanlig aktivitet. Aktive turdager trenger ofte mer, så juster etter hunden din.',
     fDogDays:(d,n)=>`${d} døgn × ${n} ${n === 1 ? 'hund' : 'hunder'}`,
     fuelDogL:'Hund: liter vann per døgn', fuelDogNote:'Vannet til hunden kommer også fra snø. Omtrent 1 liter i døgnet for en middels stor hund, mer når den jobber hardt.', fuelDogBasis:l=>`Hund: + ${l} l per døgn fra snø.`,
-    foodTool:'Mat', foodShort:'Måltider til turen', foodSub:'Planlegg maten til turen: måleren viser om én dag med mat gir nok energi, og listen viser hva du skal pakke.',
+    foodTool:'Mat', foodShort:'Måltider til turen', foodSub:'Planlegg maten til turen: måleren viser om én dag med mat gir nok energi, og listen viser hva du skal [[g:trailfood|pakke]].',
     oats:'Havregryn per frokost (g)', lunchN:'Lunsjer per dag', dinnerN:'Turmat per dag', snacks:'Energisnacks per dag', reserve:'Reservedøgn',
     fBreakfasts:n=>`til ${n} frokost${n===1?'':'er'}`, fLunch:'Lunsjer', fDinner:'Middager (turmat)', fSnacks:'Energisnacks',
     fBasis:(d,p,r)=>`${d} dag${d===1?'':'er'}, ${p} person${p===1?'':'er'}${r?', inkludert 1 reservedøgn':''}`,
@@ -1905,7 +1926,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       ['Én matpose','Hold all mat samlet i én drybag. Den holder seg tørr, er lett å finne, og er lett å holde lukket i leiren, der mus og fugler kan være interessert.'],
       ['Mindre emballasje','Fjern ytre papp og ekstra emballasje hjemme for å spare vekt og søppel, men ta vare på koketiden for turmaten. Ha med en søppelpose og bær alt hjem.']
     ],
-    fuelTool:'Drivstoff', fuelShort:'Hvor mye drivstoff til turen', fuelSub:'Regnet ut fra hva du varmer i løpet av en dag. Tallene er tommelfingerregler: juster dem etter egen brenner og egne vaner.',
+    fuelTool:'Drivstoff', fuelShort:'Hvor mye drivstoff til turen', fuelSub:'Regnet ut fra hva du varmer i løpet av en dag. Tallene er tommelfingerregler: juster dem etter egen [[g:stove|brenner]] og egne vaner.',
     fuelType:'Drivstoff', fGas:'Gass', fPetrol:'Bensin / multifuel', fSpirit:'Rødsprit',
     days:'Døgn', people:'Personer', margin:'Sikkerhetsmargin (%)', bottle:'Flaskestørrelse (liter)',
     resetRate:'Tilbake til tommelfingerregel', fuelNames:{gas:'gass', petrol:'bensin', spirit:'rødsprit'},
@@ -1918,7 +1939,20 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     manPetrol:['Bensin / multifuel','Det mest driftssikre valget i kulde og høyfjell, og drivstoffet finnes nesten overalt. Krever forvarming og litt vedlikehold, og kan sote. Førstevalget på vinterturer og til snøsmelting.'],
     manSpirit:['Rødsprit','En enkel og driftssikker brenner uten bevegelige deler: stille og billig. Gir mindre varme per liter enn gass og bensin, så du trenger mer, og den er treg i kulde. Flammen er nesten usynlig i dagslys.'],
     manSafety:['Sikkerhet','Bland aldri drivstoff, og merk flaskene tydelig. Fyll aldri drivstoff nær åpen flamme. Ikke kok inne i lukket telt: det gir fare for brann og kullosforgiftning. Må du, bruk et godt ventilert fortelt. Fyll ikke drivstoffflasker helt opp.'],
-    windTool:'Vindkjøling', windShort:'Hvor kald vinden føles på bar hud', windSub:'Vind får bar hud til å tape varme raskere. Skriv inn temperaturen og vinden fra værmeldingen, så ser du hvor kaldt det føles og hvor raskt bar hud kan fryse.',
+    // build 147 (0.59.0): Drikkevann, Utemodus lock message, Vis i Guider
+    drinkTool:'Drikkevann', drinkShort:'Hvor mye vann du bør bære', drinkSub:'Regn ut [[g:drinkwater|vannet]] for etappen. Tallene er startverdier: endre dem etter vær, terreng og deg selv.',
+    drinkOut:'Vann å bære', drinkPer:l => `${l} l per person`, drinkCarry:'Bære alt', drinkRefill:'Fylle underveis', drinkHours:'Timer på tur', drinkHoursNext:'Timer til neste vannkilde', drinkRate:'Liter per time per person', drinkNight:'Med overnatting',
+    drinkBasis:(h, r, n, camp) => `${h} ${+h === 1 ? 'time' : 'timer'} × ${r} l per time × ${n} ${n === 1 ? 'person' : 'personer'}${camp ? ` + leir og matlaging ${camp} l × ${n} ${n === 1 ? 'person' : 'personer'}` : ''}`,
+    drinkCamp:l => `Leir og matlaging: ${l} l per person, tallene fra [[p:fuel|Drivstoff]]`,
+    drinkSweat:'Svette ved aktivitet varierer fra omtrent en halv til fire liter i timen. 0,5 l er nedre del: varme, sol og bratte stigninger krever mer.',
+    drinkTreat:'Rens vannet', drinkM:{boil:'Koke', filter:'Filter', chem:'Kjemisk', uv:'UV', raw:'Ubehandlet'},
+    drinkBoil:'Fosskok i 1 minutt, 3 minutter over 2000 moh.', drinkFlow:'Filterets fart (l per minutt, se pakken)',
+    drinkFilterOut:(m, l) => `<b>Filtrering: ca. ${m} ${m === 1 ? 'minutt' : 'minutter'}</b> for ${l} l.`,
+    drinkChem:'Vent tiden som står på pakken. Kaldt eller grumsete vann trenger lenger tid, og mot parasitten Cryptosporidium kan det ta flere timer.',
+    drinkUv:'Bare i klart vann. Filtrer grumsete vann først.',
+    drinkRaw:'[[g:drinkwater#source|Velg rennende, klart vann]] uten lukt og smak, langt fra beitedyr, døde dyr, hytter og jordbruk. Ubehandlet vann er aldri helt trygt, og risikoen øker ved kraftig regn og snøsmelting. Små barn, eldre og personer med svekket immunforsvar bør være ekstra forsiktige.',
+    fieldEditMsg:'Slå av Utemodus for å endre', inGuides:'Vis i Guider',
+    windTool:'Vindkjøling', windShort:'Hvor kald vinden føles på bar hud', windSub:'Vind får bar hud til å tape varme raskere. Skriv inn temperaturen og vinden fra værmeldingen, så ser du hvor kaldt det føles og hvor raskt [[g:winter|bar hud kan fryse]].',
     windT:'Lufttemperatur (°C)', windV:'Vind (m/s, middelvind som i værmeldingen)', windMinus:'Lavere', windPlus:'Høyere', windSign:'Bytt mellom pluss og minus',
     windOut:'Vindkjøling: slik føles det på bar hud', windAir:'Lufttemperatur', windWarm:'Vindkjøling gjelder ved 10 °C eller kaldere.', windCalm:'Under omtrent 1,3 m/s regnes det som stille, og vindkjølingen er lik lufttemperaturen.',
     windR0:'Lav risiko for frostskader.', windR1:'Lav risiko for frostskader, men fare for nedkjøling over tid uten gode klær.', windR2:'Bar hud kan fryse i løpet av 10–30 minutter.', windR3:'Bar hud kan fryse i løpet av 5–10 minutter.', windR4:'Bar hud kan fryse i løpet av 2–5 minutter.', windR5:'Bar hud kan fryse på under 2 minutter.',
@@ -1957,7 +1991,7 @@ function friluftsliv(L){
       ['GPS / satellittkommunikator (nødsignal uten mobildekning)','GPS / satellite messenger (SOS without phone coverage)'],
       ['Powerbank (1 eller flere, etter turlengde og elektronikk)','Power bank (1 or more, depending on trip length and electronics)'],
       ['USB-C-kabel (lang)','USB-C cable (long)'],['Micro-USB-kabel (til eldre utstyr)','Micro-USB cable (for older gear)'],
-      ['Hodelykt / lommelykt','Headlamp / torch'],['Solbriller / snøbriller','Sunglasses / snow goggles'],
+      ['Hodelykt / lommelykt','Headlamp / torch'],['Solbriller / snøbriller','Sunglasses / snow goggles'],['Solkrem og leppepomade med solfaktor','Sunscreen and lip balm with SPF'],
       ['Vindsekk eller Jervenduk (nødly, ta med én)','Bivy sack or Jerven bag (emergency shelter, bring one)'],
       ['DNT-nøkkel (for medlemmer, nødly i ubetjente hytter)','DNT key (for members, emergency shelter in self-service cabins)'],
       ['Lommebok / betalingskort og ID','Wallet / payment card and ID'],['Sitteunderlag','Sit pad'],['Pakkposer','Stuff sacks'],['Villmarkskniv','Outdoor knife']],
@@ -2107,7 +2141,7 @@ function rescueList(){
 
 /* ---------- backup bookkeeping (v32) ---------- */
 // Personal content, without ticks, folds and other state that changes on every trip.
-const BK_PLAN = ['calc', 'fuelCalc', 'foodCalc', 'wind'];
+const BK_PLAN = ['calc', 'fuelCalc', 'foodCalc', 'wind', 'drinkCalc'];
 const BK_REMIND_MS = 14 * 86400000, BK_SNOOZE_MS = 7 * 86400000;
 function listSig(L){ return [L.name, (L.cats || []).map(c => [c.name, c.note || '', (c.items || []).map(i => (i.sub ? '>' : '') + (i.head ? '^' : '') + i.text)])]; }   // build 133: ^ = a heading
 function strHash(str){ let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -2176,7 +2210,7 @@ function noteMeta(nn, src){
 // the known choices (mode, fuel, season) and the nested figures under their known keys.
 function bkPlanClean(k, src){
   const out = {}, okNum = v => typeof v === 'number' && isFinite(v);
-  const pick = {calc:{mode:['mix', 'temp']}, fuelCalc:{fuel:Object.keys(FUELS), mode:['overnight', 'day']}, foodCalc:{season:['summer', 'winter']}, wind:{}}[k] || {};
+  const pick = {calc:{mode:['mix', 'temp']}, fuelCalc:{fuel:Object.keys(FUELS), mode:['overnight', 'day']}, foodCalc:{season:['summer', 'winter']}, wind:{}, drinkCalc:{mode:['carry', 'refill'], method:DRINK_METHODS}}[k] || {};
   const nest = k === 'fuelCalc' ? {bottle:Object.keys(FUELS), perLc:Object.keys(FUELS), water:USE_KEYS} : {};
   Object.keys(src).forEach(f => {
     const v = src[f];
@@ -2731,6 +2765,7 @@ function render(){
     if (view === 'tool:water') return renderWater();
     if (view === 'tool:wind') return renderWind();
     if (view === 'tool:fuel') return renderFuel();
+    if (view === 'tool:drinking') return renderDrinking();
     if (view === 'tool:food') return renderFood();
     if (view === 'tool:weight') return renderWeight();
     if (view === 'tool:knots') return renderKnots();
@@ -3282,7 +3317,7 @@ function renderIndex(){
   document.title = (isPlan ? T.tabPlan : T.tabGuide) + ' · ' + T.app;
   const card = ([k, n, dsc], grp) => `<button data-open="${k}" data-nav${grp ? ` class="g-${grp}"` : ''}><span class="ix-txt"><span class="ix-t">${n}</span><span class="ix-d">${dsc}</span></span>${CHEV_R}</button>`;
   if (isPlan){
-    const items = [['food', T.foodTool, T.foodShort], ['fuel', T.fuelTool, T.fuelShort], ['weight', T.weightTool, T.weightShort], ['water', T.water, T.waterShort], ['wind', T.windTool, T.windShort]];
+    const items = [['food', T.foodTool, T.foodShort], ['fuel', T.fuelTool, T.fuelShort], ['drinking', T.drinkTool, T.drinkShort], ['weight', T.weightTool, T.weightShort], ['water', T.water, T.waterShort], ['wind', T.windTool, T.windShort]];
     main.innerHTML = `<div class="index">` + items.map(([k, n, dsc]) =>
       `<button data-open="${k}" data-nav class="pc pc-${k}"><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${PLAN_ICONS[k]}</svg></span><span class="ix-txt"><span class="ix-t">${n}</span><span class="ix-d">${dsc}</span></span>${CHEV_R}</button>`).join('') + '</div>';
     return;
@@ -3370,7 +3405,7 @@ function guideIndex(lang){
   const old = {
     knots:{title:T.knotTool, short:T.knotShort, intro:join([T.knotSub, T.knotWarn]), secs:knotSecs(T.knots)},
     fishing:{title:T.fishTool, short:T.fishShort, intro:join([T.fishSub, F.title, F.intro]), secs:knotSecs(T.fishKnots).concat(F.secs, [[F.linksHd, join(F.links.map(l => l[0]))]])},
-    sun:{title:T.sunTool, short:T.sunShort, intro:join([T.sunSub, T.sunKey]), secs:T.sun.map((x, i) => i === 1 ? [x[0], join([x[1], T.sunVlt])] : x)},
+    sun:{title:T.sunTool, short:T.sunShort, intro:join([T.sunSub, T.sunKey]), secs:T.sun.map(x => x[2] === 'cat' ? [x[0], join([x[1], T.sunVlt])] : x)},
     winter:{title:T.winterTool, short:T.winterShort, intro:join([T.winterSub]), secs:T.winterAdv},
     stoveboard:{title:T.sbTool, short:T.sbShort, intro:join([T.sbSub].concat(T.sbFig1, T.sbFig2Title, T.sbFig2.map(x => x[1]))), secs:T.sb},
     phone:{title:T.phoneTool, short:T.phoneShort, intro:join([T.phoneSub]), secs:T.phone}
@@ -3453,7 +3488,9 @@ const PLAN_ICONS = {
   fuel:'<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
   weight:'<path d="M10 5V4a2 2 0 0 1 4 0v1"/><path d="M6 11a6 6 0 0 1 6-6 6 6 0 0 1 6 6v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 21v-4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4"/><path d="M10 10h4"/>',
   water:'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
-  wind:'<path d="M6 14.5V5a2 2 0 0 1 4 0v9.5a3.5 3.5 0 1 1-4 0z"/><path d="M8 17v-6"/><path d="M13 8h5a2 2 0 1 0-2-2M13 12h8M13 16h5a2 2 0 1 1-2 2"/>'
+  wind:'<path d="M6 14.5V5a2 2 0 0 1 4 0v9.5a3.5 3.5 0 1 1-4 0z"/><path d="M8 17v-6"/><path d="M13 8h5a2 2 0 1 0-2-2M13 12h8M13 16h5a2 2 0 1 1-2 2"/>',
+  // build 147: Drikkevann, a bottle
+  drinking:'<path d="M10 2.5h4v2.5l1.8 2.6c.3.4.4.8.4 1.3V19a2.5 2.5 0 0 1-2.5 2.5h-3.4A2.5 2.5 0 0 1 7.8 19V8.9c0-.5.1-.9.4-1.3L10 5z"/><path d="M7.8 12.5h8.4"/>'
 };
 /* ---------- text guides (v17) ---------- */
 const GUIDE_TXT = {
@@ -3756,12 +3793,44 @@ const GUIDE_TXT = {
       ["Stories", "<ul><li>The oldest Norse name is norðrljós. It first appears in the King's Mirror (Konungs skuggsjá), written in Norway around 1250, which tells of the lights the Greenlanders saw. The author says he does not know what they are, and gives guesses: fire circling the ocean at the edge of the world, or sunlight shining up from below the earth at night.</li><li>The sagas and the Norse myths do not mention the aurora. Ideas that it was Bifröst or light from the Valkyries are later interpretations.</li><li>In many places people were warned not to tease or mock the aurora. In northern Norway many still learn as children not to wave, whistle or sing at it, or it may come down and take you. The Sámi in Finnmark believed the aurora could kill children.</li><li>Along the Norwegian coast the aurora has also been called sildeblikk, «herring gleam»: the reflection of great shoals of herring, thrown up onto the sky.</li><li>In Finnish the aurora is revontulet, «the fox's fires», after the fire fox of old folk belief. In a story from Lapland the fox makes the aurora when its tail strikes sparks from branches and bushes as it runs.</li></ul>", "stories"]]}
   }
 };
+/* build 147 (0.59.0): the Mat og vann guides. Vann på tur is new; Mat på tur and Brenner og drivstoff take the folds that stood
+   on Mat (T.pack) and Drivstoff (T.manGas …), so they are found by Søk and can hold word links. Sources in docs/notes/guides.md. */
+(() => {
+  const P = a => a.map(([t, x, k]) => [t, '<p>' + x + '</p>', k]);
+  const no = UI.no, en = UI.en;
+  GUIDE_TXT.no.drinkwater = {title:'Vann på tur', short:'Hvor mye, hvor du finner det, og hvordan du renser det', sub:'Hvor mye du trenger, hvor du finner det, og hvordan du renser det.', secs:[
+    ['Hvor mye du trenger', '<p>En voksen trenger omtrent 2–2,5 liter vann om dagen fra mat og drikke i ro. På tur kommer svetten i tillegg: fra en halv til flere liter i timen, mest i varme og bratte stigninger.</p><p>Drikk jevnlig i små slurker, drikk godt før en lang stigning og igjen på toppen. Kulde demper tørsten, så drikk mer enn tørsten tilsier om vinteren. Hvor mye du bør bære, avhenger av timene til neste vannkilde: [[p:drinking|regn det ut]].</p>', 'amount'],
+    ['Bære alt eller fylle underveis', '<p>Vann er tungt: én liter veier ett kilo. Sjekk kartet for bekker og vann langs ruta, men regn med at små bekker kan være tørre etter en tørr periode. Fyll før lange strekk uten vann, som opp mot en topp.</p>[[web:https://norgeskart.no|norgeskart.no]]', 'carry'],
+    ['Velg vannet', '<p>Mange drikker rett fra bekken, men vann fra naturen er aldri helt trygt. Velg det beste du finner:</p><ul><li>rennende og klart vann, uten lukt og smak</li><li>ovenfor hytter, leirplasser, utedoer og jordbruk, ikke nedenfor</li><li>ikke der beitedyr går like ved, og ikke nær avføring eller døde dyr, som lemen i lemenår</li><li>ikke stillestående vann</li><li>vær ekstra varsom etter kraftig regn, særlig om høsten, og i snøsmeltingen</li></ul><p>Små barn, eldre og personer med svekket immunforsvar blir lettere alvorlig syke. Er du i tvil, kok vannet. På reise utenfor Norge: rens alltid.</p>', 'source'],
+    ['Koke', '<p>Det sikreste: la vannet fosskoke i 1 minutt, og i 3 minutter over 2000 moh., der vannet koker ved lavere temperatur. La det kjøle seg med lokk på. Koking bruker [[p:fuel|drivstoff]].</p>', 'boil'],
+    ['Filter', '<p>Et filter med porer på 1 mikrometer eller mindre fjerner parasitter, men ikke virus og ikke alle bakterier. Et ultrafilter med enda mindre porer tar også virus. Følg bruksanvisningen, og ikke la filteret fryse: is kan ødelegge det uten at du ser det.</p>', 'filter'],
+    ['Kjemisk rensing', '<p>Klor dreper bakterier og virus, men virker dårlig mot parasitter. Klordioksid dreper også Giardia og delvis Cryptosporidium, men mot den siste trengs flere timer. Kaldt eller grumsete vann trenger lenger tid. Følg tiden på pakken, og filtrer grumsete vann først.</p>', 'chem'],
+    ['UV-lys', '<p>UV-lys dreper bakterier, virus og parasitter i små mengder klart vann. Grumsete vann skjermer smittestoffene, så filtrer det først.</p>', 'uv'],
+    ['Best sammen', '<p>Er du usikker på vannet, filtrer først og rens så med kjemikalier eller UV: filteret tar parasittene, rensingen tar virus og bakterier. Koking alene er nok.</p>', 'combo']]};
+  GUIDE_TXT.en.drinkwater = {title:'Water on the trip', short:'How much, where to find it, and how to treat it', sub:'How much you need, where to find it, and how to treat it.', secs:[
+    ['How much you need', '<p>An adult needs about 2–2.5 litres of water a day from food and drink at rest. On a trip, sweat comes on top: from half a litre to several litres an hour, most in heat and on steep climbs.</p><p>Drink regularly in small sips, drink well before a long climb and again at the top. Cold dulls thirst, so drink more than your thirst tells you in winter. How much to carry depends on the hours to the next water source: [[p:drinking|work it out]].</p>', 'amount'],
+    ['Carry it all or fill up on the way', '<p>Water is heavy: one litre weighs one kilo. Check the map for streams and lakes along the route, but expect small streams to be dry after a dry spell. Fill up before long stretches without water, such as the climb to a summit.</p>[[web:https://norgeskart.no|norgeskart.no]]', 'carry'],
+    ['Choosing the water', '<p>Many people drink straight from the stream, but water from nature is never fully safe. Choose the best you can find:</p><ul><li>running, clear water with no smell or taste</li><li>above cabins, campsites, outhouses and farmland, not below them</li><li>not where grazing animals are close by, and not near droppings or dead animals, such as lemmings in a lemming year</li><li>no standing water</li><li>take extra care after heavy rain, especially in autumn, and during snowmelt</li></ul><p>Young children, older people and anyone with a weakened immune system fall seriously ill more easily. If in doubt, boil the water. Travelling outside Norway: always treat it.</p>', 'source'],
+    ['Boiling', '<p>The safest way: bring the water to a rolling boil for 1 minute, and for 3 minutes above 2,000 m, where water boils at a lower temperature. Let it cool with the lid on. Boiling uses [[p:fuel|fuel]].</p>', 'boil'],
+    ['Filter', '<p>A filter with pores of 1 micrometre or smaller removes parasites, but not viruses and not all bacteria. An ultrafilter with even smaller pores also removes viruses. Follow the instructions, and do not let the filter freeze: ice can damage it without you seeing it.</p>', 'filter'],
+    ['Chemical treatment', '<p>Chlorine kills bacteria and viruses but works poorly against parasites. Chlorine dioxide also kills Giardia and partly Cryptosporidium, but against the latter it takes several hours. Cold or cloudy water needs longer. Follow the time on the pack, and filter cloudy water first.</p>', 'chem'],
+    ['UV light', '<p>UV light kills bacteria, viruses and parasites in small amounts of clear water. Cloudy water shields the germs, so filter it first.</p>', 'uv'],
+    ['Best together', '<p>If you are unsure of the water, filter first and then treat it with chemicals or UV: the filter takes the parasites, the treatment takes viruses and bacteria. Boiling alone is enough.</p>', 'combo']]};
+  GUIDE_TXT.no.trailfood = {title:'Mat på tur', short:'Dagsrasjoner og pakking av maten', sub:'Slik pakker du maten, så den holder seg tørr og er lett å finne.', secs:P(no.pack.map((x, i) => i ? x : [x[0], x[1] + ' [[p:food|Mat]] i Planlegg regner ut hvor mye som går i hver pose.']))};
+  GUIDE_TXT.en.trailfood = {title:'Food on the trip', short:'Day rations and packing the food', sub:'How to pack the food so it stays dry and is easy to find.', secs:P(en.pack.map((x, i) => i ? x : [x[0], x[1] + ' The [[p:food|Food planner]] in Plan works out how much goes in each bag.']))};
+  const snowNo = ['Snø til vann', 'Alt du varmer starter som snø, og det tar omtrent to og en halv gang så mye [[p:fuel|drivstoff]]. Ha litt vann i bunnen av kjelen før du fyller på snø, så brenner ikke kjelen seg. På snø står brenneren støtt på en [[g:stoveboard|brennerplate]].', 'snow'];
+  const snowEn = ['Snow to water', 'Everything you heat starts as snow, which takes about two and a half times the [[p:fuel|fuel]]. Keep a little water in the bottom of the pot before adding snow, so the pot does not scorch. On snow, the stove stands steady on a [[g:stoveboard|stove board]].', 'snow'];
+  GUIDE_TXT.no.stove = {title:'Brenner og drivstoff', short:'Gass, bensin og rødsprit, sikkerhet og snø til vann', sub:'Hvilken brenner som passer turen, og hvordan du bruker den trygt.', secs:P([no.manGas, no.manPetrol, no.manSpirit, no.manSafety, snowNo])};
+  GUIDE_TXT.en.stove = {title:'Stoves and fuel', short:'Gas, petrol and spirit, safety and snow to water', sub:'Which stove suits the trip, and how to use it safely.', secs:P([en.manGas, en.manPetrol, en.manSpirit, en.manSafety, snowEn])};
+})();
 const GUIDE_GROUPS = [
   {key:'field', no:'Ferdigheter i felt', en:'Skills in the field', items:['knots', 'tarp', 'sleep', 'pack', 'mapcompass', 'signs', 'fishing', 'fire', 'tracks']}, // 0.33.0: Tegn i naturen after Kart og kompass,
   {key:'safety', no:'Vær og sikkerhet', en:'Weather and safety', items:['sun', 'winter', 'kantgrop', 'aval', 'animals']},
+  // build 147 (0.59.0): water, food and the stove, with Brennerplate moved here from Utstyr og vedlikehold
+  {key:'food', no:'Mat og vann', en:'Food and water', items:['drinkwater', 'trailfood', 'stove', 'stoveboard']},
   // 0.13.0: night sky guides, a new group with three guides for a clearly new use (stars and aurora at night)
   {key:'sky', no:'Himmelen', en:'The sky', items:['daydir', 'nightdir', 'nightsky', 'eclipses', 'milkyway', 'aurora']}, // 0.30.0: Retning om dagen first
-  {key:'gear', no:'Utstyr og vedlikehold', en:'Gear and care', items:['tent', 'repair', 'stoveboard', 'shell', 'boots', 'ski', 'phone']},
+  {key:'gear', no:'Utstyr og vedlikehold', en:'Gear and care', items:['tent', 'repair', 'shell', 'boots', 'ski', 'phone']},
   // 0.7.0: started with one guide (agreed exception); 0.11.0: Nødsituasjon first
   {key:'health', no:'Helse og nød', en:'Health and emergency', items:['emergency', 'meds']} // 0.15.1: folds like the rest (Nødmodus sits above the groups)
 ];
@@ -3770,6 +3839,7 @@ const ICO_HEALTH = '<svg class="gh-ic" viewBox="0 0 24 24" aria-hidden="true"><p
 const gIco = d => `<svg class="gh-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const GROUP_ICONS = {
   field: gIco('<g transform="matrix(0.5144 0.5144 -0.5144 0.5144 15.781 5.878)" stroke-width="2.749"><path d="M-1.7 5.6V19.4c0 1.6-.5 3-1.1 4.2 1.4.8 3.9.9 5.4.2-.7-1.4-.9-2.9-.9-4.4V5.6"/><path d="M-2.8 0h5.6v5.6h-5.6z"/><path d="M2.8 .5C5 .4 7.6-.4 9.9-1.8c1.2 3.8 1.2 8.1-.2 12-2.1-2.2-4.5-3.6-7.3-4.2"/></g>'), // axe
+  food: gIco('<path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11.5h1.5a2.2 2.2 0 0 1 0 4.4H15.6"/><path d="M8.5 3.5c-1 1.4 1 2.4 0 4M12 3.5c-1 1.4 1 2.4 0 4"/>'), // build 147: a steaming cup
   safety: gIco('<path d="M8 6.5a3.5 3.5 0 0 1 6.6-1.6"/><path d="M5 18.5h12a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-.6A4.3 4.3 0 0 0 5 18.5z"/><path d="M3.5 4.5l1.2 1.2M8 1.8v1.6M1.6 9.2h1.6"/>'), // sun behind a cloud
   sky: gIco('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3l.7 1.8 1.8.7-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7z"/>'), // moon and star
   gear: gIco('<path d="M2 20.5h20"/><path d="M4 20.5L12 5.5l8 15"/><path d="M9.3 20.5L12 15l2.7 5.5"/><path d="M12 5.5L10.6 3M12 5.5L13.4 3"/>'), // tent
@@ -3784,7 +3854,7 @@ const GUIDE_LINKS = {
   'std:clothes:skalljakke':'shell', 'std:clothes:skallbukse':'shell',
   'std:clothes:fjellsko / lette tursko (etter tur og årstid)':'boots',
   'std:m_vinter:skistøvler':'boots#ski', 'std:m_vinter:smøring / feller':'ski',
-  'std:general:solbriller / snøbriller':'sun', 'std:m_vinter:goggles / alpinbriller (dårlig vær, også reserve for solbrillene)':'sun',
+  'std:general:solbriller / snøbriller':'sun', 'std:general:solkrem og leppepomade med solfaktor':'sun#skin', 'std:m_vinter:goggles / alpinbriller (dårlig vær, også reserve for solbrillene)':'sun',
   'std:prep:mobil':'phone', 'std:prep:lær nødfunksjonene på mobilen':'phone#sos',
   'std:repair:tau / paracord (langt)':'knots',
   'std:m_fiske:kroker':'fishing', 'std:m_fiske:svivler / sene':'fishing', 'std:m_fiske:fiskekort (ferskvann)':'fishing#rules',
@@ -3807,7 +3877,7 @@ const PLAN_LINKS = {
   'std:m_hund:hundemat (porsjonert per dag) og godbiter':'food',
   'std:m_hund:hundesekk (valgfritt, hunden bærer selv)':'weight'
 };
-function planName(k){ const T = t(); return {food:T.foodTool, fuel:T.fuelTool, weight:T.weightTool, water:T.water, wind:T.windTool}[k] || T.tabPlan; }
+function planName(k){ const T = t(); return {food:T.foodTool, fuel:T.fuelTool, drinking:T.drinkTool, weight:T.weightTool, water:T.water, wind:T.windTool}[k] || T.tabPlan; }
 /* One style for every link to a calculator: outline, the calculator's icon in its colour, its name. Navigation, so it works in Regnlås. */
 function planLink(k, from){
   return `<button class="plan-link pc-${k}" data-nav data-act="openPlan" data-tool="${k}" data-from="${from}"><svg viewBox="0 0 24 24" aria-hidden="true">${PLAN_ICONS[k]}</svg><span>${esc(planName(k))}</span></button>`;
@@ -3871,9 +3941,13 @@ function renderTextGuide(k){
   $('listName').textContent = g.title;
   document.title = g.title + ' · ' + T.app;
   const backB = sosBack ? `<button class="back" data-nav data-act="sosReturn">${CHEV_L}${T.sos.title}</button>` : backBtn(T.tabGuide);
+  // build 147: «Vis i Guider» at the right of the back row when Back does not lead to Guider itself (opened from Planlegg,
+  // Pakkliste, Kompass or another guide); never from Nødmodus
+  const hs = history.state || {}, fromG = !(hs.depth > 0) || (hs.from && hs.from.tab === 'guide' && !hs.from.view), grp = guideGroup(k);
+  const inG = !sosBack && !fromG && grp ? `<button class="in-guides g-${grp}" data-nav data-act="inGuides" data-guide="${k}">${GROUP_ICONS[grp] || ''}<span>${T.inGuides}</span></button>` : '';
   // 0.13.0: Retning om natta and Nattehimmelen open the hemisphere of the saved position (no position: all folded)
   const hemi = !guideSec && (k === 'nightdir' || k === 'nightsky') && state.pos && isFinite(state.pos.lat) ? (state.pos.lat < 0 ? 'south' : 'north') : null;
-  main.innerHTML = `${backB}
+  main.innerHTML = `${inG ? `<div class="back-row">${backB}${inG}</div>` : backB}
     <p class="tool-sub">${g.sub}</p>${k === 'emergency' ? sosBtn(true) : ''}
     ${g.toc ? `<nav class="g-toc" aria-labelledby="gTocH"><h2 class="g-toc-h" id="gTocH">${T.mwg.toc}</h2><ol>${g.secs.map(x => `<li><button class="g-toc-b" data-nav data-act="gToc" data-sec="${x[2]}">${x[0]}</button></li>`).join('')}</ol></nav>` : ''}
     <section class="manual guide">${g.secs.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && (x[2] === guideSec || x[2] === hemi) ? ' open' : ''}><summary>${x[0]}</summary>${gLinks(webMarks(planLinks(mwMarks(emMarks(x[1], state.lang, region(state.pos))))))}</details>`).join('')}</section>`;
@@ -6778,7 +6852,7 @@ function renderWind(){
   const back = planBack();
   const val = x => esc(fmt(x).replace(/\s/g, '').replace('−', '-'));
   main.innerHTML = `${backBtn(back)}
-    <p class="tool-sub">${T.windSub}</p>
+    <p class="tool-sub">${gLinks(T.windSub)}</p>
     <div class="calc wind">
       <label class="cfield"><span>${T.windT}</span><span class="wind-row">
         <button class="btn" data-act="windStep" data-k="t" data-d="-1" aria-label="${T.windMinus}">−</button>
@@ -6792,8 +6866,7 @@ function renderWind(){
     </div>
     <div class="calc-result" id="windOut" aria-live="polite"></div>
     <p class="calc-basis">${T.windNote}</p>
-    <p class="calc-basis">${T.windSrc}</p>
-    <div class="row-btns"><button class="btn" data-nav data-act="openGuide" data-guide="winter">${T.winterTool} ›</button></div>`;
+    <p class="calc-basis">${T.windSrc}</p>`;
   updateWind();
 }
 function updateWind(){
@@ -6886,8 +6959,9 @@ function renderFuel(){
   const custom = typeof f.perLc[f.fuel] === 'number';
   const day = f.mode === 'day';
   main.innerHTML = `${backBtn(planBack())}
-    <p class="tool-sub">${T.fuelSub}</p>
+    <p class="tool-sub">${gLinks(T.fuelSub)}</p>
     <section class="sum-card" id="fuelOut" aria-live="polite"></section>
+    <div class="row-btns">${planLink('weight', 'plan')}${planLink('drinking', 'plan')}</div>
     <div class="modes"><span class="modes-label">${T.fuelType}</span><div class="chips">
       ${chip('data-fueltype','gas',f.fuel === 'gas',T.fGas)}${chip('data-fueltype','petrol',f.fuel === 'petrol',T.fPetrol)}${chip('data-fueltype','spirit',f.fuel === 'spirit',T.fSpirit)}
     </div></div>
@@ -6902,10 +6976,7 @@ function renderFuel(){
     <p class="calc-basis" id="waterSum"></p>`}
     <h2 class="grp">${T.stoveUse}</h2>
     <div class="calc one">${field('perL', T.perL(fu.unit), perLFor(f), custom ? `<button class="reset-link" data-act="resetRate">${T.resetRate}</button>` : '')}</div>
-    <p class="calc-basis">${T.perLNote}</p>
-    <section class="pg-sec manual"><h2 class="sec-lbl">${T.manualTitle}</h2>
-      ${[T.manGas, T.manPetrol, T.manSpirit, T.manSafety].map(m => `<details><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('')}
-    </section>`;
+    <p class="calc-basis">${T.perLNote}</p>`;
   updateFuel();
 }
 function bestCans(g){
@@ -6967,7 +7038,9 @@ function renderSun(){
   main.innerHTML = `${backBtn(tab === 'plan' ? t().tabPlan : t().tabGuide)}
     <p class="tool-sub">${T.sunSub}</p>
     <p class="key-rule">${T.sunKey}</p>
-    <section class="manual guide">${T.sun.map((x, i) => `<details><summary>${x[0]}</summary>${i === 1 ? lensChart(T) : ''}${x[1]}</details>`).join('')}</section>`;
+    <section class="manual guide">${T.sun.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && x[2] === guideSec ? ' open' : ''}><summary>${x[0]}</summary>${x[2] === 'cat' ? lensChart(T) : ''}${x[1]}</details>`).join('')}</section>`;
+  // build 147: Sol og UV opens at a section from a link (the sunscreen line opens «Huden og leppene»)
+  if (guideSec){ const d = main.querySelector(`details[data-sec="${guideSec}"]`); guideSec = null; if (d) requestAnimationFrame(() => d.scrollIntoView({block:'start'})); }
 }
 function lensChart(T){
   const rows = [[0,'80–100 %',0,14,.25],[1,'43–80 %',0,38,.4],[2,'18–43 %',8,58,.55],[3,'8–18 %',30,88,.75],[4,'3–8 %',70,100,.95]];
@@ -7041,7 +7114,7 @@ function renderFood(){
   const inp = (k, label) => `<label class="cfield"><span>${label}</span><input type="text" inputmode="decimal" data-food="${k}" value="${esc(fmt(f[k]).replace(/\s/g,''))}"></label>`;
   const mrow = (name, kN, labN, kK, labK) => `<div class="mrow"><span class="m-name">${name}<small class="m-kcal" data-mk="${kN}"></small></span>${inp(kN, labN)}${inp(kK, labK)}</div>`;
   main.innerHTML = `${backBtn(planBack())}
-    <p class="tool-sub">${T.foodSub}</p>
+    <p class="tool-sub">${gLinks(T.foodSub)}</p>
     <section class="sum-card">
       <div class="chips"><button class="chip" data-foodseason="summer" aria-pressed="${f.season === 'summer'}">${T.summer}</button><button class="chip" data-foodseason="winter" aria-pressed="${f.season === 'winter'}">${T.winter}</button></div>
       <div id="kcalOut" aria-live="polite"></div>
@@ -7058,9 +7131,7 @@ function renderFood(){
     <p class="calc-basis">${T.defaultNote}</p>
     <h2 class="grp">${T.toPack}</h2>
     <div class="calc-result" id="foodOut" aria-live="polite"></div>
-    <section class="pg-sec manual"><h2 class="sec-lbl">${T.packTitle}</h2>
-      ${T.pack.map(m => `<details><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('')}
-    </section>`;
+    <div class="row-btns">${planLink('fuel', 'plan')}${planLink('weight', 'plan')}</div>`;
   updateFood();
 }
 function updateFood(){
@@ -7116,6 +7187,60 @@ function wCats(){
   const names = visibleCats(l).filter(c => !c.bag).map(c => c.name);
   return [...new Set(names.concat(T.wOther))];
 }
+/* ---------- Drikkevann (build 147, 0.59.0) ----------
+   Water to carry: hours × litres per hour × people, «Bære alt» can add camp and cooking water for one night, taken from
+   Drivstoff's own per-use figures (one set of numbers in both places). «Fylle underveis» shows how to treat the water,
+   with the filter time from the filter's flow. Figures from file pass through bkPlanClean() (BK_PLAN 'drinkCalc'). */
+const DRINK_METHODS = ['boil', 'filter', 'chem', 'uv', 'raw'];
+function drinkState(){
+  const d = state.drinkCalc = Object.assign({mode:'refill', people:1, hours:3, rate:0.5, night:false, method:'boil', flow:1}, state.drinkCalc || {});
+  if (['carry', 'refill'].indexOf(d.mode) < 0) d.mode = 'refill';
+  if (DRINK_METHODS.indexOf(d.method) < 0) d.method = 'boil';
+  return d;
+}
+const drinkCampL = () => { const f = fuelState(); return USE_KEYS.reduce((a, u) => a + (Number(f.water[u]) || 0), 0); };
+function renderDrinking(){
+  const T = t(), d = drinkState(), carry = d.mode === 'carry';
+  $('listName').textContent = T.drinkTool;
+  document.title = T.drinkTool + ' · ' + T.app;
+  const chip = (attr, val, on, label) => `<button class="chip" ${attr}="${val}" aria-pressed="${on}">${label}</button>`;
+  const field = (k, label) => `<label class="cfield"><span>${label}</span><input type="text" inputmode="decimal" data-drink="${k}" value="${esc(fmt2(d[k]).replace(/\s/g, ''))}"></label>`;
+  let h = `${backBtn(planBack())}
+    <p class="tool-sub">${gLinks(T.drinkSub)}</p>
+    <section class="sum-card" id="drinkOut" aria-live="polite"></section>
+    <h2 class="grp">${T.trip}</h2>
+    <div class="chips">${chip('data-drinkmode', 'carry', carry, T.drinkCarry)}${chip('data-drinkmode', 'refill', !carry, T.drinkRefill)}</div>
+    <div class="calc">${field('people', T.people)}${field('hours', carry ? T.drinkHours : T.drinkHoursNext)}${field('rate', T.drinkRate)}</div>`;
+  if (carry) h += `<div class="chips" style="margin-top:12px"><button class="chip" data-act="drinkNight" aria-pressed="${!!d.night}">${T.drinkNight}</button></div>
+    ${d.night ? `<p class="calc-basis">${gLinks(T.drinkCamp(fmt2(drinkCampL())))}</p>` : ''}`;
+  h += `<p class="calc-basis">${T.drinkSweat}</p>`;
+  if (!carry){
+    h += `<h2 class="grp">${T.drinkTreat}</h2><div class="chips">${DRINK_METHODS.map(m => chip('data-drinkmethod', m, d.method === m, T.drinkM[m])).join('')}</div>`;
+    if (d.method === 'filter') h += `<div class="calc one">${field('flow', T.drinkFlow)}</div><p class="calc-basis" id="drinkFilter"></p>`;
+    else h += `<p class="calc-basis">${gLinks({boil:T.drinkBoil, chem:T.drinkChem, uv:T.drinkUv, raw:T.drinkRaw}[d.method])}</p>`;
+  }
+  h += `<div class="row-btns">${planLink('fuel', 'plan')}${planLink('weight', 'plan')}</div>`;
+  main.innerHTML = h;
+  updateDrinking();
+}
+function updateDrinking(){
+  const T = t(), d = drinkState(), out = $('drinkOut');
+  if (!out) return;
+  const n = Math.round(d.people), camp = d.mode === 'carry' && d.night ? drinkCampL() : 0;
+  if ([n, d.hours, d.rate].some(v => isNaN(v)) || n < 1 || d.hours < 0 || d.rate < 0){ out.innerHTML = ''; return; }
+  const per = d.hours * d.rate + camp, total = per * n;
+  out.innerHTML = `<span class="sum-label">${T.drinkOut}</span><span class="sum-big">${fmt(total)} l</span><span class="sum-sub">${T.drinkPer(fmt2(per))}</span>
+    <p class="calc-basis">${T.drinkBasis(fmt(d.hours), fmt2(d.rate), n, camp ? fmt2(camp) : '')}</p>`;
+  const fo = $('drinkFilter');
+  if (fo) fo.innerHTML = d.flow > 0 && total > 0 ? T.drinkFilterOut(Math.max(1, Math.ceil(total / d.flow)), fmt(total)) : '';
+}
+main.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.drink;
+  if (!k) return;
+  const v = num(e.target.value);
+  if (!isNaN(v)){ drinkState()[k] = v; save(); }
+  updateDrinking();
+});
 function renderWeight(){
   const T = t(), w = packW();
   $('listName').textContent = T.weightTool;
@@ -7125,14 +7250,14 @@ function renderWeight(){
     <p class="tool-sub">${T.weightSub}</p>
     <section class="sum-card" id="wOut" aria-live="polite"></section>
     <div class="modes"><span class="modes-label">${T.wUnit}</span><div class="chips">${chip('g', 'g')}${chip('kg', 'kg')}</div></div>
-    <div class="row-btns"><button class="btn primary" data-act="wAddList">${T.wAddList}</button><button class="btn" data-act="wAddOwn">${T.wAddOwn}</button></div>`;
+    ${state.field ? '' : `<div class="row-btns"><button class="btn primary" data-act="wAddList">${T.wAddList}</button><button class="btn" data-act="wAddOwn">${T.wAddOwn}</button></div>`}`;
   if (!w.items.length) h += `<p class="empty">${T.wEmpty}</p>`;
   const groups = [];
   w.items.forEach(it => { let g = groups.find(x => x.cat === it.cat); if (!g) groups.push(g = {cat:it.cat, items:[]}); g.items.push(it); });
   groups.forEach(g => {
     h += `<h2 class="grp">${esc(g.cat || T.wOther)}</h2><ul class="w-list">` + g.items.map(it => `<li>
       <button class="w-name" data-act="wEdit" data-id="${it.id}"><span>${esc(it.name)}</span>${it.cons ? `<small class="w-tag">${T.wConsTag}</small>` : ''}${it.dog ? `<small class="w-tag dog">${T.wDogTag}</small>` : ''}</button>
-      <label class="w-in"><input type="text" inputmode="decimal" data-wid="${it.id}" value="${it.g ? esc(wShow(it.g).replace(/\s/g, '')) : ''}" placeholder="0" aria-label="${esc(T.wWeight(w.unit) + ': ' + it.name)}"><span>${w.unit}</span></label></li>`).join('') + '</ul>';
+      <label class="w-in"><input type="text" inputmode="decimal" data-wid="${it.id}"${state.field ? ' readonly data-lock' : ''} value="${it.g ? esc(wShow(it.g).replace(/\s/g, '')) : ''}" placeholder="0" aria-label="${esc(T.wWeight(w.unit) + ': ' + it.name)}"><span>${w.unit}</span></label></li>`).join('') + '</ul>';
   });
   h += `<p class="calc-basis">${T.wBaseNote}</p>`;
   main.innerHTML = h;
@@ -7152,6 +7277,9 @@ function updateWeight(){
     ${cats.length > 1 ? cats.map(c => row(esc(c.cat || T.wOther), c.g, true)).join('') : ''}
     ${dog.length ? row(T.wDog, dogT) : ''}</ul>${dog.length ? `<p class="calc-basis">${T.wDogNote}</p>` : ''}`;
 }
+main.addEventListener('click', e => {   // build 147: a locked field in Utemodus says why
+  if (state.field && e.target.closest && e.target.closest('[data-lock]')){ e.target.blur(); lockToast(t().fieldEditMsg, true); }
+});
 main.addEventListener('input', e => {
   const id = e.target.dataset && e.target.dataset.wid;
   if (!id) return;
@@ -7618,6 +7746,10 @@ main.addEventListener('click', async e => {
   if (fdt){ const f = foodState(); f[fdt.dataset.foodtoggle] = !f[fdt.dataset.foodtoggle]; save(); render(); return; }
   const ft = e.target.closest('[data-fueltype]');
   if (ft){ fuelState().fuel = ft.dataset.fueltype; save(); render(); return; }
+  const dm = e.target.closest('[data-drinkmode]');
+  if (dm){ drinkState().mode = dm.dataset.drinkmode; save(); render(); return; }
+  const dme = e.target.closest('[data-drinkmethod]');
+  if (dme){ drinkState().method = dme.dataset.drinkmethod; save(); render(); return; }
   const fm = e.target.closest('[data-fuelmode]');
   if (fm){ fuelState().mode = fm.dataset.fuelmode; save(); render(); return; }
   const cm = e.target.closest('[data-calcmode]');
@@ -7669,6 +7801,8 @@ main.addEventListener('click', async e => {
   if (act === 'back'){ goBack(); return; }
   if (act === 'cStart'){ startCompass(); return; }
   if (act === 'getPos'){ getPos(); return; }
+  // build 147: Utemodus uses what was prepared and never changes it (CLAUDE.md «Two modes»)
+  if (state.field && (act === 'wAddList' || act === 'wAddOwn' || act === 'wEdit' || act === 'addLink' || act === 'sugLink' || act === 'editNote')){ lockToast(t().fieldEditMsg, true); return; }
   if (act === 'addLink' || act === 'sugLink'){
     // sugLink (v29): a suggested link from a guide, filled in; the user confirms or edits it
     const sug = act === 'sugLink';
@@ -7812,6 +7946,7 @@ main.addEventListener('click', async e => {
   if (act === 'openSettings'){ if (!state.field) go(tab, 'settings'); return; }
   if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0){ state.fireGuests = b.dataset.v; save(); render(); } return; }
   if (act === 'resetRate'){ const f = fuelState(); delete f.perLc[f.fuel]; save(); render(); return; }
+  if (act === 'drinkNight'){ const d = drinkState(); d.night = !d.night; save(); render(); return; }
   if (act === 'fuelSnow'){ const f = fuelState(); f.snow = !f.snow; save(); render(); return; }
   if (act === 'fuelDog'){ const f = fuelState(); f.dog = !f.dog; save(); render(); return; }
   if (act === 'openBag'){ go(tab, b.dataset.bag); return; }
@@ -7837,7 +7972,6 @@ main.addEventListener('click', async e => {
   }
   // 0.6.0: Rediger, the title or the text turns the note into fields in place; the pop-up is only for Nytt notat
   if (act === 'editNote'){
-    if (state.field) return;
     const n = noteView(state.notes.find(x => x.id === b.dataset.id) || {priv:1}); if (!n) return;
     if (window.getSelection && String(window.getSelection()).length) return;   // selecting text to copy is not a tap to edit
     noteEdit = {id:n.id, title:n.title, text:n.text, c:n.c || 0, focus:b.dataset.f === 'title' ? 'title' : 'text'};
@@ -7927,6 +8061,15 @@ main.addEventListener('click', async e => {
   if (act === 'gsOpen'){ gSearch.open = true; gSearch.focus = true; gsMorphOn = true; render(); return; }
   if (act === 'gsClose'){ gsMorph(false, () => { gsReset(); render(); }); return; }
   if (act === 'gsHit'){ guideHit = b.dataset.sec || null; guideSec = null; planFrom = null; go('guide', 'tool:' + b.dataset.guide); openHit(); return; }
+  if (act === 'inGuides'){   // build 147: Guider with the guide's group open and its row glowing
+    const k = b.dataset.guide, g = guideGroup(k);
+    if (g) state.gOpen = Object.assign({}, state.gOpen, {[g]: true});
+    if (gSearch.open) gsReset();
+    go('guide', null);
+    const r = main.querySelector(`[data-open="${k}"]`);
+    if (r) requestAnimationFrame(() => { try { r.scrollIntoView({block:'center'}); } catch(e){} r.classList.add('glow'); clearTimeout(glowT); glowT = setTimeout(() => r.classList.remove('glow'), 2700); });
+    return;
+  }
   if (act === 'openGuide'){ glowMark(b); guideSec = b.dataset.sec || null; go('guide', 'tool:' + b.dataset.guide); return; }
   // 0.32.0: hide a sky line until tomorrow (old entries are dropped), and the calendar file
   if (act === 'skyHide'){ const td = ymdOf(Date.now()), h = {}; Object.entries(state.skyHide || {}).forEach(([k, v]) => { if (v === td) h[k] = v; }); h[b.dataset.k] = td; state.skyHide = h; persist(); render(); return; }
