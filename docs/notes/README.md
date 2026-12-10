@@ -79,6 +79,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
 ## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (22 KB)
+- Review fixes: Angre, rescue copies, typing sheets, copies (build 142, 0.58.2)
 - Start state and the Utemodus page (from build 48, 0.10.0)
 - Regnlås extras and accessibility (build 68, 0.16.1)
 - From testing (build 87, 0.24.0)

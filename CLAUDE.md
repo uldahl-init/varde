@@ -6,7 +6,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 
 ## Files
 - `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1 MB: never read it whole, search it). No build step, no external dependencies apart from Google Fonts.
-- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b141`), `ASSETS` lists every file the app needs offline.
+- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b142`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»).
 - `tests/` – the smoke test (`smoke.spec.js`, about 480 KB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.
@@ -31,7 +31,7 @@ Every page, feature and text follows these; when a rule changes, change it here 
 - **Deleting:** a list, a category or a note asks first and can be undone with Angre; so do Start på nytt and Fjern avkrysninger. A single row, a link or a weight item goes at once, with Angre only.
 - **Pakkliste's top:** the header is the way to Dine lister («Dine lister ›» with Utemodus off, «Pakkliste» with it on); the list's name stands in its box under the Utemodus button, the same box in both modes (with Utemodus on, a tap on it folds the list; share at its edge). Trip types come after the list's own categories, at the same level, told apart by the accent colour and the «turtype» mark; an own list added as a trip type folds as one group under its heading.
 - **Main things and headings:** a thing with sub-items is a thing you tick (it counts, and ticks itself when everything under it is ticked) unless its «Overskrift» switch makes it a heading (`i.head`); the standard list's headings are headings. Sub-items are always indented under their group.
-- **Rediger: the grip moves, the pencil edits, the add line adds.** A row is grip, tickbox, name and pencil; a category heading is grip, name and pencil; the pencils open «Endre tingen» / «Endre kategorien», both with «Flytt eller kopier …»; no other buttons on rows or under headings. Rekkefølge stays beside Ferdig.
+- **Rediger: the grip (or a hold on the row) moves, the pencil edits, the add line adds. A category heading moves by its grip only.** A row is grip, tickbox, name and pencil; a category heading is grip, name and pencil; the pencils open «Endre tingen» / «Endre kategorien», both with «Flytt eller kopier …»; no other buttons on rows or under headings. Rekkefølge stays beside Ferdig.
 - **Bags inside bags:** a bag is a row with its count that opens its own page; a category can go inside another, and that one can hold one more (`BAG_MAX` 2). A copy of a bag is a new bag, never a link. In Rediger a bag is one row with its count and ›, edited on its own page (`edit:<list id>/<bag id>`). **No noun on screen:** the user names each part; texts say «Ligger i …», «… og alt i den». Internally it stays «bag».
 - **Flytt eller kopier:** one action on both pencils, one sheet with a Flytt / Kopier switch, this list first, then the other lists; a list's name gives a category of its own there, a category puts it inside. A single thing never becomes a bag.
 - **Loose things:** every own list has a place for things without a category, first. On Pakkliste, beside categories, they fold under the heading «Ting» / «Items»; alone, no heading and no fold. Only a heading on screen: no automatic «Ting» category.
@@ -41,7 +41,7 @@ Every page, feature and text follows these; when a rule changes, change it here 
 - **One meaning per style** (see «Pinned notes move …»). The running light means «waiting for you, or happening now», one at a time, never in Utemodus or Nødmodus; every tab title breathes once on arrival; while Angre shows, the others wait.
 - **Texts:** every string in Bokmål and English, written for a wide audience. Recurring words, always in this form: sola (not solen), månen, Utemodus, Regnlås, Nattlys (Rødt/Grønt nattlys), Nødmodus, Angre, Pakkliste, Dine lister, Turtype, Innstillinger.
 - **Start på nytt** resets every fold, choice and view to its default.
-- **Morph:** a thing that changes state or form in place morphs instead of jumping: about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus, and nothing that moves rows under a finger in Utemodus; new pages, sheets and messages don't morph (`flipRows()`, `rowsMorph()`, `modeSlide()`, see «Morphing»).
+- **Morph:** a thing that changes state or form in place morphs instead of jumping: about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus, and nothing that moves rows under a finger in Utemodus. There Skjul pakket hides a ticked row at once, with no fold, and the rows below may close up. New pages, sheets and messages don't morph (`flipRows()`, `rowsMorph()`, `modeSlide()`, see «Morphing»).
 
 ## Folding
 A fold is for what you don't need every time, so every fold starts closed; what must be seen every time is not a fold.
@@ -50,6 +50,7 @@ A fold is for what you don't need every time, so every fold starts closed; what 
 - A tool panel (Turtype, `modesOpen`) closes when you leave the page and never opens with Åpne alle.
 - A link, a search hit, Back (the afterglow) and the hemisphere still open their section.
 - Kept apart: Dine lister (one card open at a time, all closed on arrival), sheets, bag pages and Rediger (always open, no chevron). Each compass mode ends with an «Om …» section of closed folds.
+- One deliberate exception: the Utemodus list box folds and starts closed, so Nødmodus and the lights come first.
 - Every new fold follows this; every new foldable section on Pakkliste follows Åpne alle / Lukk alle (apart from Turtype).
 
 ## Links
@@ -60,7 +61,7 @@ A fold is for what you don't need every time, so every fold starts closed; what 
 - **Web links in guides** (`[[web:<url>|<label>]]`, `webMarks()`) also offer «Legg til i Dine lenker» (`sugRow()`), locked in Regnlås; the link row itself is navigation.
 
 ## Regnlås and navigation
-Anything that only changes what you see (changing page, back, opening bags and guides, folds, Turtype, the list button, links that leave the app) carries `data-nav` (`<summary>` counts automatically); in Regnlås it works in the 3-second navigation window (`NAV_MS`) and renews it. Anything that changes data never gets `data-nav`. Opening or closing the window must not redraw the page (`lockUi()` only). Click handlers never match `closest('[data-skin]')` without a class (use `.skin-btn[data-skin]`).
+Anything that only changes what you see (changing page, back, opening bags and guides, folds, Turtype, the list button, links that leave the app) carries `data-nav` (`<summary>` counts automatically); in Regnlås it works in the 3-second navigation window (`NAV_MS`) and renews it. Anything that changes data never gets `data-nav`. A stored setting that only reorders what is shown (the star sort) counts as navigation. A switch that hides or shows content (Skjul pakket, the sun and moon chips) stays locked. Opening or closing the window must not redraw the page (`lockUi()` only). Click handlers never match `closest('[data-skin]')` without a class (use `.skin-btn[data-skin]`).
 
 ## Typing saves itself
 Leaving a typing sheet or field any way but Avbryt keeps what was typed (Lagre, Enter, a tap outside, Escape, the phone's back, another tab, Utemodus, the app going to the background), with «Lagret ✓» and no Angre (`savedToast()`). Avbryt with a change shows «Endringene er forkastet» with Angre; nothing changed means no message; empty fields never save. Not covered: passwords, the share sheet, Søk, yes/no questions. A new typing sheet uses `askText(…, full)` + `settleTyped()` (or `askEdit()`), or its own `sheetOnDismiss` returning `{how:'auto', val}` and `panel.dataset.auto`.
