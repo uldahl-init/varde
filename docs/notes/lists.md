@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Se listen: view a list that is not the main list (build 148, 0.59.1)
+- From the phone check of 0.59.0: the standard list has no pencil, so it could only be seen as the main list. Every list card on Dine lister except the main list's now has «Se listen» / «View list» first in its fold-out (`data-act="seeList"`, `data-nav`, so it works in Utemodus and Regnlås).
+- The page is `see:<list id>` (a bag: `see:<list id>/<bag id>`, parsed by `seeOf()`; a gone list or the main list falls back to Dine lister). It is Pakkliste's renderer with `seeing` set (`main.seeing`): Back to Dine lister, the line «Bare visning …» (`seeStd` / `seeOwn`), only Åpne alle / Lukk alle, the list's own categories (no trip types, no inner bags as sections), rows as names only (`.check.see`, no tickbox, nothing to tap), counts without ticks («20»), bags opening `see:` pages (`seeBag`); no Lås listen, Skjul pakket, Turtype or done banner. Folds use the list's own open state. `pageTitle()` names the page by the list or its bag.
+- Security review of #97, low item: `bkPlanClean()` lets true/false in only for the calculators' switches (`reserve`, `dog`, `snow`, `night`); other fields take numbers only.
+
 ## Strict taps everywhere in Utemodus, bigger sub-items, the SMS link on iPhone, brand names (build 145, 0.58.5)
 From the December review (`docs/notes/review-2026-12.md`, D1, D2, D3, F2, F3, F7), approved by Svein Atle on 10 Dec 2026.
 - **Strict taps (D1):** one capture-phase click listener after `tapOk()`: in Utemodus a click on a control (`button, a, summary, label, input, [data-act], [data-nav]`) in `#main`, `header.top` or `#tabbar` is dropped unless the last touch was a clean tap (one finger, under 12 px, under 0.7 s). Covers Lås listen, Skjul pakket, Åpne/Lukk alle, category heads, the list row, guide chips, word links and `#fieldEndBtn`. Nødmodus (`#sos`, `[data-sos-hold]`) is left out, and `holdButton()` and the light row's hold work on pointer events, not clicks. The older checks in `toggleItem`, the tab bar and `hdrLock` stay.

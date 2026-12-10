@@ -8542,3 +8542,68 @@ test.describe('vann 0.59.0', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- build 148 (0.59.1): Se listen, and true/false only for the calculators' switches ---------- */
+test.describe('se listen 0.59.1', () => {
+  const ST = {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no', main:'L1',
+    lists:[{id:'L1', name:'Tur', notes:'', modes:{}, cats:[{id:'k1', name:'K1', open:true, items:[{id:'a', text:'A', done:false}]}]},
+           {id:'L2', name:'Fisketur', notes:'', modes:{}, cats:[{id:'k2', name:'Fiske', open:false, items:[{id:'b', text:'Stang', done:true}]}]}]};
+  const begin = async (p, st) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, st]); await p.goto('./'); };
+  const ctxNo = b => b.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+
+  test('the standard list and an own list can be seen, view only, and Back returns to Dine lister', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, ST);
+    await p.locator('#listBtn').click();
+    await expect(p.locator('#listName')).toHaveText('Dine lister');
+    // the main list has no Se listen
+    await p.locator('#main .lcard[data-lid="L1"] .lc-top').click();
+    await expect(p.locator('#main .lcard[data-lid="L1"] [data-act="seeList"]')).toHaveCount(0);
+    await p.locator('#main .lcard[data-lid="std"] .lc-top').click();
+    await p.locator('#main .lcard[data-lid="std"] [data-act="seeList"]').click();
+    await expect(p.locator('#listName')).toHaveText('Friluftsliv');
+    await expect(p.locator('#main .see-note')).toContainText('Bare visning');
+    await expect(p.locator('#main [data-act="toggleItem"]')).toHaveCount(0);
+    await expect(p.locator('#main [data-act="lockToggle"], #main [data-act="hideToggle"], #main .field-btn')).toHaveCount(0);
+    expect(await p.locator('#main section.cat').count()).toBeGreaterThan(3);
+    await expect(p.locator('#main .back')).toHaveText(/Dine lister/);
+    // folds and Åpne alle work; nothing is ticked
+    await p.locator('#main [data-act="foldAll"]').click();
+    const before = await p.evaluate(k => JSON.stringify(JSON.parse(localStorage.getItem(k)).std.done), KEY);
+    await p.locator('#main .check.see').first().click({force:true});
+    expect(await p.evaluate(k => JSON.stringify(JSON.parse(localStorage.getItem(k)).std.done), KEY)).toBe(before);
+    await p.locator('#main .back').click();
+    await expect(p.locator('#listName')).toHaveText('Dine lister');
+    // an own list: a count without ticks, the category folds
+    await p.locator('#main .lcard[data-lid="L2"] .lc-top').click();
+    await p.locator('#main .lcard[data-lid="L2"] [data-act="seeList"]').click();
+    await expect(p.locator('#listName')).toHaveText('Fisketur');
+    await expect(p.locator('#main .see-note')).toHaveText('Bare visning. Gjør den til hovedliste for å krysse av.');
+    await expect(p.locator('#main section.cat[data-cat="k2"] .count')).toHaveText('1');
+    await p.locator('#main section.cat[data-cat="k2"] .cat-head').click();
+    await expect(p.locator('#main section.cat[data-cat="k2"]')).not.toHaveClass(/closed/);
+    await expect(p.locator('#main li.item.done')).toHaveCount(0);
+    await p.goBack();
+    await expect(p.locator('#listName')).toHaveText('Dine lister');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Se listen works in Utemodus too', async ({browser}) => {
+    const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await begin(p, Object.assign({}, ST, {field:true, hiddenAt:Date.now(), lastNav:{tab:'list', view:'lists'}}));   // reopens Dine lister
+    await expect(p.locator('#main .lcard[data-lid="std"]')).toBeVisible();
+    await p.locator('#main .lcard[data-lid="std"] .lc-top').click();
+    await p.locator('#main .lcard[data-lid="std"] [data-act="seeList"]').click();
+    await expect(p.locator('#main .see-note')).toBeVisible();
+    await expect(p.locator('#main [data-act="toggleItem"]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a backup lets true/false only into the calculators\' switches', () => {
+    const src = HTML.slice(HTML.indexOf('function bkPlanClean'), HTML.indexOf('function bkRestore'));
+    const fn = new Function('FUELS', 'USE_KEYS', 'DRINK_METHODS', 'own', src + '; return bkPlanClean;')({petrol:1, spirit:1}, ['drink'], ['boil'], (o, k) => Object.prototype.hasOwnProperty.call(o, k));
+    expect(fn('foodCalc', {days:true, reserve:false, people:2})).toEqual({reserve:false, people:2});
+    expect(fn('drinkCalc', {night:true, hours:false})).toEqual({night:true});
+    expect(fn('wind', {t:true, v:3})).toEqual({v:3});
+  });
+});
