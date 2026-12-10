@@ -789,6 +789,7 @@ test.describe('nødmodus', () => {
     await expect(p.locator('#sos .sos-pos')).toContainText('59.91000° N, 10.75000° Ø');
     await expect(p.locator('#sos .sos-pos + .s-mut')).toContainText('±12 m');
     const href = await p.locator('#sos a[href^="sms:"]').getAttribute('href');
+    expect(href, 'iOS reads the body only after &').toMatch(/^sms:\?&body=/);
     expect(decodeURIComponent(href)).toContain('59.91000° N, 10.75000° Ø');
     // switch to red, and back to normal (from build 52: Vanlig, Rødt, Grønt)
     await p.locator('#sos [data-sa="hue"][data-h="red"]').click();
@@ -2263,7 +2264,7 @@ test.describe('formørkelser 0.31', () => {
       btn:'Formørkelser ›', title:'Formørkelser', first:'2. aug. 2027 · Delvis solformørkelse · 14 % · 10:31–11:55', nopos:'Hent posisjon på Kompass'},
     en:{sun:'Solar eclipse', moon:'Lunar eclipse', sunRow:'2 Aug 2027 · 14 %', moonRow:'12 Jan 2028 · partial · 05:13',
       today:'Solar eclipse today, 10:31–11:55, greatest at 11:13 with 14 % of the sun covered.', safe:'Never look straight at the sun', tonight:'Lunar eclipse tonight, 16:07–19:36, greatest at 17:52 (total).',
-      btn:'Eclipses ›', title:'Eclipses', first:'2 Aug 2027 · Partial solar eclipse · 14 % · 10:31–11:55', nopos:'Get a position on Kompass'}};
+      btn:'Eclipses ›', title:'Eclipses', first:'2 Aug 2027 · Partial solar eclipse · 14 % · 10:31–11:55', nopos:'Get a position on Compass'}};
   for (const L of LANGS) test(`Kompass rows, the day lines and the guide (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang], OSLO = {lat:59.91, lon:10.75};
     const row = (p, lbl) => p.locator('#main section.sky details[data-fold="sky"] li', {hasText: lbl});
@@ -2400,7 +2401,7 @@ test.describe('himmelvarsel 0.32', () => {
       night:'Natt til tirsdag: total måneformørkelse 03:31–07:12.', tonight:'I natt: total måneformørkelse 03:31–07:12.', ics:'Legg i kalenderen', nopos:'Hent posisjon på Kompass først'},
     en:{pre:/^Tomorrow evening: supermoon \(Cold Moon\), rises at 14:5\d in the north-northeast\./, day:/^Tonight: supermoon \(Cold Moon\)/,
       sun:'Tomorrow: partial solar eclipse 10:31–11:55, 14 % of the sun covered. Remember eclipse glasses.',
-      night:'Monday night: total lunar eclipse 03:31–07:12.', tonight:'Tonight: total lunar eclipse 03:31–07:12.', ics:'Add to calendar', nopos:'Get a position on Kompass first'}};
+      night:'Monday night: total lunar eclipse 03:31–07:12.', tonight:'Tonight: total lunar eclipse 03:31–07:12.', ics:'Add to calendar', nopos:'Get a position on Compass first'}};
   for (const L of LANGS) test(`the line the day before and on the day (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang], line = p => p.locator('#main .sky-note-txt');
     let {ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z');
@@ -8358,6 +8359,66 @@ test.describe('review 0.58.4', () => {
     await start(p, ST({field:true}));
     await p.locator('#tabbar [data-tab="list"]').click();
     expect(await p.locator('#main .field-tools .lt-btn').evaluateAll(b => b.map(x => x.dataset.light))).toEqual(['red', 'fire', 'green']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 145 (0.58.5): review fixes D1, D2, D3, F2, F3, F7 ---------- */
+test.describe('review 0.58.5', () => {
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
+    field:true, listLock:false, fieldList:false, lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Kjøkken', note:'', mode:null, bag:false, open:true,
+      items:[it('a', 'Kokesett'), it('b', 'Gass', {sub:true}), it('c', 'Fyrstikker', {sub:true})]}]}]}, extra || {});
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+  };
+  const swipe = async (p, sel) => {
+    const b = await p.locator(sel).first().boundingBox(), y = b.y + b.height / 2;
+    await p.mouse.move(b.x + 20, y); await p.mouse.down(); await p.mouse.move(b.x + 80, y, {steps:5}); await p.mouse.up();
+  };
+
+  test('Utemodus: a swipe on a control does nothing, a clean tap works; sub-items get the big target', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const row = '#main [data-act="fieldList"]';
+    await swipe(p, row);
+    await p.waitForTimeout(200);
+    expect((await saved(p)).fieldList, 'a swipe does not open the list').toBeFalsy();
+    await p.locator(row).click();
+    await expect.poll(async () => (await saved(p)).fieldList).toBe(true);
+    // the category starts closed after a fresh start: a swipe on its head leaves it closed, a tap opens it
+    const head = p.getByRole('button', {name:/^Kjøkken/});
+    await swipe(p, '#main >> role=button[name=/^Kjøkken/]');
+    await p.waitForTimeout(200);
+    await expect(p.locator('#main li.item.sub').first()).toBeHidden();
+    await head.click();
+    // D2: a sub-item's row and tickbox in Utemodus
+    const sub = p.locator('#main li.item.sub').first();
+    await expect(sub).toBeVisible();
+    const box = await sub.locator('.check').boundingBox(), mark = await sub.locator('.mark').boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(64);
+    expect(Math.round(mark.width)).toBe(28);
+    // a swipe on a sub-item does not tick it; a tap does
+    await swipe(p, '#main li.item.sub [data-act="toggleItem"]');
+    await p.waitForTimeout(200);
+    expect((await saved(p)).lists[0].cats[0].items[1].done).toBe(false);
+    await sub.locator('[data-act="toggleItem"]').first().click();
+    await expect.poll(async () => (await saved(p)).lists[0].cats[0].items[1].done).toBe(true);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('no brand names, and English says Compass', async ({browser}) => {
+    for (const w of ['Nalgene', 'EpiPen', 'epipen', 'Vipps', 'Velcro']) expect(HTML.includes(w), w).toBe(false);
+    const ctx = await browser.newContext({locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, {lists:[], introDone:true, lang:'en'});
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main [data-gfold="sky"]').click();
+    await p.locator('#main [data-open="daydir"]').click();
+    await expect(p.locator('#main')).toContainText('Compass shows when the sun sets');
+    await expect(p.locator('#main')).not.toContainText('Kompass');
     expect(err).toEqual([]); await ctx.close();
   });
 });

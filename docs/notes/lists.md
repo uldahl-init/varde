@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Strict taps everywhere in Utemodus, bigger sub-items, the SMS link on iPhone, brand names (build 145, 0.58.5)
+From the December review (`docs/notes/review-2026-12.md`, D1, D2, D3, F2, F3, F7), approved by Svein Atle on 10 Dec 2026.
+- **Strict taps (D1):** one capture-phase click listener after `tapOk()`: in Utemodus a click on a control (`button, a, summary, label, input, [data-act], [data-nav]`) in `#main`, `header.top` or `#tabbar` is dropped unless the last touch was a clean tap (one finger, under 12 px, under 0.7 s). Covers Lås listen, Skjul pakket, Åpne/Lukk alle, category heads, the list row, guide chips, word links and `#fieldEndBtn`. Nødmodus (`#sos`, `[data-sos-hold]`) is left out, and `holdButton()` and the light row's hold work on pointer events, not clicks. The older checks in `toggleItem`, the tab bar and `hdrLock` stay.
+- **Sub-items in Utemodus (D2):** `body.field .item.sub .check{min-height:64px}`, tickbox 28 px (main rows 32 px, so sub-items still read as sub-items). The old `.item.sub` rules beat `body.field .check` on specificity.
+- **SMS on iPhone (D3):** `sms:?&body=` in `renderSos()`: iOS Messages reads the body only after `&`, Android accepts both. Check on an iPhone when a tester has one.
+- **Brand names (F2, F3):** «Tykk vannflaske, tåler kokende vann (1–2x)» / «Hard water bottle, takes boiling water», «adrenalinpenn» / «adrenaline auto-injector» (the `GUIDE_LINKS` key changed with it), «kort / mobil» / «card / phone», «hook-and-loop». Only new lists get the new lines (rule 2).
+- **Compass in English (F7):** `eclNoPos`, `icsNoPos`, Retning om dagen; the eclipse button uses `T.tabCompass`.
+- **Left out on purpose:** C3's `h2.grp` on Planlegg stays: the calculators have no section heading above their groups, so `h2` keeps the heading order (the smoke test checks it).
+
 ## Keyboard guard for every field, colour on a new note, colour bar folds back, Bål in the middle (build 144, 0.58.4)
 From testers' feedback, 10 Dec 2026, approved by Svein Atle the same day.
 - **Keyboard guard:** the guard that kept the note text's caret above the keyboard (build 121) only watched `#neText`, so the sub-item add line (build 137) scrolled into view once, before the keyboard had opened, and could end up under it. `keepField(el)` now covers every focused text field, text box or editable element: on `focusin`, on every `visualViewport` resize and on `selectionchange` in a text box it moves the field (a text box: its caret line) under the header and above the tab bar and the keyboard. On the page it scrolls the page; in a sheet the overlay stands on the keyboard (`overlay.style.bottom`) and the sheet scrolls itself. When the keyboard lies over the page instead of shrinking it, `--kb` adds that height under `main.wrap` so the last field can still scroll up. `keepCaret()` stays as a thin wrapper. Rule line in CLAUDE.md under «Typing saves itself».
