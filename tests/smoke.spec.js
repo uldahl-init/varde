@@ -8141,8 +8141,28 @@ test.describe('review 0.58.2', () => {
     await p.locator('#panel [data-s="ok"]').click();
     await expect(p.locator('#rsOut0')).toHaveValue(raw);
     await expect(p.locator('#rsDel0')).toHaveCount(0);
+    await expect(p.locator('#rsFresh')).toBeDisabled();
+    await p.locator('#panel [data-s="cancel"]').last().click();
     await p.waitForTimeout(300);
     expect(await p.evaluate(k => localStorage.getItem(k), KEY)).toBe(raw);
+    // a typed save that cannot be written says so, never «Lagret»
+    if (await p.locator('#intro').isVisible()) await p.locator('#intro [data-intro="skip"]').click();
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await p.locator('#main [data-act="addLink"]').click(); await expect(p.locator('#lkName')).toBeFocused();
+    await p.locator('#lkName').fill('Vær'); await p.locator('#lkUrl').fill('https://www.yr.no'); await p.keyboard.press('Escape');
+    await expect(p.locator('#toast')).toContainText('Kunne ikke lagre');
+    await expect(p.locator('#toast .ok-ic')).toHaveCount(0);
+    // «Start med tom liste» comes once the data is copied, asks first, and then the app saves again
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#listBtn').click();
+    await p.locator('[data-la="backup"]').click();
+    await p.locator('#rsCopy0').click();
+    await expect(p.locator('#rsFresh')).toBeEnabled();
+    await p.locator('#rsFresh').click();
+    await expect(p.locator('#panel')).toContainText('Har du kopiert dem');
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#rsFresh')).toHaveCount(0);
+    await expect.poll(() => p.evaluate(k => { try { return Array.isArray(JSON.parse(localStorage.getItem(k)).lists); } catch(e){ return false; } }, KEY)).toBe(true);
     expect(err).toEqual([]); await ctx.close();
   });
 });

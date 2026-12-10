@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0Vu0g/1oNHbnnVj0sljcarCLfuv2SE/9Fl/bXMduLp4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QIJyOVvaVZvsv14KuTcs+A0IkcLDskL6Lv9NPDd4d6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1482,7 +1482,7 @@ const UI = {
     bkNothing:'Everything in this backup is already here.',
     saveFail:'Could not save. The phone may be full. Free up space, and take a backup.',
     rescueQ:'Saved data could not be read', rescueMsg:'The app has started with an empty list. A copy of the old data is kept on this phone. If you have a backup, restore it under Back up or restore.',
-    rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing until it is restarted. Copy the data under Back up or restore if someone is to look at it', rescueDelQ:'Delete the copy of the data that could not be read?',
+    rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing for now. Under Back up or restore, copy the data, then choose «Start with an empty list». Deleting older copies there can also free up space', rescueFresh:'Start with an empty list', rescueFreshQ:'The data that could not be read is deleted from this phone, and the app saves again. Have you copied it?', rescueDelQ:'Delete the copy of the data that could not be read?',
     bkLast:d=>`Last backup: ${d}`, bkNever:'never', bkChanged:'You have changes that are not backed up.',
     bkRemind:'It is a while since your last backup, and you have changes that exist only on this phone.', bkLater:'Later',
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
@@ -1735,7 +1735,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     bkNothing:'Alt i denne sikkerhetskopien finnes her fra før.',
     saveFail:'Kunne ikke lagre. Mobilen kan være full. Frigjør plass, og ta en sikkerhetskopi.',
     rescueQ:'Lagrede data kunne ikke leses', rescueMsg:'Appen har startet med tom liste. En kopi av de gamle dataene er tatt vare på på denne mobilen. Har du en sikkerhetskopi, gjenoppretter du den under Sikkerhetskopi.',
-    rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting før den startes på nytt. Kopier dataene under Sikkerhetskopi hvis noen skal se på dem', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
+    rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting foreløpig. Under Sikkerhetskopi kopierer du dataene og velger så «Start med tom liste». Å slette eldre kopier der kan også frigjøre plass', rescueFresh:'Start med tom liste', rescueFreshQ:'Dataene som ikke kunne leses, slettes fra denne mobilen, og appen lagrer igjen. Har du kopiert dem?', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
     bkLast:d=>`Sist sikkerhetskopi: ${d}`, bkNever:'aldri', bkChanged:'Du har endringer som ikke er sikkerhetskopiert.',
     bkRemind:'Det er en stund siden sist sikkerhetskopi, og du har endringer som bare finnes på denne mobilen.', bkLater:'Senere',
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
@@ -2069,10 +2069,13 @@ function load(){
   catch(e){ rescued = 'nocopy'; noSave = true; }
   return null;
 }
+// build 142 (security review of #91): saveOk tells savedToast() whether the last save went through, so a failed save
+// never shows «Lagret ✓»; while noSave holds, nothing is written until the person chooses «Start med tom liste»
+let saveOk = true;
 function persist(){
-  if (noSave) return false;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-  catch(e){ if (!saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
+  if (noSave){ saveOk = false; return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
+  catch(e){ saveOk = false; if (!saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
 }
 // build 142 (review A1): Angre puts back a copy of the whole state, so any other change saved while it shows would be
 // rolled back with it. The Angre message therefore closes as soon as anything else is saved.
@@ -7384,13 +7387,21 @@ function backupSheet(){
     ${rl.length ? `<div class="section-label">${T.rescueLbl}</div><p class="bk-covers">${T.rescueNote}</p>` + rl.map((r, n) => `
     ${r.at ? `<p class="bk-covers rs-when">${esc(T.rescueFrom(new Date(r.at).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'})))}</p>` : ''}
     <details class="bk-text"><summary>${T.bkShow}</summary><textarea id="rsOut${n}" readonly>${esc(r.raw)}</textarea></details>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="rsCopy${n}">${T.bkCopy}</button>${r.live ? '' : `<button class="btn" id="rsDel${n}">${T.rescueDel}</button>`}</div>`).join('') : ''}
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="rsCopy${n}">${T.bkCopy}</button>${r.live ? `<button class="btn" id="rsFresh" disabled>${T.rescueFresh}</button>` : `<button class="btn" id="rsDel${n}">${T.rescueDel}</button>`}</div>`).join('') : ''}
     <div class="row"><button class="btn" data-s="cancel">${T.close}</button></div>`);
   rl.forEach((r, n) => {
     $('rsCopy' + n).onclick = async () => {
       const ta = $('rsOut' + n);
       try { await navigator.clipboard.writeText(ta.value); $('rsCopy' + n).textContent = T.bkDoneCopy; }
       catch(e){ ta.closest('details').open = true; ta.select(); try { document.execCommand('copy'); } catch(_){} }
+      if (r.live) $('rsFresh').disabled = false;   // the choice comes once the data has been copied
+    };
+    // build 142: with no room for a copy, the person ends the no-save state: the unreadable data goes, and saving starts again
+    if (r.live) $('rsFresh').onclick = async () => {
+      if (!(await confirmBox(T.rescueFresh, T.rescueFreshQ, T.rescueFresh))) return backupSheet();
+      try { localStorage.removeItem(KEY); } catch(e){}
+      noSave = false; saveWarned = false; save(); render();
+      backupSheet();
     };
     if (!r.live) $('rsDel' + n).onclick = async () => {
       if (await confirmBox(T.rescueDel, T.rescueDelQ, T.rescueDel)){ try { localStorage.removeItem(r.k); } catch(e){} }
@@ -8425,7 +8436,7 @@ function toastShow(msg, undo, ms, ok){
   toastTimer = setTimeout(toastHide, ms);
 }
 // build 125: «Lagret ✓» after every save of typed text (Lagre too); no Angre: Avbryt is the way to leave without keeping it
-function savedToast(){ toastShow(t().saved, null, 3000, true); }
+function savedToast(){ if (!saveOk){ toastShow(t().saveFail, null, 4000); return; } toastShow(t().saved, null, 3000, true); }
 function showToast(msg){ toastShow(msg, null, 3000); }
 function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
