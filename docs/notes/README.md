@@ -67,6 +67,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (33 KB)
+- Vis i Guider on every guide, its icon in colour, equal Planlegg cards (build 150, 0.59.3)
 - A calmer Bål sound (build 149, 0.59.2)
 - Dine lister and Nødmodus on Guider, from the phone check (build 138, 0.56.1)
 - Easier lists and calmer pages (build 137, 0.56.0)
