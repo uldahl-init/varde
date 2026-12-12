@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A calmer Bål sound (build 149, 0.59.2)
+Svein Atle 12 Dec 2026: the fire had a lot of background noise, «almost like a waterfall». The cause was two steady layers under the crackle: brown noise lowpassed at 220 Hz at gain 0.2–0.6, and a constant hiss (bandpass 2.6 kHz, 0.012); steady unchanging noise is heard as running water. He compared both on a listening page (Campfire sound A/B, in the chat) and chose the calmer one at the proposed level. Only the sound changed; the 12 s fade-in, the fade as the embers die, `addWood()`'s seven pops and the `Fire` API stay.
+- **Roar (`bedG`):** brown noise through highpass 60 Hz and lowpass 160 Hz, base `BED` 0.14 × (0.25 + 0.55 × life), a new random level (45–100 %) every 1–3 s, glided with a 0.35–0.85 s time constant: it breathes like flames moving.
+- **Hiss (`hissG`):** silent; a sap hiss every 20–60 s for 1–3 s (bandpass 4.2 kHz, Q 2, 0.018 × life), only above 30 % life.
+- **Crackles (`click()`):** a 1–3 ms gated noise impulse, highpass 900 Hz, ringing a 1.5–6 kHz band (Q 2–5) with a 2–8 ms tail; clusters of 2–4 in 6 % of events; mean gap 0.33 s / (0.15 + 0.85 × life). **Big pops** (3 %, `pop(at, true)`): a 30–50 ms knock at 500–1200 Hz with a small click after it.
+- **Limiter:** a `DynamicsCompressor` (threshold −14 dB, knee 8, ratio 4, attack 2 ms, release 150 ms) between `master` and the output.
+- `Fire.soundInfo()` gives the test the graph's shape (limiter, hiss level, `BED`); it returns null when no sound runs.
+
 ## Dine lister and Nødmodus on Guider, from the phone check (build 138, 0.56.1)
 Svein Atle 7–8 Dec 2026, phone check of 0.56.0 (screenshots in the chat): the tint is faint but fine; give the «Aktiv» key more effect; a long list name ran under its badge; the pencil sat towards the middle and counts of different lengths took different room; Nødmodus on Guider covered the guides while the search field pushes them.
 - **The key:** `.act-pill.glow` runs `act-key` (3 s, a stronger tint and a soft halo in the accent tint, not `--lit`); the cards keep `act-glow` (1.5 s).
