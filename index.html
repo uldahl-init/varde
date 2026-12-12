@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FIJvJDdAe2HtseV0eTlvCBlVc2wCYlVkEVf54EoGM2Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IzptAxjZcq/m18Ds0kJaexWbTPVf9kgBztplGm0GHw4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1425,8 +1425,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.60.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 152;         // raised on every commit, together with CACHE ('varde-b152') in sw.js
+const APP_VERSION = '0.60.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 153;         // raised on every commit, together with CACHE ('varde-b153') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -7985,8 +7985,8 @@ main.addEventListener('click', async e => {
   if (act === 'lockToggle'){ state.listLock = !state.listLock; save(); render(); lockToast(state.listLock ? T.lockedOn : T.lockedOff, state.listLock); return; }
   if (act === 'sosReturn'){ sosBack = false; history.back(); return; } // 0.11.1: the Nødmodus entry is right below the guide
   if (act === 'modesToggle'){ modesOpen = !modesOpen; render(); return; }
-  // build 127: the pencil in the list box opens Rediger for the main list, with Dine lister under it,
-  // so Back and Ferdig go to Dine lister
+  // build 127: the pencil in the list box opened Rediger with Dine lister under it; build 153 (review B12, phone check
+  // 12 Dec): it opens Rediger straight from Pakkliste, like the trip-type pencil, so Back and Ferdig return to Pakkliste
   // build 134: the pencil on a trip-type heading opens that list's Rediger straight from Pakkliste, so Back returns there
   if (act === 'editGrp'){
     const L = state.field ? null : ownList(b.dataset.id);
@@ -7997,7 +7997,7 @@ main.addEventListener('click', async e => {
   if (act === 'editMain'){
     const L = state.field ? null : ownList(state.main);
     if (!L) return;
-    selList = L.id; go('list', 'lists'); go('list', 'edit:' + L.id);
+    selList = L.id; go('list', 'edit:' + L.id);
     return;
   }
   if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
@@ -9030,30 +9030,35 @@ function openNav(){
   lockUi();
 }
 function extendNav(){ if (navOpen()) openNav(); }
+/* build 153: one set of window listeners for every hold (the one running is holdNow), so rebuilding Naviger and Lås opp on a
+   language change leaves nothing behind (from the security review of #102) */
+let holdNow = null;
+window.addEventListener('pointermove', e => { if (holdNow && e.pointerType !== 'touch') holdNow.move(e); });
+window.addEventListener('pointerup', e => { if (holdNow && e.pointerType !== 'touch') holdNow.stop(e); });
+window.addEventListener('pointercancel', e => { if (holdNow && e.pointerType !== 'touch') holdNow.stop(e); });
 function holdButton(btn, ms, fn, when, onTap){   // build 151: when() decides if a hold counts now (the Regnlås sign only while locked); onTap() for a hold let go too early
   /* build 152 (rain-proof): a finger or drop that moves more than 12 px cancels the hold (no onTap), and a mouse release
      counts wherever it happens, so a hold can never run on after the finger has left the button */
   let timer = null, holding = false, sx = 0, sy = 0;
   const pt = e => e.touches ? e.touches[0] : e;
+  const me = {};
   const start = e => {
     if (when && !when()) return;
     if (e.cancelable) e.preventDefault();
     if (holding) return;
     const p = pt(e); sx = p.clientX; sy = p.clientY;
-    holding = true; btn.classList.add('holding');
-    timer = setTimeout(() => { holding = false; btn.classList.remove('holding'); fn(); }, ms);
+    holding = true; btn.classList.add('holding'); holdNow = me;
+    timer = setTimeout(() => { drop(); fn(); }, ms);
   };
-  const drop = () => { holding = false; btn.classList.remove('holding'); clearTimeout(timer); };
+  const drop = () => { holding = false; btn.classList.remove('holding'); clearTimeout(timer); if (holdNow === me) holdNow = null; };
   const stop = e => { const early = holding; drop(); if (early && onTap && e && e.type !== 'touchcancel' && e.type !== 'pointercancel') onTap(); };
   const move = e => { if (!holding) return; const p = pt(e); if (p && Math.hypot(p.clientX - sx, p.clientY - sy) > 12) drop(); };
+  me.move = move; me.stop = stop;
   btn.addEventListener('touchstart', start, {passive:false});
   btn.addEventListener('touchmove', move, {passive:true});
   btn.addEventListener('touchend', stop);
   btn.addEventListener('touchcancel', stop);
   btn.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') start(e); });
-  window.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e); });
-  window.addEventListener('pointerup', e => { if (e.pointerType !== 'touch' && holding) stop(e); });
-  window.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch' && holding) stop(e); });
   btn.addEventListener('contextmenu', e => e.preventDefault());
 }
 const NAV_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>';

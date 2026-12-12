@@ -6097,7 +6097,7 @@ test.describe('lister 0.45', () => {
 
 /* ---------- 0.47.0 (build 127): the top of Pakkliste and trip types as groups ----------
    The header says «Dine lister» with Utemodus off; the list box under Utemodus has the name, the count and
-   «Turtype (n)», opens the trip types, and its pencil opens Rediger with Dine lister under it. Trip types come
+   «Turtype (n)», opens the trip types, and its pencil opens Rediger (from build 153 straight from Pakkliste). Trip types come
    after the list's own categories: a built-in one is a category with a «turtype» mark, an own list a group. */
 /* ---------- build 131 (0.51.0): loose things, the trip-type count, Lagret after the background ---------- */
 test.describe('løse ting 0.51', () => {
@@ -6726,24 +6726,23 @@ test.describe('lister 0.47', () => {
     await settle(p, err); await ctx.close();
   });
 
-  test('the pencil opens Rediger with Dine lister under it; the standard list and Utemodus have none', async ({browser}) => {
+  test('the pencil opens Rediger from Pakkliste; the standard list and Utemodus have none', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST());
     await box(p).locator('.lb-pen').click();
     await expect(p.locator('#main .edit-bar')).toBeVisible();
     await expect(p.locator('#listName')).toHaveText('Hyttetur');
-    await expect(p.locator('#main button.back').first()).toHaveText('Dine lister');
-    // Ferdig goes to Dine lister, with this list's card open; Back from there goes to Pakkliste
+    // build 153 (review B12): Back names the page below, Pakkliste with this list (its name), and Ferdig returns there
+    // (it went via Dine lister before)
+    await expect(p.locator('#main button.back').first()).toHaveText('Hyttetur');
     await p.locator('#main .edit-bar [data-act="back"]').click();
-    await expect(p.locator('#main [data-la="edit"][data-id="H1"]')).toBeVisible();
-    await p.goBack();
     await expect(box(p).locator('h2')).toHaveText('Hyttetur');
-    // the phone's back from Rediger goes to Dine lister too
+    await expect(p.locator('#main .edit-bar')).toHaveCount(0);
+    // the phone's back from Rediger returns to Pakkliste too
     await box(p).locator('.lb-pen').click();
     await expect(p.locator('#main .edit-bar')).toBeVisible();
     await p.goBack();
-    await expect(p.locator('#main [data-la="edit"][data-id="H1"]')).toBeVisible();
-    await p.goBack();
+    await expect(box(p).locator('h2')).toHaveText('Hyttetur');
     // Utemodus: the name with share, no pencil, no Turtype
     await p.locator('#main [data-act="fieldToggle"]').click();
     await expect(p.locator('#listName')).toHaveText('Pakkliste');
@@ -7032,7 +7031,7 @@ test.describe('lister 0.53', () => {
     await p.locator('#panel [data-s="ok"]').click();
     await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveCount(0);
     expect((await stored(p)).lists[0].cats[0].items[1].head).toBeUndefined();
-    await p.locator('#tabbar [data-tab="list"]').click();   // Ferdig goes to Dine lister; the tab goes to Pakkliste
+    await p.locator('#tabbar [data-tab="list"]').click();   // the tab goes to Pakkliste (so does Ferdig from build 153)
     if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
     await expect(gaver(p).locator('li.subhead')).toHaveCount(0);
     await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/8');
@@ -7075,7 +7074,7 @@ test.describe('lister 0.53', () => {
     await p.locator('#eiSub').click();
     await p.locator('#panel [data-s="ok"]').click();
     await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveCount(0);
-    await p.locator('#tabbar [data-tab="list"]').click();   // Ferdig goes to Dine lister; the tab goes to Pakkliste
+    await p.locator('#tabbar [data-tab="list"]').click();   // the tab goes to Pakkliste (so does Ferdig from build 153)
     if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
     await expect(row(p, 'Mamma').locator('.check')).toBeVisible();
     await expect(row(p, 'Osteklokke')).toHaveClass(/\bsub\b/);
@@ -8913,6 +8912,40 @@ test.describe('regnsikker 0.60.1', () => {
       await hold(p, '#hdrLock', 1100);
       await expect(p.locator('body')).not.toHaveClass(/locked/);
     }
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 153 (0.60.2): Rediger from Pakkliste, one set of hold listeners ----------
+   The list-box pencil opens Rediger straight from Pakkliste (checked in «the pencil opens Rediger from Pakkliste»). Holds
+   share one set of window listeners: after the Regnlås bar is rebuilt by language changes, holds on Naviger and Lås opp still
+   work, a mouse release off the button still ends the hold, and the sign's short-tap hint still comes. */
+test.describe('hold 0.60.2', () => {
+  test('after language changes, Naviger and Lås opp still hold, and a release off the button ends a hold', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true, lang:'no', field:true, rainLocked:true})); } catch(e){} }, [KEY]);
+    await p.clock.install();
+    await p.goto('./');
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    // the bar is rebuilt for each language (the language is changed in storage and the app reloaded, as from Innstillinger)
+    for (const lang of ['en', 'no']){
+      await p.evaluate(([k, l]) => { const s = JSON.parse(localStorage.getItem(k)); s.lang = l; localStorage.setItem(k, JSON.stringify(s)); }, [KEY, lang]);
+      await p.reload(); await expect(p.locator('body')).toHaveClass(/locked/);
+    }
+    const at = async sel => { const b = await p.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    // a press on Lås opp released off the button, after moving away: still locked
+    let [x, y] = await at('#unlockBtn');
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y - 200, {steps:5}); await p.mouse.up(); await p.clock.runFor(1500);
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    // a real hold on Naviger opens navigation, and one on Lås opp unlocks
+    [x, y] = await at('#navBtn');
+    await p.mouse.move(x, y); await p.mouse.down(); await p.clock.runFor(1100); await p.mouse.up();
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await p.clock.runFor(4500);
+    [x, y] = await at('#unlockBtn');
+    await p.mouse.move(x, y); await p.mouse.down(); await p.clock.runFor(1100); await p.mouse.up();
+    await expect(p.locator('body')).not.toHaveClass(/locked/);
     expect(err).toEqual([]); await ctx.close();
   });
 });
