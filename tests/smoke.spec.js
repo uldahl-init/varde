@@ -6026,7 +6026,7 @@ test.describe('lister 0.45', () => {
     await expect.poll(async () => (await list(p, 'L1')).cats[1]).toMatchObject({name:'Klær', note:'Ull er best'});
     // a list of the category: a plain copy, the category stays
     await p.locator('#main section[data-cat="k1"] [data-act="editCat"]').click();
-    await p.locator('#panel [data-s="list"]').click();
+    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // build 158: «+ Ny liste» in the sheet
     await expect(toast(p)).toContainText('Ny liste: Kjøkken');
     const st = await stored(p), nl = st.lists.find(l => l.name === 'Kjøkken');
     expect(nl.cats.length).toBe(1); expect(nl.cats[0].name).toBe('');
@@ -6373,7 +6373,7 @@ test.describe('poser 0.49', () => {
     await edit(p);
     await mcCat(p, 'c3');
     await expect(p.locator('#panel h3')).toHaveText('Flytt eller kopier «Pakkpose»');
-    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en liste for egen kategori, eller på en kategori for å legge den inni.');
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Trykk på en liste for egen kategori, på en kategori for å legge den inni, eller på + Ny liste for en ny liste.');
     await expect(place(p, 0, null)).toBeDisabled();                       // already one of Dagstur's own
     await expect(place(p, 0, null)).toContainText('er her nå');
     await expect(place(p, 0, 2)).toContainText('seg selv');
@@ -6517,10 +6517,10 @@ test.describe('poser 0.49', () => {
     expect(B.cats.filter(c => c.bag)).toHaveLength(2);   // Pakkpose and the case, once each
     const bag = B.cats.find(c => c.bag && c.name === 'Pakkpose');
     expect(bag.items.find(i => i.text === 'Pakkpose igjen').link).toBeNull();   // the loop comes over as a plain row
-    // Lag egen liste av denne on the bag itself
+    // «+ Ny liste» (was «Lag egen liste av denne») on the bag itself
     await reach(p, 'c3');
     await p.locator('#main section[data-cat="c3"] [data-act="editCat"]').click();
-    await p.locator('[data-s="list"]').click();
+    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // build 158: «+ Ny liste» in the sheet
     const all = await lists(p);
     expect(all).toHaveLength(3);
     expect(all[2].cats.filter(c => c.bag)).toHaveLength(1);   // only the case
@@ -6543,11 +6543,11 @@ test.describe('poser 0.49', () => {
     await expect(place(p, 1, 0)).toBeDisabled();
     await expect(place(p, 1, 0)).toContainText('for dypt');
     await p.locator('#panel [data-s="cancel"]').click();
-    // «Lag egen liste av denne» has no depth limit: it must copy each bag once
+    // «+ Ny liste» (was «Lag egen liste av denne») has no depth limit: it must copy each bag once
     const t0 = Date.now();
     await reach(p, 'c2');
     await p.locator('#main section[data-cat="c2"] [data-act="editCat"]').click();
-    await p.locator('[data-s="list"]').click();
+    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // build 158: «+ Ny liste» in the sheet
     await expect(p.locator('#toast')).toContainText('Hovedrom');
     expect(Date.now() - t0).toBeLessThan(5000);
     const all = await lists(p), C = all[all.length - 1];
@@ -6692,7 +6692,7 @@ test.describe('poser 0.49', () => {
     await p.locator('[data-s="mc"]').click();
     await expect(p.locator('#panel h3')).toHaveText('Move or copy “Topplomme”');
     await expect(p.locator('#panel [data-mc]')).toHaveText(['Move', 'Copy']);
-    await expect(p.locator('#panel .calc-basis')).toHaveText('Tap a list for a category of its own, or a category to put it inside.');
+    await expect(p.locator('#panel .calc-basis')).toHaveText('Tap a list for a category of its own, a category to put it inside, or + New list for a new list.');
     await expect(place(p, 0, 3)).toContainText('too deep');
     await p.locator('#panel [data-s="cancel"]').click();
     await reachItem(p, 't1');
@@ -6737,7 +6737,8 @@ test.describe('lister 0.47', () => {
     await box(p).locator('.lb-main').click();
     await expect(box(p)).toHaveClass(/\bopen\b/);
     await expect(box(p).locator('.lb-main')).toHaveAttribute('aria-expanded', 'true');
-    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', 'Fjelltur']);   // build 156: no «+ » (review B14)
+    // build 158: an own list also offers the built-in trip types it has no copy of, after its own and before own lists
+    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', 'Vinter', 'Pulktur', 'Skredterreng', 'Topptur / Randonee', 'Camping og biltur', 'Fiske', 'Hyttetur (DNT)', 'Fjelltur']);   // build 156: no «+ » (review B14)
     await box(p).locator('[data-mode="hund"]').click();
     await box(p).locator('[data-mode="L:F1"]').click();
     await expect(box(p).locator('.lb-tt')).toHaveText('Turtype (2)');
@@ -6826,13 +6827,15 @@ test.describe('lister 0.47', () => {
     await settle(q, err2); await ctx2.close();
   });
 
-  test('a list with no trip types to choose has no Turtype line and does not open; English texts', async ({browser}) => {
+  // build 158: every own list now has trip types to choose (the built-in ones), so a plain list has the Turtype line too
+  test('a plain own list offers the built-in trip types; English texts', async ({browser}) => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST({lang:'en', lists:[{id:'H1', name:'Day hike', notes:'', modes:{}, cats:[{id:'a1', name:'Food', open:true, items:[{id:'x1', text:'Bread', done:false}]}]}]}));
     await expect(p.locator('#listName')).toHaveText('Your lists');
     await expect(box(p).locator('h2')).toHaveText('Day hike');
-    await expect(box(p).locator('.lb-tt')).toHaveCount(0);
-    await expect(box(p).locator('button.lb-main')).toHaveCount(0);
+    await expect(box(p).locator('.lb-tt')).toHaveText('Trip type');
+    await box(p).locator('button.lb-main').click();
+    await expect(box(p).locator('.lb-open [data-mode]').first()).toHaveText('Winter');
     await expect(box(p).locator('.lb-pen')).toHaveAttribute('aria-label', 'Edit the list: Day hike');
     await settle(p, err); await ctx.close();
   });
@@ -9047,7 +9050,8 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit'];
+    'windSign', 'windStep', 'editBagPage', 'stdEdit',
+    'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
     expect(NAV.filter(a => LOCKED.includes(a))).toEqual([]);
@@ -9472,5 +9476,184 @@ test.describe('rediger-dra 0.62', () => {
     await p.keyboard.press('ArrowUp');
     await expect(toast(p)).toContainText('Moved: Kaffe');
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+// build 158 (0.63.0, list editing build C): Velg, built-in trip types on own main lists, and one copy path
+test.describe('lister 0.63', () => {
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
+  const H = () => ({id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[
+    cat('k0', '', [it('a1', 'Hyttenøkkel')]),
+    cat('k1', 'Kjøkken', [it('b1', 'Kokesett'), it('b2', 'Krydderboks'), it('b3', 'Salt', {sub:true}), it('b4', 'Pepper', {sub:true, done:true}), it('b5', 'Kaffe')]),
+    cat('k2', 'Tøy', [it('c1', 'Lue', {done:true}), it('c2', 'Ullgenser')])]});
+  const F = () => ({id:'L2', name:'Fisketur', notes:'', modes:{}, cats:[cat('m1', 'Fiske', [it('e1', 'Stang')])]});
+  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+  const boot = async (p, lists, extra) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}, extra || {})]); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const shape = async (p, id = 'L1') => (await stored(p)).lists.find(l => l.id === id).cats.map(c => (c.name || '·') + ':' + c.items.map(i => i.text + (i.sub ? '^' : '') + (i.done ? '✓' : '')).join(','));
+  const rediger = async p => { await p.locator('#main [data-act="editMain"]').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
+  const toast = p => p.locator('#toast');
+  const pick = (p, id) => p.locator(`#main li.item[data-item="${id}"] [data-act="selItem"]`).click();
+
+  test('Velg: round boxes, a category chooses all, a dash for some; grips, pencils and add lines step aside (0.63)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H(), F()]); await rediger(p);
+    // the bar in two rows: the name alone, then Velg · Rekkefølge · Ferdig on one row
+    const tops = await p.locator('#main .edit-bar .chip').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().top)));
+    expect(tops.length).toBe(3); expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+    expect((await p.locator('#main .edit-bar .bar-name').boundingBox()).y + 20).toBeLessThan(tops[0]);
+    await p.locator('#main [data-act="selToggle"]').click();
+    await expect(p.locator('#main [data-act="selToggle"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#main .grip, #main [data-act="renameItem"], #main .cat-pen, #main .add-row, #main .add-cat')).toHaveCount(0);
+    expect(await p.locator('#main li.item[data-item="b1"] .sel-mark').evaluate(e => getComputedStyle(e).borderRadius)).toBe('50%');
+    await expect(p.locator('#main .sel-bar')).toContainText('0 valgt');
+    await expect(p.locator('#main .sel-bar [data-act="selMc"]')).toBeDisabled();
+    // a main thing takes its sub-items; a category takes everything; leaving one out gives the dash
+    await pick(p, 'b2');
+    await expect(p.locator('#main .sel-bar b')).toHaveText('3 valgt');
+    await p.locator('#main section[data-cat="k2"] [data-act="selCat"]').click();
+    await expect(p.locator('#main .sel-bar b')).toHaveText('5 valgt');
+    await expect(p.locator('#main section[data-cat="k2"] .cat-head')).toHaveAttribute('aria-checked', 'true');
+    await expect(p.locator('#main section[data-cat="k1"] .cat-head')).toHaveAttribute('aria-checked', 'mixed');
+    await pick(p, 'b3');   // Salt out: the group is no longer whole, so Krydderboks goes out too
+    await expect(p.locator('#main .sel-bar b')).toHaveText('3 valgt');
+    await p.locator('#main section[data-cat="k2"] [data-act="selCat"]').click();
+    await expect(p.locator('#main .sel-bar b')).toHaveText('1 valgt');
+    // the selection is never stored, and Velg off brings the tools back
+    expect(JSON.stringify(await stored(p))).not.toContain('selIds');
+    await p.locator('#main [data-act="selToggle"]').click();
+    await expect(p.locator('#main .sel-bar')).toHaveCount(0);
+    await expect(p.locator('#main .add-cat')).toHaveCount(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Velg → Flytt eller kopier moves the chosen things in order with one Angre; a lone sub-item becomes ordinary (0.63)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H(), F()]); await rediger(p);
+    await p.locator('#main [data-act="selToggle"]').click();
+    await pick(p, 'b4'); await pick(p, 'c1');
+    await p.locator('#main [data-act="selMc"]').click();
+    await expect(p.locator('#panel h3')).toHaveText('Flytt eller kopier «2 ting»');
+    await p.locator('#panel .mc-row', {hasText:'Ting'}).first().click();
+    await expect(toast(p)).toContainText('Flyttet til Hyttetur · Ting: 2 ting');
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Pepper✓,Lue✓', 'Kjøkken:Kokesett,Krydderboks,Salt^,Kaffe', 'Tøy:Ullgenser']);
+    await expect(p.locator('#main .sel-bar')).toHaveCount(0);   // done: Velg ends
+    await toast(p).locator('button').click();
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe', 'Tøy:Lue✓,Ullgenser']);
+    // copied to another list: unticked, the originals stay; a main thing's sub-items come along as sub-items
+    await p.locator('#main [data-act="selToggle"]').click();
+    await pick(p, 'b2'); await p.locator('#main [data-act="selMc"]').click();
+    await p.locator('#panel [data-mc="copy"]').click();
+    await p.locator('#panel .mc-row[data-li="1"][data-ci="0"]').click();
+    await expect.poll(() => shape(p, 'L2')).toEqual(['Fiske:Stang,Krydderboks,Salt^,Pepper^']);
+    expect((await shape(p))[1]).toBe('Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe');
+    // two whole categories moved into a third: their things come together there (the headings stay, empty)
+    await p.locator('#main [data-act="selToggle"]').click();
+    await p.locator('#main section[data-cat="k2"] [data-act="selCat"]').click();
+    await p.locator('#main section[data-cat="k0"] [data-act="selCat"]').click();
+    await p.locator('#main [data-act="selMc"]').click();
+    await p.locator('#panel .mc-row[data-li="0"]', {hasText:'Kjøkken'}).click();
+    await expect.poll(() => shape(p)).toEqual(['·:', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe,Hyttenøkkel,Lue✓,Ullgenser', 'Tøy:']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Velg → Slett deletes the chosen things at once with Angre; a row that opens a category asks first (0.63)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const L = H(); L.cats[2].items.push(it('c3', 'Toalettmappe', {link:'bg1'})); L.cats.push(cat('bg1', 'Toalettmappe', [it('d1', 'Tannbørste')], {bag:true}));
+    await boot(p, [L]); await rediger(p);
+    await p.locator('#main [data-act="selToggle"]').click();
+    await pick(p, 'b2'); await pick(p, 'b3');   // Krydderboks with Salt and Pepper, then Salt out: Pepper stays chosen
+    await pick(p, 'b2');   // Krydderboks back in, with all its sub-items
+    await p.locator('#main [data-act="selDel"]').click();
+    await expect(toast(p)).toContainText('3 ting slettet');
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel', 'Kjøkken:Kokesett,Kaffe', 'Tøy:Lue✓,Ullgenser,Toalettmappe', 'Toalettmappe:Tannbørste']);
+    await toast(p).locator('button').click();
+    await expect.poll(async () => (await shape(p))[1]).toBe('Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe');
+    // a main thing deleted alone leaves its sub-items as ordinary things
+    await p.locator('#main [data-act="selToggle"]').click();
+    await pick(p, 'b2'); await pick(p, 'b3'); await pick(p, 'b4');   // all three out again
+    await pick(p, 'b2'); await pick(p, 'b4'); await pick(p, 'b3');   // in, Pepper out (takes Krydderboks), Salt out
+    await expect(p.locator('#main .sel-bar b')).toHaveText('0 valgt');
+    await p.locator('#main [data-act="selToggle"]').click();
+    // the bag row asks first, Avbryt keeps everything
+    await p.locator('#main [data-act="selToggle"]').click();
+    await pick(p, 'c3'); await p.locator('#main [data-act="selDel"]').click();
+    await expect(p.locator('#panel')).toContainText('Slette 1 ting og alt i dem?');
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect((await shape(p)).length).toBe(4);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('built-in trip types on an own main list: ticks shared with the standard list; Fjern avkrysninger clears them (0.63)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H(), Object.assign(F(), {tripType:true})]);
+    await p.locator('#main [data-act="modesToggle"]').click();
+    const chips = await p.locator('#main .lb-open .chip').allInnerTexts();
+    expect(chips[0]).toBe('Vinter'); expect(chips).toContain('Fiske'); expect(chips[chips.length - 1]).toBe('Fisketur');
+    await p.locator('#main .lb-open .chip[data-mode="vinter"]').click();
+    await expect(p.locator('#main .lb-tt')).toContainText('Turtype (1)');
+    const sec = p.locator('#main section.cat.trip').first();
+    await expect(sec.locator('.tt-tag')).toHaveText('turtype');
+    await sec.locator('.cat-head').click();
+    const row = sec.locator('li.item').first(), id = await row.getAttribute('data-item');
+    expect(id.startsWith('std:')).toBe(true);
+    await row.locator('[data-act="toggleItem"]').click();
+    await expect.poll(async () => !!(await stored(p)).std.done[id]).toBe(true);
+    expect(JSON.stringify((await stored(p)).lists[0])).not.toContain(id);   // nothing new stored in the own list
+    // the same tick on the standard list
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('outdoor-lists-v1')); s.main = 'std'; s.std.modes = {vinter:true}; localStorage.setItem('outdoor-lists-v1', JSON.stringify(s)); });
+    await p.reload(); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await expect(p.locator(`#main li.item[data-item="${id}"]`)).toHaveClass(/\bdone\b/);
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('outdoor-lists-v1')); s.main = 'L1'; localStorage.setItem('outdoor-lists-v1', JSON.stringify(s)); });
+    await p.reload(); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    // Fjern avkrysninger on the own main list clears the built-in trip type's ticks too, with the trip-type message
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-sel="L1"]').click();
+    await p.locator('#main [data-lid="L1"] [data-la="reset"]').click();
+    await expect(p.locator('#panel')).toContainText('turtypene som er slått på');
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect.poll(async () => Object.keys((await stored(p)).std.done)).toEqual([]);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('one copy path: «+ Ny liste» in the sheet (Kopier keeps, Flytt moves out); «Kopier inn i en annen liste» in the same style; English (0.63)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H(), F()]); await rediger(p);
+    await p.locator('#main section[data-cat="k2"] [data-act="editCat"]').click();
+    await expect(p.locator('#panel [data-s="list"]')).toHaveCount(0);
+    await p.locator('#panel [data-s="mc"]').click();
+    await expect(p.locator('#panel .mc-newlist')).toHaveText('+ Ny liste');
+    expect(await p.locator('#panel .mc-newlist').evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('dashed');
+    await p.locator('#panel .mc-newlist').click();   // Flytt is on: Tøy moves out into a list of its own
+    await expect(toast(p)).toContainText('Ny liste: Tøy');
+    let st = await stored(p);
+    expect(st.lists.map(l => l.name)).toEqual(['Hyttetur', 'Fisketur', 'Tøy']);
+    expect(st.lists[2].cats.map(c => c.items.map(i => i.text + (i.done ? '✓' : '')).join())).toEqual(['Lue✓,Ullgenser']);
+    expect(st.lists[0].cats.map(c => c.name)).toEqual(['', 'Kjøkken']);
+    await toast(p).locator('button').click();
+    await expect.poll(async () => (await stored(p)).lists.length).toBe(2);
+    // «Kopier inn i en annen liste»: the move sheet's style, only copying, the list itself greyed
+    await p.locator('#main .edit-bar [data-act="back"]').click();
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-sel="L2"]').click();
+    await p.locator('#main [data-lid="L2"] [data-la="copyInto"]').click();
+    await expect(p.locator('#panel h3')).toHaveText('Kopier «Fisketur» inn i …');
+    await expect(p.locator('#panel .mc-sw')).toHaveCount(0);
+    await expect(p.locator('#panel .mc-row[disabled]')).toContainText('Fisketur');
+    await p.locator('#panel [data-tid="L1"]').click();
+    await expect(toast(p)).toContainText('Kopiert inn i Hyttetur');
+    expect((await shape(p)).pop()).toBe('Fiske:Stang');
+    await ctx.close();
+    // English
+    const c2 = await ctxFor(browser, 'en'), q = await c2.newPage(), e2 = watchErrors(q);
+    await boot(q, [H(), F()], {lang:'en'}); await rediger(q);
+    await expect(q.locator('#main [data-act="selToggle"]')).toHaveText('Select');
+    await q.locator('#main [data-act="selToggle"]').click();
+    await q.locator('#main section[data-cat="k2"] [data-act="selCat"]').click();
+    await expect(q.locator('#main .sel-bar b')).toHaveText('2 selected');
+    await q.locator('#main [data-act="selDel"]').click();
+    await expect(q.locator('#toast')).toContainText('2 items deleted');
+    expect(err).toEqual([]); expect(e2).toEqual([]); await c2.close();
   });
 });
