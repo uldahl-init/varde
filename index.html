@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m54r87XkSc07R99bYhjoxMrT7IFF6xEEZBK/yrGMowA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OUSiN0m3jxaeMWBi/S9dwQwUtCbvey0/3zMmSRN0Gk4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -170,7 +170,7 @@ main.seeing .check.see{cursor:default}
 main.seeing .check.see .mark{display:none}
 .back-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .in-guides{display:inline-flex;align-items:center;gap:6px;margin-top:14px;min-height:40px;padding:6px 12px;border:1.5px solid var(--gc);border-radius:999px;background:none;color:var(--gc);font:inherit;font-weight:600;font-size:.9em;cursor:pointer;white-space:nowrap}
-.in-guides svg{width:18px;height:18px;flex:none}
+.in-guides svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} /* build 150: drawn as lines in the group's colour, like the other group icons (was filled black) */
 body.field .in-guides{min-height:48px;padding:8px 16px;border-width:2px}
 .back{display:inline-flex;align-items:center;gap:4px;margin-top:14px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:6px 0}
 .tool-sub{color:var(--muted);margin:6px 0 0}
@@ -464,6 +464,7 @@ body{--pc-food:#94700F;--pc-drinking:#2F78B5;--pc-fuel:#BF5418;--pc-weight:#7352
 .pc-food{--pc:var(--pc-food)}.pc-fuel{--pc:var(--pc-fuel)}.pc-weight{--pc:var(--pc-weight)}.pc-water{--pc:var(--pc-water)}.pc-drinking{--pc:var(--pc-drinking)}.pc-wind{--pc:var(--pc-wind)}
 body.night .pc-food,body.night .pc-fuel,body.night .pc-weight,body.night .pc-water,body.night .pc-drinking,body.night .pc-wind{--pc:var(--red)}
 .index button.pc{border:1.5px solid var(--pc)}
+.index.pc-list{display:grid;grid-auto-rows:1fr} /* build 150: the Planlegg cards are always the same height, the tallest one's (large text) */
 .pc-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--pc)}
 .index .pc-ic svg{width:26px;height:26px;stroke:var(--pc);stroke-width:2;stroke-linejoin:round}
 /* Links to Planlegg (v27): one style everywhere, as the Vindkjøling button on Kompass. Icon in the calculator's colour. */
@@ -1405,8 +1406,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.59.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 149;         // raised on every commit, together with CACHE ('varde-b149') in sw.js
+const APP_VERSION = '0.59.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 150;         // raised on every commit, together with CACHE ('varde-b150') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1688,7 +1689,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     drinkUv:'Only in clear water. Filter cloudy water first.',
     drinkRaw:'[[g:drinkwater#source|Choose running, clear water]] with no smell or taste, well away from grazing animals, dead animals, cabins and farmland. Untreated water is never fully safe, and the risk rises in heavy rain and snowmelt. Young children, older people and anyone with a weakened immune system should take extra care.',
     fieldEditMsg:'Turn off Utemodus to make changes', inGuides:'Show in Guides',
-    windTool:'Wind chill', windShort:'How cold the wind feels on bare skin', windSub:'Wind makes bare skin lose heat faster. Enter the temperature and the wind from the forecast to see how cold it feels and how quickly [[g:winter|bare skin can freeze]].',
+    windTool:'Wind chill', windShort:'How cold the wind feels', windSub:'Wind makes bare skin lose heat faster. Enter the temperature and the wind from the forecast to see how cold it feels and how quickly [[g:winter|bare skin can freeze]].',
     windT:'Air temperature (°C)', windV:'Wind (m/s, mean wind as in the forecast)', windMinus:'Lower', windPlus:'Higher', windSign:'Switch between plus and minus',
     windOut:'Wind chill: feels like this on bare skin', windAir:'Air temperature', windWarm:'Wind chill applies at 10 °C or colder.', windCalm:'Below about 1.3 m/s it counts as calm, and the wind chill is the same as the air temperature.',
     windR0:'Low risk of frostbite.', windR1:'Low risk of frostbite, but a risk of hypothermia over time without good clothing.', windR2:'Bare skin can freeze within 10–30 minutes.', windR3:'Bare skin can freeze within 5–10 minutes.', windR4:'Bare skin can freeze within 2–5 minutes.', windR5:'Bare skin can freeze in under 2 minutes.',
@@ -1957,7 +1958,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     drinkUv:'Bare i klart vann. Filtrer grumsete vann først.',
     drinkRaw:'[[g:drinkwater#source|Velg rennende, klart vann]] uten lukt og smak, langt fra beitedyr, døde dyr, hytter og jordbruk. Ubehandlet vann er aldri helt trygt, og risikoen øker ved kraftig regn og snøsmelting. Små barn, eldre og personer med svekket immunforsvar bør være ekstra forsiktige.',
     fieldEditMsg:'Slå av Utemodus for å endre', inGuides:'Vis i Guider',
-    windTool:'Vindkjøling', windShort:'Hvor kald vinden føles på bar hud', windSub:'Vind får bar hud til å tape varme raskere. Skriv inn temperaturen og vinden fra værmeldingen, så ser du hvor kaldt det føles og hvor raskt [[g:winter|bar hud kan fryse]].',
+    windTool:'Vindkjøling', windShort:'Hvor kald vinden føles', windSub:'Vind får bar hud til å tape varme raskere. Skriv inn temperaturen og vinden fra værmeldingen, så ser du hvor kaldt det føles og hvor raskt [[g:winter|bar hud kan fryse]].',
     windT:'Lufttemperatur (°C)', windV:'Vind (m/s, middelvind som i værmeldingen)', windMinus:'Lavere', windPlus:'Høyere', windSign:'Bytt mellom pluss og minus',
     windOut:'Vindkjøling: slik føles det på bar hud', windAir:'Lufttemperatur', windWarm:'Vindkjøling gjelder ved 10 °C eller kaldere.', windCalm:'Under omtrent 1,3 m/s regnes det som stille, og vindkjølingen er lik lufttemperaturen.',
     windR0:'Lav risiko for frostskader.', windR1:'Lav risiko for frostskader, men fare for nedkjøling over tid uten gode klær.', windR2:'Bar hud kan fryse i løpet av 10–30 minutter.', windR3:'Bar hud kan fryse i løpet av 5–10 minutter.', windR4:'Bar hud kan fryse i løpet av 2–5 minutter.', windR5:'Bar hud kan fryse på under 2 minutter.',
@@ -3348,7 +3349,7 @@ function renderIndex(){
   const card = ([k, n, dsc], grp) => `<button data-open="${k}" data-nav${grp ? ` class="g-${grp}"` : ''}><span class="ix-txt"><span class="ix-t">${n}</span><span class="ix-d">${dsc}</span></span>${CHEV_R}</button>`;
   if (isPlan){
     const items = [['food', T.foodTool, T.foodShort], ['fuel', T.fuelTool, T.fuelShort], ['drinking', T.drinkTool, T.drinkShort], ['weight', T.weightTool, T.weightShort], ['water', T.water, T.waterShort], ['wind', T.windTool, T.windShort]];
-    main.innerHTML = `<div class="index">` + items.map(([k, n, dsc]) =>
+    main.innerHTML = `<div class="index pc-list">` + items.map(([k, n, dsc]) =>
       `<button data-open="${k}" data-nav class="pc pc-${k}"><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${PLAN_ICONS[k]}</svg></span><span class="ix-txt"><span class="ix-t">${n}</span><span class="ix-d">${dsc}</span></span>${CHEV_R}</button>`).join('') + '</div>';
     return;
   }
@@ -3966,18 +3967,25 @@ function planLinks(html){ return String(html).replace(/\[\[plan:(\w+)\]\]/g, (m,
 let planFrom = null;
 function planBack(){ const T = t(); return planFrom === 'compass' ? T.tabCompass : planFrom === 'guide' ? T.tabGuide : planFrom === 'list' ? T.tabList : T.tabPlan; }
 let guideSec = null;
+/* build 150 (0.59.3): every guide page, whatever renders it, starts with guideBackRow(): Back («‹ Nødmodus» when opened from
+   Nødmodus), and «Vis i Guider» at the right when Back does not lead to Guider itself (opened from Planlegg, Pakkliste,
+   Kompass or another guide). Build 147 put it only in renderTextGuide(), so the six guides with their own renderer
+   (Knuter, Fiskeknuter, Sol og UV, Vinterråd, Brennerplate, Mobilen) had no button. */
+function guideBackRow(k, back){
+  const T = t();
+  const backB = sosBack ? `<button class="back" data-nav data-act="sosReturn">${CHEV_L}${T.sos.title}</button>` : back;
+  const hs = history.state || {}, fromG = !(hs.depth > 0) || (hs.from && hs.from.tab === 'guide' && !hs.from.view), grp = guideGroup(k);
+  const inG = !sosBack && !fromG && grp ? `<button class="in-guides g-${grp}" data-nav data-act="inGuides" data-guide="${k}">${GROUP_ICONS[grp] || ''}<span>${T.inGuides}</span></button>` : '';
+  return inG ? `<div class="back-row">${backB}${inG}</div>` : backB;
+}
 function renderTextGuide(k){
   const T = t(), g = (GUIDE_TXT[state.lang] || GUIDE_TXT.en)[k];
   $('listName').textContent = g.title;
   document.title = g.title + ' · ' + T.app;
-  const backB = sosBack ? `<button class="back" data-nav data-act="sosReturn">${CHEV_L}${T.sos.title}</button>` : backBtn(T.tabGuide);
-  // build 147: «Vis i Guider» at the right of the back row when Back does not lead to Guider itself (opened from Planlegg,
-  // Pakkliste, Kompass or another guide); never from Nødmodus
-  const hs = history.state || {}, fromG = !(hs.depth > 0) || (hs.from && hs.from.tab === 'guide' && !hs.from.view), grp = guideGroup(k);
-  const inG = !sosBack && !fromG && grp ? `<button class="in-guides g-${grp}" data-nav data-act="inGuides" data-guide="${k}">${GROUP_ICONS[grp] || ''}<span>${T.inGuides}</span></button>` : '';
+  const backR = guideBackRow(k, backBtn(T.tabGuide));
   // 0.13.0: Retning om natta and Nattehimmelen open the hemisphere of the saved position (no position: all folded)
   const hemi = !guideSec && (k === 'nightdir' || k === 'nightsky') && state.pos && isFinite(state.pos.lat) ? (state.pos.lat < 0 ? 'south' : 'north') : null;
-  main.innerHTML = `${inG ? `<div class="back-row">${backB}${inG}</div>` : backB}
+  main.innerHTML = `${backR}
     <p class="tool-sub">${g.sub}</p>${k === 'emergency' ? sosBtn(true) : ''}
     ${g.toc ? `<nav class="g-toc" aria-labelledby="gTocH"><h2 class="g-toc-h" id="gTocH">${T.mwg.toc}</h2><ol>${g.secs.map(x => `<li><button class="g-toc-b" data-nav data-act="gToc" data-sec="${x[2]}">${x[0]}</button></li>`).join('')}</ol></nav>` : ''}
     <section class="manual guide">${g.secs.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && (x[2] === guideSec || x[2] === hemi) ? ' open' : ''}><summary>${x[0]}</summary>${gLinks(webMarks(planLinks(mwMarks(emMarks(x[1], state.lang, region(state.pos))))))}</details>`).join('')}</section>`;
@@ -4479,7 +4487,7 @@ function renderPhone(){
   const T = t();
   $('listName').textContent = T.phoneTool;
   document.title = T.phoneTool + ' · ' + T.app;
-  main.innerHTML = `${backBtn(T.tabGuide)}
+  main.innerHTML = `${guideBackRow('phone', backBtn(T.tabGuide))}
     <p class="tool-sub">${T.phoneSub}</p>
     <section class="manual guide">${T.phone.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && x[2] === guideSec ? ' open' : ''}><summary>${x[0]}</summary>${x[1]}</details>`).join('')}</section>`;
   // 0.11.0: a link can open one section (Spar batteri, Nødfunksjoner)
@@ -5145,7 +5153,7 @@ function renderStoveBoard(){
   $('listName').textContent = T.sbTool;
   document.title = T.sbTool + ' · ' + T.app;
   const dot = k => `<b class="fig-num">${k}</b>`;
-  main.innerHTML = `${backBtn(T.tabGuide)}
+  main.innerHTML = `${guideBackRow('stoveboard', backBtn(T.tabGuide))}
     <p class="tool-sub">${T.sbSub}</p>
     <figure class="sb-fig"><div data-svgsrc="guides/stove-board.svg"></div>
       <ul class="fig-legend">${T.sbFig1.map((x, n) => `<li>${dot(n + 1)}<span>${x}</span></li>`).join('')}</ul></figure>
@@ -5158,7 +5166,7 @@ function renderWinter(){
   const T = t();
   $('listName').textContent = T.winterTool;
   document.title = T.winterTool + ' · ' + T.app;
-  main.innerHTML = `${backBtn(T.tabGuide)}
+  main.innerHTML = `${guideBackRow('winter', backBtn(T.tabGuide))}
     <p class="tool-sub">${T.winterSub}</p>
     <section class="manual guide">${T.winterAdv.map(x => `<details><summary>${x[0]}</summary>${gLinks(planLinks(x[1]))}</details>`).join('')}</section>`;
 }
@@ -7065,7 +7073,7 @@ function renderSun(){
   const T = t();
     $('listName').textContent = T.sunTool;
   document.title = T.sunTool + ' · ' + T.app;
-  main.innerHTML = `${backBtn(tab === 'plan' ? t().tabPlan : t().tabGuide)}
+  main.innerHTML = `${guideBackRow('sun', backBtn(tab === 'plan' ? t().tabPlan : t().tabGuide))}
     <p class="tool-sub">${T.sunSub}</p>
     <p class="key-rule">${T.sunKey}</p>
     <section class="manual guide">${T.sun.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && x[2] === guideSec ? ' open' : ''}><summary>${x[0]}</summary>${x[2] === 'cat' ? lensChart(T) : ''}${x[1]}</details>`).join('')}</section>`;
@@ -7106,7 +7114,7 @@ function renderKnots(set){
   const title = fish ? T.fishTool : T.knotTool;
   $('listName').textContent = title;
   document.title = title + ' · ' + T.app;
-  const back = `${backBtn(tab === 'plan' ? T.tabPlan : T.tabGuide)}`;
+  const back = guideBackRow(fish ? 'fishing' : 'knots', backBtn(tab === 'plan' ? T.tabPlan : T.tabGuide));
   main.innerHTML = fish
     ? `${back}<p class="tool-sub">${T.fishSub}</p>
       <section class="pg-sec first manual"><h2 class="sec-lbl">${T.fishHd}</h2>${knotCards(T.fishKnots, FISH_KNOT_FILES)}</section>
@@ -9858,8 +9866,8 @@ document.addEventListener('visibilitychange', () => {
 function show(kind){ FORCE = GUESTS[kind] ? kind : null; visitor = null; if (FORCE) nextVisitor = lastT + .3; else planNext(lastT, false); }
 return { start, stop, addWood, resumeAudio, show, soundInfo, get guest(){ return visitor && visitor.kind; }, get running(){ return running; }, get sleeping(){ return sleeping; } };
 })();
-// smoke test only: a test sets window.__vardeTest before the app starts and gets the fire's handle; nothing else is exposed
-try { if (window.__vardeTest && typeof window.__vardeTest === 'object') window.__vardeTest.Fire = Fire; } catch(e){}
+// smoke test only: a test sets window.__vardeTest before the app starts and gets the fire's handle, go() and a copy of the guide groups; nothing else is exposed
+try { if (window.__vardeTest && typeof window.__vardeTest === 'object'){ window.__vardeTest.Fire = Fire; window.__vardeTest.go = go; window.__vardeTest.groups = GUIDE_GROUPS.map(g => [g.key, g.items.slice()]); } } catch(e){}  // build 150: go and the guide groups for «vis i guider 0.59.3»
 function openLight(m){
   const T = t(), el = $('slight');
   slStop(); slMode = m;

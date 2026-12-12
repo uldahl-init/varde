@@ -8633,3 +8633,44 @@ test.describe('bål lyd 0.59.2', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- build 150 (0.59.3): Vis i Guider on every guide, its icon in colour, equal Planlegg cards ----------
+   Every guide in GUIDE_GROUPS, opened from Planlegg (not from Guider), has «Vis i Guider» in its back row, with the group icon
+   drawn as lines (fill none), and the button opens the guide's group; opened from Guider there is none. The six cards on
+   Planlegg are the same height in both languages, also with large text. */
+test.describe('vis i guider 0.59.3', () => {
+  for (const lang of ['nb-NO', 'en-GB']) test(`every guide has Vis i Guider from outside Guider (${lang})`, async ({browser}) => {
+    const ctx = await browser.newContext({locale:lang, serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(() => { window.__vardeTest = {}; });
+    await openApp(p);
+    const groups = await p.evaluate(() => window.__vardeTest.groups);
+    for (const [grp, items] of groups) for (const k of items){
+      await goTab(p, 'plan');
+      await p.evaluate(k => window.__vardeTest.go('guide', 'tool:' + k), k);
+      const btn = p.locator('#main .back-row [data-act="inGuides"]');
+      await expect(btn, k).toBeVisible();
+      expect(await btn.locator('svg').evaluate(s => getComputedStyle(s).fill), k).toBe('none');
+      await btn.click();
+      await expect(p.locator(`#main [data-gfold="${grp}"]`), k).toHaveAttribute('aria-expanded', 'true');
+      await expect(p.locator(`#main [data-open="${k}"]`), k).toHaveClass(/\bglow\b/);
+    }
+    // opened from Guider itself: none, also for a guide with its own page
+    await p.locator('#main [data-open="sun"]').first().click();
+    await expect(p.locator('#main .back')).toBeVisible();
+    await expect(p.locator('#main [data-act="inGuides"]')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const [lang, scale] of [['en-GB', 1], ['nb-NO', 1], ['en-GB', 1.6]]) test(`the Planlegg cards are the same height (${lang}, text ×${scale})`, async ({browser}) => {
+    const ctx = await browser.newContext({locale:lang, serviceWorkers:'block', viewport:{width:360, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await openApp(p);
+    await p.evaluate(s => { document.documentElement.style.fontSize = (16 * s) + 'px'; }, scale);
+    await goTab(p, 'plan');
+    const hs = await p.locator('#main .pc').evaluateAll(b => b.map(x => Math.round(x.getBoundingClientRect().height)));
+    expect(hs.length).toBe(6);
+    expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

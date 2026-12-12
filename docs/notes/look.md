@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Vis i Guider on every guide, its icon in colour, equal Planlegg cards (build 150, 0.59.3)
+Svein Atle 12 Dec 2026, phone check of 0.59.2: the sunscreen and UV links from the main list to Sol og UV had no «Vis i Guider», only Back; the button's guide symbol was too dark to see; and Vindkjøling's card on Planlegg was taller than the others in English (its line wrapped).
+- **Vis i Guider everywhere:** build 147 built the back row inside `renderTextGuide()`, so the six guides with their own renderer (Knuter, Fiskeknuter, Sol og UV, Vinterråd, Brennerplate, Mobilen) had none, and none of them showed «‹ Nødmodus». The row is now `guideBackRow(k, back)`, used by every guide renderer; a standing rule in CLAUDE.md (Back).
+- **The icon:** `.in-guides svg` had no line style, so the group icon was drawn filled in black. It now has `fill:none; stroke:currentColor`, like the other group icons, so it takes the group's colour.
+- **Planlegg cards:** `.index.pc-list` is a grid with `grid-auto-rows:1fr`, so all six cards take the tallest card's height, also with large text. Vindkjøling's line is shorter, «Hvor kald vinden føles» / «How cold the wind feels» («bar hud» stays on the calculator page), so all six are one line at normal size.
+- The test hook `window.__vardeTest` (set only by the smoke test) now also gets `go` and a copy of the guide groups.
+
 ## A calmer Bål sound (build 149, 0.59.2)
 Svein Atle 12 Dec 2026: the fire had a lot of background noise, «almost like a waterfall». The cause was two steady layers under the crackle: brown noise lowpassed at 220 Hz at gain 0.2–0.6, and a constant hiss (bandpass 2.6 kHz, 0.012); steady unchanging noise is heard as running water. He compared both on a listening page (Campfire sound A/B, in the chat) and chose the calmer one at the proposed level. Only the sound changed; the 12 s fade-in, the fade as the embers die, `addWood()`'s seven pops and the `Fire` API stay.
 - **Roar (`bedG`):** brown noise through highpass 60 Hz and lowpass 160 Hz, base `BED` 0.14 × (0.25 + 0.55 × life), a new random level (45–100 %) every 1–3 s, glided with a 0.35–0.85 s time constant: it breathes like flames moving.
