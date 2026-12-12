@@ -8,6 +8,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Smoke test: what it checks, by build
 
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (53 KB)
+- The water bottle links to Drikkevann, one «Diverse» in Reparasjonssett, a service worker that stores only good answers, steadier tests (build 155, 0.60.4)
 - Rediger from Pakkliste (build 153, 0.60.2)
 - Se listen: view a list that is not the main list (build 148, 0.59.1)
 - Strict taps everywhere in Utemodus, bigger sub-items, the SMS link on iPhone, brand names (build 145, 0.58.5)

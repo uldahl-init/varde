@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The water bottle links to Drikkevann, one «Diverse» in Reparasjonssett, a service worker that stores only good answers, steadier tests (build 155, 0.60.4)
+Spec of 12 Dec 2026 (project notes), approved by Svein Atle the same day.
+- **Water bottle → Drikkevann:** `PLAN_LINKS['std:cook:vannflaske'] = 'drinking'`, the standard list's «Vannflaske» / «Water bottle» under Matlaging; the idea from the Planlegg, Guider og vann proposal (build 147).
+- **One «Diverse» (review F1):** the sub-item under Lapping is now «> Diverse lappemateriell» / «> Assorted patching material», so it no longer shares the id `std:repair:diverse` (and its tick) with the heading «Diverse». The old line's tick stays on the heading.
+- **Service worker (review E1, E2), `sw.js`:** install fetches every file with `cache:'reload'`, past GitHub Pages' 10-minute HTTP cache, so a new build is never filled with the old build's files. A navigation answer that is not OK (404, 5xx) never wins over the saved app; with no saved app (first visit) it is shown as it is. Only the app's own page (the scope root or `index.html`, `isAppPage()`) is stored as the offline copy, so a link to another file in the folder never replaces it. Assets are stored only when the answer is OK. The 3-second wait and the rest are unchanged.
+- **Steadier tests:** in `privat`, every password fill goes through `fill2()`, which fills both fields again until they hold the text (as `pwOk()` does since build 80); in `lange notater 0.43`, the new note's title and text are filled the same way before OK. Both failed on the first run in builds 149 and 151–153 and passed on re-run.
+- **R6 (review):** «Start på nytt» / «Start over» keeps its name; the confirm box already says that nothing is deleted.
+
 ## Rediger from Pakkliste (build 153, 0.60.2)
 Svein Atle 12 Dec 2026: after editing the main list from the pencil in the list box, Ferdig landed on Dine lister, an extra step and a little confusing (review B12, `docs/notes/review-2026-12.md`). `editMain` now opens Rediger straight from Pakkliste (`go('list', 'edit:<id>')`, as `editGrp` does since build 134), so Back, Ferdig and the phone's back return to Pakkliste. The back button names the page below: Pakkliste shows the list's name, so it reads «‹ Hyttetur» for a list called Hyttetur. Rediger opened from Dine lister still returns to Dine lister.
 - Also in this build (from the security review of #102): `holdButton()` uses one set of window listeners for every hold (`holdNow`), so rebuilding Naviger and Lås opp on a language change leaves nothing behind.
