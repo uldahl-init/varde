@@ -8607,3 +8607,29 @@ test.describe('se listen 0.59.1', () => {
     expect(fn('wind', {t:true, v:3})).toEqual({v:3});
   });
 });
+
+/* ---------- build 149 (0.59.2): a calmer Bål sound ----------
+   The fire's sound runs through a limiter, has no steady hiss (only sap hisses after 8 s or more) and its crackles run
+   without errors; the old steady 2.6 kHz hiss layer is gone from the source. */
+test.describe('bål lyd 0.59.2', () => {
+  test('the sound has a limiter and no steady hiss, and crackles without errors', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true}]);
+    await p.goto('./');
+    const b = await p.locator('#main .lt-btn[data-light="fire"]').first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up();
+    await expect(p.locator('#slFireCv')).toBeVisible();
+    await p.waitForTimeout(1500);   // crackles and a breath of the roar are scheduled
+    const info = await p.evaluate(() => window.__vardeTest.Fire.soundInfo());
+    expect(info).not.toBeNull();
+    expect(info.limiter).toBe(true);
+    expect(info.hiss).toBe(0);
+    expect(info.bed).toBeLessThan(.2);
+    // adding wood throws the knock and clicks through the same graph
+    await p.mouse.move(195, 300); await p.mouse.down(); await p.waitForTimeout(1600); await p.mouse.up();
+    await p.waitForTimeout(400);
+    expect(HTML).not.toContain("bp.frequency.value = 2600");
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l6+YTZmFf1VgmRGc0VQoYaw6eQ7aOrZEGfVgWbfKD5Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m54r87XkSc07R99bYhjoxMrT7IFF6xEEZBK/yrGMowA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1405,8 +1405,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.59.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 148;         // raised on every commit, together with CACHE ('varde-b148') in sw.js
+const APP_VERSION = '0.59.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 149;         // raised on every commit, together with CACHE ('varde-b149') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -9124,54 +9124,81 @@ function slSos(){
    The background brightness keeps the old Bål limits (70–100 %, new level every 150–400 ms, no hard flashes).
    Reduce motion: a steady amber, no sparks or guests. */
 const Fire = (() => {
-/* ---------- sound: generated, no files ---------- */
-let ac = null, master = null, rumbleG = null, popTimer = null, nextPop = 0, life = 1, sndFrom = 0, sndLevel = .75;
+/* ---------- sound: generated, no files ----------
+   0.59.2 (build 149): calmer. The old steady roar and constant hiss sounded like a waterfall; now the roar is a soft band
+   (60–160 Hz) about a quarter as loud that breathes (a new level every 1–3 s), the hiss comes only as short sap hisses
+   now and then, crackles are short dry clicks that ring a narrow band, and a gentle limiter keeps any pop from jumping out. */
+let ac = null, master = null, bedG = null, hissG = null, limiter = null, popTimer = null, nextPop = 0, life = 1, sndFrom = 0, sndLevel = .75;
+let nextBreath = 0, nextHiss = 0;
+const BED = .14;
 function noiseBuf(brown){
   const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
   let last = 0;
   for (let i = 0; i < n; i++){ const w = Math.random() * 2 - 1; if (brown){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
   return b;
 }
+function sFilt(type, f, q){ const x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
 let white = null;
 function startSound(){
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+    limiter = ac.createDynamicsCompressor();
+    limiter.threshold.value = -14; limiter.knee.value = 8; limiter.ratio.value = 4; limiter.attack.value = .002; limiter.release.value = .15;
+    limiter.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = 0; master.connect(limiter);
     master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(.75, ac.currentTime + 12); // builds slowly, like a fire catching
     sndFrom = performance.now(); sndLevel = .75;
     white = noiseBuf(false);
     const br = ac.createBufferSource(); br.buffer = noiseBuf(true); br.loop = true;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
-    rumbleG = ac.createGain(); rumbleG.gain.value = .55;
-    br.connect(lp); lp.connect(rumbleG); rumbleG.connect(master); br.start();
+    const hp = sFilt('highpass', 60, .7), lp = sFilt('lowpass', 160, .7);
+    bedG = ac.createGain(); bedG.gain.value = BED * .8;
+    br.connect(hp); hp.connect(lp); lp.connect(bedG); bedG.connect(master); br.start();
     const hs = ac.createBufferSource(); hs.buffer = white; hs.loop = true;
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .5;
-    const hg = ac.createGain(); hg.gain.value = .012;
-    hs.connect(bp); bp.connect(hg); hg.connect(master); hs.start();
-    nextPop = ac.currentTime + .3;
+    const bp = sFilt('bandpass', 4200, 2);
+    hissG = ac.createGain(); hissG.gain.value = 0; // silent except for the sap hisses
+    hs.connect(bp); bp.connect(hissG); hissG.connect(master); hs.start();
+    nextPop = ac.currentTime + .3; nextBreath = ac.currentTime; nextHiss = ac.currentTime + 8 + Math.random() * 15;
     popTimer = setInterval(schedulePops, 60);
   } catch(e){ ac = null; }
 }
-function pop(at, big){
+// a click: a 1–3 ms impulse of noise rings a narrow band briefly, a dry tick with a little body
+function click(at, peak, freq, ring){
   const s = ac.createBufferSource(); s.buffer = white;
-  const f = ac.createBiquadFilter(); f.type = 'bandpass';
-  f.frequency.value = big ? 300 + Math.random() * 500 : 900 + Math.random() * 5000; f.Q.value = big ? .9 : 1 + Math.random() * 2;
-  const g = ac.createGain(), dur = big ? .05 + Math.random() * .06 : .004 + Math.random() * .025;
-  const peak = (big ? .5 : .06 + Math.random() * .35) * Math.pow(Math.random(), .6) * (.25 + .75 * life);
-  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(peak + .0002, at + .001); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
-  s.connect(f); f.connect(g); g.connect(master);
-  s.start(at, Math.random() * 1.8, dur + .02);
+  const g = ac.createGain(), len = .001 + Math.random() * .002;
+  const hp = sFilt('highpass', 900), f = sFilt('bandpass', freq, 2 + Math.random() * 3), tail = ac.createGain();
+  g.gain.setValueAtTime(peak * 2.2, at); g.gain.setValueAtTime(0, at + len);
+  tail.gain.setValueAtTime(1, at); tail.gain.setTargetAtTime(0, at + len, ring);
+  s.connect(g); g.connect(hp); hp.connect(f); f.connect(tail); tail.connect(master);
+  s.start(at, Math.random() * 1.8, len + ring * 6);
+}
+// pop(at, big): a click, or for big ones a low knock of wood with a small click after it (also used by addWood)
+function pop(at, big){
+  if (!big){ click(at, (.04 + Math.random() * .3) * Math.pow(Math.random(), .8) * (.2 + .8 * life), 1500 + Math.random() * 4500, .002 + Math.random() * .006); return; }
+  const s = ac.createBufferSource(); s.buffer = white;
+  const f = sFilt('bandpass', 500 + Math.random() * 700, 3), g = ac.createGain(), p = .35 * (.3 + .7 * life);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(p, at + .002); g.gain.exponentialRampToValueAtTime(.0001, at + .03 + Math.random() * .02);
+  s.connect(f); f.connect(g); g.connect(master); s.start(at, Math.random() * 1.8, .07);
+  click(at + .01 + Math.random() * .04, .25 * life, 2500 + Math.random() * 3000, .004);
 }
 function schedulePops(){
   if (!ac) return;
-  rumbleG.gain.setTargetAtTime(.2 + .4 * life, ac.currentTime, .5);
+  const t = ac.currentTime;
+  if (t >= nextBreath){ // the roar breathes: a new level every 1–3 s, glided over about half a second
+    bedG.gain.setTargetAtTime(BED * (.25 + .55 * life) * (.45 + .55 * Math.random()), t, .35 + Math.random() * .5);
+    nextBreath = t + 1 + Math.random() * 2;
+  }
+  if (t >= nextHiss){ // sap hiss now and then, only while the fire is going well
+    if (life > .3){ const d = 1 + Math.random() * 2; hissG.gain.setTargetAtTime(.018 * life, t, .3); hissG.gain.setTargetAtTime(0, t + d, .4); }
+    nextHiss = t + 20 + Math.random() * 40;
+  }
   // 0.12.1: as the last embers die the crackle fades to silence; adding wood brings it back
   const lv = .75 * Math.min(1, life / .15);
-  if (performance.now() - sndFrom > 12500 && Math.abs(lv - sndLevel) > .01){ master.gain.setTargetAtTime(lv, ac.currentTime, 1.5); sndLevel = lv; }
-  while (nextPop < ac.currentTime + .15){
-    if (Math.random() < .12){ for (let k = 0, n = 3 + (Math.random() * 4 | 0); k < n; k++) pop(nextPop + Math.random() * .16, false); }
-    else pop(nextPop, Math.random() < .05);
-    nextPop += -Math.log(1 - Math.random()) * (.2 / (.15 + .85 * life));
+  if (performance.now() - sndFrom > 12500 && Math.abs(lv - sndLevel) > .01){ master.gain.setTargetAtTime(lv, t, 1.5); sndLevel = lv; }
+  while (nextPop < t + .15){
+    if (Math.random() < .03) pop(nextPop, true);
+    else if (Math.random() < .06){ for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) pop(nextPop + Math.random() * .08, false); }
+    else pop(nextPop, false);
+    nextPop += -Math.log(1 - Math.random()) * (.33 / (.15 + .85 * life));
   }
 }
 function stopSound(){
@@ -9180,6 +9207,8 @@ function stopSound(){
   const a = ac; master.gain.setTargetAtTime(0, a.currentTime, .15);
   setTimeout(() => a.close().catch(() => {}), 700); ac = null;
 }
+// for the smoke test: the shape of the sound graph (limiter on, no steady hiss)
+function soundInfo(){ return ac ? { limiter: !!limiter, hiss: hissG.gain.value, bed: BED } : null; }
 
 /* ---------- the fire ---------- */
 let cv = null, cx2 = null;
@@ -9827,7 +9856,7 @@ document.addEventListener('visibilitychange', () => {
 });
 // for the smoke test: Fire.show(kind) brings that guest now and again after each visit; Fire.show() goes back to chance
 function show(kind){ FORCE = GUESTS[kind] ? kind : null; visitor = null; if (FORCE) nextVisitor = lastT + .3; else planNext(lastT, false); }
-return { start, stop, addWood, resumeAudio, show, get guest(){ return visitor && visitor.kind; }, get running(){ return running; }, get sleeping(){ return sleeping; } };
+return { start, stop, addWood, resumeAudio, show, soundInfo, get guest(){ return visitor && visitor.kind; }, get running(){ return running; }, get sleeping(){ return sleeping; } };
 })();
 // smoke test only: a test sets window.__vardeTest before the app starts and gets the fire's handle; nothing else is exposed
 try { if (window.__vardeTest && typeof window.__vardeTest === 'object') window.__vardeTest.Fire = Fire; } catch(e){}
