@@ -2546,11 +2546,16 @@ test.describe('regnlås og tilgjengelighet', () => {
     await start(p, {lists:[], introDone:true, lang:'no', field:true, rainLocked:true, fieldList:true});
     await expect(p.locator('body')).toHaveClass(/locked/);
     const before = await p.evaluate(k => localStorage.getItem(k), KEY);
-    await p.mouse.click(200, 300);
+    // build 151: the lights work while locked, so the tap goes to an empty spot under the list
+    const lb = await p.locator('#rainlock').boundingBox();
+    await p.mouse.click(200, lb.y - 40);
     await expect(p.locator('#rainlock')).toHaveClass(/nudge/);
-    await expect(p.locator('#rainlock .lock-note')).toHaveText(/^Låst\. Hold Naviger/);
+    // build 151: the hint is the Lås message under the header
+    await expect(p.locator('#toast')).toBeVisible();
+    await expect(p.locator('#toast')).toHaveText(/Låst · hold Naviger for å bytte side/);
+    await expect(p.locator('#toast .lock-ic')).toHaveCount(1);
     expect(await p.evaluate(k => localStorage.getItem(k), KEY)).toBe(before);
-    await expect(p.locator('#rainlock .lock-note')).toHaveText(/^Regnlås er på/, {timeout:5000});
+    await expect(p.locator('#toast')).toBeHidden({timeout:5000});
     expect(err).toEqual([]);
     await ctx.close();
   });
@@ -8671,6 +8676,93 @@ test.describe('vis i guider 0.59.3', () => {
     const hs = await p.locator('#main .pc').evaluateAll(b => b.map(x => Math.round(x.getBoundingClientRect().height)));
     expect(hs.length).toBe(6);
     expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 151 (0.60.0): a smaller Regnlås ----------
+   Locked: the Regnlås sign is filled and glows (no animation with reduced motion), the bar with Naviger and Lås opp covers
+   the tab bar exactly and holds no text line; holding Naviger folds the buttons away and leaves the countdown line just above
+   the tab bar, whose tabs work; when it runs out the buttons are back over the tab bar. A tap on the sign only shows how to
+   unlock; holding it 1 s unlocks. Rødt and Grønt nattlys and Bål work while locked, and in night light the bar has no blue. */
+test.describe('regnlås 0.60.0', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+  };
+  const hold = async (p, sel, ms) => {
+    const b = await p.locator(sel).boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
+  };
+  const ST = {lists:[], introDone:true, lang:'no', field:true, rainLocked:true};
+
+  test('the bar covers the tab bar, Naviger folds it into the line and it comes back', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST);
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await expect(p.locator('#hdrLock')).toHaveCSS('animation-name', 'rainOn');
+    await expect(p.locator('#rainlock .lock-note')).toHaveCount(0);
+    await expect(p.locator('#navBtn')).toContainText('Naviger');
+    await expect(p.locator('#unlockBtn .lock-ic')).toHaveCount(1);
+    await expect(p.locator('#unlockBtn')).not.toContainText('🔒');
+    const tb = await p.locator('#tabbar').boundingBox(), rl = await p.locator('#rainlock').boundingBox();
+    expect(Math.abs(rl.y - tb.y)).toBeLessThanOrEqual(2);
+    expect(rl.y + rl.height).toBeGreaterThanOrEqual(tb.y + tb.height - 2);
+    await hold(p, '#navBtn', 1150);
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await p.waitForTimeout(600);
+    const line = await p.locator('#rainlock .nav-time').boundingBox(), tb2 = await p.locator('#tabbar').boundingBox();
+    expect(Math.abs(line.y + line.height - tb2.y)).toBeLessThanOrEqual(2);
+    expect(line.height).toBeLessThanOrEqual(8);
+    await expect(p.locator('#toast')).toBeHidden();   // the end of the hold is not a blocked tap
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await expect(p.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', 'page');
+    await expect(p.locator('#rainlock')).not.toHaveClass(/open/, {timeout:6000});
+    const rl2 = await p.locator('#rainlock').boundingBox();
+    expect(Math.abs(rl2.y - tb2.y)).toBeLessThanOrEqual(2);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a tap on the Regnlås sign shows how to unlock; a hold unlocks; a tap locks again', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST);
+    await p.locator('#hdrLock').click();
+    await expect(p.locator('#toast')).toHaveText(/Hold Regnlås eller Lås opp for å låse opp/);
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await hold(p, '#hdrLock', 1200);
+    await expect(p.locator('body')).not.toHaveClass(/locked/);
+    expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).rainLocked, KEY)).toBe(false);
+    await p.waitForTimeout(800);
+    await p.locator('#hdrLock').click();
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the lights work while locked, and night light leaves no blue in the bar', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST);
+    await p.locator('#main .lt-btn[data-light="red"]').click();
+    await expect(p.locator('body')).toHaveClass(/night/);
+    await expect(p.locator('#toast')).toBeHidden();
+    const blue = await p.evaluate(() => [...document.querySelectorAll('#rainlock, #rainlock *, #hdrLock, #hdrLock *')].some(el => {
+      const cs = getComputedStyle(el);
+      return [cs.backgroundColor, cs.borderTopColor, cs.color].some(c => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a] = m.map(Number); return (a === undefined || a > 0) && b > r + 40 && b > g + 20; });
+    }));
+    expect(blue).toBe(false);
+    await p.locator('#main .lt-btn[data-light="green"]').click();
+    await expect(p.locator('body')).toHaveClass(/ngreen/);
+    await hold(p, '#main .lt-btn[data-light="fire"]', 1200);
+    await expect(p.locator('#slight')).toBeVisible();
+    await expect(p.locator('#slight')).toHaveClass(/fire/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('with reduced motion the sign is lit without an animation', async ({browser}) => {
+    const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST);
+    await expect(p.locator('#hdrLock')).toHaveCSS('animation-name', 'none');
+    expect(await p.locator('#hdrLock').evaluate(b => getComputedStyle(b).boxShadow)).not.toBe('none');
     expect(err).toEqual([]); await ctx.close();
   });
 });

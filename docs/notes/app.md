@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A smaller Regnlås (build 151, 0.60.0)
+Svein Atle 12 Dec 2026: Regnlås took about 165 px above the tab bar (a text line, the countdown line and two 70 px buttons), so little of the page was left; and Rødt nattlys, Grønt nattlys and Bål did nothing while locked. The spec («A smaller Regnlås») and mockups on the real app were approved in the chat of 12 Dec.
+- **The sign shows it:** while locked, `#hdrLock` is filled in `--rain` with a slow soft halo (`@keyframes rainOn`, 3.6 s; a steady halo with reduced motion). Its own style: not the running light, not the title breath. The text lines `lockNote` and `navOpenNote` are gone.
+- **The bar in the tab bar's place:** `#rainlock` is fixed at `bottom:0`, at least as tall as the tab bar (`--tbh`, measured in `renderLock()`), above it (z-index 25). Naviger and Lås opp are one row, «hold» after the word (`holdWord`), the app's `LOCK_IC` and `NAV_IC` instead of ↔ and 🔒. The page keeps its usual end, since the bar covers the tab bar.
+- **The morph:** the bar is built once per language, so it can change in place. With Naviger held, `.open` folds `.lock-btns` away (max-height, padding, opacity) and moves the bar up to `--tbh`, where `.nav-time` is the 6 px countdown line just above the tab bar; when `navUntil` runs out the line fills again (0.45 s) and the buttons grow back. Locked, the same line is the thin blue edge along the top of the bar. No transitions with reduced motion.
+- **A blocked tap:** `lockHint()` shows the Lås message (`lockToast(…, true)`) under the header, «Låst · hold Naviger for å bytte side» / «Locked · hold Navigate to change page», and the bar still flashes (`.nudge`). The click that ends a hold on Naviger is not counted as a blocked tap (`navAt`, 500 ms).
+- **The Regnlås sign:** a tap locks, as before; while locked a tap shows «Hold Regnlås eller Lås opp for å låse opp», and a 1 s hold unlocks (`holdButton(…, when, onTap)`: `when()` makes the hold count only while locked, `onTap()` runs when it is let go too early). Lås opp and the sign share `unlockRain()`.
+- **Lights in Regnlås:** `.lt-btn` keeps its pointer events while locked, like `.sos-btn`, and the blocked-tap check leaves it alone: Rødt and Grønt nattlys colour the app, and a hold opens the screen light or Bål, which have their own lock (the slide handle). In night light the bar and the sign take `--ink` for `--rain`, so nothing is blue.
+- The guide text «Utemodus i appen» says how to unlock with the sign, that the lights work while locked, and that a message under the header says what to do.
+
 ## Review fixes: Angre, rescue copies, typing sheets, copies (build 142, 0.58.2)
 From the December review (`docs/notes/review-2026-12.md`), approved by Svein Atle on 10 Dec 2026.
 - **Angre closes on any other save (A1):** `withUndo()` still keeps a copy of the whole state, but `save()` now calls `undoEnd()`, which closes a showing Angre message. So nothing saved after the action (a tick, Utemodus, Lås, a restore, an unlock) can be rolled back with it. Folds save with `saveView()` (no `undoEnd()`), since they only change what you see; changing page goes through `persist()` and keeps Angre too. The guards in `undoRestore()` for private notes and the password lockout stay as a second line.
