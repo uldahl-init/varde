@@ -87,7 +87,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (28 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (33 KB)
+- Every control decided for Regnlås (build 154, 0.60.3)
 - Rain-proof Regnlås (build 152, 0.60.1)
 - A smaller Regnlås (build 151, 0.60.0)
 - Review fixes: Angre, rescue copies, typing sheets, copies (build 142, 0.58.2)

@@ -8949,3 +8949,81 @@ test.describe('hold 0.60.2', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- build 154 (0.60.3): every control decided for Regnlås ----------
+   Every data-act is listed here as navigation (carries data-nav, works while Naviger is held) or locked (never data-nav).
+   A new data-act that is in neither list fails, so each new control gets a decision. Start kompasset, Hold and the
+   position buttons are navigation (bug of 12 Dec: Start kompasset did nothing with Naviger held). The sun and moon chips
+   and the Notater colour filter hide or show content, so they stay locked. */
+test.describe('regnlås-kart 0.60.3', () => {
+  const NAV = ['back', 'cCycle', 'cHold', 'cStars', 'cStart', 'editBag', 'fieldList', 'foldAll', 'gToc', 'getPos', 'gsHit', 'inGuides',
+    'modesToggle', 'moonAnim', 'mwCompass', 'mwGetPos', 'mwLabels', 'mwMapLabels', 'mwPan', 'mwPlace', 'mwSky', 'mwSkyGo', 'openBag',
+    'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp'];
+  const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
+    'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
+    'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
+    'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
+    'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
+    'windSign', 'windStep'];
+
+  test('every data-act is navigation or locked, and its buttons agree', () => {
+    expect(NAV.filter(a => LOCKED.includes(a))).toEqual([]);
+    const handled = [...new Set([...HTML.matchAll(/act === '([A-Za-z0-9]+)'/g)].map(m => m[1]))];
+    expect(handled.filter(a => !NAV.includes(a) && !LOCKED.includes(a))).toEqual([]);
+    const wrong = [];
+    for (const m of HTML.matchAll(/<[a-z]+\b[^>]*?data-act="([A-Za-z0-9]+)"[^>]*>/g)){
+      const nav = /\sdata-nav[\s>=]/.test(m[0]);
+      if (!NAV.includes(m[1]) && !LOCKED.includes(m[1])) wrong.push('unlisted ' + m[1]);
+      else if (nav !== NAV.includes(m[1])) wrong.push((nav ? 'data-nav on locked ' : 'no data-nav on ') + m[1]);
+    }
+    expect(wrong).toEqual([]);
+    // links that leave the app from inside guide texts and credits are navigation too
+    const bare = [...HTML.matchAll(/<a href="(?!tel:|sms:)[^"]*" target="_blank"[^>]*>/g)].map(m => m[0]).filter(a => !/\sdata-nav[\s>]/.test(a));
+    expect(bare).toEqual([]);
+  });
+
+  test('Kompass in Regnlås: Start, Hold and the position work with Naviger held, not without', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780},
+      permissions:['geolocation'], geolocation:{latitude:58.97, longitude:5.73, accuracy:10}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true, lang:'no', field:true, rainLocked:true})); } catch(e){} }, [KEY]);
+    // as in 'kompass': answer the orientation permission as a user tapping Allow would
+    await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted'}); } catch(e){} });
+    await p.goto('./');
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    const hold = async sel => { const b = await p.locator(sel).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up(); };
+    const tapAt = async sel => {   // the page scrolls in Regnlås; the button is brought to the middle, clear of the lock bar
+      await p.locator(sel).first().evaluate(el => el.scrollIntoView({block:'center'}));
+      const b = await p.locator(sel).first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    };
+    const pos = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)).pos || null, KEY);
+    await hold('#navBtn');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(p.locator('#tabbar [data-tab="compass"]')).toHaveAttribute('aria-current', 'page');
+    await expect(p.locator('#rainlock')).not.toHaveClass(/open/, {timeout:6000});
+    // without Naviger: Start kompasset and the position button do nothing
+    await tapAt('#main [data-act="cStart"]');
+    await tapAt('#main [data-act="getPos"]');
+    await p.waitForTimeout(500);
+    await expect(p.locator('#main [data-act="cStart"]')).toHaveCount(1);
+    expect(await pos()).toBeNull();
+    // with Naviger: the compass starts, Hold holds, the position is fetched
+    await hold('#navBtn');
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await tapAt('#main [data-act="cStart"]');
+    await expect(p.locator('#main [data-act="cStart"]')).toHaveCount(0);
+    await tapAt('#main [data-act="cHold"]');
+    await expect(p.locator('#main [data-act="cHold"]')).toHaveAttribute('aria-pressed', 'true');
+    await tapAt('#main [data-act="getPos"]');
+    await expect.poll(pos).not.toBeNull();
+    // the sun and moon chips stay locked (they hide or show content)
+    const sky = await p.locator('#main [data-act="cSkyNow"]').getAttribute('aria-pressed');
+    await tapAt('#main [data-act="cSkyNow"]');
+    await expect(p.locator('#main [data-act="cSkyNow"]')).toHaveAttribute('aria-pressed', sky);
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    // every control drawn on Kompass agrees with the lists
+    const drawn = await p.evaluate(() => [...document.querySelectorAll('#main [data-act]')].map(b => [b.dataset.act, b.hasAttribute('data-nav')]));
+    expect(drawn.filter(([a, n]) => n !== NAV.includes(a) || (!n && !LOCKED.includes(a)))).toEqual([]);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
