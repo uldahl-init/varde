@@ -2663,6 +2663,13 @@ test.describe('privat', () => {
   }
   // after build 80: on GitHub's runner the second field was sometimes empty right after filling (the sheet still settling),
   // so both fields are filled again until they hold the password; what follows still checks the result
+  async function fill2(p, a, b){
+    await expect(async () => {
+      await p.locator('#pw1').fill(a); await p.locator('#pw2').fill(b);
+      await expect(p.locator('#pw1')).toHaveValue(a, {timeout:1000});
+      await expect(p.locator('#pw2')).toHaveValue(b, {timeout:1000});
+    }).toPass({timeout:10000});
+  }
   async function pwOk(p, pw, again){
     await expect(async () => {
       await p.locator('#pw1').fill(pw);
@@ -2685,13 +2692,15 @@ test.describe('privat', () => {
     await newNote(page, 'Hemmelig hytte', 'nøkkelen ligger under steinen');
     // too short, and two passwords that differ
     await page.locator('#main [data-act="notePriv"]').click();
-    await page.locator('#pw1').fill('kort'); await page.locator('#pw2').fill('kort');
+    // build 155: every fill here goes through fill2(), which fills both fields again until they hold what was typed
+    // (the same settling sheet as pwOk(); this part failed on the first run in builds 149 and 151–153)
+    await fill2(page, 'kort', 'kort');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#pwSt')).toHaveText('Minst 8 tegn.');
-    await page.locator('#pw1').fill(PW); await page.locator('#pw2').fill(PW + 'x');
+    await fill2(page, PW, PW + 'x');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#pwSt')).toHaveText('Passordene er ikke like.');
-    await page.locator('#pw2').fill(PW);
+    await fill2(page, PW, PW);
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#toast')).toContainText('privat og kryptert');
     // stored data holds no title or text in plain form, and no password or key
@@ -5658,8 +5667,13 @@ test.describe('lange notater 0.43', () => {
     await openApp(page);
     await goTab(page, 'notes');
     await page.locator('#main [data-act="newNote"]').click();
-    await page.locator('#noteTitle').fill('Lang');
-    await page.locator('#noteText').fill(LONG);
+    // build 155: fill again until the sheet holds the text (on GitHub the sheet sometimes took the fill before it settled,
+    // so the note could come out empty, «Trykk for å skrive»; failed on the first run in builds 149 and 151–153)
+    await expect(async () => {
+      await page.locator('#noteTitle').fill('Lang'); await page.locator('#noteText').fill(LONG);
+      await expect(page.locator('#noteTitle')).toHaveValue('Lang', {timeout:1000});
+      await expect(page.locator('#noteText')).toHaveValue(LONG, {timeout:1000});
+    }).toPass({timeout:10000});
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#main .note-body')).toContainText('Linje 70');
     const box = await page.locator('#main .note-body').boundingBox();
@@ -9025,5 +9039,78 @@ test.describe('regnlås-kart 0.60.3', () => {
     const drawn = await p.evaluate(() => [...document.querySelectorAll('#main [data-act]')].map(b => [b.dataset.act, b.hasAttribute('data-nav')]));
     expect(drawn.filter(([a, n]) => n !== NAV.includes(a) || (!n && !LOCKED.includes(a)))).toEqual([]);
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- From build 155 (0.60.4): the water bottle links to Drikkevann, no shared ids in the standard list, a service
+   worker that stores only good answers ---------- */
+test.describe('fiks 0.60.4', () => {
+  test.use({locale:'nb-NO'});
+  test('the water bottle line opens Drikkevann, in both languages', async ({browser}) => {
+    for (const [locale, cook, calc] of [['nb-NO', 'Matlaging', 'Drikkevann'], ['en-GB', 'Cooking', 'Drinking water']]){
+      const ctx = await browser.newContext({locale, serviceWorkers:'block', viewport:{width:390, height:780}}), page = await ctx.newPage(), errors = watchErrors(page);
+      await openApp(page);
+      const head = page.locator('#main .cat-head').filter({hasText:cook}).first();
+      if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+      const link = page.locator('#main .plan-link[data-tool="drinking"]');
+      await expect(link).toHaveCount(1);
+      await expect(link).toContainText(calc);
+      await link.click();
+      await expect(page.locator('#listName')).toHaveText(calc);
+      await settle(page, errors);
+      await ctx.close();
+    }
+  });
+
+  test('no two lines in the standard list share an id', () => {
+    // read the ids from the template itself, so folded categories count too
+    const src = HTML.slice(HTML.indexOf("const slug = x =>"), HTML.indexOf('let stdCache'));
+    const slug = new Function(src + '\nreturn slug;')();
+    const tpl = HTML.slice(HTML.indexOf('function friluftsliv('));
+    const seen = {}, dups = [];
+    // each category is C('key', …, [ …lines… ]); a chunk runs to the next category
+    const cats = tpl.slice(0, tpl.indexOf('\n}\n')).split(/\bC\('/).slice(1).map(ch => [null, ch.slice(0, ch.indexOf("'")), ch]);
+    expect(cats.length).toBeGreaterThan(10);
+    for (const [, key, body] of cats){
+      for (const [, no] of body.matchAll(/\['((?:[^'\\]|\\.)*)','(?:[^'\\]|\\.)*'\]/g)){
+        const id = 'std:' + key + ':' + slug(no);
+        if (seen[id]) dups.push(id); else seen[id] = 1;
+      }
+    }
+    expect(dups).toEqual([]);
+  });
+});
+
+test.describe('service worker 0.60.4', () => {
+  test.use({serviceWorkers:'allow', locale:'nb-NO'});
+  test('a 404 or 500 page never replaces the saved app, and only the app page is stored', async ({page, context}) => {
+    await openSw(page);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const cache = (SW.match(/const CACHE\s*=\s*'([^']+)'/) || [])[1];
+    const saved = () => page.evaluate(async c => { const r = await (await caches.open(c)).match('./index.html'); return r ? (await r.text()).length : 0; }, cache);
+    const n0 = await saved();
+    expect(n0).toBeGreaterThan(100000);
+    // the server answers the app page with an error: the saved app opens, and the saved copy is unchanged
+    for (const status of [404, 500]){
+      await context.route(/localhost:4173\/(index\.html)?(\?.*)?$/, route => route.fulfill({status, contentType:'text/html', body:'<h1>feil</h1>'}));
+      await page.reload();
+      await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
+      await context.unrouteAll({behavior:'ignoreErrors'});
+      expect(await saved()).toBe(n0);
+    }
+    // another page in the app's folder that answers OK is shown, but never stored as the offline app
+    await page.goto('http://localhost:4173/README.md');
+    await expect(page.locator('body')).toContainText('Varde');
+    expect(await saved()).toBe(n0);
+    // an asset that answers with an error is not stored
+    await page.goto('http://localhost:4173/');
+    await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
+    const stored = await page.evaluate(async c => { await fetch('./no-such-file.png').catch(() => {}); return !!(await (await caches.open(c)).match('./no-such-file.png')); }, cache);
+    expect(stored).toBe(false);
+  });
+
+  test('install fetches every file past the browser cache', () => {
+    expect(SW).toMatch(/new Request\(u, \{cache:'reload'\}\)/);
   });
 });

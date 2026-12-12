@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xwhyKrqCq3rXD7Mt8becKmzCPVm74X7TVFkgMy1tE1w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OwZdlbgLZZ3Utmn1YuDi19jm5CpsUJ+wY9Mw2xA8xL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1425,8 +1425,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.60.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 154;         // raised on every commit, together with CACHE ('varde-b154') in sw.js
+const APP_VERSION = '0.60.4';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 155;         // raised on every commit, together with CACHE ('varde-b155') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2073,7 +2073,7 @@ function friluftsliv(L){
       {bag:true, note: note('Vanntett pose, gjerne i en farge som er lett å finne','Waterproof bag, ideally in a colour that is easy to find')}),
     C('repair','Reparasjonssett','Repair and spares kit',[
       ['Multiverktøy og/eller lett kniv','Multitool and/or light knife'],['Tau / paracord (langt)','Rope / paracord (long)'],['Gaffatape (kan vikles rundt stav eller flaske)','Duct tape (can be wrapped around a pole or bottle)'],['Fløyte','Whistle'],['Reservedeler / vedlikeholdssett til brenner','Stove spare parts / maintenance kit'],
-      ['Lapping','Patching'],['> Lappesett for telt og tøy','> Patch kit for tent and clothing'],['> Spritservietter (rens før lapping)','> Alcohol wipes (clean before patching)'],['> Reparasjonssett for liggeunderlag (lapper og lim)','> Sleeping pad repair kit (patches and glue)'],['> Reparasjonshylse til teltstenger','> Tent pole repair sleeve'],['> Nylonsnor (forsterker lapping mot kant) 2x','> Nylon cord (reinforces patches at edges) 2x'],['> Diverse','> Miscellaneous'],
+      ['Lapping','Patching'],['> Lappesett for telt og tøy','> Patch kit for tent and clothing'],['> Spritservietter (rens før lapping)','> Alcohol wipes (clean before patching)'],['> Reparasjonssett for liggeunderlag (lapper og lim)','> Sleeping pad repair kit (patches and glue)'],['> Reparasjonshylse til teltstenger','> Tent pole repair sleeve'],['> Nylonsnor (forsterker lapping mot kant) 2x','> Nylon cord (reinforces patches at edges) 2x'],['> Diverse lappemateriell','> Assorted patching material'],
       ['Ild','Fire'],['> Fyrstikker (vanntett pakket)','> Matches (waterproof packed)'],['> Tennstål','> Fire steel'],['> Tennposer (ca. 4)','> Firelighter pouches (about 4)'],
       ['Diverse','Miscellaneous'],['> Nål og tråd','> Needle and thread'],['> USB-C-kabel','> USB-C cable'],['> Stropper (2x)','> Straps (2x)'],['> Tau (kompakt)','> Rope (compact)'],['> Små karabinkroker (4x)','> Small carabiners (4x)'],['> Diverse plastposer','> Assorted plastic bags']],
       {bag:true, note: note('Liten drybag, ca. 3 liter','Small dry bag, about 3 litres')}),
@@ -3925,7 +3925,8 @@ const PLAN_LINKS = {
   'std:cook:brensel (nok for turens lengde, vinter ca. 0,3 l per døgn med snøsmelting)':'fuel',
   'std:food:turmat (frysetørket eller hjemmelaget)':'food',
   'std:m_hund:hundemat (porsjonert per dag) og godbiter':'food',
-  'std:m_hund:hundesekk (valgfritt, hunden bærer selv)':'weight'
+  'std:m_hund:hundesekk (valgfritt, hunden bærer selv)':'weight',
+  'std:cook:vannflaske':'drinking'   // build 155
 };
 function planName(k){ const T = t(); return {food:T.foodTool, fuel:T.fuelTool, drinking:T.drinkTool, weight:T.weightTool, water:T.water, wind:T.windTool}[k] || T.tabPlan; }
 /* One style for every link to a calculator: outline, the calculator's icon in its colour, its name. Navigation, so it works in Regnlås. */
