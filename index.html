@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7hDqeJ3rCzLe1D4u8kAaKz1rcbI//2AT+Xpi8o8yhPU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lF81aaCEr+k58yx4oXNdmRfeG18jOcEN9w9+a04vUy0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -160,6 +160,12 @@ main.editing .items .item{-webkit-user-select:none;user-select:none;-webkit-touc
 .sorting > button.lifted{transition:none;position:relative;z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.22)}
 .notes-ix > button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .items.sorting .item.lifted{transition:none;position:relative;z-index:3;background:var(--surface);box-shadow:0 8px 22px rgba(0,0,0,.22);border-radius:10px;cursor:grabbing}
+/* build 157: a row on its way to any category: a floating copy, a gap where it lands (indented with a short accent bar as a sub-item) */
+.row-float{position:fixed;z-index:12;margin:0;padding:0;list-style:none;pointer-events:none;background:var(--surface);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.26);overflow:hidden}
+.row-float > li{transition:none}
+.items .item.row-hidden,.items.row-sorting .sub-add{display:none}
+.items .item.row-gap{padding:0;min-height:0;background:color-mix(in srgb,var(--bg) 70%,var(--surface));position:relative}
+.items .item.row-gap.sub::before{content:'';position:absolute;left:14px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--red)}
 body.sorting{cursor:grabbing}
 .cat-note{margin:0 2px 6px;color:var(--lichen);color:color-mix(in srgb,var(--lichen) 70%,var(--ink));font-size:.9rem}
 textarea.plain{font-family:var(--body);font-size:1rem;min-height:260px}
@@ -1437,8 +1443,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.61.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 156;         // raised on every commit, together with CACHE ('varde-b156') in sw.js
+const APP_VERSION = '0.62.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 157;         // raised on every commit, together with CACHE ('varde-b157') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1595,7 +1601,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       bat:'Save battery', batLvl:p => `Battery: ${p} %`, batTxt:'Use the phone only for what is needed, and keep it warm. Follow the advice from the emergency centre.'},
     field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern on the page and in the header, different for each skin. Cards and text are always plain.', blackOn:'True black in dark mode', blackHint:'A black background when the phone is in dark mode. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold 1 second',
     startOver:'Start over', startOverHint:'Clears all ticks and trip types and makes the standard list the main list, as when the app was new. Lists, notes and settings stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks in all lists are cleared, trip types and Light day hike are switched off, the standard list becomes the main list and all categories are folded. Outdoor mode, Rain lock, Night light and Hide packed are turned off. Nothing is deleted: lists, notes, links, pack weight, planner figures, your position and settings stay.', startOverOk:'Start over', startOverDone:'The app has started over',
-    resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, listDeleted:'List deleted', undo:'Undo',
+    resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Moved: ${x}`, listDeleted:'List deleted', undo:'Undo',
     phoneTool:'Your phone outdoors', phoneShort:'Rain, cold and gloves',
     phoneSub:'Make the phone work for you in bad weather, without depending on it for safety.',
     phone:[
@@ -1864,7 +1870,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, og hold den varm. Følg rådene fra nødsentralen.'},
     field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster på siden og i toppen, ulikt for hvert utseende. Kortene og teksten er alltid glatte.', blackOn:'Helsvart i mørk modus', blackHint:'Svart bakgrunn når telefonen står i mørk modus. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold 1 sekund',
     startOver:'Start på nytt', startOverHint:'Fjerner alle avkrysninger og turtyper og gjør standardlisten til hovedliste, som da appen var ny. Lister, notater og innstillinger blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger i alle lister fjernes, turtypene og Lett dagstur slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utemodus, Regnlås, nattlys og Skjul pakket slås av. Ingenting slettes: lister, notater, lenker, sekkvekt, tall i planleggerne, posisjonen din og innstillinger blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
-    resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
+    resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
     phoneSub:'Få mobilen til å fungere i dårlig vær, uten å være avhengig av den for sikkerheten.',
     phone:[
@@ -8881,22 +8887,144 @@ function sortApply(cat, start, end, pos){
   if (pos >= units.length) out.push(...block);
   return out;
 }
+/* build 157 (0.62.0, list editing build B): a row moves to any category on the Rediger page (not a trip type; rows that
+   open a category stay rows), and sideways decides its level: about 24 px to the right makes a single row a sub-item of the
+   thing above, about 24 px to the left makes a sub-item an ordinary thing again. Forced where only one fits: between two
+   sub-items (or a main thing and its first sub-item) it is always a sub-item; first in a category, after a row that opens a
+   category, or as a block with sub-items (one level only) it is an ordinary thing. The row floats with the finger, a gap
+   shows where it lands (indented, with a short accent bar, when it lands as a sub-item), and the rows slide to make room. */
+const SUB_DX = 24;
+function rowSecs(){
+  return [...main.querySelectorAll('section.cat[data-cat]')].map(sec => ({sec, cat:findCat(sec.dataset.cat), ul:sec.querySelector(':scope > ul.items')}))
+    .filter(x => x.cat && x.ul && !x.cat.mode);
+}
+// where a block can land: every gap between rows of every category on the page, with the level it may take there
+function rowSlots(secs, src, start, end){
+  const group = end - start > 1, out = [];
+  secs.forEach(x => {
+    const items = x.cat === src ? x.cat.items.slice(0, start).concat(x.cat.items.slice(end)) : x.cat.items;
+    const el = id => x.ul.querySelector(`:scope > li.item[data-item="${CSS.escape(id)}"]`);
+    const addLine = [...x.ul.querySelectorAll(':scope > li.add-row:not(.sub-add)')].pop() || null;
+    for (let k = 0; k <= items.length; k++){
+      const prev = items[k - 1], next = items[k];
+      if (group && next && next.sub) continue;   // a block never splits a group
+      const subOk = !group && !!prev && !(prev.link && !prev.sub);
+      const mainOk = !(next && next.sub);
+      if (!subOk && !mainOk) continue;
+      const nextEl = next ? el(next.id) : addLine, prevEl = prev ? el(prev.id) : null;
+      out.push({x, k, subOk, mainOk, nextEl, prevEl});
+    }
+  });
+  return out;
+}
 function sortStart(li, e){
   const catEl = li.closest('[data-cat]'), cat = catEl && findCat(catEl.dataset.cat);
   if (!cat || !editing) return;
   const idx = cat.items.findIndex(i => i.id === li.dataset.item);
   if (idx < 0) return;
   const [start, end] = sortBlock(cat.items, idx);
-  const ul = li.parentNode, rows = [...ul.querySelectorAll(':scope > li.item')];
-  const byId = new Map(rows.map(r => [r.dataset.item, r]));
-  const blockEls = cat.items.slice(start, end).map(i => byId.get(i.id)).filter(Boolean);
-  const units = sortUnits(cat.items, start, end).map(u => u.map(i => byId.get(i.id)).filter(Boolean));
-  const sy = window.scrollY, rect = el => el.getBoundingClientRect();
-  const bTop = rect(blockEls[0]).top + sy, bBot = rect(blockEls[blockEls.length - 1]).bottom + sy;
-  const mids = units.map(u => { const a = rect(u[0]).top + sy, b = rect(u[u.length - 1]).bottom + sy; return (a + b) / 2; });
-  const p0 = units.findIndex(u => u.length && rect(u[0]).top + sy > bTop);
-  sortLift({ul, rows, blockEls, units, mids, sy, bTop, bBot, p0, min:sortMin(!!cat.items[start].sub),
-    commit: pos => { const text = cat.items[start].text, order = sortApply(cat, start, end, pos); withUndo(t().movedX(text), () => { cat.items = order; }); }}, e);
+  const secs = rowSecs(); if (!secs.some(x => x.cat === cat)) return;
+  const ul = li.parentNode;
+  const blockEls = cat.items.slice(start, end).map(i => ul.querySelector(`:scope > li.item[data-item="${CSS.escape(i.id)}"]`)).filter(Boolean);
+  if (!blockEls.length) return;
+  const r0 = blockEls[0].getBoundingClientRect(), rN = blockEls[blockEls.length - 1].getBoundingClientRect();
+  const H = rN.bottom - r0.top, sub0 = end - start === 1 && !!cat.items[start].sub;
+  // the floating copy: inside the section, so the list's own styles apply
+  const fl = document.createElement('ul');
+  fl.className = 'items row-float'; fl.setAttribute('aria-hidden', 'true');
+  fl.style.cssText = `left:${r0.left}px;top:${r0.top}px;width:${r0.width}px`;
+  blockEls.forEach(b => { const c = b.cloneNode(true); c.removeAttribute('data-item'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); fl.appendChild(c); });
+  catEl.appendChild(fl);
+  // the gap takes the block's place at once, so nothing moves when it lifts
+  const gap = document.createElement('li');
+  gap.className = 'item row-gap' + (sub0 ? ' sub' : ''); gap.style.height = H + 'px'; gap.setAttribute('aria-hidden', 'true');
+  ul.insertBefore(gap, blockEls[0]);
+  // the add lines under groups step aside while a row moves (the rows close up smoothly), so every gap is one gap
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const moving = calm ? [] : secs.flatMap(x => [...x.ul.querySelectorAll(':scope > li')].concat(x.sec.querySelector(':scope > .cat-head-row') || [])).concat([...main.querySelectorAll('.add-cat')]);
+  const before = new Map(moving.map(el => [el, el.getBoundingClientRect().top]));
+  blockEls.forEach(b => b.classList.add('row-hidden'));
+  secs.forEach(x => x.ul.classList.add('sorting', 'row-sorting'));
+  document.body.classList.add('sorting');
+  // the places, measured once with the block out and no gap
+  gap.style.display = 'none';
+  const sy = window.scrollY, slots = rowSlots(secs, cat, start, end);
+  slots.forEach(s => { s.y = s.nextEl ? s.nextEl.getBoundingClientRect().top + sy : (s.prevEl ? s.prevEl.getBoundingClientRect().bottom + sy : s.x.ul.getBoundingClientRect().top + sy); });
+  gap.style.display = '';
+  // measured first, then the rows that closed up slide into place (an animation would skew the measures)
+  moving.forEach(el => { if (!el.isConnected || el.classList.contains('row-hidden')) return; const dy = before.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > 0.5 && el.animate) el.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:160, easing:'ease-out'}); });
+  const gi = Math.max(0, slots.findIndex(s => s.x.cat === cat && s.k === start));
+  // mid0: the floating copy's middle, which stays under the finger
+  sortDrag = {kind:'row', cat, start, end, blockEls, fl, gap, H, sub0, slots, secs, gi, slot:slots[gi], sub:sub0, top0:r0.top, w:r0.width,
+    x0:e.clientX == null ? r0.left + 20 : e.clientX, x:e.clientX == null ? r0.left + 20 : e.clientX,
+    y0:e.clientY, sy0:sy, y:e.clientY, mid0:r0.top + sy + H / 2, id:e.pointerId, raf:0, rows:[]};
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch(_){}
+  rowFrame();
+}
+function rowSubFor(d, s){
+  if (!s.subOk) return false;
+  if (!s.mainOk) return true;
+  const dx = d.x - d.x0;
+  return d.sub0 ? dx > -SUB_DX : dx > SUB_DX;
+}
+function rowFrame(){
+  const d = sortDrag; if (!d || d.kind !== 'row') return;
+  const hb = (document.querySelector('header') || {getBoundingClientRect:() => ({bottom:0})}).getBoundingClientRect().bottom;
+  const tb = ($('tabbar') || {getBoundingClientRect:() => ({top:innerHeight})}).getBoundingClientRect().top;
+  let v = 0;
+  if (d.y < hb + SORT_EDGE) v = -Math.ceil((hb + SORT_EDGE - d.y) / 6);
+  else if (d.y > tb - SORT_EDGE) v = Math.ceil((d.y - (tb - SORT_EDGE)) / 6);
+  if (v) window.scrollBy(0, Math.max(-18, Math.min(18, v)));
+  // the copy follows the finger, kept between the header and the tab bar, and leans a little to the side it is pulled
+  const ty = Math.max(hb - d.top0, Math.min(tb - d.H - d.top0, d.y - d.y0));
+  const tx = Math.max(-16, Math.min(SUB_DX + 8, d.x - d.x0));
+  d.fl.style.transform = `translate(${tx}px, ${ty}px)`; d.fl.style.width = (d.w - Math.max(0, tx)) + 'px';
+  const c = d.mid0 + (d.y - d.y0) + (window.scrollY - d.sy0);
+  // as before: the gap moves one place when the middle of the dragged block passes the middle of what lies beyond it
+  const sl = d.slots; let g = d.gi;
+  while (g < sl.length - 1 && c > (sl[g].y + sl[g + 1].y) / 2 + d.H) g++;
+  while (g > 0 && c < (sl[g - 1].y + sl[g].y) / 2) g--;
+  d.gi = g;
+  const best = sl[g], sub = rowSubFor(d, best);
+  if (best !== d.slot || sub !== d.sub) rowGapTo(d, best, sub);
+  d.raf = requestAnimationFrame(rowFrame);
+}
+// move the gap; the rows that shift slide into place
+function rowGapTo(d, s, sub){
+  const els = d.secs.flatMap(x => [...x.ul.querySelectorAll(':scope > li:not(.row-hidden):not(.row-gap)')].concat(x.sec.querySelector(':scope > .cat-head-row') || []))
+    .concat([...main.querySelectorAll('.add-cat')]);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const first = calm ? null : new Map(els.map(el => [el, el.getBoundingClientRect().top]));
+  const anchor = sub ? (s.prevEl ? s.prevEl.nextSibling : s.nextEl) : s.nextEl;
+  if (anchor && anchor.parentNode === s.x.ul) s.x.ul.insertBefore(d.gap, anchor);
+  else if (sub && s.prevEl) s.x.ul.insertBefore(d.gap, s.prevEl.nextSibling);
+  else s.x.ul.appendChild(d.gap);
+  d.gap.classList.toggle('sub', sub);
+  d.slot = s; d.sub = sub;
+  if (calm) return;
+  els.forEach(el => { const dy = first.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > 0.5 && el.animate) el.animate([{transform:`translateY(${dy}px)`}, {transform:'none'}], {duration:160, easing:'ease-out'}); });
+}
+function rowEnd(commit){
+  const d = sortDrag; sortDrag = null; cancelAnimationFrame(d.raf);
+  d.fl.remove(); d.gap.remove();
+  d.blockEls.forEach(b => b.classList.remove('row-hidden'));
+  d.secs.forEach(x => x.ul.classList.remove('sorting', 'row-sorting')); document.body.classList.remove('sorting');
+  sortNoClick = Date.now();
+  const s = d.slot;
+  if (!commit || !s || (s.x.cat === d.cat && s.k === d.start && d.sub === d.sub0)) return;
+  rowMoveTo(d.cat, d.start, d.end, s.x.cat, s.k, d.sub);
+}
+// k counts the target's rows with the block taken out; a single row takes the level it was dropped at
+function rowMoveTo(src, start, end, dst, k, sub){
+  const text = src.items[start] && src.items[start].text;
+  if (text == null || k < 0) return;
+  const msg = dst === src ? t().movedOne(text) : t().movedX(text, catLabel(dst));
+  withUndo(msg, () => {
+    const block = src.items.splice(start, end - start);
+    if (k > dst.items.length) k = dst.items.length;
+    if (block.length === 1){ block[0].sub = !!sub; if (sub) delete block[0].head; }
+    dst.items.splice(k, 0, ...block);
+  });
 }
 // build 128: the same engine moves a whole category by the grip on its heading in Rediger
 function catSortStart(sec, e){
@@ -8933,7 +9061,7 @@ function catMoveTo(L, id, pos){
   const top = topCats(L), c = top.find(x => x.id === id); if (!c) return;
   const rest = top.filter(x => x !== c);
   if (pos < 0 || pos > rest.length) return;
-  withUndo(t().movedX(catLabel(c)), () => { rest.splice(pos, 0, c); L.cats = rest.concat(L.cats.filter(x => !rest.includes(x))); });
+  withUndo(t().movedOne(catLabel(c)), () => { rest.splice(pos, 0, c); L.cats = rest.concat(L.cats.filter(x => !rest.includes(x))); });
 }
 // the categories Rediger shows as sections: all but those a row opens
 const topCats = L => L.cats.filter(c => !(c.bag && bagParent(L, c)));
@@ -8956,7 +9084,7 @@ function notesSortStart(btn, e){
       const id = btn.dataset.id, ids = group.map(r => r.dataset.id).filter(x => x !== id);
       ids.splice(pos, 0, id);
       const n = state.notes.find(x => x.id === id), nv = n && noteView(n), title = n ? (nv ? (nv.title || t().untitled) : t().privNote) : '';
-      withUndo(t().movedX(title), () => {
+      withUndo(t().movedOne(title), () => {
         const mine = ids.map(x => state.notes.find(y => y.id === x)).filter(Boolean);
         const rest = state.notes.filter(x => !!x.pin === pinned && !ids.includes(x.id));   // never lose a note that was not on screen
         const others = state.notes.filter(x => !!x.pin !== pinned);
@@ -8984,7 +9112,7 @@ function listMoveTo(ids, id, pos){
   const L = state.lists.find(x => x.id === id); if (!L) return;
   const rest = ids.filter(x => x !== id); if (pos < 0 || pos > rest.length) return;
   rest.splice(pos, 0, id);
-  withUndo(t().movedX(L.name), () => {
+  withUndo(t().movedOne(L.name), () => {
     // the lists of this section take the same places in state.lists in the new order; every other list stays where it is
     const set = new Set(rest), order = rest.map(x => state.lists.find(y => y.id === x)).filter(Boolean);
     if (order.length !== rest.length) return;
@@ -9002,6 +9130,7 @@ function sortLift(c, e){
 }
 function sortFrame(){
   const d = sortDrag; if (!d) return;
+  if (d.kind === 'row') return rowFrame();
   // auto-scroll near the header and the tab bar
   const hb = (document.querySelector('header') || {getBoundingClientRect:() => ({bottom:0})}).getBoundingClientRect().bottom;
   const tb = ($('tabbar') || {getBoundingClientRect:() => ({top:innerHeight})}).getBoundingClientRect().top;
@@ -9026,6 +9155,7 @@ function sortFrame(){
 }
 function sortEnd(commit){
   const d = sortDrag; if (!d) return;
+  if (d.kind === 'row') return rowEnd(commit);
   sortDrag = null; cancelAnimationFrame(d.raf);
   d.ul.classList.remove('sorting'); document.body.classList.remove('sorting');
   d.rows.forEach(el => { el.style.transform = ''; el.classList.remove('lifted'); });
@@ -9046,13 +9176,13 @@ document.addEventListener('pointerdown', e => {
   const grip = !!e.target.closest('.grip');
   sortClearPending();
   sortPending = {li, start, x:e.clientX, y:e.clientY, id:e.pointerId, grip,
-    timer: grip ? 0 : setTimeout(() => { const p = sortPending; sortPending = null; if (p) p.start(p.li, {clientY:p.y, pointerId:p.id}); }, SORT_HOLD)};
+    timer: grip ? 0 : setTimeout(() => { const p = sortPending; sortPending = null; if (p) p.start(p.li, {clientY:p.y, clientX:p.x, pointerId:p.id}); }, SORT_HOLD)};
 }, true);
 document.addEventListener('pointermove', e => {
-  if (sortDrag){ if (e.pointerId === sortDrag.id || e.pointerType === 'mouse') sortDrag.y = e.clientY; e.preventDefault(); return; }
+  if (sortDrag){ if (e.pointerId === sortDrag.id || e.pointerType === 'mouse'){ sortDrag.y = e.clientY; sortDrag.x = e.clientX; } e.preventDefault(); return; }
   const p = sortPending; if (!p || e.pointerId !== p.id) return;
   const dist = Math.hypot(e.clientX - p.x, e.clientY - p.y);
-  if (p.grip){ if (dist > 3){ sortPending = null; p.start(p.li, {clientY:p.y, pointerId:p.id}); sortDrag && (sortDrag.y = e.clientY); } }
+  if (p.grip){ if (dist > 3){ sortPending = null; p.start(p.li, {clientY:p.y, clientX:p.x, pointerId:p.id}); if (sortDrag){ sortDrag.y = e.clientY; sortDrag.x = e.clientX; } } }
   else if (dist > SORT_SLOP) sortClearPending();   // it is a scroll, not a long press
 }, {capture:true, passive:false});
 document.addEventListener('pointerup', e => { sortClearPending(); if (sortDrag) sortEnd(true); }, true);
@@ -9080,9 +9210,18 @@ document.addEventListener('keydown', e => {
   const [start, end] = sortBlock(cat.items, idx), units = sortUnits(cat.items, start, end);
   let p0 = 0; for (let n = 0, k = 0; n < units.length; n++){ if (k >= start) break; k += units[n].length; p0 = n + 1; }
   const pos = p0 + (e.key === 'ArrowUp' ? -1 : 1);
-  if (pos < sortMin(!!cat.items[start].sub) || pos > units.length) return;
+  // build 157: past the first or last place the row goes on to the category above or below, as an ordinary thing
+  if (pos < 0 || pos > units.length){
+    const secs = rowSecs(), i = secs.findIndex(x => x.cat === cat), to = secs[i + (pos < 0 ? -1 : 1)];
+    if (i < 0 || !to) return;
+    const id = li.dataset.item;
+    rowMoveTo(cat, start, end, to.cat, pos < 0 ? to.cat.items.length : 0, false);
+    const ng = main.querySelector(`li.item[data-item="${CSS.escape(id)}"] .grip`); if (ng) ng.focus();
+    return;
+  }
+  if (pos < sortMin(!!cat.items[start].sub)) return;
   const id = li.dataset.item, text = cat.items[start].text, order = sortApply(cat, start, end, pos);
-  withUndo(t().movedX(text), () => { cat.items = order; });
+  withUndo(t().movedOne(text), () => { cat.items = order; });
   const ng = main.querySelector(`li.item[data-item="${CSS.escape(id)}"] .grip`); if (ng) ng.focus();
 });
 

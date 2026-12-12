@@ -419,10 +419,12 @@ for (const L of LANGS){
       const order = c => p.locator(`#main [data-cat="${c}"] li.item .txt`).allTextContents();
       const box = sel => p.locator('#main ' + sel).first().boundingBox();
       // grip drag: A moves with its sub-items below B
+      // build 157: the middle of the lifted block passes the middle of B (half of each height), not the next block
       let g = await box('li.item[data-item="a"] .grip'), b = await box('li.item[data-item="b"]');
+      const ah = (await box('li.item[data-item="a"]')).height + (await box('li.item[data-item="a1"]')).height + (await box('li.item[data-item="a2"]')).height;
       await p.mouse.move(g.x + 20, g.y + 22); await p.mouse.down();
       await p.mouse.move(g.x + 20, g.y + 12, {steps: 2});
-      await p.mouse.move(g.x + 20, b.y + b.height + 4, {steps: 12}); await p.waitForTimeout(150);
+      await p.mouse.move(g.x + 20, g.y + 22 + ah / 2 + b.height / 2 + 20, {steps: 12}); await p.waitForTimeout(150);
       await p.mouse.up();
       await expect.poll(() => order('k1')).toEqual(['B', 'A', 'A1', 'A2', 'C', 'C1']);
       await p.locator('#toast button').click();
@@ -430,13 +432,14 @@ for (const L of LANGS){
       // keyboard: arrow up on B's grip swaps it with the A block
       await p.locator('#main li.item[data-item="b"] .grip').focus(); await p.keyboard.press('ArrowUp');
       await expect.poll(() => order('k1')).toEqual(['B', 'A', 'A1', 'A2', 'C', 'C1']);
-      // a sub-item dragged to the top never lands first
+      // a sub-item dragged to the top lands first as an ordinary thing (build 157; before, it stayed a sub-item below the top)
       g = await box('li.item[data-item="c1"] .grip'); const top = await box('[data-cat="k1"] li.item');
       await p.mouse.move(g.x + 20, g.y + 22); await p.mouse.down();
       await p.mouse.move(g.x + 20, g.y + 12, {steps: 2});
       await p.mouse.move(g.x + 20, top.y - 40, {steps: 12}); await p.waitForTimeout(150);
       await p.mouse.up();
-      await expect.poll(() => order('k1')).toEqual(['B', 'C1', 'A', 'A1', 'A2', 'C']);
+      await expect.poll(() => order('k1')).toEqual(['C1', 'B', 'A', 'A1', 'A2', 'C']);   // build 157: first in a category it is an ordinary thing
+      await expect(p.locator('#main li.item[data-item="c1"]')).not.toHaveClass(/\bsub\b/);
       // touch: a swipe scrolls and moves nothing; a long press lifts the row, moves it and does not tick it
       const cdp = await ctx.newCDPSession(p);
       const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
@@ -6856,7 +6859,7 @@ test.describe('lister 0.47', () => {
     await expect(p.locator('#main section[data-cat="a2"]')).toHaveClass(/lifted/);
     await p.mouse.up();
     await expect.poll(order).toBe('a2,a1,m1');
-    await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Mat/);
+    await expect(p.locator('#toast')).toContainText('Flyttet: Mat');   // build 157: was «Flyttet til undefined: Mat»
     // nothing was ticked or renamed on the way
     await expect(p.locator('#main section[data-cat="a1"] li.item.done')).toHaveCount(1);
     // Angre puts it back
@@ -9348,6 +9351,105 @@ test.describe('lister 0.61', () => {
     await p.locator('#listBtn').click();
     await p.locator('#main .act-pill').click();
     await expect(p.locator('#main .act-live')).toHaveText('Coloured lists are on Packing now');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+// build 157 (0.62.0, list editing build B): rows move to any category in Rediger, and sideways sets their level
+test.describe('rediger-dra 0.62', () => {
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
+  const H = () => ({id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[
+    cat('k0', '', [it('a1', 'Hyttenøkkel'), it('a2', 'Ved')]),
+    cat('k1', 'Kjøkken', [it('b1', 'Kokesett'), it('b2', 'Krydderboks'), it('b3', 'Salt', {sub:true}), it('b4', 'Pepper', {sub:true, done:true}), it('b5', 'Kaffe')]),
+    cat('k2', 'Tøy', [it('c1', 'Lue', {done:true}), it('c2', 'Ullgenser'), it('c3', 'Votter')])]});
+  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1500}});
+  const boot = async (p, lists) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}]); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const shape = async p => (await stored(p)).lists[0].cats.map(c => (c.name || '·') + ':' + c.items.map(i => i.text + (i.sub ? '^' : '') + (i.done ? '✓' : '')).join(','));
+  const rediger = async p => { await p.locator('#main [data-act="editMain"]').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
+  const toast = p => p.locator('#toast');
+  // drag a row by its grip so its middle ends dy px below the bottom of row `to` (negative: above its top), dx px sideways
+  const drag = async (p, id, to, {dy = 0, dx = 0, above = false} = {}) => {
+    await p.locator(`#main li.item[data-item="${to}"]`).scrollIntoViewIfNeeded();
+    const g = await p.locator(`#main li.item[data-item="${id}"] .grip`).boundingBox();
+    await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await p.mouse.down();
+    await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2 - 6, {steps:2});
+    await p.waitForTimeout(250);   // the rows that closed up have slid into place
+    const t = await p.locator(`#main li.item[data-item="${to}"]`).boundingBox();
+    const y = above ? t.y + dy : t.y + t.height + dy;
+    await p.mouse.move(g.x + g.width / 2, y, {steps:12});
+    if (dx) await p.mouse.move(g.x + g.width / 2 + dx, y, {steps:6});
+    await p.waitForTimeout(250); await p.mouse.up();
+  };
+
+  test('a row moves into another category and keeps its tick; Angre puts it back (0.62)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H()]); await rediger(p);
+    await drag(p, 'c1', 'b5', {dy:20});
+    await expect(toast(p)).toContainText('Flyttet til Kjøkken: Lue');
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe,Lue✓', 'Tøy:Ullgenser,Votter']);
+    await toast(p).locator('button').click();
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe', 'Tøy:Lue✓,Ullgenser,Votter']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('into «Ting», and inside its own category with «Flyttet: …» (0.62)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H()]); await rediger(p);
+    await drag(p, 'c3', 'a1', {dy:20});
+    await expect(toast(p)).toContainText('Flyttet til Ting: Votter');
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Votter,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe', 'Tøy:Lue✓,Ullgenser']);
+    await drag(p, 'c2', 'c1', {dy:-20, above:true});
+    await expect(toast(p)).toContainText('Flyttet: Ullgenser');
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Votter,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe', 'Tøy:Ullgenser,Lue✓']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('to the right a row becomes a sub-item, to the left a sub-item becomes an ordinary thing (0.62)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H()]); await rediger(p);
+    // straight down past the group: an ordinary thing after it
+    await drag(p, 'c1', 'b4', {dy:20});
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Lue✓,Kaffe', 'Tøy:Ullgenser,Votter']);
+    // the same place with the finger to the right: a sub-item of Krydderboks
+    await toast(p).locator('button').click();
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe', 'Tøy:Lue✓,Ullgenser,Votter']);
+    await drag(p, 'c1', 'b4', {dy:20, dx:45});
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Lue^✓,Kaffe', 'Tøy:Ullgenser,Votter']);
+    await expect(p.locator('#main li.item[data-item="c1"]')).toHaveClass(/\bsub\b/);
+    // Lue, the last sub-item, to the left where it stands: an ordinary thing, Salt and Pepper stay under Krydderboks
+    await drag(p, 'c1', 'b4', {dy:4, dx:-45});
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Lue✓,Kaffe', 'Tøy:Ullgenser,Votter']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('between two sub-items it is always a sub-item; first in a category and blocks stay ordinary (0.62)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H()]); await rediger(p);
+    await drag(p, 'c2', 'b3', {dy:4});
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved', 'Kjøkken:Kokesett,Krydderboks,Salt^,Ullgenser^,Pepper^✓,Kaffe', 'Tøy:Lue✓,Votter']);
+    // first in a category, even with the finger to the right
+    await drag(p, 'c3', 'b1', {dy:-30, dx:45, above:true});
+    await expect.poll(async () => (await shape(p))[1]).toBe('Kjøkken:Votter,Kokesett,Krydderboks,Salt^,Ullgenser^,Pepper^✓,Kaffe');
+    // a block with sub-items held to the right stays an ordinary thing, with its sub-items (held by its first row, so the
+    // finger goes to the top of Ved for the middle of the block to pass the middle of what lies between)
+    await drag(p, 'b2', 'a2', {dy:0, dx:45, above:true});
+    await expect.poll(() => shape(p)).toEqual(['·:Hyttenøkkel,Ved,Krydderboks,Salt^,Ullgenser^,Pepper^✓', 'Kjøkken:Votter,Kokesett,Kaffe', 'Tøy:Lue✓']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the arrows go on across category borders; English message (0.62)', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'en'), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, [H()]); await rediger(p);
+    await p.locator('#main li.item[data-item="b5"] .grip').focus(); await p.keyboard.press('ArrowDown');
+    await expect(toast(p)).toContainText('Moved to Tøy: Kaffe');
+    await expect.poll(async () => (await shape(p))[2]).toBe('Tøy:Kaffe,Lue✓,Ullgenser,Votter');
+    await expect(p.locator('#main li.item[data-item="b5"] .grip')).toBeFocused();
+    await p.keyboard.press('ArrowUp');
+    await expect.poll(async () => (await shape(p))[1]).toBe('Kjøkken:Kokesett,Krydderboks,Salt^,Pepper^✓,Kaffe');
+    await p.keyboard.press('ArrowUp');
+    await expect(toast(p)).toContainText('Moved: Kaffe');
     expect(err).toEqual([]); await ctx.close();
   });
 });

@@ -8,6 +8,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Smoke test: what it checks, by build
 
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (60 KB)
+- Rows move to any category, and sideways sets their level: list editing build B (build 157, 0.62.0)
 - Every list has a category, and list editing build A (build 156, 0.61.0)
 - The water bottle links to Drikkevann, one «Diverse» in Reparasjonssett, a service worker that stores only good answers, steadier tests (build 155, 0.60.4)
 - Rediger from Pakkliste (build 153, 0.60.2)
