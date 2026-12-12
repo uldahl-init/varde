@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Rain-proof Regnlås (build 152, 0.60.1)
+Svein Atle 12 Dec 2026, phone check of 0.60.0: with Naviger open, a blocked tap still said «hold Naviger»; a tap on Utemodus said the same, though Utemodus can't be switched off while locked; rain could switch Rødt and Grønt nattlys; the message came on taps on empty space and could stand there all the time in rain; and the Regnlås sign showed no fill during its hold. Approved the same day: a tap never acts in Regnlås, only holds do, with a standing rule and a rain test.
+- **Messages:** with Naviger open, `lockNavOnly` («Låst · bare navigering er åpen»); the Utemodus button and the Utemodus sign always give `lockField` («Lås opp Regnlås for å slå av Utemodus»). Locked controls let taps through, so the blocked-tap check finds what is under the finger by its rectangle (`on()`, `LOCK_CTRL`); empty space and plain text say nothing.
+- **At most one message per 10 s** while locked (`rainMsg()`, `RAIN_MSG_MS`): the lock messages, the Bål hint and the sign's hint; the bar's flash goes with the message.
+- **Nattlys:** in Regnlås a colour tap counts only with Naviger open (and renews it); otherwise `lockLightTap` («Låst · hold Naviger for å bytte farge»). Holding still opens the screen light or Bål. **Nødmodus:** a tap grows it only with Naviger open; a hold always opens it.
+- **Holds:** the Regnlås sign fills during its hold (`.hdr-rain .fill`). `holdButton()`, the light buttons and Nødmodus all cancel a hold when the finger moves more than 12 px, and a mouse release counts anywhere (window listeners): the rain test found that a press that slid off Lås opp before release kept the hold running and unlocked the app.
+- **Rule:** «Rain-proof» in CLAUDE.md (Regnlås and navigation). **Rain test** `regnsikker 0.60.1`: 260 random taps and short swipes (a seeded generator, so a red run repeats) over about two simulated minutes on Pakkliste, Pakkliste in Rødt nattlys, Sol og UV and Kompass; nothing saved or shown may change, nothing may open, Nødmodus may not grow, and messages must be 10 s apart; afterwards real holds on Naviger, Lås opp and the sign still work. Checked that it fails with the nattlys guard removed.
+
 ## A smaller Regnlås (build 151, 0.60.0)
 Svein Atle 12 Dec 2026: Regnlås took about 165 px above the tab bar (a text line, the countdown line and two 70 px buttons), so little of the page was left; and Rødt nattlys, Grønt nattlys and Bål did nothing while locked. The spec («A smaller Regnlås») and mockups on the real app were approved in the chat of 12 Dec.
 - **The sign shows it:** while locked, `#hdrLock` is filled in `--rain` with a slow soft halo (`@keyframes rainOn`, 3.6 s; a steady halo with reduced motion). Its own style: not the running light, not the title breath. The text lines `lockNote` and `navOpenNote` are gone.

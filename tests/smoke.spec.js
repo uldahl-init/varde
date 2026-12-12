@@ -2546,9 +2546,9 @@ test.describe('regnlås og tilgjengelighet', () => {
     await start(p, {lists:[], introDone:true, lang:'no', field:true, rainLocked:true, fieldList:true});
     await expect(p.locator('body')).toHaveClass(/locked/);
     const before = await p.evaluate(k => localStorage.getItem(k), KEY);
-    // build 151: the lights work while locked, so the tap goes to an empty spot under the list
-    const lb = await p.locator('#rainlock').boundingBox();
-    await p.mouse.click(200, lb.y - 40);
+    // build 152: empty space is silent, so the tap goes to the list box (a control)
+    const lb = await p.locator('#main [data-act="fieldList"], #main .list-box, #main .lbox').first().boundingBox();
+    await p.mouse.click(lb.x + lb.width / 2, lb.y + lb.height / 2);
     await expect(p.locator('#rainlock')).toHaveClass(/nudge/);
     // build 151: the hint is the Lås message under the header
     await expect(p.locator('#toast')).toBeVisible();
@@ -8719,6 +8719,7 @@ test.describe('regnlås 0.60.0', () => {
     await p.locator('#tabbar [data-tab="guide"]').click();
     await expect(p.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', 'page');
     await expect(p.locator('#rainlock')).not.toHaveClass(/open/, {timeout:6000});
+    await p.waitForTimeout(700);   // the buttons grow back over about half a second
     const rl2 = await p.locator('#rainlock').boundingBox();
     expect(Math.abs(rl2.y - tb2.y)).toBeLessThanOrEqual(2);
     expect(err).toEqual([]); await ctx.close();
@@ -8742,6 +8743,7 @@ test.describe('regnlås 0.60.0', () => {
   test('the lights work while locked, and night light leaves no blue in the bar', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST);
+    await hold(p, '#navBtn', 1150);   // build 152: a colour tap counts in Regnlås only with Naviger open
     await p.locator('#main .lt-btn[data-light="red"]').click();
     await expect(p.locator('body')).toHaveClass(/night/);
     await expect(p.locator('#toast')).toBeHidden();
@@ -8763,6 +8765,154 @@ test.describe('regnlås 0.60.0', () => {
     await start(p, ST);
     await expect(p.locator('#hdrLock')).toHaveCSS('animation-name', 'none');
     expect(await p.locator('#hdrLock').evaluate(b => getComputedStyle(b).boxShadow)).not.toBe('none');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 152 (0.60.1): rain-proof Regnlås ----------
+   In Regnlås a tap never acts unless Naviger is open; only holds act, and they show their fill. The messages: «bare
+   navigering er åpen» with Naviger open, «Lås opp Regnlås for å slå av Utemodus» on the Utemodus button and sign; empty
+   space is silent; at most one message per 10 s. Nattlys colour taps and the Nødmodus grow need Naviger. The rain test taps
+   and swipes a few hundred random spots on three pages, in normal colours and Rødt nattlys, and checks that nothing changed,
+   nothing opened and the messages kept to the limit; then real holds still work. */
+test.describe('regnsikker 0.60.1', () => {
+  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ST = {lists:[], introDone:true, lang:'no', field:true, rainLocked:true};
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => {
+      try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
+      // every message that comes on screen, with the page's own clock
+      window.__msgs = [];
+      document.addEventListener('DOMContentLoaded', () => {
+        const el = document.getElementById('toast'); let was = el.hidden;
+        new MutationObserver(() => { if (was && !el.hidden) window.__msgs.push([Date.now(), el.textContent]); was = el.hidden; }).observe(el, {attributes:true, attributeFilter:['hidden', 'class']});
+      });
+    }, [KEY, st]);
+    await p.clock.install();
+    await p.goto('./');
+    await expect(p.locator('body')).toHaveClass(/locked/);
+  };
+  const hold = async (p, sel, ms) => {
+    const b = await p.locator(sel).first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.clock.runFor(ms); await p.mouse.up();
+  };
+  const tapAt = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  const msgs = p => p.evaluate(() => window.__msgs.map(m => m[1]));
+
+  test('the messages: Utemodus, Naviger open, empty space, and at most one per 10 s', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST);
+    await tapAt(p, '#main [data-act="fieldToggle"]');
+    await expect(p.locator('#toast')).toHaveText(/Lås opp Regnlås for å slå av Utemodus/);
+    await expect(p.locator('body')).toHaveClass(/field/);
+    // within 10 s a second blocked tap says nothing
+    await p.clock.runFor(2000);
+    await tapAt(p, '#hdrField');
+    await p.clock.runFor(300);
+    expect(await msgs(p)).toHaveLength(1);
+    // empty space is silent, also after 10 s
+    await p.clock.runFor(11000);
+    const lb = await p.locator('#rainlock').boundingBox();
+    await p.mouse.click(200, lb.y - 30);
+    await p.clock.runFor(300);
+    expect(await msgs(p)).toHaveLength(1);
+    // the Utemodus sign says how to switch Utemodus off
+    await tapAt(p, '#hdrField');
+    await expect(p.locator('#toast')).toHaveText(/Lås opp Regnlås for å slå av Utemodus/);
+    // with Naviger open, a locked control says only navigation is open
+    await p.clock.runFor(11000);
+    await hold(p, '#navBtn', 1100);
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await p.clock.runFor(600);
+    // folds are navigation: open the list and a category, then tap a row (a tick is not navigation)
+    await tapAt(p, '#main [data-act="fieldList"]');
+    await tapAt(p, '#main section.cat .cat-head');
+    await tapAt(p, '#main section.cat li.item');
+    await expect(p.locator('#toast')).toBeVisible();
+    await expect(p.locator('#toast')).toHaveText(/Låst · bare navigering er åpen/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('nattlys colour and the Nødmodus grow need Naviger; the sign fills while held', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST);
+    await tapAt(p, '#main .lt-btn[data-light="red"]');
+    await expect(p.locator('#toast')).toHaveText(/Låst · hold Naviger for å bytte farge/);
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    await tapAt(p, '#main .sos-btn');
+    await p.clock.runFor(300);
+    await expect(p.locator('#main .sos-btn')).not.toHaveClass(/grow/);
+    await hold(p, '#navBtn', 1100);
+    await p.clock.runFor(600);
+    await tapAt(p, '#main .lt-btn[data-light="red"]');
+    await expect(p.locator('body')).toHaveClass(/night/);
+    await tapAt(p, '#main .sos-btn');
+    await p.clock.runFor(100);
+    await expect(p.locator('#main .sos-btn')).toHaveClass(/grow/);
+    // the sign fills during the hold; let go early: still locked
+    await p.clock.runFor(6000);
+    const b = await p.locator('#hdrLock').boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(450);   // the fill is a CSS transition, in real time
+    await expect(p.locator('#hdrLock')).toHaveClass(/holding/);
+    expect(await p.locator('#hdrLock .fill').evaluate(f => parseFloat(getComputedStyle(f).width))).toBeGreaterThan(0);
+    await p.mouse.up(); await p.clock.runFor(200);
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await expect(p.locator('#hdrLock')).not.toHaveClass(/holding/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  // the rain: the same random spots every run (a small seeded generator), so a red run can be repeated
+  const rng = seed => () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const SCENES = [
+    ['Pakkliste', {}],
+    ['Pakkliste in Rødt nattlys', {night:true, nightHue:'red'}],
+    ['a guide', {hiddenAt:0, lastNav:{tab:'guide', view:'tool:sun'}}],
+    ['Kompass', {hiddenAt:0, lastNav:{tab:'compass', view:null}}]
+  ];
+  for (const [name, extra] of SCENES) test(`rain on ${name}: nothing changes, nothing opens, few messages`, async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const st = Object.assign({}, ST, {fieldList:true}, extra);
+    if ('hiddenAt' in st) st.hiddenAt = Date.now();   // reopens the page it names
+    await start(p, st);
+    await p.clock.runFor(1500);
+    const look = () => p.evaluate(k => ({
+      saved: localStorage.getItem(k),
+      cls: ['field', 'night', 'ngreen', 'locked', 'navopen'].filter(c => document.body.classList.contains(c)).join(' '),
+      title: document.getElementById('listName').textContent,
+      light: !document.getElementById('slight').hidden, sos: !document.getElementById('sos').hidden,
+      grown: !!document.querySelector('.sos-btn.grow'), sheet: !document.getElementById('overlay').hidden
+    }), KEY);
+    const before = await look();
+    const r = rng(name.length * 7919 + 17), W = 390, H = 780;
+    for (let i = 0; i < 260; i++){
+      const x = 2 + r() * (W - 4), y = 2 + r() * (H - 4);
+      if (i % 13 === 7){   // a drop running down the glass, or a wet sleeve
+        await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + (r() - .5) * 30, y + 20 + r() * 40, {steps:4}); await p.clock.runFor(120); await p.mouse.up();
+      } else {
+        await p.mouse.move(x, y); await p.mouse.down(); await p.clock.runFor(30 + r() * 200); await p.mouse.up();
+      }
+      await p.clock.runFor(200 + r() * 500);
+    }
+    await p.clock.runFor(1500);
+    const after = await look();
+    expect(after).toEqual(before);
+    const times = await p.evaluate(() => window.__msgs.map(m => m[0]));
+    for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1], 'messages less than 10 s apart').toBeGreaterThanOrEqual(9900);
+    if (name === 'Pakkliste'){
+      // a real hold still works afterwards: Naviger, Lås opp, and the sign
+      await p.clock.runFor(11000);
+      await hold(p, '#navBtn', 1100);
+      await expect(p.locator('#rainlock')).toHaveClass(/open/);
+      await p.clock.runFor(4500);
+      await expect(p.locator('#rainlock')).not.toHaveClass(/open/);
+      await hold(p, '#unlockBtn', 1100);
+      await expect(p.locator('body')).not.toHaveClass(/locked/);
+      await p.clock.runFor(800);
+      await tapAt(p, '#hdrLock');
+      await expect(p.locator('body')).toHaveClass(/locked/);
+      await hold(p, '#hdrLock', 1100);
+      await expect(p.locator('body')).not.toHaveClass(/locked/);
+    }
     expect(err).toEqual([]); await ctx.close();
   });
 });
