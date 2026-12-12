@@ -2,6 +2,10 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Rediger from Pakkliste (build 153, 0.60.2)
+Svein Atle 12 Dec 2026: after editing the main list from the pencil in the list box, Ferdig landed on Dine lister, an extra step and a little confusing (review B12, `docs/notes/review-2026-12.md`). `editMain` now opens Rediger straight from Pakkliste (`go('list', 'edit:<id>')`, as `editGrp` does since build 134), so Back, Ferdig and the phone's back return to Pakkliste. The back button names the page below: Pakkliste shows the list's name, so it reads «‹ Hyttetur» for a list called Hyttetur. Rediger opened from Dine lister still returns to Dine lister.
+- Also in this build (from the security review of #102): `holdButton()` uses one set of window listeners for every hold (`holdNow`), so rebuilding Naviger and Lås opp on a language change leaves nothing behind.
+
 ## Se listen: view a list that is not the main list (build 148, 0.59.1)
 - From the phone check of 0.59.0: the standard list has no pencil, so it could only be seen as the main list. Every list card on Dine lister except the main list's now has «Se listen» / «View list» first in its fold-out (`data-act="seeList"`, `data-nav`, so it works in Utemodus and Regnlås).
 - The page is `see:<list id>` (a bag: `see:<list id>/<bag id>`, parsed by `seeOf()`; a gone list or the main list falls back to Dine lister). It is Pakkliste's renderer with `seeing` set (`main.seeing`): Back to Dine lister, the line «Bare visning …» (`seeStd` / `seeOwn`), only Åpne alle / Lukk alle, the list's own categories (no trip types, no inner bags as sections), rows as names only (`.check.see`, no tickbox, nothing to tap), counts without ticks («20»), bags opening `see:` pages (`seeBag`); no Lås listen, Skjul pakket, Turtype or done banner. Folds use the list's own open state. `pageTitle()` names the page by the list or its bag.

@@ -8,6 +8,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Smoke test: what it checks, by build
 
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (53 KB)
+- Rediger from Pakkliste (build 153, 0.60.2)
 - Se listen: view a list that is not the main list (build 148, 0.59.1)
 - Strict taps everywhere in Utemodus, bigger sub-items, the SMS link on iPhone, brand names (build 145, 0.58.5)
 - Keyboard guard for every field, colour on a new note, colour bar folds back, Bål in the middle (build 144, 0.58.4)
