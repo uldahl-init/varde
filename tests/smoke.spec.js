@@ -9439,6 +9439,27 @@ test.describe('rediger-dra 0.62', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
+  test('a row that opens categories is never dragged deeper than BAG_MAX (security review of #107, 0.62)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    // O is a category inside another by its data (bag) that no row opens, so Rediger shows it as a section (depth 1);
+    // Pose opens B1, which opens B2 (two levels): in O it would be three
+    const L = {id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[
+      cat('k1', 'Kjøkken', [it('p1', 'Pose', {link:'B1'}), it('p2', 'Kopp')]),
+      cat('O', 'Gammel pose', [it('o1', 'Snor')], {bag:true}),
+      cat('B1', 'Pose', [it('q1', 'Liten pose', {link:'B2'})], {bag:true}),
+      cat('B2', 'Liten pose', [it('r1', 'Fyrstikker')], {bag:true})]};
+    await boot(p, [L]); await rediger(p);
+    await expect(p.locator('#main section[data-cat="O"]')).toHaveCount(1);
+    const where = async () => (await stored(p)).lists[0].cats.find(c => c.items.some(i => i.id === 'p1')).id;
+    await drag(p, 'p1', 'o1', {dy:20});
+    await p.waitForTimeout(300);
+    expect(await where()).toBe('k1');
+    // a plain row still goes there
+    await drag(p, 'p2', 'o1', {dy:20});
+    await expect.poll(async () => (await stored(p)).lists[0].cats.find(c => c.id === 'O').items.map(i => i.text)).toEqual(['Snor', 'Kopp']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
   test('the arrows go on across category borders; English message (0.62)', async ({browser}) => {
     const ctx = await ctxFor(browser, 'en'), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, [H()]); await rediger(p);

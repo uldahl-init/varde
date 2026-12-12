@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lF81aaCEr+k58yx4oXNdmRfeG18jOcEN9w9+a04vUy0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Mum0fjr3MOLpJgI54pJ3co0eh8Ej1PSw11PsxDU5dwU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -8901,7 +8901,11 @@ function rowSecs(){
 // where a block can land: every gap between rows of every category on the page, with the level it may take there
 function rowSlots(secs, src, start, end){
   const group = end - start > 1, out = [];
+  // security review of #107: never deeper than BAG_MAX, as in «Flytt eller kopier» (a row that opens a category, dragged
+  // into a category that is itself inside another)
+  const L = catList(src.id), h = L ? itemsHeight(L, src.items.slice(start, end)) : 0;
   secs.forEach(x => {
+    if (h && x.cat !== src && L && bagDepth(L, x.cat) + h > BAG_MAX) return;
     const items = x.cat === src ? x.cat.items.slice(0, start).concat(x.cat.items.slice(end)) : x.cat.items;
     const el = id => x.ul.querySelector(`:scope > li.item[data-item="${CSS.escape(id)}"]`);
     const addLine = [...x.ul.querySelectorAll(':scope > li.add-row:not(.sub-add)')].pop() || null;
