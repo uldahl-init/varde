@@ -9049,7 +9049,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine',
+    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -9898,7 +9898,7 @@ test.describe('innstillinger 0.66', () => {
     const {ctx, p, err} = await open(browser, '2026-12-01T10:00:00Z');
     await settings(p);
     const ute = secOf(p, 'Utemodus');
-    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Regnlås', 'Bål – besøk ved bålet', 'Batteri']);
+    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Regnlås', 'Bål', 'Batteri']);   // build 163: «Bål»
     await expect(ute.locator('[data-act="autoRelock"], [data-act="fireGuests"][data-v="some"], [data-act="saver"]')).toHaveCount(3);
     await expect(p.locator('#main h2.sec-lbl', {hasText:/^Regnlås$|^Bål$/})).toHaveCount(0);
     expect(await ute.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
@@ -9964,8 +9964,62 @@ test.describe('innstillinger 0.66', () => {
     await expect(sky.locator('.sky-hidden')).toHaveText(/^Monday night: Geminids.*active 4⁠–⁠20 Dec\. ›$/);
     await expect(sky.locator('[data-act="skyLine"]')).not.toHaveClass(/runlight/);
     const ute = secOf(p, 'Outdoor mode');
-    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Rain lock', 'Campfire – visitors by the fire', 'Battery']);
+    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Rain lock', 'Campfire', 'Battery']);
     await expect(ute.locator('.role b').last()).toHaveText('Battery saver');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 163 (0.66.1): the Utemodus section polished ----------
+   No lines inside the Utemodus section; Bål is a switch «Besøk ved bålet» with a three-part button for how often,
+   greyed while off; off and on again keeps the step. */
+test.describe('utemodus-seksjon 0.66.1', () => {
+  const open = async (browser, extra, lang) => {
+    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await p.locator('#hdrSet').click();
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  test('no lines inside; the switch and three steps; off keeps the step and on brings it back (0.66.1)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const ute = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:/^Utemodus$/})});
+    for (const b of await ute.locator('.role').evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle))) expect(b).toBe('none');
+    expect(await ute.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
+    await expect(ute.locator('.role b', {hasText:'Besøk ved bålet'})).toHaveCount(1);
+    await expect(ute).toContainText('Dyr, folk og eventyrvesener kan komme innom bålet.');
+    const steps = ute.locator('.fg-seg [data-act="fireGuests"]');
+    expect(await steps.allTextContents()).toEqual(['Sjelden', 'Av og til', 'Ofte']);
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Av og til');
+    await steps.filter({hasText:'Ofte'}).click();
+    expect((await stored(p)).fireGuests).toBe('often');
+    const sw = ute.locator('[data-act="fireOn"]');
+    await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await sw.click();   // off: «Av» stored, the steps greyed and locked, Ofte still shown
+    await expect(sw).toHaveAttribute('aria-pressed', 'false');
+    expect((await stored(p)).fireGuests).toBe('off');
+    await expect(ute.locator('.fg-seg')).toHaveClass(/\boff\b/);
+    await expect(steps.first()).toBeDisabled();
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Ofte');
+    await sw.click();   // on again: back to Ofte
+    expect((await stored(p)).fireGuests).toBe('often');
+    // the steps are one tap each and at least 44 px high
+    expect((await steps.first().boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('stored «Av» shows the switch off and Av og til greyed; English texts (0.66.1)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {fireGuests:'off'}, 'en');
+    const ute = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:/^Outdoor mode$/})});
+    await expect(ute.locator('[data-act="fireOn"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(ute.locator('.role b', {hasText:'Visitors by the fire'})).toHaveCount(1);
+    await expect(ute).toContainText('Animals, people and creatures from folk tales may drop by the fire.');
+    expect(await ute.locator('.fg-seg button').allTextContents()).toEqual(['Rarely', 'Now and then', 'Often']);
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Now and then');
+    await ute.locator('[data-act="fireOn"]').click();
+    expect((await stored(p)).fireGuests).toBe('some');
     expect(err).toEqual([]); await ctx.close();
   });
 });

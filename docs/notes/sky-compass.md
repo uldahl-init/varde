@@ -5,6 +5,12 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 ## The start button's text in Utemodus (build 146, 0.58.6)
 From Svein Atle's phone check of 0.58.5 (10 Dec 2026): in Utemodus «Start kompasset» sat low in its button. `.c-read > .c-go` has a fixed `height:48px` with `padding:0 28px`, but `body.field .chip{padding:12px 18px}` won on specificity, so 24 px of padding plus the line no longer fitted and the text was pushed down (more on a phone with larger text). Older than 0.58.5. Fix: `body.field .c-read > .c-go{padding:0 28px}`. Smoke test `kompass 0.58.6`: no top or bottom padding in Utemodus, and the text centred in the box (fails without the fix).
 
+## The Utemodus section polished (build 163, 0.66.1)
+From Svein Atle's phone check of 0.66.0 (13 Dec 2026); mockup B approved.
+- **No lines inside the Utemodus section:** the section's first field label carries `data-ute`, and `.pg-sec:has(> [data-ute]) .role` loses its bottom line; the section line above stays.
+- **Bål:** the field label «Bål», the switch «Besøk ved bålet» (`data-act="fireOn"`) with the hint «Dyr, folk og eventyrvesener kan komme innom bålet.», and a three-part button `.seg.fg-seg` (Sjelden · Av og til · Ofte, `data-act="fireGuests"`, 44 px targets, one tap), greyed and disabled while off. The setting is still `state.fireGuests` (off/rare/some/often); switching off stores the step in `state.fgLast` (`fgLast()`, Av og til if none) and switching on restores it. Not in the backup, kept by Start på nytt, like before. `fireOn` is listed as locked in `regnlås-kart`.
+- **Consistency:** the Spar batteri and Varsel på Pakkliste switches answer a tap in Utemodus with «Slå av Utemodus for å endre» (`lockToast`), like the Turtyper switch (only a safety net: Innstillinger is closed in Utemodus).
+
 ## One Utemodus section, Spar batteri and Himmelen (build 162, 0.66.0)
 Ideas 3, 11 and 4 of the personalisation review (13 Dec 2026), mockups on the real app approved by Svein Atle (Doc «Varde – personalisering: skisser og gjennomgang»).
 - **One «Utemodus» section** in Innstillinger (`T.fieldSec`) where «Regnlås» stood, with three field labels: Regnlås («Lås igjen av seg selv», unchanged), «Bål – besøk ved bålet» (`T.fgLbl`, the four chips; the old line `fgHint` is no longer shown) and «Batteri» (`T.batLbl`). Private notater comes after it. The section keeps the thin line like every section.
