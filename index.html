@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XsVJXmA6a1/+4LX8M8rxtg0J+3oVO3DOAHsHSAQmhRM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bilhnBNqCt3TYj84aiwXW8Hr/s/5s3pOnBwVjKcF6Rk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1532,8 +1532,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.67.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 167;         // raised on every commit, together with CACHE ('varde-b167') in sw.js
+const APP_VERSION = '0.67.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 168;         // raised on every commit, together with CACHE ('varde-b167') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1603,7 +1603,7 @@ const UI = {
     useTrip:'Add as trip type', useTripHint:'Its items are added to the main list when you switch the trip type on under Trip type.',
     fieldSec:'Outdoor mode', fgLbl:'Campfire', fgOn:'Visitors by the fire', fgOnHint:'Animals, people and creatures from folk tales may drop by the fire.', batLbl:'Battery', saverOn:'Battery saver', saverHint:'Dark and true black, no motion, and the screen may sleep in Outdoor mode. Brightness is set on your [[g:phone#battery|phone]].', saverMsg:'Battery saver is on – the screen may sleep', saverTag:'battery saver',
     skySec:'The sky', skyLineOn:'Notice on Pakkliste', skyLineHint:'A line about supermoons, big meteor showers and eclipses the day before and on the day.', icsLbl:'In your calendar', skyActive:(a, b) => `active ${a}\u2060–\u2060${b}`,
-    stdTrips:'Trip types', stdTripsOn:'Show under Trip type', stdTripsHint:"The standard list's trip types are shown under Trip type in your main list. The ones switched on always show.", stdTripsAlways:'Always on with the standard list.', stdTripsN:n => `${n} on`,
+    stdTrips:'Trip types', stdTripsOn:'Show under Trip type', stdTripsHint:"The standard list's trip types are shown under Trip type in your main list. The ones switched on always show.", stdTripsAlways:'Always on with the standard list.', stdTripsLock:'Use one of your own lists as main list to change this', stdTripsN:n => `${n} on`,
     makeCopy:'Make my own copy', share:'Share', stdList:'Standard list', ownLists:'Your own lists',
     noOwn:"You haven't made any lists yet. Make one from the standard list or start empty.", showIntro:'Show the introduction again', fromStd:'Start from the standard list',
     app:`${APP_NAME}`, hide:'Hide packed', edit:'Edit list', doneEdit:'Done editing', reset:'Clear ticks', activeKey:'Active', activeKeyL:'Active: the lists on the front page now',
@@ -1875,7 +1875,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     useTrip:'Legg til i turtype', useTripHint:'Tingene i listen legges til i hovedlisten når du slår på turtypen under Turtype.',
     fieldSec:'Utemodus', fgLbl:'Bål', fgOn:'Besøk ved bålet', fgOnHint:'Dyr, folk og eventyrvesener kan komme innom bålet.', batLbl:'Batteri', saverOn:'Spar batteri', saverHint:'Mørk og helsvart, ingen bevegelse, og skjermen kan slukne i Utemodus. Lysstyrken stiller du på [[g:phone#battery|mobilen]].', saverMsg:'Spar batteri er på – skjermen kan slukne', saverTag:'spar batteri',
     skySec:'Himmelen', skyLineOn:'Varsel på Pakkliste', skyLineHint:'En linje om supermåner, store stjerneskudd og formørkelser dagen før og på dagen.', icsLbl:'I kalenderen', skyActive:(a, b) => `aktive ${a}\u2060–\u2060${b}`,
-    stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsN:n => `${n} på`,
+    stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsLock:'Bruk en egen liste som hovedliste for å endre', stdTripsN:n => `${n} på`,
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
     noOwn:'Du har ikke laget noen lister ennå. Lag en fra standardlisten eller start med en tom liste.', showIntro:'Vis introduksjonen igjen', fromStd:'Start fra standardlisten',
     app:`${APP_NAME}`, hide:'Skjul pakket', edit:'Rediger liste', doneEdit:'Ferdig', reset:'Fjern avkrysninger', activeKey:'Aktiv', activeKeyL:'Aktiv: listene som er på forsiden nå',
@@ -3364,7 +3364,7 @@ function stdTripsCard(){
   let h = `<div data-lid="stdtrips" class="lcard std-trips${sel ? ' sel' : ''}${nOn ? ' act' + (listsGlow ? ' glow' : '') : ''}">
     <div class="lc-head"><button class="lc-top" data-sel="stdtrips" aria-expanded="${sel}"><span class="lc-name">${T.stdTrips}</span><span class="tt-tag">${T.tripTag}</span></button><button class="lc-tail" data-selt="stdtrips" tabindex="-1" aria-hidden="true"><span class="lc-count">${T.stdTripsN(nOn)}</span>${CHEV}</button></div>`;
   if (sel){
-    h += `<div class="lc-body"><div class="role"><button class="switch" data-act="stdTrips" aria-pressed="${on}" aria-label="${esc(T.stdTripsOn)}"${isStd ? ' disabled' : ''}><i></i></button>
+    h += `<div class="lc-body"><div class="role"><button class="switch" data-act="stdTrips" aria-pressed="${on}" aria-label="${esc(T.stdTripsOn)}"${isStd ? ' aria-disabled="true"' : ''}><i></i></button>
       <div><b>${T.stdTripsOn}</b><span>${isStd ? T.stdTripsAlways : T.stdTripsHint}</span></div></div>
       <p class="role-hint std-trips-names">${builtinModes().map(k => esc(modeName(k))).join(', ')}</p></div>`;
   }
@@ -8214,7 +8214,7 @@ main.addEventListener('click', async e => {
   if (act === 'darkMode'){ const on = themeFix() ? themeFix() === 'dark' : phoneDark(); state.theme = on ? 'light' : 'dark'; save(); render(); return; }   // build 165: a tap fixes the other way
   if (act === 'darkPhone'){ if (themeFix()) delete state.theme; else state.theme = phoneDark() ? 'dark' : 'light'; save(); render(); return; }   // build 165: on follows the phone; off keeps what it shows now
   if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
-  if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std) return; state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161
+  if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std){ lockToast(t().stdTripsLock, true); return; } state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161; build 168: locked with Friluftsliv as main list, and says why
   if (act === 'bgPattern'){ state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
   if (act === 'saver'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.saver = !state.saver; save(); render(); if (state.saver) showToast(t().saverMsg); return; }   // build 162
   if (act === 'skyLine'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.skyOff = !state.skyOff; if (!state.skyOff) state.skyHide = {}; save(); render(); return; }   // build 162: on again brings back the events closed with ✕

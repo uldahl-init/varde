@@ -9850,7 +9850,7 @@ test.describe('turtyper 0.65', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  test('Friluftsliv as main list: the card follows it under Hovedliste, on and disabled; English texts (0.65)', async ({browser}) => {
+  test('Friluftsliv as main list: the card follows it under Hovedliste, on and locked; English texts (0.65)', async ({browser}) => {
     const ctx = await ctxFor(browser, 'en'), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, {main:'std', stdTrips:false}, 'en');
     await lists$(p);
@@ -9865,7 +9865,7 @@ test.describe('turtyper 0.65', () => {
     await card.locator('[data-sel="stdtrips"]').click();
     const sw = card.locator('[data-act="stdTrips"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
-    await expect(sw).toBeDisabled();
+    await expect(sw).toHaveAttribute('aria-disabled', 'true');   // build 168: aria-disabled, so a tap can answer
     await expect(card.locator('.role span')).toHaveText('Always on with the standard list.');
     await expect(card.locator('.std-trips-names')).toContainText('Winter, Pulk trip');
     expect(err).toEqual([]); await ctx.close();
@@ -10262,5 +10262,65 @@ test.describe('meldinger og morf 0.67.2', () => {
     }
     expect(fbTop0).toBeGreaterThan(0);
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 168 (0.67.3): the Turtyper switch answers a tap, and the service worker ignores query strings ----------
+   With Friluftsliv as main list the «Vis under Turtype» switch is aria-disabled (it looks the same as before), so a tap
+   reaches the handler: «Bruk en egen liste som hovedliste for å endre» in the Lås family, and nothing changes. The service
+   worker answers an address with a query string from the saved file without it and never stores it. */
+test.describe('turtyper-lås og cache 0.67.3', () => {
+  const boot = async (p, lang) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
+    [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:[], main:'std', stdTrips:false}, lang ? {lang} : {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  for (const [lang, msg] of [['no', 'Bruk en egen liste som hovedliste for å endre'], ['en', 'Use one of your own lists as main list to change this']]){
+    test(`Friluftsliv as main list: a tap on the locked switch says why and changes nothing (${lang})`, async ({browser}) => {
+      const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+      const p = await ctx.newPage(), err = watchErrors(p);
+      await boot(p, lang);
+      await p.locator('#listBtn').click();
+      const card = p.locator('#main [data-lid="stdtrips"]');
+      await card.locator('[data-sel="stdtrips"]').click();
+      const sw = card.locator('[data-act="stdTrips"]');
+      await expect(sw).toHaveAttribute('aria-disabled', 'true');
+      await expect(sw).not.toHaveAttribute('disabled', /.*/);
+      await sw.click({force:true});   // aria-disabled: Playwright waits for «enabled», a finger does not
+      await expect(p.locator('#toast')).toHaveText(msg);
+      await expect(p.locator('#toast')).toHaveClass(/\blk\b/);
+      await expect(sw).toHaveAttribute('aria-pressed', 'true');
+      expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).stdTrips).toBe(false);
+      expect(err).toEqual([]); await ctx.close();
+    });
+  }
+  test('an own main list: the switch is not locked and still turns the setting off', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    const it = {id:'b1', text:'Kokesett', done:false, sub:false, link:null, light:false};
+    await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
+      [KEY, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, main:'L1',
+        lists:[{id:'L1', name:'Hyttetur', notes:'', modes:{}, tripType:false, cats:[{id:'k1', name:'Kjøkken', note:'', mode:null, bag:false, open:false, items:[it]}]}]}]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await p.locator('#listBtn').click();
+    const card = p.locator('#main [data-lid="stdtrips"]');
+    await card.locator('[data-sel="stdtrips"]').click();
+    const sw = card.locator('[data-act="stdTrips"]');
+    await expect(sw).not.toHaveAttribute('aria-disabled', /.*/);
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-pressed', 'false');
+    expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).stdTrips).toBe(false);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test.describe('service worker and query strings', () => {
+    test.use({serviceWorkers:'allow', locale:'nb-NO'});
+    test('an address with a query string is answered from the saved file and never stored', async ({page}) => {
+      await openSw(page);
+      await page.reload();
+      await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+      const cache = (SW.match(/const CACHE\s*=\s*'([^']+)'/) || [])[1];
+      const r = await page.evaluate(async () => { const a = await fetch('./icon-192.png?x=1'), b = await fetch('./icon-192.png?y=2'); return [a.status, b.status]; });
+      expect(r).toEqual([200, 200]);
+      const keys = await page.evaluate(async c => (await (await caches.open(c)).keys()).map(k => k.url), cache);
+      expect(keys.some(u => u.includes('?'))).toBe(false);
+    });
   });
 });
