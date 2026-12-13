@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The Turtyper switch answers a tap, and the service worker ignores query strings (build 168, 0.67.3)
+From the personalisation review (13 Dec 2026) and the low item from the security review of #105.
+- **The Turtyper switch with Friluftsliv as main list:** «Vis under Turtype» is `aria-disabled` instead of `disabled` (it looks the same, since `.switch[aria-disabled="true"]` and `.switch:disabled` share their style), so a tap reaches the handler, which shows «Bruk en egen liste som hovedliste for å endre» / «Use one of your own lists as main list to change this» (`stdTripsLock`, Lås family) and changes nothing. The wording follows «Bruk som hovedliste». In Utemodus the Utemodus guard answers first. With an own main list the switch works as before.
+- **Service worker and query strings:** a same-origin file asked for with a query string (`?…`) is answered from the saved file without it (`caches.match(req, {ignoreSearch:true})`), or from the network, and is never stored, so odd addresses can't fill the offline cache. The app itself never asks for files with a query string; the app page (navigation) is handled as before.
+
 ## Plain messages easier to see, Spar batteri locks that answer, the morph with a sky line (build 167, 0.67.2)
 From Svein Atle's phone check of 0.67.1 (13 Dec 2026); option B chosen for the messages.
 - **Plain information** (`.toast.mid` without `okg`): the card colour (`--surface`) instead of the page colour, a 1.5 px edge in the text colour at 50 %, and a soft grey light (`::after`, the text colour at 30 %, blurred) that fades with the message (`lit-fade`, like Lagret's light). On black (Spar batteri, Helsvart) the message no longer runs into the page; in light mode the light reads as a faint shadow. Grey on purpose: the accent means Lagret and green means Lås. The message-family rule in CLAUDE.md now says so.
