@@ -7120,13 +7120,11 @@ test.describe('lister 0.53', () => {
     await row(p, 'Osteklokke').locator('.check').click();
     await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
-    // Skjul pakket: a packed main thing stays while something under it is unpacked, and goes with it
+    // Skjul pakket (build 160, B2): ticked by hand, the main thing closes its group, which hides whole
     await p.locator('#main [data-act="hideToggle"]').click();
-    await expect(row(p, 'Mamma')).toBeVisible();
-    await expect(row(p, 'Osteklokke')).toBeVisible();
-    await expect(row(p, 'Einar')).toHaveCount(0);
-    await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).toHaveCount(0);
+    await expect(row(p, 'Osteklokke')).toHaveCount(0);
+    await expect(row(p, 'Einar')).toHaveCount(0);
     // turning «Overskrift» on again takes the tick away
     await p.locator('#main [data-act="hideToggle"]').click();
     await p.locator('#tabbar [data-tab="list"]').click();
@@ -8292,11 +8290,8 @@ test.describe('review 0.58.3', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST());
     await p.locator('#main [data-act="editMain"]').click();
-    await row(p, 'Brenner').locator('[data-act="renameItem"]').click();
-    await expect(p.locator('#askInput')).toBeFocused();
-    await p.locator('#panel [data-s="sub"]').click();
+    // build 160 (B3): a thing with sub-items adds through its own line in the list, not «+ Legg til underpunkt»
     const line = p.locator('#main [data-add="c1|m1"]');
-    await expect(line).toBeFocused();
     await line.fill('Tennstål'); await line.press('Enter');
     await expect.poll(async () => { const m = (await saved(p)).lists[0].cats[0].items[0]; return m.done + ':' + !!m.autoDone; }).toBe('false:false');
     // the bag row and its bag share one name
