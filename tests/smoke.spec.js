@@ -283,11 +283,12 @@ for (const L of LANGS){
       if (await all.getAttribute('aria-expanded') !== 'true') await all.click();
       await expect(page.locator('#main section.cat.closed')).toHaveCount(0);
       const listName = await title(page).innerText();
-      const links = await page.locator('#main [data-act="openGuide"]').evaluateAll(els => [...new Set(els.map(e => e.dataset.guide + '#' + (e.dataset.sec || '')))].map(x => x.split('#')));
+      // build 159: the list's own guide links; a sky line (on its days) is left out, since its guide section is also linked from inside the guide
+      const links = await page.locator('#main section.cat [data-act="openGuide"]').evaluateAll(els => [...new Set(els.map(e => e.dataset.guide + '#' + (e.dataset.sec || '')))].map(x => x.split('#')));
       expect(links.length).toBeGreaterThan(0);
       const guider = await tabLabel(page, 'guide');
       for (const [g, s] of links){
-        const sel = `#main [data-act="openGuide"][data-guide="${g}"]` + (s ? `[data-sec="${s}"]` : ':not([data-sec])');
+        const sel = `#main section.cat [data-act="openGuide"][data-guide="${g}"]` + (s ? `[data-sec="${s}"]` : ':not([data-sec])');
         await page.locator(sel).first().click();
         await expect(page.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', 'page');
         await expect(title(page), `guide link ${g} opens a guide`).not.toHaveText(guider);
