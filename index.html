@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xVGe3v2gY1a/zFIPgF+fSHV2x7o+nJZxhp5RJLDf9P8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZP6xfejCt5dhCanoww4/Sz9YVmLY2UPIXkZ/Vz7A0GM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1237,6 +1237,14 @@ body.saver *{transition:none!important}
 .sky-hidden{display:block;width:100%;text-align:left;margin:2px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font:inherit;font-size:.92rem;line-height:1.45;cursor:pointer}
 .sky-hidden span{color:var(--ink)}
 .pg-sec .f-lbl.ute-first{margin-top:0}
+/* build 163: no lines inside the Utemodus section; the three-part button (one tap) for how often a guest comes by */
+.pg-sec:has(> [data-ute]) .role{border-bottom:0}
+.seg{display:flex;gap:2px;margin:0 0 6px 62px;padding:3px;border:1px solid var(--line-strong);border-radius:999px}
+.seg button{flex:1 1 auto;white-space:nowrap;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg.off{opacity:.45}
+.seg button:disabled{cursor:default}
+
 .role > div > span .wlink,.role > div > span .wlink span{display:inline}
 .switch.runlight{border-radius:999px}
 
@@ -1514,8 +1522,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.66.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 162;         // raised on every commit, together with CACHE ('varde-b162') in sw.js
+const APP_VERSION = '0.66.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 163;         // raised on every commit, together with CACHE ('varde-b163') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1583,7 +1591,7 @@ const UI = {
     mainBadge:'Main list', stdHint:'The standard list follows the app language. To change it, make your own copy.',
     useMain:'Use as main list', useMainHint:'Shown on the front page instead of the current main list. One list at a time.', isMainHint:'This is the list on the front page now.', isMainOwnHint:'This list is on the front page now. Switch off to go back to the standard list.',
     useTrip:'Add as trip type', useTripHint:'Its items are added to the main list when you switch the trip type on under Trip type.',
-    fieldSec:'Outdoor mode', fgLbl:'Campfire – visitors by the fire', batLbl:'Battery', saverOn:'Battery saver', saverHint:'Dark and true black, no motion, and the screen may sleep in Outdoor mode. Brightness is set on your [[g:phone#battery|phone]].', saverMsg:'Battery saver is on – the screen may sleep', saverTag:'battery saver',
+    fieldSec:'Outdoor mode', fgLbl:'Campfire', fgOn:'Visitors by the fire', fgOnHint:'Animals, people and creatures from folk tales may drop by the fire.', batLbl:'Battery', saverOn:'Battery saver', saverHint:'Dark and true black, no motion, and the screen may sleep in Outdoor mode. Brightness is set on your [[g:phone#battery|phone]].', saverMsg:'Battery saver is on – the screen may sleep', saverTag:'battery saver',
     skySec:'The sky', skyLineOn:'Notice on Pakkliste', skyLineHint:'A line about supermoons, big meteor showers and eclipses the day before and on the day.', icsLbl:'In your calendar', skyActive:(a, b) => `active ${a}\u2060–\u2060${b}`,
     stdTrips:'Trip types', stdTripsOn:'Show under Trip type', stdTripsHint:"The standard list's trip types are shown under Trip type in your main list. The ones switched on always show.", stdTripsAlways:'Always on with the standard list.', stdTripsN:n => `${n} on`,
     makeCopy:'Make my own copy', share:'Share', stdList:'Standard list', ownLists:'Your own lists',
@@ -1855,7 +1863,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mainBadge:'Hovedliste', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
     useMain:'Bruk som hovedliste', useMainHint:'Vises på forsiden i stedet for nåværende hovedliste. Én liste om gangen.', isMainHint:'Dette er listen som vises på forsiden nå.', isMainOwnHint:'Denne listen vises på forsiden nå. Slå av for å gå tilbake til standardlisten.',
     useTrip:'Legg til i turtype', useTripHint:'Tingene i listen legges til i hovedlisten når du slår på turtypen under Turtype.',
-    fieldSec:'Utemodus', fgLbl:'Bål – besøk ved bålet', batLbl:'Batteri', saverOn:'Spar batteri', saverHint:'Mørk og helsvart, ingen bevegelse, og skjermen kan slukne i Utemodus. Lysstyrken stiller du på [[g:phone#battery|mobilen]].', saverMsg:'Spar batteri er på – skjermen kan slukne', saverTag:'spar batteri',
+    fieldSec:'Utemodus', fgLbl:'Bål', fgOn:'Besøk ved bålet', fgOnHint:'Dyr, folk og eventyrvesener kan komme innom bålet.', batLbl:'Batteri', saverOn:'Spar batteri', saverHint:'Mørk og helsvart, ingen bevegelse, og skjermen kan slukne i Utemodus. Lysstyrken stiller du på [[g:phone#battery|mobilen]].', saverMsg:'Spar batteri er på – skjermen kan slukne', saverTag:'spar batteri',
     skySec:'Himmelen', skyLineOn:'Varsel på Pakkliste', skyLineHint:'En linje om supermåner, store stjerneskudd og formørkelser dagen før og på dagen.', icsLbl:'I kalenderen', skyActive:(a, b) => `aktive ${a}\u2060–\u2060${b}`,
     stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsN:n => `${n} på`,
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
@@ -3517,9 +3525,11 @@ function renderSettings(){
   // build 162: one «Utemodus» section: Regnlås (0.16.1: auto-relock, off by default), Bål (0.22.0: how often a guest comes by)
   // and Batteri (Spar batteri, state.saver); all three are settings: not in the backup, kept by Start på nytt
   const fg = fireGuests();
-  html += sec(T.fieldSec, `<span class="f-lbl ute-first">${T.lockScreen}</span><div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
+  html += sec(T.fieldSec, `<span class="f-lbl ute-first" data-ute>${T.lockScreen}</span><div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
     <div><b>${T.relockOn}</b><span>${T.relockHint}</span></div></div>
-    <span class="f-lbl">${T.fgLbl}</span><div class="row-btns fg-row">${FG_MODES.map(v => `<button class="chip" data-act="fireGuests" data-v="${v}" aria-pressed="${fg === v}">${T.fg[v]}</button>`).join('')}</div>
+    <span class="f-lbl">${T.fgLbl}</span><div class="role"><button class="switch" data-act="fireOn" aria-pressed="${fg !== 'off'}" aria-label="${esc(T.fgOn)}"><i></i></button>
+    <div><b>${T.fgOn}</b><span>${T.fgOnHint}</span></div></div>
+    <div class="seg fg-seg${fg === 'off' ? ' off' : ''}" role="group" aria-label="${esc(T.fgOn)}">${FG_MODES.filter(v => v !== 'off').map(v => `<button data-act="fireGuests" data-v="${v}" aria-pressed="${(fg === 'off' ? fgLast() : fg) === v}"${fg === 'off' ? ' disabled' : ''}>${T.fg[v]}</button>`).join('')}</div>
     <span class="f-lbl">${T.batLbl}</span><div class="role"><button class="switch" data-act="saver" aria-pressed="${!!state.saver}" aria-label="${esc(T.saverOn)}"><i></i></button>
     <div><b>${T.saverOn}</b><span>${gLinks(T.saverHint)}</span></div></div>`);
   // 0.18.0: shown once a private password exists
@@ -3541,6 +3551,8 @@ function renderSettings(){
 }
 const FG_MODES = ['off', 'rare', 'some', 'often'];
 const fireGuests = () => FG_MODES.indexOf(state.fireGuests) >= 0 ? state.fireGuests : 'some';
+// build 163: the step to come back to when «Besøk ved bålet» is switched on again (state.fgLast; Av og til if none)
+const fgLast = () => ['rare', 'some', 'often'].indexOf(state.fgLast) >= 0 ? state.fgLast : 'some';
 function renderIndex(){
   const T = t();
   const isPlan = tab === 'plan';
@@ -8170,8 +8182,8 @@ main.addEventListener('click', async e => {
   if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
   if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std) return; state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161
   if (act === 'bgPattern'){ state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
-  if (act === 'saver'){ if (state.field) return; state.saver = !state.saver; save(); render(); if (state.saver) showToast(t().saverMsg); return; }   // build 162
-  if (act === 'skyLine'){ if (state.field) return; state.skyOff = !state.skyOff; if (!state.skyOff) state.skyHide = {}; save(); render(); return; }   // build 162: on again brings back the events closed with ✕
+  if (act === 'saver'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.saver = !state.saver; save(); render(); if (state.saver) showToast(t().saverMsg); return; }   // build 162
+  if (act === 'skyLine'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.skyOff = !state.skyOff; if (!state.skyOff) state.skyHide = {}; save(); render(); return; }   // build 162: on again brings back the events closed with ✕
   if (act === 'autoRelock'){ state.autoRelock = !state.autoRelock; save(); if (!state.autoRelock) clearTimeout(relockTimer); render(); return; }
   if (act === 'cSkyNow'){ state.skyNow = !skyOn('now'); save(); renderCompass(); return; }
   if (act === 'cRiseSet'){ state.skyRiseSet = !skyOn('rs'); save(); renderCompass(); return; }
@@ -8222,7 +8234,8 @@ main.addEventListener('click', async e => {
   if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
   if (act === 'openLists'){ selList = null; go('list', 'lists'); return; }
   if (act === 'openSettings'){ if (!state.field) go(tab, 'settings'); return; }
-  if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0){ state.fireGuests = b.dataset.v; save(); render(); } return; }
+  if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0 && fireGuests() !== 'off'){ state.fireGuests = b.dataset.v; if (b.dataset.v !== 'off') state.fgLast = b.dataset.v; save(); render(); } return; }
+  if (act === 'fireOn'){ const g = fireGuests(); if (g === 'off') state.fireGuests = fgLast(); else { state.fgLast = g; state.fireGuests = 'off'; } save(); render(); return; }   // build 163
   if (act === 'resetRate'){ const f = fuelState(); delete f.perLc[f.fuel]; save(); render(); return; }
   if (act === 'drinkNight'){ const d = drinkState(); d.night = !d.night; save(); render(); return; }
   if (act === 'fuelSnow'){ const f = fuelState(); f.snow = !f.snow; save(); render(); return; }
