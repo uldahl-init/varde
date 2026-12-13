@@ -9049,7 +9049,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn',
+    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -10046,7 +10046,7 @@ test.describe('innstillinger-linjer 0.66.2', () => {
     await expect(sky.locator('.sky-role + .f-lbl')).toHaveCount(1);
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
     for (const b of await borders(secBy(p, 'Utemodus').locator('.role'))) expect(b).toBe('none');
-    expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'none']);
+    expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'solid', 'none']);   // build 165: Mørk modus first
     // with the notice off, a hidden event's box under the switch: no line between them either
     await sky.evaluate(s => { const b = document.createElement('button'); b.className = 'sky-hidden'; b.textContent = 'x'; s.querySelector('.sky-role').after(b); });
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
@@ -10064,5 +10064,104 @@ test.describe('innstillinger-linjer 0.66.2', () => {
       await p.evaluate(() => { const b = document.getElementById('tFg'); if (b) b.remove(); });
     }
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 165 (0.67.0): Mørk modus with «Som telefonen» ----------
+   By default the app follows the phone: the switch greyed and showing the phone's state, «Som telefonen» pressed. A tap on
+   the switch fixes the other way (data-theme on <html>); «Som telefonen» follows the phone again. Helsvart works whenever the
+   app is dark. Spar batteri shows the switch on and locked. Stored as a setting, kept by Start på nytt, not in the backup. */
+test.describe('mørk modus 0.67', () => {
+  const open = async (browser, scheme, extra, lang) => {
+    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:1100}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    if (!(extra && extra.field)) await p.locator('#hdrSet').click();
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const theme = p => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  const bg = p => p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--bg').trim().toLowerCase());
+  test('follows the phone; a tap fixes it dark, Som telefonen follows again; Helsvart with the app dark (0.67)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'light');
+    const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]'), ph = row.locator('[data-act="darkPhone"]');
+    await expect(row.locator('b')).toHaveText('Mørk modus');
+    await expect(row).toContainText('Følger telefonen nå.');
+    await expect(sw).toHaveAttribute('aria-pressed', 'false'); await expect(sw).toHaveClass(/\bfollow\b/);
+    await expect(ph).toHaveAttribute('aria-pressed', 'true'); await expect(ph).toHaveText('Som telefonen');
+    expect((await ph.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await theme(p)).toBe(null);
+    const light = await bg(p);
+    // the row sits under the skins, before Helsvart
+    expect(await p.locator('#main .pg-sec.first .role b').allTextContents()).toEqual(['Mørk modus', 'Helsvart i mørk modus', 'Mønster i bakgrunnen']);
+    await sw.click();
+    await expect(row).toContainText('Appen er mørk uansett hva telefonen står på.');
+    await expect(sw).toHaveAttribute('aria-pressed', 'true'); await expect(sw).not.toHaveClass(/\bfollow\b/);
+    await expect(ph).toHaveAttribute('aria-pressed', 'false');
+    expect(await theme(p)).toBe('dark'); expect((await stored(p)).theme).toBe('dark');
+    expect(await bg(p)).not.toBe(light);
+    // Helsvart works now that the app is dark, with the phone light
+    await p.locator('[data-act="blackDark"]').click();
+    expect(await bg(p)).toBe('#000000');
+    await expect(p.locator('#main')).toContainText('Svart bakgrunn når appen er mørk.');
+    // the top colour follows the app
+    expect(await p.evaluate(() => document.querySelector('meta[name="theme-color"]').content.toLowerCase())).toBe('#000000');
+    await ph.click();
+    await expect(row).toContainText('Følger telefonen nå.');
+    expect(await theme(p)).toBe(null); expect((await stored(p)).theme).toBeUndefined();
+    expect(await bg(p)).toBe(light);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('phone dark: a tap fixes light, Helsvart has no effect; following the phone changes with it; not in the backup (0.67)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'dark', {black:true});
+    const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]');
+    await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    expect(await bg(p)).toBe('#000000');
+    await sw.click();
+    await expect(row).toContainText('Appen er lys uansett hva telefonen står på.');
+    expect(await theme(p)).toBe('light');
+    expect(await bg(p)).not.toBe('#000000');
+    expect(await p.evaluate(() => getComputedStyle(document.body).color)).toBe(await p.evaluate(() => { const d = document.createElement('div'); d.style.color = getComputedStyle(document.body).getPropertyValue('--ink'); document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }));
+    // following the phone again changes with the phone, without a reload
+    await row.locator('[data-act="darkPhone"]').click();
+    await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await p.emulateMedia({colorScheme:'light'});
+    await expect(sw).toHaveAttribute('aria-pressed', 'false');
+    await sw.click();   // fixed dark
+    expect((await stored(p)).theme).toBe('dark');
+    expect(await p.evaluate(() => typeof bkData === 'function' ? JSON.parse(bkData()).theme : 'none')).not.toBe('dark');
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('Spar batteri shows the switch on and locked; locked in Utemodus; English texts (0.67)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'light', {saver:true, theme:'light'}, 'en');
+    const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]');
+    await expect(row.locator('b')).toHaveText('Dark mode');
+    await expect(sw).toBeDisabled(); await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await expect(row).toContainText('Dark while Battery saver is on.');
+    await expect(row.locator('[data-act="darkPhone"]')).toHaveCount(0);
+    expect(await theme(p)).toBe('dark');
+    // Helsvart: on and locked too, with its own reason (stored choice untouched)
+    const bk = p.locator('[data-act="blackDark"]');
+    await expect(bk).toBeDisabled(); await expect(bk).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#main')).toContainText('Black while Battery saver is on.');
+    expect((await stored(p)).black).toBeFalsy();
+    await p.locator('[data-act="saver"]').click();
+    await expect(row).toContainText('The app is light whatever the phone is set to.');
+    await expect(row.locator('[data-act="darkPhone"]')).toHaveText('Like the phone');
+    await expect(p.locator('[data-act="blackDark"]')).toBeEnabled(); await expect(p.locator('[data-act="blackDark"]')).toHaveAttribute('aria-pressed', 'false');
+    expect(await theme(p)).toBe('light');
+    await ctx.close();
+    // Utemodus: the actions say why and change nothing
+    const o = await open(browser, 'light', {field:true, theme:'dark'});
+    for (const act of ['darkMode', 'darkPhone']){
+      await o.p.evaluate(a => { const b = document.createElement('button'); b.dataset.act = a; b.id = 'tDk'; b.textContent = 'x'; b.style.cssText = 'min-height:48px;width:100%'; document.getElementById('main').prepend(b); }, act);
+      await o.p.locator('#tDk').click();
+      await expect(o.p.locator('#toast')).toHaveText('Slå av Utemodus for å endre');
+      expect((await stored(o.p)).theme).toBe('dark');
+      await o.p.evaluate(() => document.getElementById('tDk').remove());
+    }
+    expect(err).toEqual([]); expect(o.err).toEqual([]); await o.ctx.close();
   });
 });

@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Mørk modus with Som telefonen (build 165, 0.67.0)
+Idea 2 of the personalisation review (13 Dec 2026), picture 2 chosen by Svein Atle. The app can be light or dark on its own, without changing the whole phone.
+- **The row:** in Utseende under the skins, before Helsvart: the switch «Mørk modus» / «Dark mode» with a small «Som telefonen» / «Like the phone» chip at its right edge (`.ph-btn`, 44 px, `aria-pressed`). Following the phone (the default) the switch is greyed (`.switch.follow`) and shows the phone's state, «Følger telefonen nå.»; a tap on it fixes the other way (`state.theme` 'dark' / 'light'), with «Appen er mørk/lys uansett hva telefonen står på.»; the chip follows the phone again (`delete state.theme`), and turned off it keeps what shows now.
+- **How:** `bodyClasses()` sets `data-theme` on `<html>` from Spar batteri (always dark) or `themeFix()`, else removes it. Every `prefers-color-scheme: dark` rule already has a `:root:not([data-theme="light"])` guard and a `[data-theme="dark"]` twin (checked for this build), so nothing else in the CSS changed. While following, a change of the phone's setting (`DARK_MQ` change listener) redraws Innstillinger, or just runs `bodyClasses()` so the top colour (`theme-color`) follows.
+- **Helsvart** works whenever the app is dark, by the phone or by the switch; its hint says «når appen er mørk». With Spar batteri on, both Mørk modus and Helsvart show on and locked, with «Mørk/Svart så lenge Spar batteri er på.» (no chip); the stored choices are left as they were.
+- **A setting:** not in the backup, kept by Start på nytt; `darkMode` and `darkPhone` answer a tap in Utemodus with «Slå av Utemodus for å endre» and are locked in `regnlås-kart`. Nattlys and Nødmodus keep their own colours.
+
 ## Vis i Guider on every guide, its icon in colour, equal Planlegg cards (build 150, 0.59.3)
 Svein Atle 12 Dec 2026, phone check of 0.59.2: the sunscreen and UV links from the main list to Sol og UV had no «Vis i Guider», only Back; the button's guide symbol was too dark to see; and Vindkjøling's card on Planlegg was taller than the others in English (its line wrapped).
 - **Vis i Guider everywhere:** build 147 built the back row inside `renderTextGuide()`, so the six guides with their own renderer (Knuter, Fiskeknuter, Sol og UV, Vinterråd, Brennerplate, Mobilen) had none, and none of them showed «‹ Nødmodus». The row is now `guideBackRow(k, back)`, used by every guide renderer; a standing rule in CLAUDE.md (Back).
