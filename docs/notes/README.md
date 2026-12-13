@@ -78,6 +78,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
+- The pattern under Spar batteri, room under the skins (build 166, 0.67.1)
 - Mørk modus with Som telefonen (build 165, 0.67.0)
 - Vis i Guider on every guide, its icon in colour, equal Planlegg cards (build 150, 0.59.3)
 - A calmer Bål sound (build 149, 0.59.2)
