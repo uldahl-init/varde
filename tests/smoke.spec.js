@@ -10324,3 +10324,33 @@ test.describe('turtyper-lås og cache 0.67.3', () => {
     });
   });
 });
+
+/* ---------- build 169 (0.68.0): the Bål sound set from four fire recordings ----------
+   The sound keeps its limiter and has no sap hiss at the start; it has the 150–500 Hz layer and the flickering fizz, the low
+   end no longer swells (the 1–3 s breath is gone from the source), crackles carry a low body, and the fire runs, takes wood
+   and crackles without errors. */
+test.describe('bål lyd 0.68', () => {
+  test('the measured sound: phone layer, fizz, crackles with a low body, no swell', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true}]);
+    await p.goto('./');
+    const b = await p.locator('#main .lt-btn[data-light="fire"]').first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up();
+    await expect(p.locator('#slFireCv')).toBeVisible();
+    await p.waitForTimeout(2000);
+    const info = await p.evaluate(() => window.__vardeTest.Fire.soundInfo());
+    expect(info).not.toBeNull();
+    expect(info.limiter).toBe(true);
+    expect(info.hiss).toBe(0);
+    expect(info.mid).toBe(true);
+    expect(info.fizz).toBe(true);
+    expect(info.fizzMax).toBeLessThan(.02);
+    await p.mouse.move(195, 300); await p.mouse.down(); await p.waitForTimeout(1600); await p.mouse.up();
+    await p.waitForTimeout(400);
+    const src = HTML.slice(HTML.indexOf('const Fire = (() => {'), HTML.indexOf('/* ---------- the fire ----------'));
+    expect(src).not.toContain('the roar breathes');
+    expect(src).toContain('thump(nextPop');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

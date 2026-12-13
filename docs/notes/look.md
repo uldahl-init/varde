@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The Bål sound set from four fire recordings (build 169, 0.68.0)
+Chosen as F on the listening page «Bål – lytteside» (13 Dec 2026), after A–E: the slow 1–3 s breath of the old roar sounded like the ocean, an even grain like rain, and a low end jumping on its own like wind on a microphone. F is set from measurements of four Pixabay fire recordings (used only for analysis, never in the app); details and figures in the build-169 spec in the project notes.
+- **Crackles:** about 10 a second at full fire, fewer as it burns down (`10 * (.15 + .85 * life)`), with independent gaps (the recordings showed no clustering), strength spread log-uniformly over 30 dB, pitch 2.5–7.5 kHz, ring 1–5 ms; 3 % are the old knock (`pop(…, true)`).
+- **Low body (`thump()`):** each crackle gets a 10–30 ms burst of noise under 300 Hz, four times its strength, so the low end moves with the crackles, as in the recordings (correlation about 0.5), instead of on its own.
+- **Low end:** 60–160 Hz (kept for a TV, headphones and bigger speakers) plus 150–500 Hz (`midG`, which phone speakers can play), both steady at half the old level, drifting about 1.5 dB every 0.25–0.75 s; no swell.
+- **Fizz (`fizzG`):** soft white noise at 1.8–9 kHz under the crackles, flickering on its own about 3 dB every 15–45 ms. It is not the old steady 2.6 kHz hiss of before build 149.
+- Unchanged: the limiter, the sap hiss now and then, the start over 12 s, the fade as the embers die, adding wood (now with one thump).
+
 ## The Turtyper switch answers a tap, and the service worker ignores query strings (build 168, 0.67.3)
 From the personalisation review (13 Dec 2026) and the low item from the security review of #105.
 - **The Turtyper switch with Friluftsliv as main list:** «Vis under Turtype» is `aria-disabled` instead of `disabled` (it looks the same, since `.switch[aria-disabled="true"]` and `.switch:disabled` share their style), so a tap reaches the handler, which shows «Bruk en egen liste som hovedliste for å endre» / «Use one of your own lists as main list to change this» (`stdTripsLock`, Lås family) and changes nothing. The wording follows «Bruk som hovedliste». In Utemodus the Utemodus guard answers first. With an own main list the switch works as before.
