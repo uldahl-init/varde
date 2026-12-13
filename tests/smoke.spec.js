@@ -1042,6 +1042,9 @@ test.describe('innstillinger 0.22', () => {
     let ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     // the Utemodus button keeps its place and size (with a one-line list name; a long name may wrap the header with Utemodus off)
     await start(p, {lists:[], introDone:true, lang:'no'});
+    // build 159: a sky line (such as the Geminids on 13 Dec) sits above the button in one mode and not the other; hide it
+    // as a user would, so the test measures the button on any date
+    if (await p.locator('#main .sky-note-x').count()){ await p.locator('#main .sky-note-x').first().click(); await expect(p.locator('#main .sky-note')).toHaveCount(0); }
     const fieldOff = await p.locator('#main .field-btn').boundingBox();
     await p.locator('#main [data-act="fieldToggle"]').click();
     let fieldOn = await p.locator('#main .field-btn').boundingBox();
@@ -1059,7 +1062,7 @@ test.describe('innstillinger 0.22', () => {
     fieldOn = await p.locator('#main .field-btn').boundingBox();
     await expect(p.locator('#hdrSet')).toBeHidden();
     await expect(p.locator('#listName')).toHaveText('Pakkliste');
-    const order = await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]));
+    const order = (await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]))).filter(c => c !== 'sky-note');   // build 159: any date
     expect(order.slice(0, 5)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'list-box']);   // build 136: the list folds from the box itself
     await expect(p.locator('#main .list-toggle')).toHaveCount(0);
     const sos = await p.locator('#main .sos-btn').boundingBox();
@@ -8872,7 +8875,7 @@ test.describe('regnsikker 0.60.1', () => {
         new MutationObserver(() => { if (was && !el.hidden) window.__msgs.push([Date.now(), el.textContent]); was = el.hidden; }).observe(el, {attributes:true, attributeFilter:['hidden', 'class']});
       });
     }, [KEY, st]);
-    await p.clock.install();
+    await p.clock.install({time: new Date('2026-10-05T10:00:00Z')});   // build 159: a day with no sky line, so the page layout is the same on any date
     await p.goto('./');
     await expect(p.locator('body')).toHaveClass(/locked/);
   };
