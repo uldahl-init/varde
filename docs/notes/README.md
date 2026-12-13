@@ -5,6 +5,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 ## `testing.md` – Smoke test and test history (16 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
+- Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
 - Smoke test: what it checks, by build
 
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (60 KB)
