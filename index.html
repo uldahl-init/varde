@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Kg4wEkg28lHb3A3OWoJUyjDsklmOFnOqR6M0j+K//Xs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ss6iHR2EgGu7Z2f5V9qQdzrKsUBoCoGUSn/FSjLYyJo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -46,6 +46,12 @@ button{font:inherit;color:inherit}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 :focus-visible{outline:3px solid var(--lichen);outline-offset:2px}
 
+/* build 160 (D4): on iPhone the strip behind the clock and battery (black-translucent: white icons) is painted in the header
+   colour, so rows scroll under it instead of through it; light headers get a darker strip so the white icons can be read.
+   On Android the inset is 0 and nothing shows. */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--sa-top,var(--hd,var(--bg)));z-index:6;pointer-events:none}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:is([data-skin="bris"],[data-skin="sno"],[data-skin="sand"]):not(.night){--sa-top:color-mix(in srgb,var(--hdt) 70%,var(--hd))}}
+:root[data-theme="light"] body:is([data-skin="bris"],[data-skin="sno"],[data-skin="sand"]):not(.night){--sa-top:color-mix(in srgb,var(--hdt) 70%,var(--hd))}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--hd,var(--bg));color:var(--hdt,var(--ink));padding:12px 0 14px}
 .title-row{display:flex;align-items:center;gap:4px;min-height:54px} /* 0.22.0: the same height with the list button and with Regnlås, so Utemodus keeps its place */
 .list-switch{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
@@ -153,6 +159,11 @@ main.selecting{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
 .item.done .mark svg{opacity:1;transform:scale(1)}
 .txt{overflow-wrap:anywhere}
 .item.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+/* build 160 (B2): a sub-item a hand-ticked main thing closed: dimmed, dashed tickbox, never struck through */
+.item .check{transition:opacity .3s}
+.item.skip .check{opacity:.55}
+.item.skip .mark{border-style:dashed}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .icon{flex:none;width:44px;height:44px;margin-right:2px;background:none;border:0;color:var(--muted);border-radius:8px;cursor:pointer;display:grid;place-items:center}
 .icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .icon.del{color:var(--red)}
@@ -1461,8 +1472,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.63.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 159;         // raised on every commit, together with CACHE ('varde-b159') in sw.js
+const APP_VERSION = '0.64.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 160;         // raised on every commit, together with CACHE ('varde-b160') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1533,7 +1544,7 @@ const UI = {
     makeCopy:'Make my own copy', share:'Share', stdList:'Standard list', ownLists:'Your own lists',
     noOwn:"You haven't made any lists yet. Make one from the standard list or start empty.", showIntro:'Show the introduction again', fromStd:'Start from the standard list',
     app:`${APP_NAME}`, hide:'Hide packed', edit:'Edit list', doneEdit:'Done editing', reset:'Clear ticks', activeKey:'Active', activeKeyL:'Active: the lists on the front page now',
-    packed:(d,t)=>`${d} of ${t} packed`, noItems:'No items yet', allDone:'Everything is packed. Have a good trip!',
+    packed:(d,t)=>`${d} of ${t} packed`, skipSr:'not needed this time', noItems:'No items yet', allDone:'Everything is packed. Have a good trip!',
     empty:'This list is empty. Tap the pencil to add items.',
     rename:'Rename', delCat:'Delete category', catPacked:'All packed in this category.', catEmpty:'No items yet.',
     addItemPh:'Add an item', add:'Add', addCat:'Add category', cancel:'Cancel', save:'Save', ok:'OK', close:'Close',
@@ -1802,7 +1813,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
     noOwn:'Du har ikke laget noen lister ennå. Lag en fra standardlisten eller start med en tom liste.', showIntro:'Vis introduksjonen igjen', fromStd:'Start fra standardlisten',
     app:`${APP_NAME}`, hide:'Skjul pakket', edit:'Rediger liste', doneEdit:'Ferdig', reset:'Fjern avkrysninger', activeKey:'Aktiv', activeKeyL:'Aktiv: listene som er på forsiden nå',
-    packed:(d,t)=>`${d} av ${t} pakket`, noItems:'Ingen ting ennå', allDone:'Alt er pakket. God tur!',
+    packed:(d,t)=>`${d} av ${t} pakket`, skipSr:'ikke med denne gangen', noItems:'Ingen ting ennå', allDone:'Alt er pakket. God tur!',
     empty:'Listen er tom. Trykk på blyanten for å legge til ting.',
     rename:'Gi nytt navn', delCat:'Slett kategori', catPacked:'Alt i denne kategorien er pakket.', catEmpty:'Ingen ting ennå.',
     addItemPh:'Legg til en ting', add:'Legg til', addCat:'Legg til kategori', cancel:'Avbryt', save:'Lagre', ok:'OK', close:'Lukk',
@@ -2590,6 +2601,14 @@ function groupSync(){
 }
 // the sub-items under a main thing (the rows right after it with sub set)
 function subsOf(c, i){ const k = c.items.indexOf(i), out = []; if (k < 0 || i.sub) return out; for (let n = k + 1; n < c.items.length && c.items[n].sub; n++) out.push(c.items[n]); return out; }
+// build 160 (0.64.0, review B2): a main thing ticked by hand closes its group: its unticked sub-items are not needed this
+// time, so they count as packed and show dimmed (never struck through); unticking the main thing opens them again. Only
+// sub-items under a main thing that is not a heading; nothing is stored, so Fjern avkrysninger and Start på nytt reset it.
+function skipIds(c){
+  const s = new Set(); let p = null;
+  (c.items || []).forEach(i => { if (!i.sub){ p = i; return; } if (p && p.done && !p.head && !i.done) s.add(i.id); });
+  return s;
+}
 function parentOf(c, i){ const k = c.items.indexOf(i); if (k < 0 || !i.sub) return null; for (let n = k - 1; n >= 0; n--) if (!c.items[n].sub) return c.items[n]; return null; }
 // build 133: lists made before 0.53.0 (stored, from a backup or an old share link) kept every main thing with sub-items as
 // a heading, so they are marked as headings once and look as before; new groups are things you tick
@@ -2648,11 +2667,12 @@ function bagsIn(L, items, out){
 // the count on a bag row and a bag page: everything inside, inner bags included
 function deepCount(c, L, seen){
   L = L || catList(c.id); seen = seen || new Set([c.id]);
-  let t = 0, d = 0; const h = headingIds(c);
+  let t = 0, d = 0; const h = headingIds(c), sk = skipIds(c);   // build 160: a closed group's sub-items count as packed
   shownItems(c).forEach(i => {
     if (h.has(i.id)) return;
-    t++; if (i.done) d++;
-    if (L && isBag(L, i.link) && !seen.has(i.link)){ seen.add(i.link); const r = deepCount(L.cats.find(x => x.id === i.link), L, seen); t += r.t; d += r.d; }
+    const off = sk.has(i.id);
+    t++; if (i.done || off) d++;
+    if (L && isBag(L, i.link) && !seen.has(i.link)){ seen.add(i.link); const r = deepCount(L.cats.find(x => x.id === i.link), L, seen); t += r.t; d += off ? r.t : r.d; }
   });
   return {t, d};
 }
@@ -2682,7 +2702,7 @@ function copyRows(Ls, rows, Ld, inside, made, keep){
    made: a link opens a bag in the same list, no loop, and no deeper than BAG_MAX. Anything else becomes a plain row. */
 function bagTidy(L){
   // build 156: at most one unnamed category per list; extra ones (only an import can bring them) join the first, in order
-  const lo = L.cats.filter(c => c.name === '' && !c.bag && !c.mode);   // isLoose() is defined further down (start-up runs this)
+  const lo = L.cats.filter(c => c.name === '' && !c.bag && !c.mode);   // isLoose() is defined further down; this runs only on imports and copies (cloneList, unpackList), not at start-up
   if (lo.length > 1){ lo.slice(1).forEach(c => { c.items.forEach((i, n) => { if (n === 0) i.sub = false; lo[0].items.push(i); }); }); L.cats = L.cats.filter(c => !lo.slice(1).includes(c)); }
   const byId = new Map(L.cats.map(c => [c.id, c]));
   L.cats.forEach(c => c.items.forEach(i => { if (i.link && !(byId.get(i.link) || {}).bag) i.link = null; }));
@@ -3034,8 +3054,9 @@ function render(){
     const list = editing ? c.items : shownItems(c);
     const heads = headingIds(c);
     const counted = list.filter(i => !heads.has(i.id));
+    const sk = skipIds(c);   // build 160 (B2): the sub-items a hand-ticked main thing closed
     const dc = editing ? null : deepCount(c);   // build 143: the heading counts its bags too, as the header does
-    const ct = dc ? dc.t : counted.length, cd = dc ? dc.d : counted.filter(i => i.done).length;
+    const ct = dc ? dc.t : counted.length, cd = dc ? dc.d : counted.filter(i => i.done || sk.has(i.id)).length;
     const complete = ct > 0 && cd === ct;
     // build 124: a category without a name is a plain list: no heading, never folded
     const from = gid ? null : extraFrom.get(c.id);   // build 127: in a group its name is the group's heading
@@ -3060,16 +3081,18 @@ function render(){
     list.forEach(i => {
       if (!editing && heads.has(i.id)){ pending = i; return; }
       // build 133: a packed main thing stays (greyed) while something under it is unpacked, so its sub-items keep their place
-      if (state.hidePacked && i.done && !editing && !seeing && !(!i.sub && subsOf(c, i).some(x => !x.done))) return;
+      // build 160: a closed group (main thing ticked by hand) hides as a whole, its dimmed sub-items with it
+      if (state.hidePacked && (i.done || sk.has(i.id)) && !editing && !seeing && !(!i.sub && subsOf(c, i).some(x => !x.done && !sk.has(x.id)))) return;
       if (pending && i.sub){ html += `<li class="subhead">${esc(pending.text)}</li>`; if (SUB_NOTES[pending.id] && T[SUB_NOTES[pending.id]]) html += `<li class="subhead-note">${T[SUB_NOTES[pending.id]]}</li>`; }
       pending = null;
       shown++;
       const target = i.link ? findCat(i.link) : null;
       // build 148: in Se listen a row is only its name (no tickbox, nothing to tap)
       const picked = sel && selIds.ids.has(i.id);
-      html += `<li class="item${i.done && !seeing && !sel ? ' done' : ''}${i.sub ? ' sub' : ''}${picked ? ' picked' : ''}" data-item="${i.id}">${editing && !sel ? `<button class="grip" data-grip aria-label="${esc(T.moveX(i.text))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}
+      const skip = !editing && !seeing && !sel && sk.has(i.id);   // build 160 (B2): dimmed, «not needed this time»
+      html += `<li class="item${i.done && !seeing && !sel ? ' done' : ''}${skip ? ' skip' : ''}${i.sub ? ' sub' : ''}${picked ? ' picked' : ''}" data-item="${i.id}">${editing && !sel ? `<button class="grip" data-grip aria-label="${esc(T.moveX(i.text))}" title="${esc(T.moveHint)}">${GRIP}</button>` : ''}
         ${seeing ? '<div class="check see">' : sel ? `<button class="check" data-act="selItem" role="checkbox" aria-checked="${picked}">` : `<button class="check" data-act="toggleItem" role="checkbox" aria-checked="${i.done}">`}
-          ${sel ? `<span class="sel-mark${picked ? ' on' : ''}">${T_MARK}</span>` : `<span class="mark">${T_MARK}</span>`}<span class="txt">${esc(i.text)}</span>${editing && heads.has(i.id) ? `<span class="tt-tag">${T.headTag}</span>` : ''}
+          ${sel ? `<span class="sel-mark${picked ? ' on' : ''}">${T_MARK}</span>` : `<span class="mark">${T_MARK}</span>`}<span class="txt">${esc(i.text)}</span>${skip ? `<span class="vh">, ${T.skipSr}</span>` : ''}${editing && heads.has(i.id) ? `<span class="tt-tag">${T.headTag}</span>` : ''}
         ${seeing ? '</div>' : '</button>'}`;
       // build 133: in Rediger a row that opens a category inside shows its count and ›, which opens it for editing
       if (target && editing && !sel && target.bag && l.cats.includes(target)){
@@ -8353,7 +8376,9 @@ function catMarks(c, here){
 async function editItemSheet(L, cat, item){
   const T = t(), k = cat.items.indexOf(item), first = k === 0;
   const hasSubs = !item.sub && subsOf(cat, item).length > 0;   // build 133: «Overskrift» only for a thing with sub-items
-  const canSub = !bagsIn(L, [item]).length;   // build 137: not on a row that opens a category inside
+  // build 137: not on a row that opens a category inside; build 160 (B3): not on a thing that has sub-items, whose own
+  // «Legg til under …» line is in the list («the add line adds»)
+  const canSub = !bagsIn(L, [item]).length;
   const canCat = hasSubs && !cat.bag && !cat.mode;   // build 156: «Gjør til kategori» on a thing with sub-items in a list category
   const r = await new Promise(res => {
     sheetResolve = res;
@@ -8363,7 +8388,7 @@ async function editItemSheet(L, cat, item){
         <div><b id="eiSubL">${T.subLbl}</b><span>${first && !item.sub ? T.subFirst : T.subHint}</span></div></div>
       ${hasSubs ? `<div class="role ei-head"><button class="switch" id="eiHead" aria-pressed="${!!item.head}" aria-labelledby="eiHeadL"><i></i></button>
         <div><b id="eiHeadL">${T.headLbl}</b><span>${T.headHint}</span></div></div>` : ''}
-      <div class="row-btns ei-more">${canSub ? `<button class="btn" data-s="sub"${item.sub ? ' hidden' : ''}>${T.addSubBtn}</button>` : ''}${canCat ? `<button class="btn" data-s="tocat">${T.toCat}</button>` : ''}<button class="btn" data-s="mc">${T.mcBtn}</button><button class="btn danger" data-s="del">${T.del}</button></div>
+      <div class="row-btns ei-more">${canSub && !hasSubs ? `<button class="btn" data-s="sub"${item.sub ? ' hidden' : ''}>${T.addSubBtn}</button>` : ''}${canCat ? `<button class="btn" data-s="tocat">${T.toCat}</button>` : ''}<button class="btn" data-s="mc">${T.mcBtn}</button><button class="btn danger" data-s="del">${T.del}</button></div>
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${T.save}</button></div>`);
     const inp = $('askInput'), sw = $('eiSub'), hw = $('eiHead'), sb = panel.querySelector('[data-s=sub]');
     // build 137: a sub-item has no sub-items of its own (one level), so the button hides while «Underpunkt» is on

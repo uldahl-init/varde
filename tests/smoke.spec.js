@@ -7120,13 +7120,11 @@ test.describe('lister 0.53', () => {
     await row(p, 'Osteklokke').locator('.check').click();
     await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
-    // Skjul pakket: a packed main thing stays while something under it is unpacked, and goes with it
+    // Skjul pakket (build 160, B2): ticked by hand, the main thing closes its group, which hides whole
     await p.locator('#main [data-act="hideToggle"]').click();
-    await expect(row(p, 'Mamma')).toBeVisible();
-    await expect(row(p, 'Osteklokke')).toBeVisible();
-    await expect(row(p, 'Einar')).toHaveCount(0);
-    await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).toHaveCount(0);
+    await expect(row(p, 'Osteklokke')).toHaveCount(0);
+    await expect(row(p, 'Einar')).toHaveCount(0);
     // turning «Overskrift» on again takes the tick away
     await p.locator('#main [data-act="hideToggle"]').click();
     await p.locator('#tabbar [data-tab="list"]').click();
@@ -8292,11 +8290,8 @@ test.describe('review 0.58.3', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST());
     await p.locator('#main [data-act="editMain"]').click();
-    await row(p, 'Brenner').locator('[data-act="renameItem"]').click();
-    await expect(p.locator('#askInput')).toBeFocused();
-    await p.locator('#panel [data-s="sub"]').click();
+    // build 160 (B3): a thing with sub-items adds through its own line in the list, not «+ Legg til underpunkt»
     const line = p.locator('#main [data-add="c1|m1"]');
-    await expect(line).toBeFocused();
     await line.fill('Tennstål'); await line.press('Enter');
     await expect.poll(async () => { const m = (await saved(p)).lists[0].cats[0].items[0]; return m.done + ':' + !!m.autoDone; }).toBe('false:false');
     // the bag row and its bag share one name
@@ -9659,5 +9654,133 @@ test.describe('lister 0.63', () => {
     await q.locator('#main [data-act="selDel"]').click();
     await expect(q.locator('#toast')).toContainText('2 items deleted');
     expect(err).toEqual([]); expect(e2).toEqual([]); await c2.close();
+  });
+});
+
+/* ---------- build 160 (0.64.0): a hand-ticked main thing closes its group (B2), no «+ Legg til underpunkt» on a thing
+   with sub-items (B3), the iPhone status-bar strip (D4) ---------- */
+test.describe('lister 0.64', () => {
+  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
+    lists:[{id:'A', name:'Hyttetur', notes:'', modes:{}, cats:[
+      {id:'k1', name:'Matlaging', note:'', mode:null, bag:false, open:true, items:[it('a', 'Kokesett'), it('b', 'Gryte', {sub:true, done:true}), it('c', 'Vindskjerm', {sub:true}), it('d', 'Ekstra gassboks', {sub:true}), it('e', 'Termos', {done:true})]},
+      {id:'k2', name:'Tøy', note:'', mode:null, bag:false, open:true, items:[it('h', 'Vanter')]}]}]}, extra || {});
+  const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    const head = p.locator('#main section[data-cat="k1"] .cat-head');
+    if (await head.getAttribute('aria-expanded') !== 'true') await head.click();
+  };
+  const row = (p, id) => p.locator(`#main li.item[data-item="${id}"]`);
+  const tick = (p, id) => row(p, id).locator('[data-act="toggleItem"]').click();
+  const count = p => p.locator('#main section[data-cat="k1"] .cat-head .count');
+
+  test('B2: a main thing ticked by hand closes its group: dimmed sub-items, full count, nothing stored', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await expect(count(p)).toHaveText('2/5');
+    await expect(p.locator('#progText')).toHaveText('2 av 6 pakket');
+    await tick(p, 'a');
+    await expect(count(p)).toHaveText('5/5');
+    await expect(p.locator('#main section[data-cat="k1"]')).toHaveClass(/complete/);
+    await expect(p.locator('#progText')).toHaveText('5 av 6 pakket');
+    for (const id of ['c', 'd']){
+      await expect(row(p, id)).toHaveClass(/skip/);
+      await expect(row(p, id)).not.toHaveClass(/done/);
+      await expect(row(p, id).locator('[role="checkbox"]')).toHaveAttribute('aria-checked', 'false');
+      await expect(row(p, id).locator('.vh')).toHaveText(', ikke med denne gangen');
+    }
+    await expect(row(p, 'b')).not.toHaveClass(/skip/);
+    // dimmed, dashed tickbox, never struck through
+    const look = await row(p, 'c').evaluate(li => ({op:getComputedStyle(li.querySelector('.check')).opacity, bs:getComputedStyle(li.querySelector('.mark')).borderTopStyle, td:getComputedStyle(li.querySelector('.txt')).textDecorationLine}));
+    expect(Number(look.op)).toBeLessThan(0.7); expect(look.bs).toBe('dashed'); expect(look.td).toBe('none');
+    // only the main thing's tick is stored; the sub-items stay unticked
+    let k1 = (await saved(p)).lists[0].cats[0].items;
+    expect(k1.map(i => i.id + (i.done ? '✓' : ''))).toEqual(['a✓', 'b✓', 'c', 'd', 'e✓']);
+    expect(k1[0].autoDone).toBeFalsy();
+    // a tap on a dimmed sub-item ticks it as usual
+    await tick(p, 'c');
+    await expect(row(p, 'c')).toHaveClass(/done/); await expect(row(p, 'c')).not.toHaveClass(/skip/);
+    await expect(row(p, 'd')).toHaveClass(/skip/);
+    await expect(count(p)).toHaveText('5/5');
+    await tick(p, 'c');
+    // unticking the main thing opens the group again
+    await tick(p, 'a');
+    await expect(p.locator('#main li.item.skip')).toHaveCount(0);
+    await expect(count(p)).toHaveText('2/5');
+    await expect(p.locator('#progText')).toHaveText('2 av 6 pakket');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('B2: the automatic tick works as before, Skjul pakket hides a closed group whole, English text', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    // everything inside ticked: the main thing ticks itself, nothing is dimmed
+    await tick(p, 'c'); await tick(p, 'd');
+    await expect(row(p, 'a')).toHaveClass(/done/);
+    await expect(p.locator('#main li.item.skip')).toHaveCount(0);
+    await expect.poll(async () => (await saved(p)).lists[0].cats[0].items[0].autoDone).toBe(true);
+    // one sub-item unticked takes the automatic tick away, and nothing is dimmed
+    await tick(p, 'd');
+    await expect(row(p, 'a')).not.toHaveClass(/done/);
+    await expect(p.locator('#main li.item.skip')).toHaveCount(0);
+    // ticked by hand: the group closes and hides whole under Skjul pakket
+    await tick(p, 'a');
+    await expect(row(p, 'd')).toHaveClass(/skip/);
+    await p.locator('#main [data-act="hideToggle"]').click();
+    for (const id of ['a', 'b', 'c', 'd', 'e']) await expect(row(p, id)).toHaveCount(0);
+    await p.locator('#main [data-act="hideToggle"]').click();
+    await expect(row(p, 'd')).toHaveClass(/skip/);
+    expect(err).toEqual([]); await ctx.close();
+    const c2 = await ctxFor(browser, {locale:'en-GB'}), q = await c2.newPage(), e2 = watchErrors(q);
+    const st = ST({lang:'en'}); st.lists[0].cats[0].items[0].done = true;
+    await start(q, st);
+    await expect(row(q, 'c').locator('.vh')).toHaveText(', not needed this time');
+    await expect(q.locator('#progText')).toHaveText('5 of 6 packed');
+    expect(e2).toEqual([]); await c2.close();
+  });
+
+  test('B3: «Endre tingen» has «+ Legg til underpunkt» only on a thing with no sub-items', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    await p.locator('#main [data-act="editMain"]').click();
+    await expect(p.locator('#main .edit-bar')).toBeVisible();
+    await row(p, 'a').locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#panel h3')).toHaveText('Endre tingen');
+    await expect(p.locator('#panel [data-s="sub"]')).toHaveCount(0);
+    await p.locator('#panel [data-s="cancel"]').click();
+    await row(p, 'e').locator('[data-act="renameItem"]').click();
+    await expect(p.locator('#panel [data-s="sub"]')).toBeVisible();
+    await p.locator('#panel [data-s="cancel"]').click();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('D4: the status-bar strip has the header colour, and a darker one on light headers', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST());
+    const strip = () => p.evaluate(() => { const s = getComputedStyle(document.body, '::before'); return {pos:s.position, h:s.height, bg:s.backgroundColor, z:s.zIndex, pe:s.pointerEvents, hd:getComputedStyle(document.querySelector('header.top')).backgroundColor}; });
+    let s = await strip();
+    expect(s.pos).toBe('fixed'); expect(s.h).toBe('0px'); expect(s.pe).toBe('none'); expect(Number(s.z)).toBeGreaterThan(5);
+    expect(s.bg).toBe(s.hd);
+    // a light header (Snø, light mode) gets a darker strip, so the white clock and battery can be read
+    await p.evaluate(() => { document.body.dataset.skin = 'sno'; document.documentElement.setAttribute('data-theme', 'light'); });
+    s = await strip();
+    expect(s.bg).not.toBe(s.hd);
+    const lum = c => { const m = c.match(/[\d.]+/g).map(Number); if (/oklab|oklch|lab/.test(c)) return m[0] > 1 ? m[0] / 100 : m[0]; return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+    expect(lum(s.bg)).toBeLessThan(0.5);
+    // dark mode: the strip follows the header again
+    await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    s = await strip();
+    expect(s.bg).toBe(s.hd);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('bagTidy() says where it runs', () => {
+    const src = HTML.slice(HTML.indexOf('function bagTidy('), HTML.indexOf('function bagTidy(') + 400);
+    expect(src).not.toContain('start-up runs this');
+    expect(src).toContain('only on imports and copies');
   });
 });
