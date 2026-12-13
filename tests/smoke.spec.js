@@ -9049,7 +9049,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit',
+    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -9782,5 +9782,92 @@ test.describe('lister 0.64', () => {
     const src = HTML.slice(HTML.indexOf('function bagTidy('), HTML.indexOf('function bagTidy(') + 400);
     expect(src).not.toContain('start-up runs this');
     expect(src).toContain('only on imports and copies');
+  });
+});
+
+/* ---------- build 161 (0.65.0): the Turtyper card in Standardliste ----------
+   The built-in trip types get a card right under Friluftsliv, in a quiet panel under the section line. Its one switch
+   (state.stdTrips, a setting: not in the backup) decides whether an own main list's Turtype offers them; the ones
+   switched on always stay. With Friluftsliv as main list the card follows it under Hovedliste, on and disabled. */
+test.describe('turtyper 0.65', () => {
+  const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
+  const cat = (id, name, items) => ({id, name, note:'', mode:null, bag:false, open:false, items});
+  const lists = () => [
+    {id:'L1', name:'Hyttetur', notes:'', modes:{fiske:true}, tripType:false, cats:[cat('k1', 'Kjøkken', [it('b1', 'Kokesett')])]},
+    {id:'L2', name:'Fisketur', notes:'', modes:{}, tripType:true, cats:[cat('m1', 'Fiske', [it('e1', 'Stang')])]}];
+  const boot = async (p, extra, lang) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
+    [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:lists(), main:'L1'}, lang ? {lang} : {}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+  const lists$ = async p => { await p.locator('#listBtn').click(); await expect(p.locator('#main [data-sel="stdtrips"]')).toBeVisible(); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const chips = p => p.locator('#main .lb-open [data-mode]').evaluateAll(els => els.map(e => e.textContent));
+
+  test('the card sits under Friluftsliv in the panel; the switch hides the built-in trip types but keeps the ones on (0.65)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p);
+    await p.locator('#main [data-act="modesToggle"]').click();
+    expect(await chips(p)).toEqual(['Vinter', 'Pulktur', 'Skredterreng', 'Topptur / Randonee', 'Camping og biltur', 'Fiske', 'Hund', 'Hyttetur (DNT)', 'Fisketur']);
+    await lists$(p);
+    // Standardliste: the panel under the section line, Friluftsliv then the card; tinted, since Fiske is on
+    const sec = p.locator('#main section.std-sec');
+    await expect(sec.locator('.sec-lbl')).toHaveText('Standardliste');
+    await expect(sec.locator('.std-panel .lcard')).toHaveCount(2);
+    expect(await sec.locator('.lcard').evaluateAll(els => els.map(e => e.dataset.lid))).toEqual(['std', 'stdtrips']);
+    expect(await sec.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
+    expect(await sec.locator('.std-panel').evaluate(e => getComputedStyle(e).backgroundColor)).not.toBe(await p.evaluate(() => getComputedStyle(document.body).backgroundColor));
+    const card = p.locator('#main [data-lid="stdtrips"]');
+    await expect(card).toHaveClass(/\bact\b/);
+    await expect(card.locator('.lc-count')).toHaveText('1 på');
+    await expect(card.locator('.lc-pen')).toHaveCount(0);
+    await card.locator('[data-sel="stdtrips"]').click();
+    await expect(card.locator('.std-trips-names')).toHaveText('Vinter, Pulktur, Skredterreng, Topptur / Randonee, Camping og biltur, Fiske, Hund, Hyttetur (DNT)');
+    const sw = card.locator('[data-act="stdTrips"]');
+    await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-pressed', 'false');
+    expect((await stored(p)).stdTrips).toBe(false);
+    // back on Pakkliste: only Fiske (on) of the built-in ones, then the own trip-type list
+    await p.locator('#main [data-act="back"]').click();
+    await p.locator('#main [data-act="modesToggle"]').click();
+    expect(await chips(p)).toEqual(['Fiske', 'Fisketur']);
+    // switching Fiske off makes it go from the offer once the panel is drawn again
+    await p.locator('#main [data-mode="fiske"]').click();
+    expect(await chips(p)).toEqual(['Fisketur']);
+    // a setting: not in the backup
+    expect(HTML.slice(HTML.indexOf('function bkData('), HTML.indexOf('function bkFileName('))).not.toContain('stdTrips');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('with no trip types left the Turtype line leaves the list box; Start på nytt keeps the setting (0.65)', async ({browser}) => {
+    const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
+    const L = lists(); L[0].modes = {}; L[1].tripType = false;
+    await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
+      [KEY, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:L, main:'L1', stdTrips:false}]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await expect(p.locator('#main .list-box')).toBeVisible();
+    await expect(p.locator('#main [data-act="modesToggle"], #main .lb-tt')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Friluftsliv as main list: the card follows it under Hovedliste, on and disabled; English texts (0.65)', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'en'), p = await ctx.newPage(), err = watchErrors(p);
+    await boot(p, {main:'std', stdTrips:false}, 'en');
+    await lists$(p);
+    const sec = p.locator('#main section.std-sec');
+    await expect(sec.locator('.sec-lbl')).toHaveText('Main list');
+    expect(await sec.locator('.lcard').evaluateAll(els => els.map(e => e.dataset.lid))).toEqual(['std', 'stdtrips']);
+    await expect(p.locator('#main .std-sec')).toHaveCount(1);
+    const card = p.locator('#main [data-lid="stdtrips"]');
+    await expect(card.locator('.lc-name')).toHaveText('Trip types');
+    await expect(card.locator('.lc-count')).toHaveText('0 on');
+    await expect(card).not.toHaveClass(/\bact\b/);
+    await card.locator('[data-sel="stdtrips"]').click();
+    const sw = card.locator('[data-act="stdTrips"]');
+    await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await expect(sw).toBeDisabled();
+    await expect(card.locator('.role span')).toHaveText('Always on with the standard list.');
+    await expect(card.locator('.std-trips-names')).toContainText('Winter, Pulk trip');
+    expect(err).toEqual([]); await ctx.close();
   });
 });
