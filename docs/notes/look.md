@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Plain messages easier to see, Spar batteri locks that answer, the morph with a sky line (build 167, 0.67.2)
+From Svein Atle's phone check of 0.67.1 (13 Dec 2026); option B chosen for the messages.
+- **Plain information** (`.toast.mid` without `okg`): the card colour (`--surface`) instead of the page colour, a 1.5 px edge in the text colour at 50 %, and a soft grey light (`::after`, the text colour at 30 %, blurred) that fades with the message (`lit-fade`, like Lagret's light). On black (Spar batteri, Helsvart) the message no longer runs into the page; in light mode the light reads as a faint shadow. Grey on purpose: the accent means Lagret and green means Lås. The message-family rule in CLAUDE.md now says so.
+- **Locked under Spar batteri, with an answer:** Mørk modus, Helsvart and Mønster i bakgrunnen are `aria-disabled` instead of `disabled`, so a tap reaches the handler, which shows «Slå av Spar batteri for å endre» / «Turn off Battery saver to change this» (`saverLockMsg`, Lås family) and changes nothing. In Utemodus the Utemodus guard answers first.
+- **The morph back from (and into) Utemodus with a sky line:** the sky line is smaller in Utemodus (`.sky-note.sm`, about 81 px against 110 px), and it used to jump to its new height at once, pushing the Utemodus button 29 px down onto the fading Nødmodus copy while the list box still slid from its old place. `modeSlide()` now animates the line's height from the old to the new (the Utemodus button rides on it), starts the list box's slide that much further (`dy + dSky`) so it starts where it was, and moves the fading copy (`.mode-gone`) down with the growth, so nothing overlaps.
+
 ## The pattern under Spar batteri, room under the skins (build 166, 0.67.1)
 From Svein Atle's phone check of 0.67.0 (13 Dec 2026).
 - **Mønster i bakgrunnen under Spar batteri:** Spar batteri is always black, and black already hides the pattern on the page and in the header (`body.pattern.black`, since 0.36.0), so the switch now says so: off and locked, «Av så lenge Spar batteri er på.» / «Off while Battery saver is on.» (`patternSaver`), like Mørk modus and Helsvart beside it. The stored `state.pattern` is kept and shows again when Spar batteri goes off; `bgPattern` does nothing while it is on.
