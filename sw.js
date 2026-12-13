@@ -40,7 +40,7 @@ self.addEventListener('fetch', e => {
     // build 155 (review E2): stored only when the answer is OK
     // build 168 (review of #105): an address with a query string is answered from the saved file without it, and is never
     // stored itself, so odd addresses (?a, ?b, …) can't fill the offline cache; the app never asks for files with one
-    if (url.search){ e.respondWith(caches.match(req, {ignoreSearch:true}).then(hit => hit || fetch(req))); return; }
+    if (url.search){ e.respondWith(caches.match(req, {ignoreSearch:true, cacheName:CACHE}).then(hit => hit || fetch(req))); return; }
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })));
   }
 });
