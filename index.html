@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZP6xfejCt5dhCanoww4/Sz9YVmLY2UPIXkZ/Vz7A0GM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F9/ui2/strKZjjFRNw7Jb+GXkBI7ZJF/yhcsbKu0RHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1238,7 +1238,9 @@ body.saver *{transition:none!important}
 .sky-hidden span{color:var(--ink)}
 .pg-sec .f-lbl.ute-first{margin-top:0}
 /* build 163: no lines inside the Utemodus section; the three-part button (one tap) for how often a guest comes by */
-.pg-sec:has(> [data-ute]) .role{border-bottom:0}
+/* build 164: a switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line
+   (replaces 163's Utemodus-only exception; Utseende keeps its lines) */
+.role:has(+ .f-lbl, + .seg, + .sky-hidden){border-bottom:0}
 .seg{display:flex;gap:2px;margin:0 0 6px 62px;padding:3px;border:1px solid var(--line-strong);border-radius:999px}
 .seg button{flex:1 1 auto;white-space:nowrap;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -1522,8 +1524,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.66.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 163;         // raised on every commit, together with CACHE ('varde-b163') in sw.js
+const APP_VERSION = '0.66.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 164;         // raised on every commit, together with CACHE ('varde-b164') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -8234,6 +8236,7 @@ main.addEventListener('click', async e => {
   if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
   if (act === 'openLists'){ selList = null; go('list', 'lists'); return; }
   if (act === 'openSettings'){ if (!state.field) go(tab, 'settings'); return; }
+  if ((act === 'fireGuests' || act === 'fireOn') && state.field){ lockToast(t().fieldEditMsg, true); return; }   // build 164: Utemodus guard, as on the other switches (note from the #113 review)
   if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0 && fireGuests() !== 'off'){ state.fireGuests = b.dataset.v; if (b.dataset.v !== 'off') state.fgLast = b.dataset.v; save(); render(); } return; }
   if (act === 'fireOn'){ const g = fireGuests(); if (g === 'off') state.fireGuests = fgLast(); else { state.fgLast = g; state.fireGuests = 'off'; } save(); render(); return; }   // build 163
   if (act === 'resetRate'){ const f = fuelState(); delete f.perLc[f.fuel]; save(); render(); return; }
