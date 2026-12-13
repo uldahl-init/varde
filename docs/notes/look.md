@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The pattern under Spar batteri, room under the skins (build 166, 0.67.1)
+From Svein Atle's phone check of 0.67.0 (13 Dec 2026).
+- **Mønster i bakgrunnen under Spar batteri:** Spar batteri is always black, and black already hides the pattern on the page and in the header (`body.pattern.black`, since 0.36.0), so the switch now says so: off and locked, «Av så lenge Spar batteri er på.» / «Off while Battery saver is on.» (`patternSaver`), like Mørk modus and Helsvart beside it. The stored `state.pattern` is kept and shows again when Spar batteri goes off; `bgPattern` does nothing while it is on.
+- **Room under the skins:** `.skins + .role{margin-top:10px}`, so the Mørk modus row no longer sits tight under the skin buttons.
+
 ## Mørk modus with Som telefonen (build 165, 0.67.0)
 Idea 2 of the personalisation review (13 Dec 2026), picture 2 chosen by Svein Atle. The app can be light or dark on its own, without changing the whole phone.
 - **The row:** in Utseende under the skins, before Helsvart: the switch «Mørk modus» / «Dark mode» with a small «Som telefonen» / «Like the phone» chip at its right edge (`.ph-btn`, 44 px, `aria-pressed`). Following the phone (the default) the switch is greyed (`.switch.follow`) and shows the phone's state, «Følger telefonen nå.»; a tap on it fixes the other way (`state.theme` 'dark' / 'light'), with «Appen er mørk/lys uansett hva telefonen står på.»; the chip follows the phone again (`delete state.theme`), and turned off it keeps what shows now.

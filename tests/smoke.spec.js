@@ -10165,3 +10165,39 @@ test.describe('mørk modus 0.67', () => {
     expect(err).toEqual([]); expect(o.err).toEqual([]); await o.ctx.close();
   });
 });
+
+/* ---------- build 166 (0.67.1): from the phone check of 0.67.0 ----------
+   Under Spar batteri «Mønster i bakgrunnen» shows off and locked with its reason (black already hides the pattern), the stored
+   choice kept; a little room between the skins and Mørk modus. */
+test.describe('spar batteri mønster 0.67.1', () => {
+  const open = async (browser, extra, lang) => {
+    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:'light', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await p.locator('#hdrSet').click();
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  test('the pattern switch off and locked under Spar batteri, back on after; room under the skins (0.67.1)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {pattern:true, saver:true});
+    const pt = p.locator('[data-act="bgPattern"]');
+    await expect(pt).toBeDisabled(); await expect(pt).toHaveAttribute('aria-pressed', 'false');
+    await expect(p.locator('#main')).toContainText('Av så lenge Spar batteri er på.');
+    expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
+    expect((await stored(p)).pattern).toBe(true);
+    // the room between the last skin and the Mørk modus row
+    const gap = await p.evaluate(() => { const r = document.querySelector('#main .dark-role'); return r.getBoundingClientRect().top - r.previousElementSibling.getBoundingClientRect().bottom; });
+    expect(gap).toBeGreaterThanOrEqual(10);
+    await p.locator('[data-act="saver"]').click();
+    await expect(pt).toBeEnabled(); await expect(pt).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#main')).toContainText('Et svakt mønster på siden');
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('English text (0.67.1)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {saver:true}, 'en');
+    await expect(p.locator('#main')).toContainText('Off while Battery saver is on.');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
