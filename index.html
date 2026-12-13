@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FWqXhTPdycTDngHRNDBku7yHlTUKGWTtmIyXcAzjbWQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XsVJXmA6a1/+4LX8M8rxtg0J+3oVO3DOAHsHSAQmhRM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -544,6 +544,9 @@ body.field .item .plan-link{padding:10px 12px}
 .toast.lk span::before{border-color:var(--lichen)}
 .toast.lk span::after{background:var(--lichen);background:color-mix(in srgb,var(--lichen) 55%,var(--bg))}
 @keyframes lit-fade{from{opacity:1}to{opacity:0}}
+/* build 167: plain information (no icon) is easy to see on dark and black pages too: a clear edge, the card colour, and a soft grey light that fades with it */
+.toast.mid:not(.okg) span{background:var(--surface);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink) 50%,transparent)}
+.toast.mid:not(.okg) span::after{content:"";position:absolute;inset:-8px;z-index:-1;pointer-events:none;border-radius:inherit;background:color-mix(in srgb,var(--ink) 30%,transparent);filter:blur(8px);animation:lit-fade var(--toast-ms,3000ms) ease-in forwards}
 /* Angre: the running light round Angre only (the same ring as .runlight and Start kompasset, one round in 2.8 s).
    Build 126: it keeps running and fades slowly from full to faint (lt-run, --ud-fade long), flashes once with
    2.5 s left so there is time to press (lt-flash), then runs on faintly until the message goes (lt-late). */
@@ -1265,7 +1268,7 @@ body.saver *{transition:none!important}
 .switch i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .switch[aria-pressed="true"]{background:var(--red)}
 .switch[aria-pressed="true"] i{left:24px}
-.switch:disabled{cursor:default}
+.switch:disabled,.switch[aria-disabled="true"]{cursor:default}
 /* build 165: Mørk modus follows the phone: the switch greyed, showing the phone's state; «Som telefonen» at the row's right edge */
 .switch.follow{opacity:.5}
 .role > .ph-btn{flex:none;align-self:center;min-height:44px;padding:6px 12px;font-size:.88rem;white-space:nowrap}
@@ -1529,8 +1532,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.67.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 166;         // raised on every commit, together with CACHE ('varde-b166') in sw.js
+const APP_VERSION = '0.67.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 167;         // raised on every commit, together with CACHE ('varde-b167') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1688,7 +1691,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       sig:'Signals', sigTxt:'Six signals a minute with a whistle, light or shouts, then a minute’s pause. The answer is three a minute. To a helicopter: both arms up means «yes, we need help», one up and one down means «no». Use the whistle in your pack; it carries much further than the phone.',
       warm:'Keep warm and wait', warmTxt:'Find shelter, insulate yourself from the ground and change into dry clothes if you can. If you have brought a reflective vest or a headlamp, use them.',
       bat:'Save battery', batLvl:p => `Battery: ${p} %`, batTxt:'Use the phone only for what is needed, and keep it warm. Follow the advice from the emergency centre.'},
-    field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern on the page and in the header, different for each skin. Cards and text are always plain.', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold 1 second',
+    field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern on the page and in the header, different for each skin. Cards and text are always plain.', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', saverLockMsg:'Turn off Battery saver to change this', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold 1 second',
     startOver:'Start over', startOverHint:'Clears all ticks and trip types and makes the standard list the main list, as when the app was new. Lists, notes and settings stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks in all lists are cleared, trip types and Light day hike are switched off, the standard list becomes the main list and all categories are folded. Outdoor mode, Rain lock, Night light and Hide packed are turned off. Nothing is deleted: lists, notes, links, pack weight, planner figures, your position and settings stay.', startOverOk:'Start over', startOverDone:'The app has started over',
     resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Moved: ${x}`, listDeleted:'List deleted', undo:'Undo',
     phoneTool:'Your phone outdoors', phoneShort:'Rain, cold and gloves',
@@ -1960,7 +1963,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       sig:'Signaler', sigTxt:'Seks signaler i minuttet med fløyte, lys eller rop, så ett minutt pause. Svaret er tre i minuttet. Mot helikopter: begge armene opp betyr «ja, vi trenger hjelp», én opp og én ned betyr «nei». Bruk fløyta i sekken; den høres mye lenger enn mobilen.',
       warm:'Hold varmen og vent', warmTxt:'Søk ly, isoler deg mot bakken og skift til tørre klær hvis du kan. Har du med refleksvest eller hodelykt, bruk dem.',
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, og hold den varm. Følg rådene fra nødsentralen.'},
-    field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster på siden og i toppen, ulikt for hvert utseende. Kortene og teksten er alltid glatte.', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold 1 sekund',
+    field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster på siden og i toppen, ulikt for hvert utseende. Kortene og teksten er alltid glatte.', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold 1 sekund',
     startOver:'Start på nytt', startOverHint:'Fjerner alle avkrysninger og turtyper og gjør standardlisten til hovedliste, som da appen var ny. Lister, notater og innstillinger blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger i alle lister fjernes, turtypene og Lett dagstur slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utemodus, Regnlås, nattlys og Skjul pakket slås av. Ingenting slettes: lister, notater, lenker, sekkvekt, tall i planleggerne, posisjonen din og innstillinger blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
     resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
@@ -3258,14 +3261,20 @@ function modeSlide(on, draw){
   const box0 = on !== null && tab === 'list' && !view && !morphOff() ? main.querySelector(':scope > .list-box') : null;
   if (!box0){ draw(); return; }
   const top0 = box0.getBoundingClientRect().top;
+  // build 167: the sky line is smaller in Utemodus; it changes height smoothly instead of jumping
+  const sky0 = main.querySelector(':scope > .sky-note'), skyH0 = sky0 ? sky0.getBoundingClientRect().height : 0;
   const gone = on ? [] : [...main.querySelectorAll(':scope > ' + FIELD_BLOCK.split(', ').join(', :scope > '))].map(e => ({c:e.cloneNode(true), r:e.getBoundingClientRect()}));
   draw();
   const box = main.querySelector(':scope > .list-box');
   if (!box) return;
   const dy = top0 - box.getBoundingClientRect().top, D = FB_MORPH_MS;
   if (Math.abs(dy) < 1) return;
+  // the line's height change carries the Utemodus button with it; the list box starts that much further on, so it starts where it was
+  const sky = main.querySelector(':scope > .sky-note'), h1 = sky ? sky.getBoundingClientRect().height : 0;
+  const dSky = sky && sky0 && Math.abs(h1 - skyH0) >= 1 ? h1 - skyH0 : 0;
+  if (dSky) sky.animate([{height:skyH0.toFixed(1) + 'px', overflow:'hidden'}, {height:h1.toFixed(1) + 'px', overflow:'hidden'}], {duration:D, easing:MORPH_EASE});
   const h2 = box.querySelector('h2.breathe'); if (h2) h2.classList.add('lb-wait');
-  for (let e = box; e; e = e.nextElementSibling) e.animate([{transform:`translateY(${dy.toFixed(1)}px)`}, {transform:'none'}], {duration:D, easing:MORPH_EASE});
+  for (let e = box; e; e = e.nextElementSibling) e.animate([{transform:`translateY(${(dy + dSky).toFixed(1)}px)`}, {transform:'none'}], {duration:D, easing:MORPH_EASE});
   if (on) main.querySelectorAll(':scope > ' + FIELD_BLOCK.split(', ').join(', :scope > ')).forEach(e => e.animate([{opacity:0}, {opacity:1}], {delay:D * 0.35, duration:D * 0.65, easing:'ease-out', fill:'backwards'}));
   else if (gone.length){
     const w = document.createElement('div');
@@ -3275,6 +3284,7 @@ function modeSlide(on, draw){
     w.style.left = (m2.left - op.left).toFixed(1) + 'px'; w.style.top = (m2.top - op.top).toFixed(1) + 'px'; w.style.width = m2.width.toFixed(1) + 'px';
     gone.forEach(g => { g.c.style.cssText = `position:absolute;left:${(g.r.left - m2.left).toFixed(1)}px;top:${(g.r.top - m2.top).toFixed(1)}px;width:${g.r.width.toFixed(1)}px;margin:0`; w.appendChild(g.c); });
     const a = w.animate([{opacity:1}, {opacity:0}], {duration:D * 0.6, easing:'ease-in', fill:'forwards'});
+    if (dSky) w.animate([{transform:'none'}, {transform:`translateY(${dSky.toFixed(1)}px)`}], {duration:D, easing:MORPH_EASE, fill:'forwards'});   // build 167: the fading copy rides with the line's growth
     setTimeout(() => w.remove(), D + 60);
     void a;
   }
@@ -3505,7 +3515,7 @@ try { document.fonts.ready.then(landWatch); } catch(e){}
 function darkRow(T){
   const fix = themeFix(), on = state.saver || (fix ? fix === 'dark' : phoneDark()), follow = !state.saver && !fix;
   const hint = state.saver ? T.darkSaver : follow ? T.darkFollow : fix === 'dark' ? T.darkFixOn : T.darkFixOff;
-  return `<div class="role dark-role"><button class="switch${follow ? ' follow' : ''}" data-act="darkMode" aria-pressed="${on}" aria-label="${esc(T.darkOn)}"${state.saver ? ' disabled' : ''}><i></i></button>
+  return `<div class="role dark-role"><button class="switch${follow ? ' follow' : ''}" data-act="darkMode" aria-pressed="${on}" aria-label="${esc(T.darkOn)}"${state.saver ? ' aria-disabled="true"' : ''}><i></i></button>
     <div><b>${T.darkOn}</b><span>${hint}</span></div>${state.saver ? '' : `<button class="chip ph-btn" data-act="darkPhone" aria-pressed="${follow}">${T.darkPhone}</button>`}</div>`;
 }
 function renderSettings(){
@@ -3519,9 +3529,9 @@ function renderSettings(){
   const sec = (label, body) => `<section class="pg-sec"><h2 class="sec-lbl">${label}</h2>${body}</section>`;
   html += sec(T.appearance, `<div class="skins">${Object.entries(SKINS).map(([k, v]) => `<button class="skin-btn" data-skin="${k}" aria-pressed="${(state.skin || 'fjell') === k}"><span class="sw">${v.c.map(c => `<i style="background:${c}"></i>`).join('')}</span>${v[state.lang] || v.en}</button>`).join('')}</div>
     ${darkRow(T)}
-    <div class="role"><button class="switch" data-act="blackDark" aria-pressed="${!!(state.black || state.saver)}" aria-label="${T.blackOn}"${state.saver ? ' disabled' : ''}><i></i></button>
+    <div class="role"><button class="switch" data-act="blackDark" aria-pressed="${!!(state.black || state.saver)}" aria-label="${T.blackOn}"${state.saver ? ' aria-disabled="true"' : ''}><i></i></button>
     <div><b>${T.blackOn}</b><span>${state.saver ? T.blackSaver : T.blackHint}</span></div></div>
-    <div class="role"><button class="switch" data-act="bgPattern" aria-pressed="${!!state.pattern && !state.saver}" aria-label="${T.patternOn}"${state.saver ? ' disabled' : ''}><i></i></button>
+    <div class="role"><button class="switch" data-act="bgPattern" aria-pressed="${!!state.pattern && !state.saver}" aria-label="${T.patternOn}"${state.saver ? ' aria-disabled="true"' : ''}><i></i></button>
     <div><b>${T.patternOn}</b><span>${state.saver ? T.patternSaver : T.patternHint}</span></div></div>`);   // 0.34.0; 0.36.0: the pattern switch
   html += sec(T.language, `<div class="row-btns"><button class="btn" data-lang="no" aria-pressed="${state.lang === 'no'}">Norsk</button><button class="btn" data-lang="en" aria-pressed="${state.lang === 'en'}">English</button></div>
     <p class="tool-tip">${T.langNote}</p>`);
@@ -8200,11 +8210,12 @@ main.addEventListener('click', async e => {
     return;
   }
   if ((act === 'darkMode' || act === 'darkPhone') && state.field){ lockToast(t().fieldEditMsg, true); return; }   // build 165
-  if (act === 'darkMode'){ if (state.saver) return; const on = themeFix() ? themeFix() === 'dark' : phoneDark(); state.theme = on ? 'light' : 'dark'; save(); render(); return; }   // build 165: a tap fixes the other way
+  if (state.saver && (act === 'darkMode' || act === 'blackDark' || act === 'bgPattern')){ lockToast(t().saverLockMsg, true); return; }   // build 167: locked under Spar batteri, and says why
+  if (act === 'darkMode'){ const on = themeFix() ? themeFix() === 'dark' : phoneDark(); state.theme = on ? 'light' : 'dark'; save(); render(); return; }   // build 165: a tap fixes the other way
   if (act === 'darkPhone'){ if (themeFix()) delete state.theme; else state.theme = phoneDark() ? 'dark' : 'light'; save(); render(); return; }   // build 165: on follows the phone; off keeps what it shows now
-  if (act === 'blackDark'){ if (state.saver) return; state.black = !state.black; save(); render(); return; }   // 0.34.0
+  if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
   if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std) return; state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161
-  if (act === 'bgPattern'){ if (state.saver) return; state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
+  if (act === 'bgPattern'){ state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
   if (act === 'saver'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.saver = !state.saver; save(); render(); if (state.saver) showToast(t().saverMsg); return; }   // build 162
   if (act === 'skyLine'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.skyOff = !state.skyOff; if (!state.skyOff) state.skyHide = {}; save(); render(); return; }   // build 162: on again brings back the events closed with ✕
   if (act === 'autoRelock'){ state.autoRelock = !state.autoRelock; save(); if (!state.autoRelock) clearTimeout(relockTimer); render(); return; }

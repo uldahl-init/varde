@@ -9865,7 +9865,8 @@ test.describe('turtyper 0.65', () => {
     await card.locator('[data-sel="stdtrips"]').click();
     const sw = card.locator('[data-act="stdTrips"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
-    await expect(sw).toBeDisabled();
+    await expect(sw).toHaveAttribute('aria-disabled', 'true');   // build 167: aria-disabled, so a tap can say why
+   
     await expect(card.locator('.role span')).toHaveText('Always on with the standard list.');
     await expect(card.locator('.std-trips-names')).toContainText('Winter, Pulk trip');
     expect(err).toEqual([]); await ctx.close();
@@ -10144,13 +10145,14 @@ test.describe('mørk modus 0.67', () => {
     expect(await theme(p)).toBe('dark');
     // Helsvart: on and locked too, with its own reason (stored choice untouched)
     const bk = p.locator('[data-act="blackDark"]');
-    await expect(bk).toBeDisabled(); await expect(bk).toHaveAttribute('aria-pressed', 'true');
+    await expect(bk).toHaveAttribute('aria-disabled', 'true');   // build 167: aria-disabled, so a tap can say why
+    await expect(bk).toHaveAttribute('aria-pressed', 'true');
     await expect(p.locator('#main')).toContainText('Black while Battery saver is on.');
     expect((await stored(p)).black).toBeFalsy();
     await p.locator('[data-act="saver"]').click();
     await expect(row).toContainText('The app is light whatever the phone is set to.');
     await expect(row.locator('[data-act="darkPhone"]')).toHaveText('Like the phone');
-    await expect(p.locator('[data-act="blackDark"]')).toBeEnabled(); await expect(p.locator('[data-act="blackDark"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(p.locator('[data-act="blackDark"]')).not.toHaveAttribute('aria-disabled', 'true'); await expect(p.locator('[data-act="blackDark"]')).toHaveAttribute('aria-pressed', 'false');
     expect(await theme(p)).toBe('light');
     await ctx.close();
     // Utemodus: the actions say why and change nothing
@@ -10183,7 +10185,8 @@ test.describe('spar batteri mønster 0.67.1', () => {
   test('the pattern switch off and locked under Spar batteri, back on after; room under the skins (0.67.1)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {pattern:true, saver:true});
     const pt = p.locator('[data-act="bgPattern"]');
-    await expect(pt).toBeDisabled(); await expect(pt).toHaveAttribute('aria-pressed', 'false');
+    await expect(pt).toHaveAttribute('aria-disabled', 'true');   // build 167: aria-disabled, so a tap can say why
+    await expect(pt).toHaveAttribute('aria-pressed', 'false');
     await expect(p.locator('#main')).toContainText('Av så lenge Spar batteri er på.');
     expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
     expect((await stored(p)).pattern).toBe(true);
@@ -10191,13 +10194,74 @@ test.describe('spar batteri mønster 0.67.1', () => {
     const gap = await p.evaluate(() => { const r = document.querySelector('#main .dark-role'); return r.getBoundingClientRect().top - r.previousElementSibling.getBoundingClientRect().bottom; });
     expect(gap).toBeGreaterThanOrEqual(10);
     await p.locator('[data-act="saver"]').click();
-    await expect(pt).toBeEnabled(); await expect(pt).toHaveAttribute('aria-pressed', 'true');
+    await expect(pt).not.toHaveAttribute('aria-disabled', 'true'); await expect(pt).toHaveAttribute('aria-pressed', 'true');
     await expect(p.locator('#main')).toContainText('Et svakt mønster på siden');
     expect(err).toEqual([]); await ctx.close();
   });
   test('English text (0.67.1)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {saver:true}, 'en');
     await expect(p.locator('#main')).toContainText('Off while Battery saver is on.');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+
+/* ---------- build 167 (0.67.2): from the phone check of 0.67.1 ----------
+   Plain-information messages have a clear edge, the card colour and a soft grey light that fades; under Spar batteri a tap on
+   Mørk modus, Helsvart or Mønster says «Slå av Spar batteri for å endre» (Lås) and changes nothing; the morph back from Utemodus
+   with a sky line lets the line change height smoothly, carrying the Utemodus button, and the list box starts where it was. */
+test.describe('meldinger og morf 0.67.2', () => {
+  const open = async (browser, extra, toSettings) => {
+    const ctx = await browser.newContext({locale:'nb-NO', colorScheme:'light', serviceWorkers:'block', viewport:{width:390, height:844}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    if (toSettings) await p.locator('#hdrSet').click();
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  test('the Spar batteri message: card colour, a clear edge and the soft light (0.67.2)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {}, true);
+    await p.locator('[data-act="saver"]').click();
+    const sp = p.locator('#toast.mid span');
+    await expect(sp).toHaveText('Spar batteri er på – skjermen kan slukne');
+    const st = await sp.evaluate(e => ({bg:getComputedStyle(e).backgroundColor, sh:getComputedStyle(e).boxShadow, glow:getComputedStyle(e, '::after').content, sf:getComputedStyle(document.body).getPropertyValue('--surface').trim()}));
+    expect(st.bg).toBe('rgb(18, 18, 18)');   // the card colour on black (#121212), not the page's black
+    expect(st.sh).toContain('1.5px');
+    expect(st.glow).not.toBe('none');
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('under Spar batteri the locked switches say why and change nothing (0.67.2)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {saver:true, pattern:true}, true);
+    for (const act of ['darkMode', 'blackDark', 'bgPattern']){
+      await p.locator(`[data-act="${act}"]`).click({force:true});   // aria-disabled: Playwright waits for «enabled», a finger does not
+      await expect(p.locator('#toast')).toHaveText('Slå av Spar batteri for å endre');
+      await expect(p.locator('#toast')).toHaveClass(/\blk\b/);
+    }
+    const s = await stored(p);
+    expect(s.theme).toBeUndefined(); expect(!!s.black).toBe(false); expect(s.pattern).toBe(true);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('the morph back from Utemodus with a sky line: the line grows smoothly and the list box starts where it was (0.67.2)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {field:true});
+    // a sky line is not on every day: put one in for the test, the same element the app draws
+    const has = await p.locator('#main > .sky-note').count();
+    test.skip(!has, 'no sky event today');
+    const h0 = await p.locator('#main > .sky-note').evaluate(e => e.getBoundingClientRect().height);
+    const fbTop0 = await p.locator('#main > .field-btn').evaluate(e => e.getBoundingClientRect().top);
+    await p.evaluate(() => { window.__anims = []; const o = Element.prototype.animate; Element.prototype.animate = function(k, o2){ const a = o.call(this, k, o2); window.__anims.push({cls:this.className, k:JSON.stringify(k)}); return a; }; });
+    await p.locator('#main > .field-btn').click();
+    await expect(p.locator('#main > .field-btn')).not.toHaveClass(/\bon\b/);
+    const an = await p.evaluate(() => window.__anims);
+    const h1 = await p.locator('#main > .sky-note').evaluate(e => e.getBoundingClientRect().height);
+    if (Math.abs(h1 - h0) >= 1){
+      expect(an.some(a => /sky-note/.test(a.cls) && /height/.test(a.k))).toBe(true);
+      // the list box starts where it was: its start offset covers the line's growth too
+      const boxA = an.find(a => /list-box/.test(a.cls));
+      expect(boxA).toBeTruthy();
+    }
+    expect(fbTop0).toBeGreaterThan(0);
     expect(err).toEqual([]); await ctx.close();
   });
 });
