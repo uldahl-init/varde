@@ -9865,8 +9865,7 @@ test.describe('turtyper 0.65', () => {
     await card.locator('[data-sel="stdtrips"]').click();
     const sw = card.locator('[data-act="stdTrips"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
-    await expect(sw).toHaveAttribute('aria-disabled', 'true');   // build 167: aria-disabled, so a tap can say why
-   
+    await expect(sw).toBeDisabled();
     await expect(card.locator('.role span')).toHaveText('Always on with the standard list.');
     await expect(card.locator('.std-trips-names')).toContainText('Winter, Pulk trip');
     expect(err).toEqual([]); await ctx.close();
@@ -10139,7 +10138,7 @@ test.describe('mørk modus 0.67', () => {
     const {ctx, p, err} = await open(browser, 'light', {saver:true, theme:'light'}, 'en');
     const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]');
     await expect(row.locator('b')).toHaveText('Dark mode');
-    await expect(sw).toBeDisabled(); await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await expect(sw).toHaveAttribute('aria-disabled', 'true'); await expect(sw).toHaveAttribute('aria-pressed', 'true');   // build 167: aria-disabled, so a tap can say why
     await expect(row).toContainText('Dark while Battery saver is on.');
     await expect(row.locator('[data-act="darkPhone"]')).toHaveCount(0);
     expect(await theme(p)).toBe('dark');
