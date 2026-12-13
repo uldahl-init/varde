@@ -5,6 +5,11 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 ## The start button's text in Utemodus (build 146, 0.58.6)
 From Svein Atle's phone check of 0.58.5 (10 Dec 2026): in Utemodus «Start kompasset» sat low in its button. `.c-read > .c-go` has a fixed `height:48px` with `padding:0 28px`, but `body.field .chip{padding:12px 18px}` won on specificity, so 24 px of padding plus the line no longer fitted and the text was pushed down (more on a phone with larger text). Older than 0.58.5. Fix: `body.field .c-read > .c-go{padding:0 28px}`. Smoke test `kompass 0.58.6`: no top or bottom padding in Utemodus, and the text centred in the box (fails without the fix).
 
+## Settings lines and the Bål guard (build 164, 0.66.2)
+From Svein Atle's phone check of 0.66.1 and the security review of #113 (13 Dec 2026).
+- **No line between a switch and what belongs under it:** `.role:has(+ .f-lbl, + .seg, + .sky-hidden){border-bottom:0}` replaces 163's Utemodus-only rule (`.pg-sec:has(> [data-ute]) .role`). It takes away the stray line in Himmelen between «Varsel på Pakkliste» and «I kalenderen», and between the switch and a hidden event's box when the notice is off; in the Utemodus section it keeps the same result (labels, and «Besøk ved bålet» over its three-part button). Utseende keeps its line between its two switches. `data-ute` stays on the first label for `.ute-first`.
+- **Utemodus guard on Bål:** `fireOn` and the `fireGuests` steps answer a tap in Utemodus with «Slå av Utemodus for å endre» (`lockToast`) and change nothing, like Spar batteri, Varsel på Pakkliste and the Turtyper switch. Only a safety net, since Innstillinger is closed in Utemodus. «Lås igjen av seg selv» (`autoRelock`) has no such guard yet; left as it was.
+
 ## The Utemodus section polished (build 163, 0.66.1)
 From Svein Atle's phone check of 0.66.0 (13 Dec 2026); mockup B approved.
 - **No lines inside the Utemodus section:** the section's first field label carries `data-ute`, and `.pg-sec:has(> [data-ute]) .role` loses its bottom line; the section line above stays.

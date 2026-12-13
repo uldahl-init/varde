@@ -10023,3 +10023,46 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- build 164 (0.66.2): no line between a switch and the field label under it; Utemodus guard on Bål ----------
+   A switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line (Himmelen and
+   the Utemodus section); Utseende keeps its line between its two switches. The Bål switch and steps say «Slå av Utemodus
+   for å endre» in Utemodus and change nothing. */
+test.describe('innstillinger-linjer 0.66.2', () => {
+  const open = async (browser, extra, toSettings) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    if (toSettings) await p.locator('#hdrSet').click();
+    return {ctx, p, err};
+  };
+  const secBy = (p, name) => p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:new RegExp('^' + name + '$')})});
+  const borders = loc => loc.evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle));
+  test('Himmelen and Utemodus draw no line under a switch; Utseende keeps its line (0.66.2)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {}, true);
+    const sky = secBy(p, 'Himmelen');
+    await expect(sky.locator('.sky-role + .f-lbl')).toHaveCount(1);
+    expect(await borders(sky.locator('.role'))).toEqual(['none']);
+    for (const b of await borders(secBy(p, 'Utemodus').locator('.role'))) expect(b).toBe('none');
+    expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'none']);
+    // with the notice off, a hidden event's box under the switch: no line between them either
+    await sky.evaluate(s => { const b = document.createElement('button'); b.className = 'sky-hidden'; b.textContent = 'x'; s.querySelector('.sky-role').after(b); });
+    expect(await borders(sky.locator('.role'))).toEqual(['none']);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('the Bål switch and steps are locked in Utemodus (0.66.2)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {field:true, fireGuests:'often', fgLast:'often'});
+    const stored = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    for (const [act, v] of [['fireOn', ''], ['fireGuests', 'rare']]){
+      await p.evaluate(([a, val]) => { const b = document.createElement('button'); b.dataset.act = a; if (val) b.dataset.v = val; b.id = 'tFg'; b.textContent = 'x'; b.style.cssText = 'min-height:48px;width:100%'; document.getElementById('main').prepend(b); }, [act, v]);
+      await p.locator('#tFg').click();
+      await expect(p.locator('#toast')).toHaveText('Slå av Utemodus for å endre');
+      await expect(p.locator('#toast')).toHaveClass(/\blk\b/);
+      expect((await stored()).fireGuests).toBe('often');
+      await p.evaluate(() => { const b = document.getElementById('tFg'); if (b) b.remove(); });
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

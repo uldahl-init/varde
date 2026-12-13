@@ -46,6 +46,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (54 KB)
 - The start button's text in Utemodus (build 146, 0.58.6)
+- Settings lines and the Bål guard (build 164, 0.66.2)
 - The Utemodus section polished (build 163, 0.66.1)
 - One Utemodus section, Spar batteri and Himmelen (build 162, 0.66.0)
 - The sky in the calendar for travellers (build 134, 0.54.0)
