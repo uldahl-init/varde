@@ -1015,7 +1015,7 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#hdrSet')).toHaveAttribute('aria-current', 'page');
     await expect(p.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', /page|true/);
     const labels = (await p.locator('#main .sec-lbl').allTextContents()).map(x => x.trim());
-    expect(labels).toEqual(['Utseende', 'Språk', 'Sikkerhetskopi', 'Himmelen i kalenderen', 'Regnlås', 'Bål', 'Start på nytt', 'Hjelp', 'Personvern', 'Om rådene', 'Bildene']);   // build 101: Sikkerhetskopi after Språk; build 134: Himmelen i kalenderen after it
+    expect(labels).toEqual(['Utseende', 'Språk', 'Sikkerhetskopi', 'Himmelen', 'Utemodus', 'Start på nytt', 'Hjelp', 'Personvern', 'Om rådene', 'Bildene']);   // build 101: Sikkerhetskopi after Språk; build 134: Himmelen i kalenderen after it
     await expect(p.locator('#main .part-lbl')).toHaveText('Om Varde');
     await expect(p.locator('#main .app-ver')).toContainText('bygg');
     await expect(p.locator('#main')).toContainText('Bildene i appen er ekte foto');
@@ -2366,8 +2366,8 @@ test.describe('stjerneskudd 0.42', () => {
     expect(err).toEqual([]); await ctx.close();
   });
   for (const lang of ['no', 'en']) test(`the line the day before and on the night of the peak (${lang})`, async ({browser}) => {
-    const X = lang === 'no' ? {pre:/^Natt til tirsdag: Geminidene, opptil 150 stjerneskudd i timen under helt mørk himmel; månen er 2\d % opplyst\. ›$/, now:/^I natt: Geminidene/, per:/^I natt: Perseidene, opptil 100 stjerneskudd i timen under helt mørk himmel; ingen måne\. ›$/}
-      : {pre:/^Monday night: Geminids, up to 150 shooting stars an hour under a fully dark sky; the Moon is 2\d % lit\. ›$/, now:/^Tonight: Geminids/, per:/^Tonight: Perseids, up to 100 shooting stars an hour under a fully dark sky; no Moon\. ›$/};
+    const X = lang === 'no' ? {pre:/^Natt til tirsdag: Geminidene, opptil 150 stjerneskudd i timen under helt mørk himmel; månen er 2\d % opplyst; aktive 4\.\u2060–\u206020\.\u00a0des\. ›$/, now:/^I natt: Geminidene/, per:/^I natt: Perseidene, opptil 100 stjerneskudd i timen under helt mørk himmel; ingen måne; aktive 17\.\u00a0juli\u2060–\u206024\.\u00a0aug\. ›$/}
+      : {pre:/^Monday night: Geminids, up to 150 shooting stars an hour under a fully dark sky; the Moon is 2\d % lit; active 4\u2060–\u206020\u00a0Dec\. ›$/, now:/^Tonight: Geminids/, per:/^Tonight: Perseids, up to 100 shooting stars an hour under a fully dark sky; no Moon; active 17\u00a0Jul\u2060–\u206024\u00a0Aug\. ›$/};
     const line = p => p.locator('#main .sky-note-txt');
     let {ctx, p, err} = await open(browser, lang, '2026-12-13T10:00:00Z');
     await expect(line(p)).toHaveText(X.pre);
@@ -7298,7 +7298,7 @@ test.describe('kalender-blyant-morf 0.54', () => {
     await p.locator('#hdrSet').click();
     const sec = p.locator('#main .ics-set');
     await expect(sec).toContainText('Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040');
-    await expect(p.locator('#main .pg-sec', {has:p.locator('.ics-set')}).locator('h2.sec-lbl')).toHaveText('Himmelen i kalenderen');
+    await expect(p.locator('#main .pg-sec', {has:p.locator('.ics-set')}).locator('h2.sec-lbl')).toHaveText('Himmelen');   // build 162
     await expect(p.locator('#main .ics-far')).toHaveCount(0);   // nothing before the first download
     const [dl] = await Promise.all([p.waitForEvent('download'), sec.locator('[data-act="skyIcs"]').click()]);
     const unf = fs.readFileSync(await dl.path(), 'utf8').replace(/\r\n /g, '');
@@ -7333,8 +7333,8 @@ test.describe('kalender-blyant-morf 0.54', () => {
   });
 
   for (const lang of ['no', 'en']) test(`the button by the meteor showers and the new texts (${lang})`, async ({browser}) => {
-    const X = lang === 'no' ? {ics:'Legg i kalenderen', sec:'Himmelen i kalenderen', far:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.'}
-      : {ics:'Add to calendar', sec:'The sky in your calendar', far:'You\'re far from where the calendar file was made. Download again.'};
+    const X = lang === 'no' ? {ics:'Legg i kalenderen', sec:'Himmelen', far:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.'}
+      : {ics:'Add to calendar', sec:'The sky', far:'You\'re far from where the calendar file was made. Download again.'};
     const at = '2026-12-14T10:00:00Z', ctx = await ctxFor(browser, {locale: lang === 'no' ? 'nb-NO' : 'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, SKY(STAV, at, {lang}), at);
     // the Geminids line opens the Stjerneskudd section, which ends with the button
@@ -9049,7 +9049,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips',
+    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -9868,6 +9868,104 @@ test.describe('turtyper 0.65', () => {
     await expect(sw).toBeDisabled();
     await expect(card.locator('.role span')).toHaveText('Always on with the standard list.');
     await expect(card.locator('.std-trips-names')).toContainText('Winter, Pulk trip');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 162 (0.66.0): one Utemodus section, Spar batteri, and Himmelen ----------
+   Innstillinger: one «Utemodus» section (Regnlås, Bål, Batteri); Spar batteri makes the app dark with true black, follows
+   the reduced-motion rules and lets the screen sleep in Utemodus (no wake lock), with a message and the button's subtitle.
+   «Himmelen»: «Varsel på Pakkliste» turns the sky line off; a hidden event stays readable under the switch, which runs its
+   light while off on the day of an event; on again brings back events closed with ✕. Meteor lines carry the active span. */
+test.describe('innstillinger 0.66', () => {
+  const STAV = {lat:58.97, lon:5.73};
+  const open = async (browser, at, extra, lang) => {
+    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    if (at) await p.clock.setFixedTime(new Date(at));
+    await p.addInitScript(([key, s]) => {
+      window.__wake = 0;
+      try { Object.defineProperty(navigator, 'wakeLock', {configurable:true, value:{request: async () => { window.__wake++; return {addEventListener(){}, release: async () => {}}; }}}); } catch(e){}
+      try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
+    }, [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no', pos:Object.assign({t:Date.parse(at || '2026-12-14T10:00:00Z')}, STAV)}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const settings = async p => { await p.locator('#hdrSet').click(); await expect(p.locator('#listName')).toHaveText(/Innstillinger|Settings/); };
+  const secOf = (p, name) => p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:new RegExp('^' + name + '$')})});
+
+  test('one Utemodus section with Regnlås, Bål and Batteri; Spar batteri: dark, black, still, the message and the subtitle, no wake lock (0.66)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2026-12-01T10:00:00Z');
+    await settings(p);
+    const ute = secOf(p, 'Utemodus');
+    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Regnlås', 'Bål – besøk ved bålet', 'Batteri']);
+    await expect(ute.locator('[data-act="autoRelock"], [data-act="fireGuests"][data-v="some"], [data-act="saver"]')).toHaveCount(3);
+    await expect(p.locator('#main h2.sec-lbl', {hasText:/^Regnlås$|^Bål$/})).toHaveCount(0);
+    expect(await ute.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
+    await expect(ute.locator('.wlink')).toHaveCount(1);   // «mobilen» opens Mobilen på tur
+    await p.locator('[data-act="saver"]').click();
+    await expect(p.locator('[data-act="saver"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#toast')).toContainText('Spar batteri er på – skjermen kan slukne');
+    expect(await p.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.body.classList.contains('black'), document.body.classList.contains('saver')])).toEqual(['dark', true, true]);
+    // no motion: every reduced-motion rule also holds for body.saver, and the script's motion test reads Spar batteri
+    for (const r of ['body.saver .runlight::before', 'body.saver #listName.breathe', 'body.saver .land .lr', 'body.saver *{transition:none!important}']) expect(HTML).toContain(r);
+    expect(HTML).toContain('state && state.saver) || matchMedia(\'(prefers-reduced-motion: reduce)\').matches');
+    expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).saver).toBe(true);
+    expect(HTML.slice(HTML.indexOf('function bkData('), HTML.indexOf('function bkFileName('))).not.toContain('saver');
+    // Utemodus: the subtitle, the message, and no wake lock
+    await p.locator('#main [data-act="back"]').click();
+    await p.locator('[data-act="fieldToggle"]').click();
+    await expect(p.locator('.field-btn .fb-b')).toHaveText('Slått på · spar batteri');
+    await expect(p.locator('#toast')).toContainText('Spar batteri er på');
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(() => window.__wake)).toBe(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('without Spar batteri Utemodus keeps the screen on, and the app follows the phone (0.66)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2026-12-01T10:00:00Z');
+    expect(await p.evaluate(() => document.documentElement.hasAttribute('data-theme'))).toBe(false);
+    await p.locator('[data-act="fieldToggle"]').click();
+    await expect(p.locator('.field-btn .fb-b')).toHaveText('Slått på');
+    await expect.poll(() => p.evaluate(() => window.__wake)).toBeGreaterThan(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Himmelen: the switch takes the line away; the hidden event is readable, the light on the day; on again brings ✕ back (0.66)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2026-12-14T10:00:00Z');
+    await expect(p.locator('#main .sky-note-txt')).toHaveText(/^I natt: Geminidene.*aktive 4\.⁠–⁠20\. des\. ›$/);
+    await p.locator('#main [data-act="skyHide"]').first().click();   // closed with ✕
+    await expect(p.locator('#main .sky-note')).toHaveCount(0);
+    await settings(p);
+    const sky = secOf(p, 'Himmelen');
+    await expect(sky.locator('.f-lbl')).toHaveText('I kalenderen');
+    await expect(sky.locator('.sky-hidden')).toHaveText(/^I natt: Geminidene/);   // still readable here
+    await expect(sky.locator('[data-act="skyLine"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sky.locator('[data-act="skyLine"]')).not.toHaveClass(/runlight/);
+    await sky.locator('[data-act="skyLine"]').click();   // off: the light runs (an event today)
+    await expect(sky.locator('[data-act="skyLine"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(sky.locator('[data-act="skyLine"]')).toHaveClass(/runlight/);
+    await sky.locator('.sky-hidden').click();   // the box opens the guide
+    await expect(p.locator('#main details[data-sec="meteors"]')).toHaveAttribute('open', '');
+    await settings(p);
+    await secOf(p, 'Himmelen').locator('[data-act="skyLine"]').click();   // on again: the closed line comes back
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await expect(p.locator('#main .sky-note-txt')).toHaveText(/^I natt: Geminidene/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('switched off the day before: no line, the box, no light; English texts (0.66)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2026-12-13T10:00:00Z', {skyOff:true}, 'en');
+    await expect(p.locator('#main .sky-note')).toHaveCount(0);
+    await settings(p);
+    const sky = secOf(p, 'The sky');
+    await expect(sky.locator('.role b')).toHaveText('Notice on Pakkliste');
+    await expect(sky.locator('.f-lbl')).toHaveText('In your calendar');
+    await expect(sky.locator('.sky-hidden')).toHaveText(/^Monday night: Geminids.*active 4⁠–⁠20 Dec\. ›$/);
+    await expect(sky.locator('[data-act="skyLine"]')).not.toHaveClass(/runlight/);
+    const ute = secOf(p, 'Outdoor mode');
+    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Rain lock', 'Campfire – visitors by the fire', 'Battery']);
+    await expect(ute.locator('.role b').last()).toHaveText('Battery saver');
     expect(err).toEqual([]); await ctx.close();
   });
 });
