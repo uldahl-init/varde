@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ss6iHR2EgGu7Z2f5V9qQdzrKsUBoCoGUSn/FSjLYyJo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0LlORXbXOYcqjFjVB3AMMYpY+t9UIgaXpCkLiWu3B1o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1204,6 +1204,12 @@ body.night .lcard.act.glow,body.night .act-pill.glow{animation:none}
 .lcard.sel .chev{transform:rotate(180deg)}
 .badge{font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap}
 .lc-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+/* build 161: the section with Friluftsliv and the Turtyper card: a quiet panel under the section line, no accent and no tint */
+.std-panel{margin:0 -12px;padding:14px 12px 14px;border-radius:18px;background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .std-panel{background:color-mix(in srgb,var(--surface) 93%,var(--ink))}}
+:root[data-theme="dark"] .std-panel{background:color-mix(in srgb,var(--surface) 93%,var(--ink))}
+.std-trips-names{margin-top:10px}
+.std-trips .role{border-bottom:0}
 .role{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .pg-sec > .role:last-child{border-bottom:0;padding-bottom:0}
 .role b{display:block}
@@ -1472,8 +1478,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.64.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 160;         // raised on every commit, together with CACHE ('varde-b160') in sw.js
+const APP_VERSION = '0.65.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 161;         // raised on every commit, together with CACHE ('varde-b161') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1541,6 +1547,7 @@ const UI = {
     mainBadge:'Main list', stdHint:'The standard list follows the app language. To change it, make your own copy.',
     useMain:'Use as main list', useMainHint:'Shown on the front page instead of the current main list. One list at a time.', isMainHint:'This is the list on the front page now.', isMainOwnHint:'This list is on the front page now. Switch off to go back to the standard list.',
     useTrip:'Add as trip type', useTripHint:'Its items are added to the main list when you switch the trip type on under Trip type.',
+    stdTrips:'Trip types', stdTripsOn:'Show under Trip type', stdTripsHint:"The standard list's trip types are shown under Trip type in your main list. The ones switched on always show.", stdTripsAlways:'Always on with the standard list.', stdTripsN:n => `${n} on`,
     makeCopy:'Make my own copy', share:'Share', stdList:'Standard list', ownLists:'Your own lists',
     noOwn:"You haven't made any lists yet. Make one from the standard list or start empty.", showIntro:'Show the introduction again', fromStd:'Start from the standard list',
     app:`${APP_NAME}`, hide:'Hide packed', edit:'Edit list', doneEdit:'Done editing', reset:'Clear ticks', activeKey:'Active', activeKeyL:'Active: the lists on the front page now',
@@ -1810,6 +1817,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mainBadge:'Hovedliste', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
     useMain:'Bruk som hovedliste', useMainHint:'Vises på forsiden i stedet for nåværende hovedliste. Én liste om gangen.', isMainHint:'Dette er listen som vises på forsiden nå.', isMainOwnHint:'Denne listen vises på forsiden nå. Slå av for å gå tilbake til standardlisten.',
     useTrip:'Legg til i turtype', useTripHint:'Tingene i listen legges til i hovedlisten når du slår på turtypen under Turtype.',
+    stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsN:n => `${n} på`,
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
     noOwn:'Du har ikke laget noen lister ennå. Lag en fra standardlisten eller start med en tom liste.', showIntro:'Vis introduksjonen igjen', fromStd:'Start fra standardlisten',
     app:`${APP_NAME}`, hide:'Skjul pakket', edit:'Rediger liste', doneEdit:'Ferdig', reset:'Fjern avkrysninger', activeKey:'Aktiv', activeKeyL:'Aktiv: listene som er på forsiden nå',
@@ -2522,6 +2530,8 @@ let extraFrom = new Map(), tripGrp = new Map(), tripMark = new Set();
 // A built-in trip type is one category (tripMark: the small «turtype» mark); an own list added as a trip type is
 // its own group (tripGrp: category id → list id), drawn under its name with its own count.
 const builtinModes = () => [...new Set(stdList().cats.filter(c => c.mode && own(MODES, c.mode)).map(c => c.mode))];
+// build 161: the Turtyper card's switch in Dine lister (a setting: not in the backup, kept by Start på nytt); on unless set to false
+const stdTripsOn = () => state.stdTrips !== false;
 function visibleCats(l){
   const m = l.modes || {};
   const out = l.cats.filter(c => !c.bag && !c.mode);
@@ -2993,8 +3003,8 @@ function render(){
     // Build 136 (0.55.0): with Utemodus on it is the same box: the name, the packed count and a chevron in one button that
     // folds the list (`fieldList`), the share button at the right edge; the separate «Pakkliste» row is gone.
     const bw = Date.now() - breathAt, br = bw < 2600 ? ` class="breathe" style="animation-delay:-${bw}ms"` : '';
-    const keys = state.field ? [] : [...new Set(l.cats.filter(c => c.mode && MODES[c.mode]).map(c => c.mode).concat(l.std ? [] : builtinModes()))]
-      .concat(state.lists.filter(L => L.tripType && L.id !== l.id).map(L => 'L:' + L.id));   // build 158: built-in ones on own lists too
+    const keys = state.field ? [] : [...new Set(l.cats.filter(c => c.mode && MODES[c.mode]).map(c => c.mode).concat(l.std ? [] : builtinModes().filter(k => stdTripsOn() || (l.modes && l.modes[k]))))]
+      .concat(state.lists.filter(L => L.tripType && L.id !== l.id).map(L => 'L:' + L.id));   // build 158: built-in ones on own lists too; build 161: unless the Turtyper card's switch is off (those switched on stay)
     const canOpen = keys.length > 0, isOpen = canOpen && modesOpen;
     if (state.field){
       const fo = !!state.fieldList;
@@ -3274,6 +3284,21 @@ const SHARE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy
 
 /* ---------- lists page ---------- */
 let selList = null;
+// build 161: the Turtyper card right under Friluftsliv: the built-in trip types' own home. One switch for the app (state.stdTrips):
+// off, an own main list's Turtype offers only the built-in ones switched on there. With Friluftsliv as main list it is on and disabled.
+// Tinted (Aktiv) when one or more built-in trip types is on in the main list; no pencil, one card open at a time like the lists.
+function stdTripsCard(){
+  const T = t(), ml = mainList(), isStd = !!ml.std, sel = selList === 'stdtrips';
+  const nOn = builtinModes().filter(k => ml.modes && ml.modes[k]).length, on = isStd || stdTripsOn();
+  let h = `<div data-lid="stdtrips" class="lcard std-trips${sel ? ' sel' : ''}${nOn ? ' act' + (listsGlow ? ' glow' : '') : ''}">
+    <div class="lc-head"><button class="lc-top" data-sel="stdtrips" aria-expanded="${sel}"><span class="lc-name">${T.stdTrips}</span><span class="tt-tag">${T.tripTag}</span></button><button class="lc-tail" data-selt="stdtrips" tabindex="-1" aria-hidden="true"><span class="lc-count">${T.stdTripsN(nOn)}</span>${CHEV}</button></div>`;
+  if (sel){
+    h += `<div class="lc-body"><div class="role"><button class="switch" data-act="stdTrips" aria-pressed="${on}" aria-label="${esc(T.stdTripsOn)}"${isStd ? ' disabled' : ''}><i></i></button>
+      <div><b>${T.stdTripsOn}</b><span>${isStd ? T.stdTripsAlways : T.stdTripsHint}</span></div></div>
+      <p class="role-hint std-trips-names">${builtinModes().map(k => esc(modeName(k))).join(', ')}</p></div>`;
+  }
+  return h + '</div>';
+}
 function listCard(L){
   const T = t(), isMain = (state.main || 'std') === L.id || (L.std && (!state.main || state.main === 'std'));
   const {t:tot, d} = countCats(visibleCats(L));
@@ -3337,9 +3362,12 @@ function renderLists(){
   const ml = mainList(), isMain = L => L.id === ml.id;
   let html = `${backBtn(esc(ml.name))}
     <p class="act-key"><button class="act-pill${listsGlow ? ' glow' : ''}" data-nav data-act="actKey" aria-expanded="false" aria-label="${esc(T.activeKeyL)}"><span class="ak-a">${T.activeKey}</span><span class="ak-b" aria-hidden="true">${esc(T.actMsg)}</span></button><span class="act-live" role="status"></span></p>${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${T.bkRemind}</p><div class="row-btns"><button class="btn primary runlight" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
-  html += sec(T.mainSec, listCard(ml));
+  // build 161: the section that holds Friluftsliv (Standardliste, or Hovedliste when it is the main list) gets a quiet panel under the
+  // section line, with the Turtyper card right under Friluftsliv
   const std = stdList();
-  if (!isMain(std)) html += sec(T.stdList, listCard(std));
+  const panel = (label, body) => `<section class="pg-sec std-sec"><div class="std-panel"><h2 class="sec-lbl">${label}</h2>${body}</div></section>`;
+  html += isMain(std) ? panel(T.mainSec, listCard(ml) + stdTripsCard()) : sec(T.mainSec, listCard(ml));
+  if (!isMain(std)) html += panel(T.stdList, listCard(std) + stdTripsCard());
   const own = state.lists.filter(L => !L.sharedIn && !isMain(L)), shared = state.lists.filter(L => L.sharedIn && !isMain(L));
   html += sec(T.ownLists, (own.length ? own.map(listCard).join('') : `<p class="empty-own">${T.noOwn}</p>`) +
     (state.field ? '' : `<div class="row-btns lists-new"><button class="btn primary" data-la="new">${T.newList}</button></div>`));
@@ -8073,6 +8101,7 @@ main.addEventListener('click', async e => {
     return;
   }
   if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
+  if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std) return; state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161
   if (act === 'bgPattern'){ state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
   if (act === 'autoRelock'){ state.autoRelock = !state.autoRelock; save(); if (!state.autoRelock) clearTimeout(relockTimer); render(); return; }
   if (act === 'cSkyNow'){ state.skyNow = !skyOn('now'); save(); renderCompass(); return; }
