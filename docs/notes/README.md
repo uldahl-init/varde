@@ -77,7 +77,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Tegn i naturen, and the semicolon escape (build 106, 0.33.0)
 - Word links and afterglow (build 111, 0.37.0)
 
-## `look.md` – Look and feel: skins, light, folds, messages (33 KB)
+## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
+- Mørk modus with Som telefonen (build 165, 0.67.0)
 - Vis i Guider on every guide, its icon in colour, equal Planlegg cards (build 150, 0.59.3)
 - A calmer Bål sound (build 149, 0.59.2)
 - Dine lister and Nødmodus on Guider, from the phone check (build 138, 0.56.1)
