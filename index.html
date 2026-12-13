@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0LlORXbXOYcqjFjVB3AMMYpY+t9UIgaXpCkLiWu3B1o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xVGe3v2gY1a/zFIPgF+fSHV2x7o+nJZxhp5RJLDf9P8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1204,6 +1204,42 @@ body.night .lcard.act.glow,body.night .act-pill.glow{animation:none}
 .lcard.sel .chev{transform:rotate(180deg)}
 .badge{font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap}
 .lc-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+/* build 162: Spar batteri (body.saver) follows every reduced-motion rule, written by hand from them */
+body.saver .land .lr{transform:none!important;opacity:1!important;transition:none!important}
+body.saver main details > summary::after{transition:none}
+body.saver .ix-group .gf-ch{transition:none}
+body.saver .glow{animation:none;box-shadow:0 0 0 3px var(--gc,var(--red))}
+body.saver .toast{animation:none}
+body.saver .toast.ud button::before{background:color-mix(in srgb,var(--lit) 45%,var(--red));animation:none}
+body.saver .toast.ud button::after{background:var(--lit);animation:none}
+body.saver .toast.ud.lt-run button::before{animation:ud-fade var(--ud-fade,4.5s) linear forwards}
+body.saver .toast.ud.lt-run button::after{animation:ud-fade-g var(--ud-fade,4.5s) linear forwards}
+body.saver .toast.ud.lt-flash button::before{animation:ud-flash .6s ease-in-out forwards}
+body.saver .toast.ud.lt-flash button::after{animation:ud-flash-g .6s ease-in-out forwards}
+body.saver .rainlock,body.saver .lock-btns,body.saver .nav-time{transition:none}
+body.saver .field-end{transition:none}
+body.saver .list-box .lb-tt svg{transition:none}
+body.saver #listName.breathe,body.saver .field-listhead h2.breathe,body.saver .list-box h2.breathe{animation:none}
+body.saver.hm-on.field .hdr-set,body.saver.hm-off:not(.field) .hdr-field{display:none}
+body.saver.hm-on *,body.saver.hm-off *{animation:none}
+body.saver.locked header.top #hdrLock{animation:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--rain,#74B4EA) 35%,transparent)}
+body.saver .rainlock.nudge{animation:none;box-shadow:0 -4px 0 0 var(--red)}
+body.saver .runlight::before,body.saver .runlight::after{animation:none}
+body.saver .c-read > .c-go,body.saver .c-read > .c-go::after{animation:none}
+body.saver .c-read > .c-go{background:linear-gradient(var(--red),var(--red)) padding-box,linear-gradient(var(--c-lit),var(--c-lit)) border-box;background-color:var(--red)}
+body.saver .c-read > .c-go::after{display:none}
+body.saver .field-btn.fm,body.saver .field-btn.fm .fb-fill,body.saver .field-btn.fm > svg,body.saver .field-btn.fm .fb-a,body.saver .field-btn.fm .fb-b{animation:none}
+body.saver .chip.pulse{animation:none;outline-offset:2px}
+body.saver .sl-note,body.saver .sl-track{transition:none}
+body.saver button.act-pill,body.saver .act-pill .ak-a,body.saver .act-pill .ak-b{transition:none}
+body.saver .lcard.act.glow,body.saver .act-pill.glow{animation:none}
+body.saver *{transition:none!important}
+.sky-hidden{display:block;width:100%;text-align:left;margin:2px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font:inherit;font-size:.92rem;line-height:1.45;cursor:pointer}
+.sky-hidden span{color:var(--ink)}
+.pg-sec .f-lbl.ute-first{margin-top:0}
+.role > div > span .wlink,.role > div > span .wlink span{display:inline}
+.switch.runlight{border-radius:999px}
+
 /* build 161: the section with Friluftsliv and the Turtyper card: a quiet panel under the section line, no accent and no tint */
 .std-panel{margin:0 -12px;padding:14px 12px 14px;border-radius:18px;background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .std-panel{background:color-mix(in srgb,var(--surface) 93%,var(--ink))}}
@@ -1478,8 +1514,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.65.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 161;         // raised on every commit, together with CACHE ('varde-b161') in sw.js
+const APP_VERSION = '0.66.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 162;         // raised on every commit, together with CACHE ('varde-b162') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1547,6 +1583,8 @@ const UI = {
     mainBadge:'Main list', stdHint:'The standard list follows the app language. To change it, make your own copy.',
     useMain:'Use as main list', useMainHint:'Shown on the front page instead of the current main list. One list at a time.', isMainHint:'This is the list on the front page now.', isMainOwnHint:'This list is on the front page now. Switch off to go back to the standard list.',
     useTrip:'Add as trip type', useTripHint:'Its items are added to the main list when you switch the trip type on under Trip type.',
+    fieldSec:'Outdoor mode', fgLbl:'Campfire – visitors by the fire', batLbl:'Battery', saverOn:'Battery saver', saverHint:'Dark and true black, no motion, and the screen may sleep in Outdoor mode. Brightness is set on your [[g:phone#battery|phone]].', saverMsg:'Battery saver is on – the screen may sleep', saverTag:'battery saver',
+    skySec:'The sky', skyLineOn:'Notice on Pakkliste', skyLineHint:'A line about supermoons, big meteor showers and eclipses the day before and on the day.', icsLbl:'In your calendar', skyActive:(a, b) => `active ${a}\u2060–\u2060${b}`,
     stdTrips:'Trip types', stdTripsOn:'Show under Trip type', stdTripsHint:"The standard list's trip types are shown under Trip type in your main list. The ones switched on always show.", stdTripsAlways:'Always on with the standard list.', stdTripsN:n => `${n} on`,
     makeCopy:'Make my own copy', share:'Share', stdList:'Standard list', ownLists:'Your own lists',
     noOwn:"You haven't made any lists yet. Make one from the standard list or start empty.", showIntro:'Show the introduction again', fromStd:'Start from the standard list',
@@ -1642,7 +1680,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     phoneSub:'Make the phone work for you in bad weather, without depending on it for safety.',
     phone:[
       ['Rain','<p>Water on the screen can register as touches. Wipe the screen with a dry cloth or sleeve before use, it makes the biggest difference. A hydrophobic or matte screen protector makes water bead and run off, and a waterproof pouch keeps the screen itself dry. If your phone has a glove mode or increased touch sensitivity, turn it <b>off</b> in rain, as it makes the screen more sensitive to water too.</p><p>In this app: switch on <b>Outdoor mode</b> and use <b>Rain lock</b>. You can still scroll and read, but taps do nothing. Hold <b>Navigate</b> to change page, and <b>Unlock</b> to switch it off.</p>'],
-      ['Cold and battery','<p>Cold drains the battery fast, and the phone can shut down even with charge left. Keep it in an inner pocket close to your body, and keep the power bank warm too. Low power mode, lower brightness and flight mode when you do not need coverage all save battery. Dark screens use less power on most phones, so a <b>night light</b> helps as well.</p>', 'battery'],
+      ['Cold and battery','<p>Cold drains the battery fast, and the phone can shut down even with charge left. Keep it in an inner pocket close to your body, and keep the power bank warm too. Low power mode, lower brightness and flight mode when you do not need coverage all save battery. Dark screens use less power on most phones, so a <b>night light</b> helps as well. <b>Battery saver</b> in Settings makes the app dark and still.</p>', 'battery'],
       ['Gloves and cold fingers','<p>Thin touchscreen gloves work on most phones. Many Android phones have a glove mode in the display settings that makes the screen more sensitive. In this app, <b>Outdoor mode</b> gives larger text and buttons.</p>'],
       ['Before you go','<p>Download offline maps and charge everything. This app works without coverage once it is installed. But never depend on the phone for safety: bring map and compass, and a satellite messenger or emergency beacon for areas without coverage.</p>'],
       ['Outdoor mode in this app','<p><b>Outdoor mode</b> gives larger text and buttons, keeps the screen on, and locks editing so nothing can be deleted by accident. Only clear, single taps count, so water drops are less likely to tick anything. A mountain sign at the top shows that it is on.</p><p>The list is folded into one row, <b>Packing list</b>, with how much is packed. Tap it to open the list. Trip types are not shown in Outdoor mode: choose them before the trip, with Outdoor mode off.</p><p><b>Lock list</b> switches on with Outdoor mode, so a wet screen or a glove cannot tick anything. Tap Lock list when you want to tick while you pack; it goes back to how it was when Outdoor mode is switched off.</p><p><b>Rain lock</b>, the button with the blue outline at the top, stops all changes, but you can still scroll and read. Hold <b>Navigate</b> to change page, open sections or read your notes. Navigation stays open for a few seconds, and each tap extends it, while ticks and changes stay locked the whole time. Hold <b>Unlock</b> at the bottom, or the Rain lock button itself, to turn it off. While it is on, the button shines blue, and holding a night light or Campfire still gives light; to change the colour with a tap, hold <b>Navigate</b> first. Use it not only in rain, but whenever the phone is in a pocket or the pack with the app open. If you tap something while it is locked, a message under the header says what you can do. In Settings (the gear at the top) you can let Rain lock come back on by itself 30 seconds after you unlock.</p><p><b>Battery:</b> Outdoor mode keeps the screen on, which drains the battery in a pocket. Press the power button before the phone goes in a pocket or the pack: the app is where you left it when you turn the screen on again, and Rain lock is still on.</p><p><b>Red night light</b> turns the app red so you keep your night vision; it is also the best light before sleep. <b>Green night light</b> is easier to read at low brightness, but costs a little more night vision. Hold either of them, or <b>Campfire</b>, to use the whole screen as a light; slide the handle at the bottom to unlock. Brightness is set on the phone.</p><p><b>Campfire</b> turns the screen into a small fire that crackles. The sound comes in slowly; set the volume with the phone’s buttons. The fire burns down to embers over 45 minutes: hold one finger still on the screen to add wood. When it has burned out, the sound fades, soft Z’s rise from the embers, and the phone may turn off the screen as usual; the embers are still there when you wake it. Sit long enough and you may get a visitor (set how often in Settings). Want the fire on the TV at the cabin? Turn the phone sideways and mirror the screen to the TV.</p>'],
@@ -1817,6 +1855,8 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mainBadge:'Hovedliste', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
     useMain:'Bruk som hovedliste', useMainHint:'Vises på forsiden i stedet for nåværende hovedliste. Én liste om gangen.', isMainHint:'Dette er listen som vises på forsiden nå.', isMainOwnHint:'Denne listen vises på forsiden nå. Slå av for å gå tilbake til standardlisten.',
     useTrip:'Legg til i turtype', useTripHint:'Tingene i listen legges til i hovedlisten når du slår på turtypen under Turtype.',
+    fieldSec:'Utemodus', fgLbl:'Bål – besøk ved bålet', batLbl:'Batteri', saverOn:'Spar batteri', saverHint:'Mørk og helsvart, ingen bevegelse, og skjermen kan slukne i Utemodus. Lysstyrken stiller du på [[g:phone#battery|mobilen]].', saverMsg:'Spar batteri er på – skjermen kan slukne', saverTag:'spar batteri',
+    skySec:'Himmelen', skyLineOn:'Varsel på Pakkliste', skyLineHint:'En linje om supermåner, store stjerneskudd og formørkelser dagen før og på dagen.', icsLbl:'I kalenderen', skyActive:(a, b) => `aktive ${a}\u2060–\u2060${b}`,
     stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsN:n => `${n} på`,
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
     noOwn:'Du har ikke laget noen lister ennå. Lag en fra standardlisten eller start med en tom liste.', showIntro:'Vis introduksjonen igjen', fromStd:'Start fra standardlisten',
@@ -1912,7 +1952,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     phoneSub:'Få mobilen til å fungere i dårlig vær, uten å være avhengig av den for sikkerheten.',
     phone:[
       ['Regn','<p>Vann på skjermen kan registreres som berøring. Tørk skjermen med en tørr klut eller ermet før bruk, det utgjør den største forskjellen. En vannavstøtende eller matt skjermbeskytter får vannet til å perle seg og renne av, og et vanntett etui holder selve skjermen tørr. Har mobilen hanskemodus eller økt berøringsfølsomhet, slå det <b>av</b> i regn, for det gjør skjermen mer følsom for vann også.</p><p>I appen: slå på <b>Utemodus</b> og bruk <b>Regnlås</b>. Da kan du rulle og lese, men trykk gjør ingenting. Hold <b>Naviger</b> for å bytte side, og <b>Lås opp</b> for å slå den av.</p>'],
-      ['Kulde og batteri','<p>Kulde tapper batteriet raskt, og mobilen kan slå seg av selv med strøm igjen. Ha den i en innerlomme tett inntil kroppen, og hold powerbanken varm også. Strømsparemodus, lavere lysstyrke og flymodus når du ikke trenger dekning sparer batteri. Mørke skjermer bruker mindre strøm på de fleste mobiler, så <b>nattlyset</b> hjelper også.</p>', 'battery'],
+      ['Kulde og batteri','<p>Kulde tapper batteriet raskt, og mobilen kan slå seg av selv med strøm igjen. Ha den i en innerlomme tett inntil kroppen, og hold powerbanken varm også. Strømsparemodus, lavere lysstyrke og flymodus når du ikke trenger dekning sparer batteri. Mørke skjermer bruker mindre strøm på de fleste mobiler, så <b>nattlyset</b> hjelper også. <b>Spar batteri</b> i Innstillinger gjør appen mørk og stille.</p>', 'battery'],
       ['Hansker og kalde fingre','<p>Tynne hansker for berøringsskjerm fungerer på de fleste mobiler. Mange Android-mobiler har hanskemodus i skjerminnstillingene, som gjør skjermen mer følsom. I appen gir <b>Utemodus</b> større tekst og knapper.</p>'],
       ['Før turen','<p>Last ned offline kart og lad alt. Denne appen virker uten dekning når den er installert. Men vær aldri avhengig av mobilen for sikkerheten: ha med kart og kompass, og satellittkommunikator eller nødpeilesender der det ikke er dekning.</p>'],
       ['Utemodus i appen','<p><b>Utemodus</b> gir større tekst og knapper, holder skjermen påslått, og låser redigering så ingenting kan slettes ved et uhell. Bare tydelige enkelttrykk teller, så vanndråper krysser sjeldnere av noe. Et fjellmerke øverst viser at den er på.</p><p>Listen er samlet i én linje, <b>Pakkliste</b>, som viser hvor mye som er pakket. Trykk på den for å åpne listen. Turtypene vises ikke i Utemodus: velg dem før turen, med Utemodus av.</p><p><b>Lås listen</b> slås på sammen med Utemodus, så våt skjerm eller hansker ikke krysser av noe. Trykk Lås listen når du vil krysse av mens du pakker; den går tilbake til slik den var når Utemodus slås av.</p><p><b>Regnlås</b>, knappen med blå ramme øverst, stopper alle endringer, men du kan fortsatt rulle og lese. Hold <b>Naviger</b> for å bytte side, åpne seksjoner eller lese notatene. Navigeringen er åpen i noen sekunder, og hvert trykk forlenger den, mens avkrysning og endringer er låst hele tiden. Hold <b>Lås opp</b> nederst, eller selve Regnlås-knappen, for å slå den av. Mens den er på, lyser knappen blått, og et hold på nattlysene eller Bål gir fortsatt lys; vil du bytte farge med et trykk, holder du <b>Naviger</b> først. Bruk den ikke bare i regn, men hver gang mobilen ligger i lomma eller sekken med appen åpen. Trykker du på noe mens alt er låst, sier en melding under toppen hva du kan gjøre. Under Innstillinger (tannhjulet øverst) kan du la Regnlås slå seg på igjen av seg selv 30 sekunder etter at du har låst opp.</p><p><b>Batteri:</b> Utemodus holder skjermen på, og det tapper batteriet i lomma. Trykk av/på-knappen før mobilen går i lomma eller sekken: appen er der du forlot den når du slår på skjermen igjen, og Regnlås er fortsatt på.</p><p><b>Rødt nattlys</b> gjør appen rød, så du beholder nattsynet; det er også best før du skal sove. <b>Grønt nattlys</b> er lettere å lese ved lav lysstyrke, men koster litt mer av nattsynet. Hold en av dem, eller <b>Bål</b>, for å bruke hele skjermen som lys; dra knappen nederst for å låse opp. Lysstyrken stiller du på mobilen.</p><p><b>Bål</b> gjør skjermen til et lite bål som knitrer. Lyden kommer sakte; volumet stiller du med knappene på mobilen. Bålet brenner ned til glør i løpet av 45 minutter: hold en finger stille på skjermen for å legge på ved. Når bålet har brent ut, stilner lyden, myke Z-er stiger fra glørne, og mobilen kan slå av skjermen som vanlig; glørne er der fortsatt når du vekker den. Sitter du lenge nok, kan du få besøk (hvor ofte stiller du under Innstillinger). Vil du ha bålet på TV-en på hytta? Snu mobilen og speil skjermen til TV-en.</p>'],
@@ -2772,7 +2812,9 @@ function bodyClasses(){
   document.body.setAttribute('data-skin', SKINS[state.skin] ? state.skin : 'fjell');
   document.body.classList.toggle('notlist', tab !== 'list');
   document.body.classList.toggle('field', !!state.field);
-  document.body.classList.toggle('black', !!state.black);   // 0.34.0: true black in dark mode
+  document.body.classList.toggle('black', !!(state.black || state.saver));   // 0.34.0: true black in dark mode; build 162: always with Spar batteri
+  document.body.classList.toggle('saver', !!state.saver);   // build 162: Spar batteri (no motion: the reduced-motion rules apply)
+  if (state.saver) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
   document.body.classList.toggle('pattern', !!state.pattern);   // 0.36.0: background pattern
   document.body.classList.toggle('listlock', !!state.listLock);
   document.body.classList.toggle('night', !!(state.field && state.night));
@@ -2783,7 +2825,9 @@ function bodyClasses(){
 }
 /* ---------- build 134: morphs (see «Morphing» in the notes). A thing that changes in place morphs: about half a second,
    the same size before, during and after, taps are taken at once, nothing with reduced motion or in Nødmodus. ---------- */
-const morphOff = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || typeof Element.prototype.animate !== 'function'; } catch(e){ return true; } };
+// build 162: reduced motion, or Spar batteri (state.saver)
+function rmOn(){ try { return !!(typeof state !== 'undefined' && state && state.saver) || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return true; } }
+const morphOff = () => { try { return rmOn() || typeof Element.prototype.animate !== 'function'; } catch(e){ return true; } };
 const MORPH_EASE = 'cubic-bezier(.2,.7,.2,1)';
 const sosOpenNow = () => !sosEl.hidden;   // Nødmodus never morphs
 // A: rows with data-k glide from their old places to their new ones after fn() redraws the box; a new row fades in
@@ -2990,7 +3034,7 @@ function render(){
     // 0.22.0: Utemodus keeps its place and size in both modes; Nødmodus comes right under it while Utemodus is on
     // build 132: both subtitles are always there (one seen), so the button keeps its size; .fm runs the morph after a switch
     const fmT = Date.now() - fbMorphAt, fm = fmT < FB_MORPH_MS ? ` fm" style="--fm-d:-${fmT}ms` : '';
-    html += `<button class="field-btn${state.field ? ' on' : ''}${fm}" data-act="fieldToggle" aria-pressed="${!!state.field}"><i class="fb-fill" aria-hidden="true"></i>${ICON_FIELD}<span class="fb-tx"><span class="fb-t">${T.field}</span><span class="fb-s"><small class="fb-a"${state.field ? ' aria-hidden="true"' : ''}>${T.fieldOff}</small><small class="fb-b"${state.field ? '' : ' aria-hidden="true"'}>${T.fieldOn}</small></span></span></button>`;
+    html += `<button class="field-btn${state.field ? ' on' : ''}${fm}" data-act="fieldToggle" aria-pressed="${!!state.field}"><i class="fb-fill" aria-hidden="true"></i>${ICON_FIELD}<span class="fb-tx"><span class="fb-t">${T.field}</span><span class="fb-s"><small class="fb-a"${state.field ? ' aria-hidden="true"' : ''}>${T.fieldOff}</small><small class="fb-b"${state.field ? '' : ' aria-hidden="true"'}>${T.fieldOn}${state.saver ? ' · ' + T.saverTag : ''}</small></span></span></button>`;
     if (state.field) html += sosBtn(false);
     if (state.field){
       const hue = state.night ? (state.nightHue === 'green' ? 'green' : 'red') : null;
@@ -3227,7 +3271,7 @@ let fbMorphAt = 0, hmT = null;
 function setField(on){
   const was = !!state.field;
   state.field = on;
-  const morph = was !== !!on && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const morph = was !== !!on && !rmOn();
   if (morph){
     fbMorphAt = Date.now();
     clearTimeout(hmT); document.body.classList.remove('hm-on', 'hm-off');
@@ -3244,6 +3288,7 @@ function setField(on){
   updateWake();
   // v31: no toast; Lås listen pulses for about 3 s when Utemodus locked it
   if (state.field && !state.lockPrev) pulseLock();
+  if (state.field && state.saver) showToast(t().saverMsg);   // build 162
 }
 // 0.23.0: a tap on the sign grows it into a pill over Regnlås («Avslutt utemodus»), as Nødmodus grows over Utemodus;
 // a tap on the pill ends Utemodus; it shrinks back after 3 s, on a tap elsewhere, Escape or back
@@ -3459,19 +3504,27 @@ function renderSettings(){
   // build 101: the backup also here (not only on Dine lister), right after Utseende and Språk: the data lives only on this phone
   if (!state.field) html += sec(T.bkSec, bkSecBody());
   // build 134: the sky in the calendar; the far line and the running light for a traveller (the backup's light comes first)
+  // build 162: the section is «Himmelen»: the switch for the line on Pakkliste first (state.skyOff), a hidden event readable
+  // under it, the running light on the switch while it is off and an event is on today; then «I kalenderen»
   if (!state.field){
     const far = icsFar(), lit = far && !bkOverdue();
-    html += sec(T.icsSec, `<div class="ics-set"><p class="tool-tip">${T.icsSecTxt}</p>${far ? `<p class="tool-tip ics-far">${T.icsFar}</p>` : ''}<div class="row-btns"><button class="btn${lit ? ' runlight' : ''}" data-act="skyIcs">${T.icsBtn}</button></div><p class="calc-basis">${T.icsNote}</p></div>`);
+    const hid = skyNotes(true).filter(n => n.hidden), skyLit = !!state.skyOff && !bkOverdue() && hid.some(n => /:0$/.test(n.key));
+    html += sec(T.skySec, `<div class="role sky-role"><button class="switch${skyLit ? ' runlight' : ''}" data-act="skyLine" aria-pressed="${!state.skyOff}" aria-label="${esc(T.skyLineOn)}"><i></i></button>
+      <div><b>${T.skyLineOn}</b><span>${T.skyLineHint}</span></div></div>` +
+      hid.map(n => `<button class="sky-hidden" data-nav data-act="openGuide" ${skyGuideAttr(n.ev)}>${esc(n.text)} <span aria-hidden="true">›</span></button>`).join('') +
+      `<span class="f-lbl">${T.icsLbl}</span><div class="ics-set"><p class="tool-tip">${T.icsSecTxt}</p>${far ? `<p class="tool-tip ics-far">${T.icsFar}</p>` : ''}<div class="row-btns"><button class="btn${lit && !skyLit ? ' runlight' : ''}" data-act="skyIcs">${T.icsBtn}</button></div><p class="calc-basis">${T.icsNote}</p></div>`);
   }
-  // 0.16.1: auto-relock, off by default (state.autoRelock); a setting, so kept out of the backup and Start på nytt
-  html += sec(T.lockScreen, `<div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
-    <div><b>${T.relockOn}</b><span>${T.relockHint}</span></div></div>`);
+  // build 162: one «Utemodus» section: Regnlås (0.16.1: auto-relock, off by default), Bål (0.22.0: how often a guest comes by)
+  // and Batteri (Spar batteri, state.saver); all three are settings: not in the backup, kept by Start på nytt
+  const fg = fireGuests();
+  html += sec(T.fieldSec, `<span class="f-lbl ute-first">${T.lockScreen}</span><div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
+    <div><b>${T.relockOn}</b><span>${T.relockHint}</span></div></div>
+    <span class="f-lbl">${T.fgLbl}</span><div class="row-btns fg-row">${FG_MODES.map(v => `<button class="chip" data-act="fireGuests" data-v="${v}" aria-pressed="${fg === v}">${T.fg[v]}</button>`).join('')}</div>
+    <span class="f-lbl">${T.batLbl}</span><div class="role"><button class="switch" data-act="saver" aria-pressed="${!!state.saver}" aria-label="${esc(T.saverOn)}"><i></i></button>
+    <div><b>${T.saverOn}</b><span>${gLinks(T.saverHint)}</span></div></div>`);
   // 0.18.0: shown once a private password exists
   // build 72: a status line says whether they are open or locked, with Lås nå or Lås opp
   if (state.priv && CRYPTO_OK) html += sec(T.privSec, `<p class="priv-status">${privKey ? LOCK_OPEN_IC + T.privIsOpen : LOCK_IC + T.privIsLocked}</p><p class="tool-tip">${T.privSecHint}</p>${privKey || !state.field ? `<div class="row-btns">${privKey ? `<button class="btn" data-act="privLockNow">${T.privLockNow}</button>` : `<button class="btn" data-act="privOpen">${T.privUnlock}</button>`}${state.field ? '' : `<button class="btn" data-act="privChange">${T.privChange}</button>`}</div>` : ''}`);
-  // 0.22.0: how often a guest comes by the fire (a setting: not in backups, kept by Start på nytt)
-  const fg = fireGuests();
-  html += sec(T.campfire, `<p class="tool-tip">${T.fgHint}</p><div class="row-btns fg-row">${FG_MODES.map(v => `<button class="chip" data-act="fireGuests" data-v="${v}" aria-pressed="${fg === v}">${T.fg[v]}</button>`).join('')}</div>`);
   if (!state.field) html += sec(T.startOver, `<p class="tool-tip">${T.startOverHint}</p>
     <div class="row-btns"><button class="btn danger" data-la="startOver">${T.startOver}</button></div>`);
   html += `<h2 class="part-lbl">${T.aboutApp}</h2>`;
@@ -3548,7 +3601,7 @@ let gSearch = {open:false, q:'', focus:false}, gsGroupsHtml = '', gsCache = null
    below glide down) and shrinks back into it on closing. About 0.3 s; off with reduced motion; done() runs at the end. */
 function gsMorph(open, done){
   const line = main.querySelector('.gs-line'), f = line && line.querySelector('.gs-field');
-  const still = !line || !line.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = !line || !line.animate || rmOn();
   if (!open && gsClosing) return;
   if (still){ if (done) done(); return; }
   const h = line.offsetHeight, mt = getComputedStyle(line).marginTop, w = f.offsetWidth, cut = Math.max(0, w - 48);
@@ -4704,7 +4757,7 @@ function cMorphSnap(){
   const svg = main.querySelector('.compass svg.rose:not(.c-was)'), to = view || 'compass';
   const from = svg ? cShown : null;
   if (!svg || !from || from === to || !C_VB[from] || !C_VB[to]) return null;
-  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null; } catch(e){}
+  try { if (rmOn()) return null; } catch(e){}
   const c = svg.cloneNode(true), ids = {};
   // the copy's ids made its own, so $('dial') and url(#…) keep finding the new page's
   c.querySelectorAll('[id]').forEach(e => { ids[e.id] = e.id + '-was'; e.id = ids[e.id]; });
@@ -5703,7 +5756,7 @@ function maFrames(kind){
   return fr;
 }
 function maBuild(el){
-  const T = t(), kind = el.dataset.anim, keys = MA_SETS[kind], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T = t(), kind = el.dataset.anim, keys = MA_SETS[kind], still = rmOn();
   const cell = k => `<div class="ma-cell"><div class="ma-n">${T.maPl[k]}</div>${kind === 'full' ? `<div class="ma-w">${MA_RISE[k] ? T.maWhen.rise : T.maWhen.hi}</div>` : ''}<canvas class="ma-cv" width="${Math.round(120 * Math.min(3, window.devicePixelRatio || 1))}" height="${Math.round(120 * Math.min(3, window.devicePixelRatio || 1))}" aria-hidden="true"></canvas>${kind === 'cres' ? '<div class="ma-hz"></div>' : ''}<div class="ma-s"></div></div>`;
   const row = `<div class="ma-row">${keys.map(cell).join('')}</div><p class="ma-cap"></p>`;
   el.innerHTML = `<p class="ma-title">${kind === 'full' ? T.maFull : T.maCres}</p>${still ? row + row + row + row : row}`
@@ -5853,10 +5906,21 @@ function skyEvents(from, to){
   }
   return out.sort((a, b) => a.at - b.at);
 }
+// build 162: a meteor shower's active days, «4.» and «20. des.» (one month) or «28. des.» and «12. jan.»; in English «4» and «20 Dec»
+function spanDays(a, b){
+  const loc = state.lang === 'no' ? 'nb-NO' : 'en-GB', A = new Date(a), B = new Date(b), same = A.getMonth() === B.getMonth();
+  const dm = d => d.toLocaleDateString(loc, {day:'numeric', month:'short'}).replace(/ /g, '\u00a0');   // «20. des.», «17. juli», «20 Dec»
+  const d = x => state.lang === 'no' ? x.getDate() + '.' : String(x.getDate());
+  return [same ? d(A) : dm(A), dm(B)];
+}
 // the words for one event, without the day word in front
 function skyWhat(ev){
   const T = t(), lc = s => s.charAt(0).toLowerCase() + s.slice(1);
-  if (ev.kind === 'meteor') return T.skyMet(T.starN['m_' + ev.sh.k], ev.sh.zhr, Math.round(moonIllum(new Date(ev.w.peak)).fraction * 100));
+  if (ev.kind === 'meteor'){   // build 162: the active span too, e.g. «aktive 4.–20. des.»
+    const m = T.skyMet(T.starN['m_' + ev.sh.k], ev.sh.zhr, Math.round(moonIllum(new Date(ev.w.peak)).fraction * 100));
+    const w = m.replace(/\.$/, '') + '; ' + T.skyActive(...spanDays(ev.w.start, ev.w.end));
+    return /\.$/.test(w) ? w : w + '.';   // «des.» already ends the sentence
+  }
   if (ev.kind === 'super'){
     let w = T.skySuper(ev.name);
     if (ev.rise) w += ', ' + T.skyRise(hm(new Date(ev.rise)), dir16(ev.az));
@@ -5866,23 +5930,26 @@ function skyWhat(ev){
   const x = ev.e, a = hm(new Date(x.from)), b = hm(new Date(x.to));
   return ev.kind === 'solar' ? T.skySun(lc(T.eclKind.sun[x.type]), a, b, eclPct(x)) : T.skyMoonE(lc(T.eclKind.moon[x.type]), a, b);
 }
-// the lines for today and tomorrow, not hidden
-function skyNotes(){
+// the lines for today and tomorrow, not hidden; build 162: skyNotes(true) also gives the hidden ones, marked hidden
+function skyNotes(all){
   const T = t(), now = Date.now(), d0 = dayStartOf(now), today = ymdOf(now), tomorrow = ymdOf(d0 + 36 * 3600000), hide = state.skyHide || {};
   return skyEvents(d0 - 86400000, d0 + 3 * 86400000).map(ev => {
     const rel = ev.anchor === today ? 0 : ev.anchor === tomorrow ? 1 : -1;
     if (rel < 0) return null;
     const key = ev.id + ':' + rel;
-    if (hide[key] === today) return null;
+    const hidden = hide[key] === today || !!state.skyOff;
+    if (hidden && !all) return null;
     let pre = T.skyPre[ev.part][rel];
     if (typeof pre === 'function'){ const nx = new Date(ev.anchor + 'T12:00:00'); nx.setDate(nx.getDate() + (state.lang === 'no' ? 1 : 0)); pre = pre(T.skyWeek[nx.getDay()]); }
-    return {key, ev, text:pre + ': ' + skyWhat(ev)};
+    return {key, ev, hidden, text:pre + ': ' + skyWhat(ev)};
   }).filter(Boolean).sort((a, b) => (a.ev.kind === 'solar' ? 0 : 1) - (b.ev.kind === 'solar' ? 0 : 1) || a.ev.at - b.ev.at);
 }
+const skyGuideAttr = ev => ev.kind === 'super' ? 'data-guide="nightsky" data-sec="moon"' : ev.kind === 'meteor' ? 'data-guide="nightsky" data-sec="meteors"' : 'data-guide="eclipses"';
 function skyNotesHtml(){
   const T = t();
+  if (state.skyOff) return '';   // build 162: «Varsel på Pakkliste» off
   return skyNotes().map(n => {
-    const g = n.ev.kind === 'super' ? 'data-guide="nightsky" data-sec="moon"' : n.ev.kind === 'meteor' ? 'data-guide="nightsky" data-sec="meteors"' : 'data-guide="eclipses"';
+    const g = skyGuideAttr(n.ev);
     return `<div class="sky-note${state.field ? ' sm' : ''}${!state.field && /:0$/.test(n.key) ? ' runlight' : ''}"><button class="sky-note-txt" data-nav data-act="openGuide" ${g}>${esc(n.text)} <span aria-hidden="true">›</span></button><button class="sky-note-x" data-act="skyHide" data-k="${esc(n.key)}" aria-label="${esc(T.skyHideLbl)}">✕</button></div>`;
   }).join('');
 }
@@ -7541,7 +7608,7 @@ async function weightAction(act, id){
 function top(){ try { window.scrollTo(0,0); } catch(e){} }
 /* Tapping the tab of the page you are on (main view): back to the top. Smooth, instant with reduce motion. Navigation only. */
 function scrollTopSmooth(){
-  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = window.matchMedia && rmOn();
   try { window.scrollTo({top:0, behavior: still ? 'auto' : 'smooth'}); } catch(e){ top(); }
 }
 
@@ -8082,7 +8149,7 @@ main.addEventListener('click', async e => {
   // 0.28.0: the contents list unfolds its section and brings it into view; the guide's button opens the sky view
   if (act === 'gToc'){
     const d = main.querySelector(`details[data-sec="${b.dataset.sec}"]`); if (!d) return;
-    d.open = true; d.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    d.open = true; d.scrollIntoView({block: 'start', behavior: rmOn() ? 'auto' : 'smooth'});
     return;
   }
   if (act === 'mwSkyGo'){ glowMark(b); go('compass', 'mwsky'); return; }
@@ -8103,6 +8170,8 @@ main.addEventListener('click', async e => {
   if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
   if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std) return; state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161
   if (act === 'bgPattern'){ state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
+  if (act === 'saver'){ if (state.field) return; state.saver = !state.saver; save(); render(); if (state.saver) showToast(t().saverMsg); return; }   // build 162
+  if (act === 'skyLine'){ if (state.field) return; state.skyOff = !state.skyOff; if (!state.skyOff) state.skyHide = {}; save(); render(); return; }   // build 162: on again brings back the events closed with ✕
   if (act === 'autoRelock'){ state.autoRelock = !state.autoRelock; save(); if (!state.autoRelock) clearTimeout(relockTimer); render(); return; }
   if (act === 'cSkyNow'){ state.skyNow = !skyOn('now'); save(); renderCompass(); return; }
   if (act === 'cRiseSet'){ state.skyRiseSet = !skyOn('rs'); save(); renderCompass(); return; }
@@ -9114,7 +9183,7 @@ function sortStart(li, e){
   gap.className = 'item row-gap' + (sub0 ? ' sub' : ''); gap.style.height = H + 'px'; gap.setAttribute('aria-hidden', 'true');
   ul.insertBefore(gap, blockEls[0]);
   // the add lines under groups step aside while a row moves (the rows close up smoothly), so every gap is one gap
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = rmOn();
   const moving = calm ? [] : secs.flatMap(x => [...x.ul.querySelectorAll(':scope > li')].concat(x.sec.querySelector(':scope > .cat-head-row') || [])).concat([...main.querySelectorAll('.add-cat')]);
   const before = new Map(moving.map(el => [el, el.getBoundingClientRect().top]));
   blockEls.forEach(b => b.classList.add('row-hidden'));
@@ -9167,7 +9236,7 @@ function rowFrame(){
 function rowGapTo(d, s, sub){
   const els = d.secs.flatMap(x => [...x.ul.querySelectorAll(':scope > li:not(.row-hidden):not(.row-gap)')].concat(x.sec.querySelector(':scope > .cat-head-row') || []))
     .concat([...main.querySelectorAll('.add-cat')]);
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = rmOn();
   const first = calm ? null : new Map(els.map(el => [el, el.getBoundingClientRect().top]));
   const anchor = sub ? (s.prevEl ? s.prevEl.nextSibling : s.nextEl) : s.nextEl;
   if (anchor && anchor.parentNode === s.x.ul) s.x.ul.insertBefore(d.gap, anchor);
@@ -9505,7 +9574,7 @@ function renderLock(){
     bar.style.transition = 'none'; bar.style.width = (left / NAV_MS * 100) + '%'; void bar.offsetWidth;
     bar.style.transition = `width ${left}ms linear`; bar.style.width = '0';
   } else {
-    bar.style.transition = was && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'width .45s ease' : 'none'; bar.style.width = '100%';
+    bar.style.transition = was && !(window.matchMedia && rmOn()) ? 'width .45s ease' : 'none'; bar.style.width = '100%';
   }
 }
 /* 0.16.1, build 151: a tap that the lock swallows shows the Lås message under the header and flashes the bar, so the app
@@ -9734,7 +9803,7 @@ function drawZs(now, dt){
     drawZ(z.x + Math.sin(z.age * .9 + z.ph) * 14 * u + k * 30 * u, H * .9 - k * H * .32, (22 + 30 * k) * u, a, -.15 + .1 * Math.sin(z.age + z.ph));
   }
 }
-const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => window.matchMedia && rmOn();
 const R = Math.random, lerp = (a, b, k) => a + (b - a) * k;
 const PH = Array.from({length:12}, () => [R() * 6.3, R() * 6.3, R() * 6.3]);
 const FL = Array.from({length:12}, () => ({ hs: .8 + R() * .35, ws: .85 + R() * .3, jx: R() - .5 })); // each tongue its own height, width and place
@@ -10611,7 +10680,7 @@ let wakeLock = null;
 async function updateWake(){
   try {
     // 0.12.1: a burned-out Bål lets go of the screen, even in Utemodus, so the phone can turn it off
-    if ((state.field || slMode) && !(slMode === 'fire' && Fire.sleeping) && document.visibilityState === 'visible'){
+    if (((state.field && !state.saver) || slMode) && !(slMode === 'fire' && Fire.sleeping) && document.visibilityState === 'visible'){
       if (!wakeLock && navigator.wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
     } else if (wakeLock){ await wakeLock.release(); wakeLock = null; }
   } catch(e){}
