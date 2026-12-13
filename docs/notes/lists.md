@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A hand-ticked main thing closes its group, no «+ Legg til underpunkt» on a group, and the iPhone status bar (build 160, 0.64.0)
+The last list build from the December review (B2, B3, D4); after it the lists are settled for now.
+- **B2, a closed group:** a main thing (not a heading) ticked by hand closes its group. Its unticked sub-items count as packed, so the category count, «x av y pakket» and the list cards reach full, and they show dimmed with a dashed tickbox, never struck through, so you still see what stayed at home (look B of three mockups on the real app, chosen 13 Dec). `skipIds(c)` finds them from the stored ticks alone; nothing new is stored, so unticking the main thing opens the group again and Fjern avkrysninger and Start på nytt reset it as before. `deepCount()` counts them (a closed row that opens a category counts all inside as packed). A tap on a dimmed sub-item ticks it as usual. Under Skjul pakket a closed group hides whole. The automatic tick (everything inside ticked, `autoDone`) is unchanged and dims nothing. A single ordinary thing is never closed this way. Screen readers hear «ikke med denne gangen» / «not needed this time» (`skipSr`, class `vh`).
+- **B3:** «+ Legg til underpunkt» in «Endre tingen» shows only on a thing with no sub-items; a thing that has some uses its own «Legg til under …» line in the list («the add line adds»).
+- **D4, iPhone status bar:** with `black-translucent` the clock and battery are white over the page, and rows scrolled through that strip. `body::before` is a fixed strip the height of `env(safe-area-inset-top)` in the header colour (`--sa-top`, else `--hd`), above the header (z-index 6) and ignoring taps. The light headers (Lett bris, Snø, Sand in light mode, not in night light) get a strip mixed 70 % towards their header text colour so the white icons can be read. On Android the inset is 0 and nothing shows. Needs a check on an iPhone, in a dark and a light skin, before the merge.
+- **bagTidy():** its comment now says it runs only on imports and copies (`cloneList`, `unpackList`), not at start-up (security review of #106).
+
 ## Velg, built-in trip types on own lists, and one copy path: list editing build C (build 158, 0.63.0)
 Spec «list editing, builds A–C» of 12 Dec 2026 (project notes); mockups C1–C5 approved by Svein Atle on 12 Dec with questions 2–6 as suggested (Doc «Varde – listeredigering B og C: skisser»).
 - **The Rediger bar in two rows:** the list's name alone (`.edit-bar.two`), then Velg · Rekkefølge · Ferdig on the second row. Rekkefølge is hidden while Velg is on.
