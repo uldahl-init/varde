@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GuRSc+KvzkNtO7gzFKx78NujqoWzifIwfpye5zvxLxM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+T09R5HHLKJNHDjvV6fP8oWnQqLzE4TCdtXAbb6McjU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1532,8 +1532,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.67.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 168;         // raised on every commit, together with CACHE ('varde-b168') in sw.js
+const APP_VERSION = '0.68.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 169;         // raised on every commit, together with CACHE ('varde-b169') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -9737,12 +9737,18 @@ function slSos(){
    Reduce motion: a steady amber, no sparks or guests. */
 const Fire = (() => {
 /* ---------- sound: generated, no files ----------
+   0.68.0 (build 169): set from measurements of four fire recordings (chosen as F on the listening page): about 10 crackles a
+   second at full fire, independent gaps, their strength spread over 30 dB and pitch 2.5–7.5 kHz, each with a short low body
+   (a thump under 300 Hz, so the low end moves with the crackles); a steady, quieter low end (60–160 Hz kept for bigger
+   speakers, plus 150–500 Hz that phone speakers can play) with only a small slow drift, no swell; a soft fizz at 1.8–9 kHz
+   that flickers on its own under the crackles. The sap hiss now and then is as before.
    0.59.2 (build 149): calmer. The old steady roar and constant hiss sounded like a waterfall; now the roar is a soft band
    (60–160 Hz) about a quarter as loud that breathes (a new level every 1–3 s), the hiss comes only as short sap hisses
    now and then, crackles are short dry clicks that ring a narrow band, and a gentle limiter keeps any pop from jumping out. */
-let ac = null, master = null, bedG = null, hissG = null, limiter = null, popTimer = null, nextPop = 0, life = 1, sndFrom = 0, sndLevel = .75;
-let nextBreath = 0, nextHiss = 0;
-const BED = .14;
+let ac = null, master = null, bedG = null, midG = null, fizzG = null, hissG = null, limiter = null, popTimer = null, nextPop = 0, life = 1, sndFrom = 0, sndLevel = .75;
+let nextBreath = 0, nextHiss = 0, nextFizz = 0;
+const BED = .14, MID = BED * .5, FIZZ = .005;
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 function noiseBuf(brown){
   const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
   let last = 0;
@@ -9761,15 +9767,25 @@ function startSound(){
     master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(.75, ac.currentTime + 12); // builds slowly, like a fire catching
     sndFrom = performance.now(); sndLevel = .75;
     white = noiseBuf(false);
-    const br = ac.createBufferSource(); br.buffer = noiseBuf(true); br.loop = true;
+    const brown = noiseBuf(true);
+    const br = ac.createBufferSource(); br.buffer = brown; br.loop = true;
     const hp = sFilt('highpass', 60, .7), lp = sFilt('lowpass', 160, .7);
-    bedG = ac.createGain(); bedG.gain.value = BED * .8;
+    bedG = ac.createGain(); bedG.gain.value = BED * .5;
     br.connect(hp); hp.connect(lp); lp.connect(bedG); bedG.connect(master); br.start();
+    // build 169: the layer phone speakers can play, and the fizz under the crackles
+    const bm = ac.createBufferSource(); bm.buffer = brown; bm.loop = true;
+    const mh = sFilt('highpass', 150, .7), ml = sFilt('lowpass', 500, .7);
+    midG = ac.createGain(); midG.gain.value = MID * .5;
+    bm.connect(mh); mh.connect(ml); ml.connect(midG); midG.connect(master); bm.start(0, .9);
+    const fz = ac.createBufferSource(); fz.buffer = white; fz.loop = true;
+    const fh = sFilt('highpass', 1800, .7), fl = sFilt('lowpass', 9000, .7);
+    fizzG = ac.createGain(); fizzG.gain.value = 0;
+    fz.connect(fh); fh.connect(fl); fl.connect(fizzG); fizzG.connect(master); fz.start(0, .5);
     const hs = ac.createBufferSource(); hs.buffer = white; hs.loop = true;
     const bp = sFilt('bandpass', 4200, 2);
     hissG = ac.createGain(); hissG.gain.value = 0; // silent except for the sap hisses
     hs.connect(bp); bp.connect(hissG); hissG.connect(master); hs.start();
-    nextPop = ac.currentTime + .3; nextBreath = ac.currentTime; nextHiss = ac.currentTime + 8 + Math.random() * 15;
+    nextPop = ac.currentTime + .3; nextBreath = ac.currentTime; nextFizz = ac.currentTime; nextHiss = ac.currentTime + 8 + Math.random() * 15;
     popTimer = setInterval(schedulePops, 60);
   } catch(e){ ac = null; }
 }
@@ -9783,6 +9799,13 @@ function click(at, peak, freq, ring){
   s.connect(g); g.connect(hp); hp.connect(f); f.connect(tail); tail.connect(master);
   s.start(at, Math.random() * 1.8, len + ring * 6);
 }
+// build 169: a crackle's low body, a 10–30 ms burst of noise under 300 Hz that dies away
+function thump(at, amp){
+  const s = ac.createBufferSource(); s.buffer = white;
+  const f = sFilt('lowpass', 300, .7), g = ac.createGain(), len = .01 + Math.random() * .02;
+  g.gain.setValueAtTime(amp, at); g.gain.setTargetAtTime(0, at, len / 3);
+  s.connect(f); f.connect(g); g.connect(master); s.start(at, Math.random() * 1.8, len * 3);
+}
 // pop(at, big): a click, or for big ones a low knock of wood with a small click after it (also used by addWood)
 function pop(at, big){
   if (!big){ click(at, (.04 + Math.random() * .3) * Math.pow(Math.random(), .8) * (.2 + .8 * life), 1500 + Math.random() * 4500, .002 + Math.random() * .006); return; }
@@ -9795,9 +9818,16 @@ function pop(at, big){
 function schedulePops(){
   if (!ac) return;
   const t = ac.currentTime;
-  if (t >= nextBreath){ // the roar breathes: a new level every 1–3 s, glided over about half a second
-    bedG.gain.setTargetAtTime(BED * (.25 + .55 * life) * (.45 + .55 * Math.random()), t, .35 + Math.random() * .5);
-    nextBreath = t + 1 + Math.random() * 2;
+  const lk = .3 + .7 * life;
+  if (t >= nextBreath){ // build 169: the low end drifts a little (about 1.5 dB) and slowly, never a swell
+    const k = Math.pow(10, gauss() * 1.5 / 20), tc = .15 + Math.random() * .2;
+    bedG.gain.setTargetAtTime(BED * .5 * lk * k, t, tc); midG.gain.setTargetAtTime(MID * .5 * lk * k, t, tc);
+    nextBreath = t + .25 + Math.random() * .5;
+  }
+  nextFizz = Math.max(nextFizz, t);
+  while (nextFizz < t + .15){ // build 169: the fizz flickers on its own, about 3 dB, a new level every 15–45 ms
+    fizzG.gain.setTargetAtTime(FIZZ * lk * Math.min(3, Math.pow(10, gauss() * 3 / 20)), nextFizz, .006 + Math.random() * .014);
+    nextFizz += .015 + Math.random() * .03;
   }
   if (t >= nextHiss){ // sap hiss now and then, only while the fire is going well
     if (life > .3){ const d = 1 + Math.random() * 2; hissG.gain.setTargetAtTime(.018 * life, t, .3); hissG.gain.setTargetAtTime(0, t + d, .4); }
@@ -9806,11 +9836,10 @@ function schedulePops(){
   // 0.12.1: as the last embers die the crackle fades to silence; adding wood brings it back
   const lv = .75 * Math.min(1, life / .15);
   if (performance.now() - sndFrom > 12500 && Math.abs(lv - sndLevel) > .01){ master.gain.setTargetAtTime(lv, t, 1.5); sndLevel = lv; }
-  while (nextPop < t + .15){
-    if (Math.random() < .03) pop(nextPop, true);
-    else if (Math.random() < .06){ for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) pop(nextPop + Math.random() * .08, false); }
-    else pop(nextPop, false);
-    nextPop += -Math.log(1 - Math.random()) * (.33 / (.15 + .85 * life));
+  while (nextPop < t + .15){ // build 169: about 10 a second at full fire, fewer as it burns down; each with its low body
+    if (Math.random() < .03){ pop(nextPop, true); thump(nextPop, 3 * (.3 + .7 * life)); }
+    else { const pk = .35 * Math.pow(10, -Math.random() * 1.5) * (.2 + .8 * life); click(nextPop, pk, 2500 + Math.random() * 5000, .001 + Math.random() * .004); thump(nextPop, pk * 4); }
+    nextPop += -Math.log(1 - Math.random()) / (10 * (.15 + .85 * life));
   }
 }
 function stopSound(){
@@ -9820,7 +9849,7 @@ function stopSound(){
   setTimeout(() => a.close().catch(() => {}), 700); ac = null;
 }
 // for the smoke test: the shape of the sound graph (limiter on, no steady hiss)
-function soundInfo(){ return ac ? { limiter: !!limiter, hiss: hissG.gain.value, bed: BED } : null; }
+function soundInfo(){ return ac ? { limiter: !!limiter, hiss: hissG.gain.value, bed: BED, mid: !!midG, fizz: !!fizzG, fizzMax: FIZZ * 3 } : null; }
 
 /* ---------- the fire ---------- */
 let cv = null, cx2 = null;
@@ -10457,7 +10486,7 @@ function addWood(){
   woodFrom = life; woodAt = now; burnStart = now;
   const fw = fireWidth(), base = H * 1.01;
   for (let i = 0; i < 18; i++) sparks.push({ x: W / 2 + (R() - .5) * fw * .35, y: base - H * .05 * R(), vy: -(.15 + .2 * R()) * H, ph: R() * 6.3, sw: (R() - .5) * 40, age: 0, life: 1.4 + R() * 1.8, r: 1 + R() * 1.6 });
-  if (ac){ const at = ac.currentTime + .02; for (let k = 0; k < 7; k++) pop(at + R() * .5, k === 0); }
+  if (ac){ const at = ac.currentTime + .02; for (let k = 0; k < 7; k++) pop(at + R() * .5, k === 0); thump(at, 3); }
   try { if (navigator.vibrate) navigator.vibrate(30); } catch(e){}
 }
 // sound pauses when the app goes to the background and comes back with it; a touch resumes it where the phone wants a gesture
