@@ -70,7 +70,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 ## `guides.md` – Guides, Bål, Nødmodus and health (16 KB)
 - Mat og vann, Drikkevann, Vis i Guider, Sol og UV (build 147, 0.59.0)
 - Bål (from build 55, 0.12.0)
-- Helse og nød and emergency numbers (from build 42, 0.7.0)
+- Helse og nød and emergency numbers (from build 42, 0.7.0; Medisiner på tur: the adrenaline pen first and when to see a doctor, build 175, 0.69.5)
 - Dyrespor (from build 43, 0.8.0; sources and corrections build 172, 0.69.2; the fox and dog drawing explained build 173, 0.69.3)
 - Møte med dyr (from build 45, 0.9.1)
 - Nødmodus, Nødsituasjon and Kantgrop (from build 50, 0.11.0; short copies in Nødmodus, sources and corrections build 174, 0.69.4)
