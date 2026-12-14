@@ -10479,3 +10479,31 @@ test.describe('bevegelse 0.69', () => {
     for (const k of SKINS) expect(HTML).toContain(`--tx-${k}-pd:url(`);
   });
 });
+
+test.describe('dyrespor 0.69.2', () => {
+  // build 172: corrections in Dyrespor, text only; both languages, each in its own tracks guide
+  const part = (from, to) => { const a = HTML.indexOf(from); return HTML.slice(a, HTML.indexOf(to, a)); };
+  const T = {
+    no: {txt: part("tracks:{title:'Dyrespor'", "animals:{title:'Møte med dyr'"),
+      add: ['fem, men den femte tåa vises ikke alltid.', 'Forfoten er større og rundere enn bakfoten.',
+        'Ett avtrykk kan ikke skilles sikkert fra en like stor rev: se på sporrekken.', 'Skrittlengden i sprang er 40 cm–4 m.',
+        'Smågnagere spiser også kongler, men konglene ekornet har spist ser mer frynsete ut.',
+        'Fem tær i en halvsirkel; på hardt underlag vises ofte bare de fire fremste.',
+        'Går mest i gang, bredbent og med tærne litt innover. Skrittlengden er 90–140 cm.',
+        'Forfot 7–9 cm med hælputen, bakfot 5–7 cm.', 'track-otter.svg" style="width:100px"></div></figure><p>Tegningen viser bakfoten.</p>'],
+      gone: ['Smalt, ovalt avtrykk', 'trekantet hovedpute', 'Rundere avtrykk med stor hovedpute', 'Går mest i gang, med tærne', 'Rundt 5–7 cm, opptil 7–9 cm']},
+    en: {txt: part("tracks:{title:'Animal tracks'", "animals:{title:'Meeting animals'"),
+      add: ['five, though the fifth toe does not always show.', 'The front foot is larger and rounder than the hind foot.',
+        'A single print cannot be told apart for certain from a fox of the same size: look at the trail.', 'The bounding stride is 40 cm–4 m.',
+        'Voles and mice eat cones too, but cones a squirrel has eaten look more ragged.',
+        'Five toes in a half circle; on hard ground often only the four front ones show.',
+        'Mostly walks, wide-set and with the toes turned slightly in. The stride is 90–140 cm.',
+        'Front foot 7–9 cm with the heel pad, hind foot 5–7 cm.', 'track-otter.svg" style="width:100px"></div></figure><p>The drawing shows the hind foot.</p>'],
+      gone: ['A narrow, oval print', 'triangular main pad', 'A rounder print with a large main pad', 'Mostly walks, with the toes', 'About 5–7 cm, up to 7–9 cm']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`the new sentences are there and the replaced ones gone (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(1000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+});
