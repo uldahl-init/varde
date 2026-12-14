@@ -10437,6 +10437,9 @@ test.describe('bevegelse 0.69', () => {
       const {ctx, p, err} = await open(browser, {skin:'fjell', pattern:true, patMove:true}, {scheme});
       await expect(p.locator(`#pfx ${sel}`)).toHaveCount(1);
       await expect(p.locator(`#pfx ${not}`)).toHaveCount(0);
+      // 0.69.1: the ridges are one canvas per layer, not large scaled SVG layers (those flickered on a phone)
+      await expect(p.locator('#pfx > canvas')).toHaveCount(1); await expect(p.locator('header.top .pfx-h > canvas')).toHaveCount(1);
+      await expect(p.locator('#pfx .pm-ridge')).toHaveCount(0);
       expect(err).toEqual([]); await ctx.close();
     }
   });
