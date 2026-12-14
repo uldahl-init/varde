@@ -10453,6 +10453,20 @@ test.describe('bevegelse 0.69', () => {
     await expect.poll(async () => (await layers(o.p)).on).toBe(false);
     expect(o.err).toEqual([]); await o.ctx.close();
   });
+  test('Mose: the sunlight clusters never pile up animations over time (0.69, from the security review of #120)', async ({browser}) => {
+    test.setTimeout(90000);
+    const {ctx, p, err} = await open(browser, {skin:'mose', pattern:true, patMove:true});
+    const count = () => p.evaluate(() => ({sway: Math.max(0, ...[...document.querySelectorAll('#pfx .pm-dapple > div')].map(e => e.getAnimations().length)),
+      total: document.getElementById('pfx').getAnimations({subtree: true}).length}));
+    await expect.poll(async () => (await count()).total).toBeGreaterThan(0);
+    await p.waitForTimeout(34000);   // each cluster stays 14–26 s, so every one has started a new round by now
+    const later = await count();
+    expect(later.sway).toBeLessThanOrEqual(1);   // one sway per cluster, not one more each round
+    expect(later.total).toBeLessThanOrEqual(100);   // beams, motes and two clusters in both layers stay under this
+    // the spots' endless animations are cancelled with their round (they would otherwise be held after their elements go)
+    expect(HTML).toContain('held.forEach(x => { try { x.cancel(); } catch(e){} anims.delete(x); }); held = [];');
+    expect(err).toEqual([]); await ctx.close();
+  });
   test('a setting, not personal data: patMove is not in the backup; the new patterns come from tools/textures.js (0.69)', () => {
     const bk = HTML.slice(HTML.indexOf('function bkData(){'), HTML.indexOf('function bkFileName('));
     expect(bk).not.toContain('patMove');

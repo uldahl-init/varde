@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iPQrNc92JnxdMSeoCo8wq6cRfKkJ1KRDaa6lajHMkAA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MZGjCyEAZH4EodtyZUdL+8Vkbsdak8SbFoXIbz78xYI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -11152,7 +11152,9 @@ function startMose(){
   for (let c = 0; c < nc; c++){
     const els = twin(`<div class="pm-dapple" style="position:absolute;left:0;top:0;opacity:0"><div style="position:absolute;left:0;top:0"></div></div>`);
     const inner = els.map(e => e.firstChild);
+    let held = [];   // this cluster's endless animations (sway, spots): cancelled before the next round, so they never pile up
     const life = () => {
+      held.forEach(x => { try { x.cancel(); } catch(e){} anims.delete(x); }); held = [];
       const R = rnd(80, 140), cx = rnd(-20, W + 20), cy = rnd(-20, H - 60), spots = [];
       for (let i = 0; i < ns; i++){
         const rr = R * Math.sqrt(Math.random()), t = rnd(0, Math.PI * 2), sz = rnd(10, 40) * (1 - rr / R * .4), sx = rnd(1, 1.45);
@@ -11162,12 +11164,12 @@ function startMose(){
       const shade = dark ? [] : Array.from({length: Math.round(rnd(5, 8))}, () => { const t = rnd(0, Math.PI * 2), rr = R * rnd(.5, 1.25), sz = rnd(60, 140); return {x: Math.cos(t) * rr, y: Math.sin(t) * rr * .8, sz, sx: rnd(1, 1.6), rot: rnd(0, 180)}; });
       inner.forEach(el => {
         el.innerHTML = shade.map(p => `<i class="pm-shade" style="width:${p.sz.toFixed(0)}px;height:${p.sz.toFixed(0)}px;left:${(p.x - p.sz / 2).toFixed(0)}px;top:${(p.y - p.sz / 2).toFixed(0)}px;transform:rotate(${p.rot.toFixed(0)}deg) scaleX(${p.sx.toFixed(2)})"></i>`).join('') + spots.map(p => `<i class="pm-spot" style="width:${p.sz.toFixed(0)}px;height:${p.sz.toFixed(0)}px;left:${(p.x - p.sz / 2).toFixed(0)}px;top:${(p.y - p.sz / 2).toFixed(0)}px;transform:rotate(${p.rot.toFixed(0)}deg) scaleX(${p.sx.toFixed(2)});opacity:${p.op.toFixed(2)}"></i>`).join('');
-        [...el.querySelectorAll('.pm-spot')].forEach((sp, i) => { const a = sp.animate([{opacity: spots[i].op}, {opacity: spots[i].op * rnd(.15, .45)}], {duration: spots[i].br, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -rnd(0, spots[i].br)}); anims.add(a); if (document.hidden) a.pause(); });
+        [...el.querySelectorAll('.pm-spot')].forEach((sp, i) => { const a = sp.animate([{opacity: spots[i].op}, {opacity: spots[i].op * rnd(.15, .45)}], {duration: spots[i].br, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -rnd(0, spots[i].br)}); anims.add(a); held.push(a); if (document.hidden) a.pause(); });
       });
       place(els, cx, cy);
       // the branches sway: the whole cluster drifts a little back and forth, two rhythms on top of each other
       const sw = rnd(6, 13), sd = rnd(3500, 6500);
-      anim(inner, [{transform: 'translate(0,0)'}, {transform: `translate(${sw}px,${(sw * rnd(-.5, .5)).toFixed(1)}px)`, offset: .4}, {transform: `translate(${(-sw * .6).toFixed(1)}px,${(sw * rnd(-.4, .4)).toFixed(1)}px)`, offset: .75}, {transform: 'translate(0,0)'}], {duration: sd, iterations: Infinity, easing: 'ease-in-out'});
+      held.push(...anim(inner, [{transform: 'translate(0,0)'}, {transform: `translate(${sw}px,${(sw * rnd(-.5, .5)).toFixed(1)}px)`, offset: .4}, {transform: `translate(${(-sw * .6).toFixed(1)}px,${(sw * rnd(-.4, .4)).toFixed(1)}px)`, offset: .75}, {transform: 'translate(0,0)'}], {duration: sd, iterations: Infinity, easing: 'ease-in-out'}));
       const stay = rnd(14000, 26000);
       const a = anim(els, [{opacity: 0}, {opacity: 1, offset: .15}, {opacity: 1, offset: .85}, {opacity: 0}], {duration: stay, easing: 'ease-in-out'});
       a[0].addEventListener('finish', () => later(life, rnd(500, 4000)));
