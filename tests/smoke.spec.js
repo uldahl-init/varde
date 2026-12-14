@@ -10867,3 +10867,42 @@ test.describe('nødmodus 0.69.8', () => {
     await ctx.close();
   });
 });
+
+test.describe('topptur og skred 0.69.9', () => {
+  // build 179: Topptur og skred checked against NVE/Varsom; course first, runout rule, rain, «Blir noen tatt»; both languages
+  const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(to, a)); };
+  const T = {
+    no: {txt: part("aval:{title:'Topptur og skred'", "mapcompass:{"),
+      first: "['Før turen','<ul><li>Ta et skredkurs før du går i skredterreng.",
+      add: ['Som tommelfingerregel kan den nå omtrent tre ganger så langt ut som henget er høyt.',
+        'Mye fersk snø, sterk vind som flytter snø, regn og rask oppvarming øker faren.',
+        "['Blir noen tatt','<p>Tenk egen sikkerhet først. Start søket med en gang, med skredsøker og søkestang; er du alene, søk før du ringer. Sjansen for å overleve faller raskt etter 15 minutter. Ring [[em]] og si nøyaktig posisjon og hvor mange som er tatt.</p>']]},"],
+      gone: ['<b>Ta et skredkurs', 'og et skred kan gå langt ut på flatt terreng']},
+    en: {txt: part("aval:{title:'Ski touring and avalanches'", "mapcompass:{"),
+      first: "['Before the trip','<ul><li>Take an avalanche course before you go into avalanche terrain.",
+      add: ['As a rule of thumb, it can reach about three times as far out as the slope is high.',
+        'Lots of new snow, strong wind moving snow, rain and rapid warming increase the danger.',
+        "['If someone is caught','<p>Think of your own safety first. Start searching at once, with transceiver and probe; if you are alone, search before you call. The chance of survival falls fast after 15 minutes. Call [[em]] and give your exact position and how many are caught.</p>']]},"],
+      gone: ['<b>Take an avalanche course', 'and an avalanche can run far out onto flat ground']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`course first, the new sentences there, «caught» last (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(1000);
+    expect(t.txt, 'course is the first point').toContain(t.first);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('the last section names the emergency number', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'aval');
+      const last = page.locator('#main details').last();
+      await expect(last.locator('summary')).toContainText(L.lang === 'no' ? 'Blir noen tatt' : 'If someone is caught');
+      if (await last.getAttribute('open') === null) await last.locator('summary').click();
+      await expect(last).toContainText('113');
+      await expect(last).not.toContainText('[[em]]');
+      await settle(page, errors);
+    });
+  });
+});
