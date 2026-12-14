@@ -10527,3 +10527,33 @@ test.describe('dyrespor 0.69.3', () => {
     for (const s of t.gone) expect(t.txt, s).not.toContain(s);
   });
 });
+
+test.describe('nødsituasjon 0.69.4', () => {
+  // build 174: Nødsituasjon and its short copies in Nødmodus (UI.<lang>.sos), text only; both languages
+  const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(to, a)); };
+  const T = {
+    no: {guide: part("emergency:{title:'Nødsituasjon'", "kantgrop:{title:'Kantgrop'"),
+      sos: part("warm:'Hold varmen og vent', warmTxt:", "'},"),
+      gAdd: ['Isoler mot bakken. I ly for vind og nedbør: skift til tørre klær. Uten ly: ta tørre klær utenpå de våte.',
+        'De fleste nyere mobiler sender posisjonen din automatisk når du ringer et nødnummer. Enkle knappetelefoner og mange smartklokker gir en mye grovere posisjon.',
+        'Bruk mobilen bare til det som trengs, hold den varm, og slå på strømsparemodus. Følg rådene fra nødsentralen.'],
+      sAdd: ['Søk ly og isoler deg mot bakken. I ly: skift til tørre klær. Uten ly: ta dem utenpå de våte.',
+        'Bruk mobilen bare til det som trengs, hold den varm, og slå på strømsparemodus. Følg rådene fra nødsentralen.'],
+      gone: ['skift til tørre klær hvis du kan', 'og hold den varm. Følg']},
+    en: {guide: part("emergency:{title:'Emergency'", "kantgrop:{title:'Snow trench shelter'"),
+      sos: part("warm:'Keep warm and wait', warmTxt:", "'},"),
+      gAdd: ['Insulate yourself from the ground. In shelter from wind and rain or snow: change into dry clothes. Without shelter: put dry clothes on over the wet ones.',
+        'Most newer phones send your position automatically when you call an emergency number. Simple button phones and many smartwatches give a much rougher position.',
+        'Use the phone only for what is needed, keep it warm, and turn on low power mode. Follow the advice from the emergency centre.'],
+      sAdd: ['Find shelter and insulate yourself from the ground. In shelter: change into dry clothes. Without shelter: put them on over the wet ones.',
+        'Use the phone only for what is needed, keep it warm, and turn on low power mode. Follow the advice from the emergency centre.'],
+      gone: ['change into dry clothes if you can', 'and keep it warm. Follow']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`the new sentences are there and the replaced ones gone, guide and Nødmodus (${lang})`, () => {
+    expect(t.guide.length).toBeGreaterThan(1000);
+    expect(t.sos.length).toBeGreaterThan(100);
+    for (const s of t.gAdd) expect(t.guide, s).toContain(s);
+    for (const s of t.sAdd) expect(t.sos, s).toContain(s);
+    for (const s of t.gone) { expect(t.guide, s).not.toContain(s); expect(t.sos, s).not.toContain(s); }
+  });
+});
