@@ -10507,3 +10507,23 @@ test.describe('dyrespor 0.69.2', () => {
     for (const s of t.gone) expect(t.txt, s).not.toContain(s);
   });
 });
+
+test.describe('dyrespor 0.69.3', () => {
+  // build 173: the fox and dog drawing explained, text only; both languages, each in its own tracks guide
+  const part = (from, to) => { const a = HTML.indexOf(from); return HTML.slice(a, HTML.indexOf(to, a)); };
+  const T = {
+    no: {txt: part("tracks:{title:'Dyrespor'", "animals:{title:'Møte med dyr'"),
+      add: ['Forfoten er større og rundere enn bakfoten. Tåputene sitter ofte spredt, med god avstand mellom de to midterste tærne og hovedputa, men noen hunderaser setter like luftige spor, og i dyp snø ser du det dårligere.',
+        'track-foxdog.svg" style="width:190px"></div></figure><p>Rev til venstre, hund til høyre (ett eksempel: hundespor varierer mye med rasen).</p>'],
+      gone: ['<p>Rev til venstre, hund til høyre.</p>']},
+    en: {txt: part("tracks:{title:'Animal tracks'", "animals:{title:'Meeting animals'"),
+      add: ['The front foot is larger and rounder than the hind foot. The pads often sit apart, with plenty of space between the two middle toes and the main pad, but some dog breeds leave equally airy prints, and in deep snow it shows less.',
+        'track-foxdog.svg" style="width:190px"></div></figure><p>Fox on the left, dog on the right (one example: dog tracks vary a lot with the breed).</p>'],
+      gone: ['<p>Fox on the left, dog on the right.</p>']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`the new sentence and caption are there and the old caption gone (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(1000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+});
