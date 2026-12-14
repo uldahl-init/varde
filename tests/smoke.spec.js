@@ -9042,7 +9042,7 @@ test.describe('hold 0.60.2', () => {
 test.describe('regnlås-kart 0.60.3', () => {
   const NAV = ['back', 'cCycle', 'cHold', 'cStars', 'cStart', 'editBag', 'fieldList', 'foldAll', 'gToc', 'getPos', 'gsHit', 'inGuides',
     'modesToggle', 'moonAnim', 'mwCompass', 'mwGetPos', 'mwLabels', 'mwMapLabels', 'mwPan', 'mwPlace', 'mwSky', 'mwSkyGo', 'openBag',
-    'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',
+    'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',   // build 177: sosReturn also takes a 1 s hold without Naviger
     'actKey'];   // build 156: «Aktiv» only explains
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
     'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
@@ -10666,5 +10666,106 @@ test.describe('nødmodus 0.69.6', () => {
     await p.waitForTimeout(200);
     expect(err).toEqual([]);
     await ctx.close();
+  });
+});
+
+test.describe('nødmodus 0.69.7', () => {
+  // build 177: in Regnlås «‹ Nødmodus» on a guide opened from Nødmodus works with a 1 s hold (its fill shows) and keeps the place;
+  // a short tap or press leaves the guide where it is; with Naviger open a tap returns; outside Regnlås a tap, as before
+  const LINK = '#sos [data-sg="kantgrop"]', RET = '#main [data-act="sosReturn"]';
+  const ctxFor = (browser, touch) => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640}, hasTouch:!!touch,
+    permissions:['geolocation'], geolocation:{latitude:59.91, longitude:10.75, accuracy:12}});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+  };
+  const press = async (p, sel, ms) => {
+    const b = await p.locator(sel).first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
+  };
+  const LOCKED = {lists:[], hidePacked:false, introDone:true, lang:'no', field:true, rainLocked:true, pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}};
+  // Nødmodus opened by its hold, scrolled to the link in «Hold varmen og vent», the guide opened from it
+  const toGuide = async p => {
+    if (!(await p.locator('#sos').isVisible())){ await press(p, '#main [data-sos-hold]', 1200); await expect(p.locator('#sos')).toBeVisible(); }
+    await expect(p.locator('#sos .sos-ok')).toBeVisible();
+    await p.locator(LINK).evaluate(e => e.scrollIntoView({block:'center'}));
+    await p.waitForTimeout(150);
+    const y = await p.locator('#sos').evaluate(e => e.scrollTop);
+    expect(y, 'Nødmodus is scrolled').toBeGreaterThan(300);
+    await p.locator(LINK).click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(RET)).toBeVisible();
+    return y;
+  };
+  // the return keeps the place (within the 28 px the «Henter posisjon…» redraw may clamp at the end of the page) and the link in view
+  const kept = async (p, y) => {
+    await expect(p.locator('#sos')).toBeVisible();
+    await expect.poll(() => p.locator('#sos').evaluate(e => e.scrollTop), 'the place is kept').toBeGreaterThan(y - 40);
+    await expect(p.locator(LINK)).toBeInViewport();
+  };
+
+  test('in Regnlås: a short press stays, a 1 s hold returns with the place kept, Naviger lets a tap through', async ({browser}) => {
+    const ctx = await ctxFor(browser);
+    const p = await ctx.newPage();
+    const err = watchErrors(p);
+    await start(p, LOCKED);
+    let y = await toGuide(p);
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await expect(p.locator('#main [data-act="inGuides"]'), 'Vis i Guider stays hidden').toHaveCount(0);
+    // a short press: the guide stays, the usual Regnlås hint
+    await press(p, RET, 200);
+    await p.waitForTimeout(500);
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(RET)).toBeVisible();
+    await expect(p.locator('#toast')).toContainText('Låst');
+    // the fill shows while held, and a finger that moves cancels
+    const b = await p.locator(RET).boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
+    await expect(p.locator(RET)).toHaveClass(/holding/);
+    await p.mouse.move(b.x + b.width / 2 + 40, b.y + b.height / 2 + 30);
+    await expect(p.locator(RET)).not.toHaveClass(/holding/);
+    await p.waitForTimeout(1100); await p.mouse.up();
+    await expect(p.locator('#sos')).toBeHidden();
+    // a 1 s hold returns, with the place kept
+    await press(p, RET, 1200);
+    await kept(p, y);
+    // with Naviger open a tap returns too
+    y = await toGuide(p);
+    await press(p, '#navBtn', 1200);
+    await expect(p.locator('body')).toHaveClass(/navopen/);
+    await p.locator(RET).click();
+    await kept(p, y);
+    expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).rainLocked, KEY), 'still Regnlås').toBe(true);
+    await p.waitForTimeout(200);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('in Regnlås a finger tap stays; outside Regnlås a tap returns as before', async ({browser}) => {
+    const ctx = await ctxFor(browser, true);
+    const p = await ctx.newPage();
+    const err = watchErrors(p);
+    await start(p, LOCKED);
+    await toGuide(p);
+    const b = await p.locator(RET).boundingBox();
+    await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await p.waitForTimeout(500);
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(RET)).toBeVisible();
+    await ctx.close();
+    // Utemodus off: a plain tap, no hold
+    const ctx2 = await ctxFor(browser);
+    const q = await ctx2.newPage();
+    const err2 = watchErrors(q);
+    await start(q, Object.assign({}, LOCKED, {field:false, rainLocked:false}));
+    await q.locator('#tabbar [data-tab="guide"]').click();
+    const y = await toGuide(q);
+    await q.locator(RET).click();
+    await kept(q, y);
+    await q.waitForTimeout(200);
+    expect(err).toEqual([]);
+    expect(err2).toEqual([]);
+    await ctx2.close();
   });
 });
