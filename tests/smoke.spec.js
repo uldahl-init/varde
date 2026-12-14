@@ -9049,7 +9049,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone',
+    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -10194,7 +10194,7 @@ test.describe('spar batteri mønster 0.67.1', () => {
     expect(gap).toBeGreaterThanOrEqual(10);
     await p.locator('[data-act="saver"]').click();
     await expect(pt).not.toHaveAttribute('aria-disabled', 'true'); await expect(pt).toHaveAttribute('aria-pressed', 'true');
-    await expect(p.locator('#main')).toContainText('Et svakt mønster på siden');
+    await expect(p.locator('#main')).toContainText('Et svakt mønster, ulikt for hvert utseende.');   // build 170: the row's new hint
     expect(err).toEqual([]); await ctx.close();
   });
   test('English text (0.67.1)', async ({browser}) => {
@@ -10352,5 +10352,127 @@ test.describe('bål lyd 0.68', () => {
     expect(src).not.toContain('the roar breathes');
     expect(src).toContain('thump(nextPop');
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+// build 170 (0.69.0): the pattern in motion. «Bevegelse» beside «Mønster i bakgrunnen»: off by default, greyed while the
+// pattern is off (a tap says so), locked under Spar batteri; moving layers behind the page and in the header that never
+// take taps, for every skin, and none in Utemodus, with true black, Spar batteri or reduced motion; not in the backup.
+test.describe('bevegelse 0.69', () => {
+  const SKINS = ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand'];
+  const open = async (browser, extra, opt) => {
+    const o = opt || {};
+    const ctx = await browser.newContext(Object.assign({locale: o.lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme: o.scheme || 'light', serviceWorkers:'block', viewport:{width:390, height:900}}, o.rm ? {reducedMotion:'reduce'} : {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, st]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(st)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang: o.lang || 'no'}, extra || {})]);
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const layers = p => p.evaluate(() => { const a = document.getElementById('pfx'), b = document.querySelector('header.top .pfx-h');
+    return {on: document.body.classList.contains('pm-on'), page: a ? a.children.length : -1, head: b ? b.children.length : -1,
+      pe: a ? [getComputedStyle(a).pointerEvents, getComputedStyle(b).pointerEvents] : [], z: a ? getComputedStyle(a).zIndex : '',
+      moving: a ? a.getAnimations({subtree: true}).length + a.querySelectorAll('canvas').length : 0}; });
+  test('the button: greyed until the pattern is on, then on and off, kept after a reload (0.69)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {skin:'fjord'});
+    await p.locator('#hdrSet').click();
+    const row = p.locator('#main .role').filter({has: p.locator('[data-act="bgPattern"]')}), mv = row.locator('[data-act="bgMove"]');
+    await expect(mv).toHaveText('Bevegelse');
+    await expect(row).toContainText('Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.');
+    expect((await mv.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(mv).toHaveAttribute('aria-disabled', 'true'); await expect(mv).toHaveAttribute('aria-pressed', 'false');
+    await mv.click({force:true});
+    await expect(p.locator('#toast')).toHaveText('Slå på mønsteret først');
+    expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBeUndefined();
+    await row.locator('[data-act="bgPattern"]').click();
+    await expect(mv).not.toHaveAttribute('aria-disabled', 'true');
+    await mv.click();
+    await expect(mv).toHaveAttribute('aria-pressed', 'true');
+    expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBe(true);
+    await expect.poll(async () => (await layers(p)).on).toBe(true);
+    await p.reload();
+    await expect.poll(async () => (await layers(p)).page).toBeGreaterThan(0);
+    // the pattern off keeps the choice for next time, and stops the motion
+    await p.locator('#hdrSet').click();
+    await row.locator('[data-act="bgPattern"]').click();
+    await expect.poll(async () => (await layers(p)).on).toBe(false);
+    expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBe(true);
+    await expect(mv).toHaveAttribute('aria-pressed', 'false');
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('English, and locked under Spar batteri with the reason (0.69)', async ({browser}) => {
+    let {ctx, p, err} = await open(browser, {pattern:true, patMove:true}, {lang:'en'});
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('[data-act="bgMove"]')).toHaveText('Motion');
+    await expect(p.locator('#main')).toContainText('A faint pattern, different for each look. Motion lets it move slowly.');
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open(browser, {pattern:true, patMove:true, saver:true}));
+    await p.locator('#hdrSet').click();
+    const mv = p.locator('[data-act="bgMove"]');
+    await expect(mv).toHaveAttribute('aria-disabled', 'true'); await expect(mv).toHaveAttribute('aria-pressed', 'false');
+    await mv.click({force:true});
+    await expect(p.locator('#toast')).toHaveText('Slå av Spar batteri for å endre');
+    expect((await layers(p)).on).toBe(false);
+    expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBe(true);
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('every skin moves, in layers behind the page and in the header that never take taps; light and dark (0.69)', async ({browser}) => {
+    test.setTimeout(240000);
+    const bad = [];
+    for (const scheme of ['light', 'dark']) for (const skin of SKINS){
+      const {ctx, p, err} = await open(browser, {skin, pattern:true, patMove:true}, {scheme});
+      await expect.poll(async () => (await layers(p)).moving, {timeout: 8000}).toBeGreaterThan(0);
+      const l = await layers(p);
+      if (!l.on || l.page < 1 || l.head < 1 || l.pe.join() !== 'none,none' || l.z !== '-1') bad.push(`${skin} ${scheme}: ${JSON.stringify(l)}`);
+      // the cards above stay clickable: a tap in the middle of the page lands on the page, not on a layer
+      const hit = await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!(e && e.closest('#pfx, .pfx-h')); });
+      if (hit) bad.push(`${skin} ${scheme}: a layer takes taps`);
+      if (err.length) bad.push(`${skin} ${scheme}: ${err.join(' | ')}`);
+      await ctx.close();
+    }
+    expect(bad).toEqual([]);
+  });
+  test('Fjell: the sun in light mode, the moon (today\'s phase, lit part only) in dark mode (0.69)', async ({browser}) => {
+    for (const [scheme, sel, not] of [['light', '.pm-su', '.pm-mn'], ['dark', '.pm-mn', '.pm-su']]){
+      const {ctx, p, err} = await open(browser, {skin:'fjell', pattern:true, patMove:true}, {scheme});
+      await expect(p.locator(`#pfx ${sel}`)).toHaveCount(1);
+      await expect(p.locator(`#pfx ${not}`)).toHaveCount(0);
+      expect(err).toEqual([]); await ctx.close();
+    }
+  });
+  test('still in Utemodus, with true black, with reduced motion and in Nødmodus (0.69)', async ({browser}) => {
+    let o = await open(browser, {skin:'sno', pattern:true, patMove:true, field:true});
+    await o.p.waitForTimeout(600); expect((await layers(o.p)).on).toBe(false); expect(o.err).toEqual([]); await o.ctx.close();
+    o = await open(browser, {skin:'sno', pattern:true, patMove:true, black:true}, {scheme:'dark'});
+    await o.p.waitForTimeout(600); expect((await layers(o.p)).on).toBe(false); expect(o.err).toEqual([]); await o.ctx.close();
+    o = await open(browser, {skin:'sno', pattern:true, patMove:true}, {rm:true});
+    await o.p.waitForTimeout(600); expect((await layers(o.p)).on).toBe(false); expect(o.err).toEqual([]); await o.ctx.close();
+    o = await open(browser, {skin:'sno', pattern:true, patMove:true});
+    await expect.poll(async () => (await layers(o.p)).on).toBe(true);
+    await o.p.evaluate(() => document.body.classList.add('sosopen'));
+    await expect.poll(async () => (await layers(o.p)).on).toBe(false);
+    expect(o.err).toEqual([]); await o.ctx.close();
+  });
+  test('Mose: the sunlight clusters never pile up animations over time (0.69, from the security review of #120)', async ({browser}) => {
+    test.setTimeout(90000);
+    const {ctx, p, err} = await open(browser, {skin:'mose', pattern:true, patMove:true});
+    const count = () => p.evaluate(() => ({sway: Math.max(0, ...[...document.querySelectorAll('#pfx .pm-dapple > div')].map(e => e.getAnimations().length)),
+      total: document.getElementById('pfx').getAnimations({subtree: true}).length}));
+    await expect.poll(async () => (await count()).total).toBeGreaterThan(0);
+    await p.waitForTimeout(34000);   // each cluster stays 14–26 s, so every one has started a new round by now
+    const later = await count();
+    expect(later.sway).toBeLessThanOrEqual(1);   // one sway per cluster, not one more each round
+    expect(later.total).toBeLessThanOrEqual(100);   // beams, motes and two clusters in both layers stay under this
+    // the spots' endless animations are cancelled with their round (they would otherwise be held after their elements go)
+    expect(HTML).toContain('held.forEach(x => { try { x.cancel(); } catch(e){} anims.delete(x); }); held = [];');
+    expect(err).toEqual([]); await ctx.close();
+  });
+  test('a setting, not personal data: patMove is not in the backup; the new patterns come from tools/textures.js (0.69)', () => {
+    const bk = HTML.slice(HTML.indexOf('function bkData(){'), HTML.indexOf('function bkFileName('));
+    expect(bk).not.toContain('patMove');
+    const tx = fs.readFileSync(path.join(ROOT, 'tools', 'textures.js'), 'utf8');
+    for (const f of ['function wind(', 'function gneiss(', 'function forest(', 'const REFERENCE']) expect(tx).toContain(f);
+    // each dark picture is written once, as a custom property both dark rules use
+    for (const k of SKINS) expect(HTML).toContain(`--tx-${k}-pd:url(`);
   });
 });

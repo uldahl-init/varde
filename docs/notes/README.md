@@ -78,6 +78,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
+- The pattern in motion (build 170, 0.69.0)
 - The Bål sound set from four fire recordings (build 169, 0.68.0)
 - The Turtyper switch answers a tap, and the service worker ignores query strings (build 168, 0.67.3)
 - Plain messages easier to see, Spar batteri locks that answer, the morph with a sky line (build 167, 0.67.2)
