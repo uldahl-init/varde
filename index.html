@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o9gZDKEKzeuh30IdYXPvASPfqqt1AyK4cnrufGfJJ3w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rzdK1Vau5TyZnDTdNUgiFQUSrfs6Wyq9cjNzRgJg9Rw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1174,6 +1174,12 @@ body.sosopen{overflow:hidden}
 .sos-btn small{font-weight:400;font-size:.85rem;opacity:.85}
 .sos-btn .fill{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ff5a52}
 .sos-btn.holding .fill{width:100%;transition:width 1s linear}
+/* build 177: «‹ Nødmodus» on a guide opened from Nødmodus takes a 1 s hold in Regnlås; the fill runs under it */
+.sos-ret{position:relative;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sos-ret .fill{position:absolute;left:0;bottom:0;height:3px;width:0;background:currentColor;opacity:.7}
+.sos-ret.holding .fill{width:100%;transition:width 1s linear}
+body.locked .sos-ret,body.locked .sos-ret *{pointer-events:auto}
+body.locked .sos-ret{touch-action:none}
 .sos-btn.small{min-height:48px;font-size:1rem;margin:8px 0 10px}
 /* 0.22.0: grown by a tap: over the button above, nothing moves; says what to do */
 .sos-btn{transition:height .3s ease-out,margin .3s ease-out}
@@ -1589,8 +1595,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.69.6';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 176;         // raised on every commit, together with CACHE ('varde-b176') in sw.js
+const APP_VERSION = '0.69.7';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 177;         // raised on every commit, together with CACHE ('varde-b177') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -4275,7 +4281,8 @@ let guideSec = null;
    (Knuter, Fiskeknuter, Sol og UV, Vinterråd, Brennerplate, Mobilen) had no button. */
 function guideBackRow(k, back){
   const T = t();
-  const backB = sosBack ? `<button class="back" data-nav data-act="sosReturn">${CHEV_L}${T.sos.title}</button>` : back;
+  // build 177: in Regnlås «‹ Nødmodus» also works with a 1 s hold (its fill underneath), like the Nødmodus buttons
+  const backB = sosBack ? `<button class="back sos-ret" data-nav data-act="sosReturn"><span class="fill"></span>${CHEV_L}${T.sos.title}</button>` : back;
   const hs = history.state || {}, fromG = !(hs.depth > 0) || (hs.from && hs.from.tab === 'guide' && !hs.from.view), grp = guideGroup(k);
   const inG = !sosBack && !fromG && grp ? `<button class="in-guides g-${grp}" data-nav data-act="inGuides" data-guide="${k}">${GROUP_ICONS[grp] || ''}<span>${T.inGuides}</span></button>` : '';
   return inG ? `<div class="back-row">${backB}${inG}</div>` : backB;
@@ -8308,7 +8315,7 @@ main.addEventListener('click', async e => {
   if (act === 'windSign'){ const w = windState(); w.t = -w.t; save(); renderWind(); return; }
   if (act === 'hideToggle'){ rowsMorph(() => { state.hidePacked = !state.hidePacked; save(); render(); }); return; }   // build 134: rows fold away and back
   if (act === 'lockToggle'){ state.listLock = !state.listLock; save(); render(); lockToast(state.listLock ? T.lockedOn : T.lockedOff, state.listLock); return; }
-  if (act === 'sosReturn'){ sosBack = false; history.back(); return; } // 0.11.1: the Nødmodus entry is right below the guide
+  if (act === 'sosReturn'){ if (rainLocked && !navOpen()) return; sosReturn(); return; } // 0.11.1: the Nødmodus entry is right below the guide; build 177: in Regnlås a tap goes through only with Naviger open, else the hold
   if (act === 'modesToggle'){ modesOpen = !modesOpen; render(); return; }
   // build 127: the pencil in the list box opened Rediger with Dine lister under it; build 153 (review B12, phone check
   // 12 Dec): it opens Rediger straight from Pakkliste, like the trip-type pencil, so Back and Ferdig return to Pakkliste
@@ -9704,6 +9711,7 @@ document.addEventListener('click', e => {
   if (!rainLocked || Date.now() - navAt < 500) return;
   const el = e.target;
   if (el.closest && el.closest('#rainlock, #sos, #slight, .sos-btn, #overlay, .lt-btn, #hdrLock, #toast')) return;
+  if (Date.now() - sosRetAt < 700 && el.closest && el.closest('.sos-ret')) return;   // build 177: the release that ends a finished hold
   if (navOpen() && el.closest && el.closest('[data-nav], summary')) return;
   // build 152: Utemodus can't be switched off while locked, so its button and its sign in the header always say so; with Naviger open,
   // «hold Naviger» would be wrong for any other locked control
@@ -10820,6 +10828,36 @@ sosEl.addEventListener('click', e => {
   window.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') cancel(); });
   main.addEventListener('contextmenu', e => { if (e.target.closest('[data-sos-hold]')) e.preventDefault(); });
   main.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('[data-sos-hold]'); if (b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openSos(); } });
+})();
+/* build 177: «‹ Nødmodus» in Regnlås. A tap there goes through only with Naviger open (data-nav); without it a 1 s hold with
+   its fill returns to Nødmodus, as the tap does (the place kept, build 176). A shorter press gives only the usual Regnlås hint
+   (rainMsg()); a finger that moves more than 12 px cancels with nothing. Outside Regnlås, or with Naviger open, nothing here
+   runs, so the tap works as before. Delegated: the button is redrawn with the guide. */
+function sosReturn(){ sosBack = false; history.back(); }
+let sosRetAt = 0;
+(function(){
+  let btn = null, timer = null, sx = 0, sy = 0;
+  const pt = e => e.touches ? e.touches[0] : e;
+  const drop = () => { clearTimeout(timer); if (btn) btn.classList.remove('holding'); btn = null; };
+  const start = (b, e) => {
+    if (!rainLocked || navOpen()) return;
+    if (e.cancelable) e.preventDefault();
+    drop(); btn = b;
+    const p = pt(e); sx = p.clientX; sy = p.clientY;
+    b.classList.add('holding');
+    timer = setTimeout(() => { btn = null; b.classList.remove('holding'); sosRetAt = Date.now(); sosReturn(); }, 1000);
+  };
+  const move = e => { if (!btn) return; const p = pt(e); if (p && Math.hypot(p.clientX - sx, p.clientY - sy) > 12) drop(); };
+  const end = () => { if (!btn) return; drop(); if (rainLocked && !navOpen()) lockHint(t().lockBlocked); };
+  main.addEventListener('touchstart', e => { const b = e.target.closest('.sos-ret'); if (b) start(b, e); }, {passive:false});
+  main.addEventListener('touchmove', move, {passive:true});
+  main.addEventListener('touchend', end);
+  main.addEventListener('touchcancel', drop);
+  main.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; const b = e.target.closest('.sos-ret'); if (b) start(b, e); });
+  window.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e); });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') end(); });
+  window.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') drop(); });
+  main.addEventListener('contextmenu', e => { if (rainLocked && e.target.closest('.sos-ret')) e.preventDefault(); });
 })();
 let wakeLock = null;
 async function updateWake(){
