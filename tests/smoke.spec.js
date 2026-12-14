@@ -10579,3 +10579,92 @@ test.describe('medisiner 0.69.5', () => {
     for (const s of t.gone) expect(t.txt, s).not.toContain(s);
   });
 });
+
+test.describe('nødmodus 0.69.6', () => {
+  // build 176: back from a guide opened in Nødmodus («‹ Nødmodus» or the phone's Back) returns to where its link was;
+  // a fresh open (the hold, a reload) starts at the top; works in Regnlås
+  const LINK = '#sos [data-sg="kantgrop"]'; // in «Hold varmen og vent», a lower section
+  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
+    permissions:['geolocation'], geolocation:{latitude:59.91, longitude:10.75, accuracy:12}}); // the fresh position fetch succeeds, so the page keeps its height
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+  };
+  const hold = async p => {
+    const b = await p.locator('#main [data-sos-hold]').first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up();
+    await expect(p.locator('#sos')).toBeVisible();
+  };
+  const scrollDown = async p => {
+    // a link in a lower section, in the middle of the screen (not the bottom, where the end of the page would hold any place)
+    await expect(p.locator('#sos .sos-ok')).toBeVisible();
+    await p.locator(LINK).evaluate(e => e.scrollIntoView({block:'center'}));
+    await p.waitForTimeout(150);
+    const y = await p.locator('#sos').evaluate(e => e.scrollTop);
+    expect(y, 'Nødmodus is scrolled').toBeGreaterThan(300);
+    return y;
+  };
+  const kept = async (p, y) => {
+    await expect(p.locator('#sos')).toBeVisible();
+    await expect.poll(() => p.locator('#sos').evaluate(e => e.scrollTop), 'the place is kept').toBeGreaterThan(y - 40);
+    await expect(p.locator(LINK)).toBeInViewport();
+  };
+  const atTop = async p => {
+    await expect(p.locator('#sos')).toBeVisible();
+    expect(await p.locator('#sos').evaluate(e => e.scrollTop), 'a fresh open starts at the top').toBe(0);
+  };
+
+  test('«‹ Nødmodus» and Back keep the place, a fresh open starts at the top', async ({browser}) => {
+    const ctx = await ctxFor(browser);
+    const p = await ctx.newPage();
+    const err = watchErrors(p);
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await hold(p);
+    // «‹ Nødmodus»
+    let y = await scrollDown(p);
+    await p.locator(LINK).click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator('#main [data-act="inGuides"]'), 'Vis i Guider stays hidden').toHaveCount(0);
+    await p.locator('#main [data-act="sosReturn"]').click();
+    await kept(p, y);
+    // the phone's Back
+    y = await scrollDown(p);
+    await p.locator(LINK).click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await p.goBack();
+    await kept(p, y);
+    // a reload while it is open starts at the top
+    await scrollDown(p);
+    await p.reload();
+    await atTop(p);
+    // Avslutt, then the hold again: the top
+    await scrollDown(p);
+    await p.locator('#sos [data-sa="exit"]').click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await hold(p);
+    await atTop(p);
+    await p.waitForTimeout(200);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('in Regnlås the way back keeps the place too', async ({browser}) => {
+    const ctx = await ctxFor(browser);
+    const p = await ctx.newPage();
+    const err = watchErrors(p);
+    await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true, rainLocked:true, pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
+    await hold(p);
+    const y = await scrollDown(p);
+    await p.locator(LINK).click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await p.goBack();
+    await kept(p, y);
+    await p.waitForTimeout(200);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+});
