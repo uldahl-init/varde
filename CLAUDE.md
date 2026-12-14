@@ -6,7 +6,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 
 ## Files
 - `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1 MB: never read it whole, search it). No build step, no external dependencies apart from Google Fonts.
-- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b169`), `ASSETS` lists every file the app needs offline.
+- `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b170`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»).
 - `tests/` – the smoke test (`smoke.spec.js`, about 480 KB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.
@@ -42,6 +42,7 @@ Every page, feature and text follows these; when a rule changes, change it here 
 - **One meaning per style** (see «Pinned notes move …»). The running light means «waiting for you, or happening now», one at a time, never in Utemodus or Nødmodus; every tab title breathes once on arrival; while Angre shows, the others wait. A dashed outline means «add» or «received»; › means «opens a page».
 - **Texts:** every string in Bokmål and English, written for a wide audience. Recurring words, always in this form: sola (not solen), månen, Utemodus, Regnlås, Nattlys (Rødt/Grønt nattlys), Nødmodus, Angre, Pakkliste, Dine lister, Turtype, Innstillinger.
 - **Start på nytt** resets every fold, choice and view to its default.
+- **Pattern in motion (Bevegelse):** only what really moves moves (snow, water, wind, seeds, light; nothing on the ground slides), nothing repeats exactly, every skin keeps a still part, moved with transform and opacity on the layers `#pfx` / `.pfx-h` (Lett bris' canvas the one exception); never in Utemodus, Nattlys, Nødmodus, with true black, Spar batteri or reduced motion (see «The pattern in motion»).
 - **Morph:** a thing that changes state or form in place morphs instead of jumping: about half a second, the same size before, during and after, taps taken at once, off with reduced motion, not on a fresh start or Start på nytt, never in Nødmodus, and nothing that moves rows under a finger in Utemodus. There Skjul pakket hides a ticked row at once, with no fold, and the rows below may close up. New pages, sheets and messages don't morph (`flipRows()`, `rowsMorph()`, `modeSlide()`, see «Morphing»).
 
 ## Folding
