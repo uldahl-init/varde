@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rzdK1Vau5TyZnDTdNUgiFQUSrfs6Wyq9cjNzRgJg9Rw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KN6cdrTVlvUS+kVDZpbXb1M17fkPucBSJyoPQx8SrxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1595,8 +1595,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.69.7';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 177;         // raised on every commit, together with CACHE ('varde-b177') in sw.js
+const APP_VERSION = '0.69.8';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 178;         // raised on every commit, together with CACHE ('varde-b178') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -9053,12 +9053,14 @@ function go(newTab, newView){
   tab = newTab; view = newView;
   const st = history.state || {};
   const depth = (st.depth || 0) + 1;
+  // build 178: a guide reached from Nødmodus (however many guides deep) marks its entry, so «‹ Nødmodus» can find the way back
+  const sosG = sosBack && newTab === 'guide' && typeof newView === 'string' && newView.indexOf('tool:') === 0;
   if (sheetPushed && overlay.hidden){
     // a closed sheet still owns the top history entry: reuse it for the new screen
     sheetPushed = false;
-    history.replaceState({tab, view, depth, from}, '');   // the entry below is still the page we left
+    history.replaceState(Object.assign({tab, view, depth, from}, sosG ? {sosG:true} : {}), '');   // the entry below is still the page we left
   } else {
-    history.pushState({tab, view, depth, from}, '');
+    history.pushState(Object.assign({tab, view, depth, from}, sosG ? {sosG:true} : {}), '');
   }
   render(); top();
 }
@@ -9106,10 +9108,20 @@ function goBack(){
   history.replaceState(keep ? {tab, view, depth:hs.depth, from:hs.from} : {tab, view, depth:0}, ''); }
 window.addEventListener('popstate', e => {
   if (ignorePop){ ignorePop = false; return; }
+  // build 178: «‹ Nødmodus» steps back past the guides in between without drawing them, until the Nødmodus entry
+  if (sosSeek){
+    if (e.state && e.state.sos){ sosSeek = false; }
+    else if (e.state && e.state.sosG){ history.back(); return; }
+    else sosSeek = false;   // left the chain without finding Nødmodus: handle this entry as usual
+  }
   if (sortDrag){ sortCancel(); history.pushState({tab, view, depth:(history.state && history.state.depth || 0) + 1, from:{tab, view}}, ''); return; }
   if (slMode){ history.pushState(Object.assign({}, history.state || {}, {light:true}), ''); return; }
   if (!sosEl.hidden){ closeSos(true); return; } // 0.11.0: back leaves Nødmodus
-  if (e.state && e.state.sos && sosEl.hidden){ openSos(true); return; } // 0.11.1: back from a guide opened in Nødmodus
+  if (e.state && e.state.sos && sosEl.hidden){ // 0.11.1: back from a guide opened in Nødmodus
+    // build 178: the page under Nødmodus is drawn again, so Back from Nødmodus never shows a guide that was left
+    sosBack = false; tab = e.state.tab || 'list'; view = e.state.view || null; render(); top();
+    openSos(true); return;
+  }
   if (!$('intro').hidden){ $('intro').hidden = true; state.introDone = true; save(); const f = introThen; introThen = null; if (f) f(); return; }
   if (!overlay.hidden){ sheetPushed = false; dismissSheet(); return; }
   if (rainLocked && !navOpen()){ history.pushState(Object.assign({}, history.state || {}, {lock:true}), ''); return; }
@@ -10833,7 +10845,9 @@ sosEl.addEventListener('click', e => {
    its fill returns to Nødmodus, as the tap does (the place kept, build 176). A shorter press gives only the usual Regnlås hint
    (rainMsg()); a finger that moves more than 12 px cancels with nothing. Outside Regnlås, or with Naviger open, nothing here
    runs, so the tap works as before. Delegated: the button is redrawn with the guide. */
-function sosReturn(){ sosBack = false; history.back(); }
+// build 178: from any depth straight to Nødmodus: each guide entry from Nødmodus carries sosG, and popstate steps back past them
+let sosSeek = false;
+function sosReturn(){ sosBack = false; sosSeek = !!(history.state && history.state.sosG); history.back(); }
 let sosRetAt = 0;
 (function(){
   let btn = null, timer = null, sx = 0, sy = 0;
