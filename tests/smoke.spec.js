@@ -10557,3 +10557,25 @@ test.describe('nødsituasjon 0.69.4', () => {
     for (const s of t.gone) { expect(t.guide, s).not.toContain(s); expect(t.sos, s).not.toContain(s); }
   });
 });
+
+test.describe('medisiner 0.69.5', () => {
+  // build 175: Medisiner på tur, the adrenaline pen first and when to see a doctor, text only; both languages
+  const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(to, a)); };
+  const T = {
+    no: {txt: part("meds:{title:'Medisiner på tur'", "sleep:{title:'Sove godt på tur'"),
+      add: ['Har personen adrenalinpenn: sett den straks, og ring [[em]]. Er du usikker, sett den heller for tidlig enn for sent. Uten penn: ring [[em]] med en gang.',
+        '<p>Blir du ikke bedre, eller verre, etter 3 dager med feber eller 5 dager med smerter, kontakt lege. Barn: etter 3 dager.</p>',
+        'Kontakt lege.</li><li>Er du ikke bedre etter 2 dager, slutt med det og kontakt lege.</li>'],
+      gone: ['bruk den, og ring likevel', 'Pakningsvedlegget sier når']},
+    en: {txt: part("meds:{title:'Medicines on the trip'", "sleep:{title:'Sleeping well outdoors'"),
+      add: ['If the person has an adrenaline pen: use it at once, and call [[em]]. If unsure, rather too early than too late. Without a pen: call [[em]] at once.',
+        '<p>If you do not get better, or get worse, after 3 days with fever or 5 days with pain, contact a doctor. Children: after 3 days.</p>',
+        'Contact a doctor.</li><li>If you are not better after 2 days, stop taking it and contact a doctor.</li>'],
+      gone: ['use it, and call anyway', 'The leaflet says when']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`the new sentences are there and the replaced ones gone (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(1000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+});
