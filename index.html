@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AfbHoKuEqtjp8DexqpRjvnCX3Jj3tKmpkb5jXG3plxs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o9gZDKEKzeuh30IdYXPvASPfqqt1AyK4cnrufGfJJ3w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1589,8 +1589,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.69.5';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 175;         // raised on every commit, together with CACHE ('varde-b175') in sw.js
+const APP_VERSION = '0.69.6';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 176;         // raised on every commit, together with CACHE ('varde-b176') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -10652,6 +10652,7 @@ function closeLight(){
 const ICO_SOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>';
 const sosEl = $('sos');
 let sosBack = false, sosBusy = false, sosFailed = false, sosTick = null;
+let sosY = null; // 0.69.6: how far Nødmodus was scrolled when a guide was opened from it; Back restores it
 const SOS_OLD_MS = 15 * 60000, SOS_ROUGH_M = 100; // 0.11.3: older than 15 min = old; worse than ±100 m = uncertain
 function sosBtn(small){
   const T = t();
@@ -10697,6 +10698,7 @@ function renderSos(){
       <div class="sos-row"><a class="sos-act" href="sms:?&body=${encodeURIComponent(S.smsText(sosCoord(p), when))}">${S.sms}</a><button data-sa="pos">${T.updPos}</button></div>
       <p class="s-mut">${S.smsNote}</p>`;
   } else pos = `<div id="sosStat">${sosStat()}</div>` + (sosBusy ? '' : `<p>${S.posNone}</p><div class="sos-row"><button data-sa="pos">${T.getPos}</button></div>`);
+  const y = sosEl.scrollTop; // 0.69.6: a redraw (position found, colour) keeps the place
   sosEl.innerHTML = `<div class="sos-in">
     <div class="sos-top"><h1 id="sosTitle">${ICO_SOS}${S.title}</h1></div>
     <button class="sos-x" data-sa="exit">${S.exit}<small>${S.tap}</small></button>
@@ -10708,19 +10710,22 @@ function renderSos(){
     <section class="sos-sec"><h2>${S.warm}</h2><p>${S.warmTxt}</p>${gl('emergency', 'wait', G.emergency.title)}${gl('kantgrop', '', G.kantgrop.title)}</section>
     <section class="sos-sec"><h2>${S.bat}</h2><p class="s-mut" id="sosBat"></p><p>${S.batTxt}</p>${gl('emergency', 'battery', G.emergency.title)}</section>
   </div>`;
+  sosEl.scrollTop = y;
   sosBattery();
 }
 function openSos(here){
   if (!sosEl.hidden) return;
   if (!state.sosOpen){ state.sosOpen = true; state.sosHue = state.night ? (state.nightHue === 'green' ? 'green' : 'red') : null; save(); }
-  sosFailed = false; renderSos(); sosEl.hidden = false; sosEl.scrollTop = 0;
+  // 0.69.6: back from a guide opened here returns to where its link was; a fresh open starts at the top
+  const y = here && sosY != null ? sosY : 0; if (!here) sosY = null;
+  sosFailed = false; renderSos(); sosEl.hidden = false; sosEl.scrollTop = y;
   document.body.classList.add('sosopen');
   sosGetPos(); // 0.11.3: a fresh position straight away, so a stressed user never reads an old one as current
   clearInterval(sosTick); sosTick = setInterval(sosStatTick, 30000);
   if (!here) history.pushState(Object.assign({}, history.state || {}, {sos:true}), '');
 }
 function closeSos(fromPop){
-  state.sosOpen = false; save(); clearInterval(sosTick);
+  state.sosOpen = false; save(); clearInterval(sosTick); sosY = null;
   sosEl.hidden = true; document.body.classList.remove('sosopen');
   if (!fromPop && history.state && history.state.sos){ ignorePop = true; history.back(); }
 }
@@ -10740,6 +10745,7 @@ sosEl.addEventListener('click', e => {
   const g = e.target.closest('[data-sg]');
   if (g){
     // open a guide from Nødmodus; its back button leads back here. The Nødmodus history entry stays below the guide.
+    sosY = sosEl.scrollTop; // 0.69.6: hiding drops the scroll position, so keep it for the way back
     state.sosOpen = false; save(); sosEl.hidden = true; document.body.classList.remove('sosopen');
     sosBack = true; guideSec = g.dataset.ss || null;
     go('guide', 'tool:' + g.dataset.sg);
