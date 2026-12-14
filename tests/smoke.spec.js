@@ -10769,3 +10769,101 @@ test.describe('nødmodus 0.69.7', () => {
     await ctx2.close();
   });
 });
+
+test.describe('nødmodus 0.69.8', () => {
+  // build 178: «‹ Nødmodus» on any guide reached from Nødmodus, however many guides deep, returns straight to Nødmodus at the
+  // kept place (in Regnlås with the 1 s hold); the phone's Back still steps one guide at a time; after the return Back from
+  // Nødmodus does not reopen a guide
+  const LINK = '#sos [data-sg="kantgrop"]', RET = '#main [data-act="sosReturn"]', WORD = '#main details[data-sec="site"] [data-guide="aval"]';
+  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
+    permissions:['geolocation'], geolocation:{latitude:59.91, longitude:10.75, accuracy:12}});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+  };
+  const press = async (p, sel, ms) => {
+    const b = await p.locator(sel).first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
+  };
+  const BASE = {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}};
+  // Nødmodus (its hold), scrolled to Kantgrop, Kantgrop opened, then «bratte heng» to Topptur og skred
+  const toSecond = async (p, locked) => {
+    if (!(await p.locator('#sos').isVisible())){ await press(p, '#main [data-sos-hold]', 1200); await expect(p.locator('#sos')).toBeVisible(); }
+    await expect(p.locator('#sos .sos-ok')).toBeVisible();
+    await p.locator(LINK).evaluate(e => e.scrollIntoView({block:'center'}));
+    await p.waitForTimeout(150);
+    const y = await p.locator('#sos').evaluate(e => e.scrollTop);
+    expect(y, 'Nødmodus is scrolled').toBeGreaterThan(300);
+    await p.locator(LINK).click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator('#listName')).toHaveText('Kantgrop');
+    if (locked){ await press(p, '#navBtn', 1200); await expect(p.locator('body')).toHaveClass(/navopen/); }
+    if (!(await p.locator('#main details[data-sec="site"]').evaluate(d => d.open))) await p.locator('#main details[data-sec="site"] > summary').click();   // folds remember
+    await p.locator(WORD).click();
+    await expect(p.locator('#listName')).toHaveText('Topptur og skred');
+    await expect(p.locator(RET), 'the second guide shows «‹ Nødmodus»').toBeVisible();
+    await expect(p.locator('#main [data-act="inGuides"]'), 'Vis i Guider stays hidden').toHaveCount(0);
+    return y;
+  };
+  const kept = async (p, y) => {
+    await expect(p.locator('#sos')).toBeVisible();
+    await expect.poll(() => p.locator('#sos').evaluate(e => e.scrollTop), 'the place is kept').toBeGreaterThan(y - 40);
+    await expect(p.locator(LINK)).toBeInViewport();
+  };
+  // Back from Nødmodus leaves it, and no guide comes back under it
+  const noGuide = async p => {
+    await p.goBack();
+    await expect(p.locator('#sos')).toBeHidden();
+    await p.waitForTimeout(300);
+    await expect(p.locator(RET)).toHaveCount(0);
+    await expect(p.locator('#listName')).not.toHaveText(/Kantgrop|Topptur og skred/);
+  };
+
+  test('a tap goes straight to Nødmodus from the second guide; the phone\'s Back steps one guide', async ({browser}) => {
+    const ctx = await ctxFor(browser);
+    const p = await ctx.newPage();
+    const err = watchErrors(p);
+    await start(p, BASE);
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    let y = await toSecond(p);
+    await p.locator(RET).click();
+    await kept(p, y);
+    await noGuide(p);
+    // the phone's Back from Topptur og skred: Kantgrop, still with «‹ Nødmodus»; Back again: Nødmodus
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    y = await toSecond(p);
+    await p.goBack();
+    await expect(p.locator('#listName')).toHaveText('Kantgrop');
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(RET)).toBeVisible();
+    await p.goBack();
+    await kept(p, y);
+    await noGuide(p);
+    await p.waitForTimeout(200);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('in Regnlås a 1 s hold goes straight to Nødmodus from the second guide', async ({browser}) => {
+    const ctx = await ctxFor(browser);
+    const p = await ctx.newPage();
+    const err = watchErrors(p);
+    await start(p, Object.assign({}, BASE, {field:true, rainLocked:true}));
+    const y = await toSecond(p, true);
+    await expect(p.locator('body')).not.toHaveClass(/navopen/, {timeout:6000});   // the navigation window has closed
+    // a short press stays on the guide
+    await press(p, RET, 200);
+    await p.waitForTimeout(500);
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator('#listName')).toHaveText('Topptur og skred');
+    // the hold: straight to Nødmodus, past Kantgrop
+    await press(p, RET, 1200);
+    await kept(p, y);
+    await noGuide(p);
+    expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).rainLocked, KEY), 'still Regnlås').toBe(true);
+    await p.waitForTimeout(200);
+    expect(err).toEqual([]);
+    await ctx.close();
+  });
+});

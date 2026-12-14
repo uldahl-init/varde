@@ -73,7 +73,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Helse og nød and emergency numbers (from build 42, 0.7.0; Medisiner på tur: the adrenaline pen first and when to see a doctor, build 175, 0.69.5)
 - Dyrespor (from build 43, 0.8.0; sources and corrections build 172, 0.69.2; the fox and dog drawing explained build 173, 0.69.3)
 - Møte med dyr (from build 45, 0.9.1)
-- Nødmodus, Nødsituasjon and Kantgrop (from build 50, 0.11.0; short copies in Nødmodus, sources and corrections build 174, 0.69.4; return from a guide keeps the scroll position, build 176, 0.69.6; «‹ Nødmodus» in Regnlås, build 177, 0.69.7)
+- Nødmodus, Nødsituasjon and Kantgrop (from build 50, 0.11.0; short copies in Nødmodus, sources and corrections build 174, 0.69.4; return from a guide keeps the scroll position, build 176, 0.69.6; «‹ Nødmodus» in Regnlås, build 177, 0.69.7; «‹ Nødmodus» straight back from any depth, build 178, 0.69.8)
 - Tegn i naturen, and the semicolon escape (build 106, 0.33.0)
 - Word links and afterglow (build 111, 0.37.0)
 
