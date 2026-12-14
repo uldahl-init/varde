@@ -2,6 +2,9 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Fjell's ridges on a canvas (build 171, 0.69.1)
+Svein Atle's phone check of 0.69.0 (14 Dec 2026): Fjell flickered in its lines, and the buttons on Pakkliste flickered with it. The nine ridges were large SVG layers (three screens wide, scaled up to about five, in both the page and the header), so the phone ran short of graphics memory and dropped tiles, the buttons' too. They are now drawn on one canvas per layer at 24 pictures a second, as Lett bris' wind: the same perspective, profiles, fill and fade, far ridges first. The sun or moon stays a small SVG. Test: `bevegelse 0.69` checks one canvas in each layer and no ridge SVG.
+
 ## The pattern in motion (build 170, 0.69.0)
 Idea 12 of the personalisation review, planned with Svein Atle on 13–14 Dec 2026 in «Varde demo v3: mønster i bevegelse» (the spec is in the project notes).
 - **The setting:** «Bevegelse» / «Motion», a small button at the right edge of the «Mønster i bakgrunnen» row (as Som telefonen on Mørk modus), `state.patMove`, off by default. A setting like the pattern: not in the backup, kept by Start på nytt. Greyed (`lk`, `aria-disabled`) while the pattern is off, and a tap then says «Slå på mønsteret først» (plain information); locked under Spar batteri with the usual Lås message; turning the pattern off keeps the choice. The row's hint is now «Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.».
