@@ -2201,7 +2201,7 @@ test.describe('retning om dagen 0.30', () => {
   test('Retning om natta links to Retning om dagen, first in Himmelen', async () => {
     expect(HTML).toContain('<p>[[g:daydir|Retning om dagen]]</p>');
     expect(HTML).toContain('<p>[[g:daydir|Directions by day]]</p>');
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");   // build 191, 192: Retning om dagen right before Retning om natta, in Navigasjon
+    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");   // build 191, 192: Retning om dagen right before Retning om natta, in Navigasjon
   });
 });
 
@@ -5016,7 +5016,7 @@ test.describe('tegn i naturen 0.33', () => {
       verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits in Navigasjon (build 191)', () => {
     expect(HTML).toContain("items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']");
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
+    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
   });
   for (const L of LANGS) test(`sections, verdicts and the buttons both ways (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
@@ -5349,7 +5349,7 @@ test.describe('ordlenker 0.37', () => {
     // the old in-text guide buttons are gone from the guides (Nødsituasjon and its links keep their buttons)
     const guides = SRC.slice(SRC.indexOf('const GUIDE_TXT'), SRC.indexOf('const GUIDE_GROUPS'));
     const left = [...guides.matchAll(/data-act=\\?"openGuide\\?" data-guide=\\?"(\w+)/g)].map(m => m[1]);
-    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency'].includes(g)), left.join(',')).toBe(true);
+    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency', 'pos'].includes(g)), left.join(',')).toBe(true);   // build 194: Nødsituasjon › Hva du sier → Posisjon og koordinater
     // build 112: links to other places in the app (Kompass, Stjerner og planeter, Melkeveien nå, the calculators) too
     expect(guides).not.toMatch(/data-act=\\?"(mwCompass|cStars|mwSkyGo|openPlan)\\?"/);
     expect(SRC).not.toContain('[[plan:');
@@ -11392,7 +11392,7 @@ test.describe('navigasjon 0.70.0', () => {
   const NAMES = {no:['Navigasjon', 'Kart og kompass', 'Retning om dagen', 'Retning om natta', 'Tegn i naturen'],
     en:['Navigation', 'Map and compass', 'Directions by day', 'Directions at night', 'Signs in nature']};
   test('the groups in the source', () => {
-    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']}");
+    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']}");
     expect(HTML.indexOf("{key:'field'")).toBeLessThan(HTML.indexOf("{key:'nav'"));
     expect(HTML.indexOf("{key:'nav'")).toBeLessThan(HTML.indexOf("{key:'safety'"));
     expect(HTML).toContain('.g-nav{--gc:var(--gnav)}');
@@ -11417,7 +11417,7 @@ test.describe('navigasjon 0.70.0', () => {
     await expect(head).toHaveAttribute('aria-expanded', 'true');
     for (const k of ['mapcompass', 'daydir', 'nightdir', 'signs']) await expect(p.locator(`#main [data-open="${k}"]`)).toBeVisible();
     const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
-    expect(rows.slice(rows.indexOf('mapcompass'), rows.indexOf('mapcompass') + 4)).toEqual(['mapcompass', 'daydir', 'nightdir', 'signs']);
+    expect(rows.slice(rows.indexOf('mapcompass'), rows.indexOf('mapcompass') + 5)).toEqual(['mapcompass', 'pos', 'daydir', 'nightdir', 'signs']);   // build 194: Posisjon og koordinater second
     const col = await p.locator('#main [data-open="daydir"]').evaluate(e => getComputedStyle(e).borderLeftColor);
     const dark = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
     expect(col).toBe(dark ? 'rgb(227, 199, 82)' : 'rgb(122, 100, 4)');
@@ -11435,7 +11435,7 @@ test.describe('gått deg bort 0.71.0', () => {
       line:'Panic is the biggest danger', mc:'map and compass', em:'Emergency', emSec:'Call for help'},
   };
   test('last in Navigasjon, and the APP_BUILD comment names the right cache', () => {
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
+    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
     const b = HTML.match(/const APP_BUILD = (\d+);[^\n]*'varde-b(\d+)'/);
     expect(b && b[1]).toBe(b && b[2]);
   });
@@ -11473,7 +11473,7 @@ test.describe('tåke og dårlig sikt 0.72.0', () => {
       line:'Throw a snowball ahead of you', lost:'Lost?', mc:'map and compass', sun:'contrasts', sunSec:'Lens colour', aval:'how steep it is', avalSec:'Cornices can break far back', web:'The Norwegian Mountain Code (DNT)'},
   };
   test('right after Gått deg bort?, with the two new section anchors', () => {
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
+    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
     expect((HTML.match(/<\/li><\/ul>', 'terrain'\]/g) || []).length).toBe(2);
     expect((HTML.match(/<\/p>', 'color'\]/g) || []).length).toBe(2);
     expect((HTML.match(/\[\[web:https:\/\/www\.dnt\.no\/fjellvettreglene\/\|/g) || []).length).toBe(4);
@@ -11503,6 +11503,63 @@ test.describe('tåke og dårlig sikt 0.72.0', () => {
     await p.locator('#main .wlink', {hasText: X.aval}).click();
     await expect(p.locator('#main details[data-sec="terrain"]')).toHaveAttribute('open', '');
     await expect(p.locator('#main details[data-sec="terrain"]')).toContainText(X.avalSec);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('posisjon og koordinater 0.73.0', () => {
+  // build 194: a new guide, Posisjon og koordinater / Position and coordinates, right after Kart og kompass in Navigasjon;
+  // eight sections, word links to Nødsituasjon (#say), Mobilen på tur (#sos), Kart og kompass (#utm) and Gått deg bort?;
+  // a new UTM section in Kart og kompass, satellite SOS in Mobilen på tur, and a button from Nødsituasjon › Hva du sier
+  const T = {
+    no:{title:'Posisjon og koordinater', secs:['Mobilen finner deg', 'Hva tallene betyr', 'Tre måter å skrive det samme', 'Slik leser du den opp', 'Når du ringer', 'Uten dekning', 'UTM', 'Sist kjente posisjon'],
+      line:"61° 38,184' N", em:'Nødsituasjon', emSec:'Hva du sier', phone:'Mobilen på tur', phoneSec:'Nød-SOS via satellitt', utm:'UTM', utmSec:'UTM-rutenettet', utmLine:'Finnmark i sone 35',
+      lost:'Går du deg bort', btn:'Posisjon og koordinater ›', readSec:'Slik leser du den opp'},
+    en:{title:'Position and coordinates', secs:['Your phone finds you', 'What the numbers mean', 'Three ways to write the same', 'How to read it out', 'When you call', 'Without coverage', 'UTM', 'Last known position'],
+      line:"61° 38.184' N", em:'Emergency', emSec:'What to say', phone:'Your phone outdoors', phoneSec:'Emergency SOS via satellite', utm:'UTM', utmSec:'The UTM grid', utmLine:'Finnmark in zone 35',
+      lost:'If you get lost', btn:'Position and coordinates ›', readSec:'How to read it out'},
+  };
+  test('right after Kart og kompass, with the new anchors and the Nødsituasjon button', () => {
+    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
+    expect((HTML.match(/<\/p>', 'utm'\],/g) || []).length).toBe(2);
+    expect((HTML.match(/data-guide="pos" data-sec="read"/g) || []).length).toBe(2);
+    expect((HTML.match(/<b>(Nød-SOS via satellitt|Emergency SOS via satellite):<\/b>/g) || []).length).toBe(2);
+  });
+  for (const L of LANGS) test(`the guide opens with its sections and word links (${L.lang})`, async ({browser}) => {
+    const X = T[L.lang];
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./'); await goTab(p, 'guide');
+    await p.locator('#main [data-gfold="nav"]').click();
+    const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
+    expect(rows.indexOf('pos')).toBe(rows.indexOf('mapcompass') + 1);
+    await p.locator('#main [data-open="pos"]').click();
+    await expect(p.locator('body')).toContainText(X.title);
+    const openAll = () => p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    await openAll();
+    for (const s of X.secs) await expect(p.locator('#main')).toContainText(s);
+    await expect(p.locator('#main')).toContainText(X.line);
+    for (const w of [X.em, X.phone, X.utm, X.lost]) await expect(p.locator('#main .wlink', {hasText: w})).toHaveCount(1);
+    // UTM opens the new section in Kart og kompass
+    await p.locator('#main .wlink', {hasText: X.utm}).click();
+    await expect(p.locator('#main details[data-sec="utm"]')).toHaveAttribute('open', '');
+    await expect(p.locator('#main details[data-sec="utm"]')).toContainText(X.utmSec);
+    await expect(p.locator('#main details[data-sec="utm"]')).toContainText(X.utmLine);
+    await p.goBack(); await openAll();
+    // Mobilen på tur opens at Nødfunksjoner, with satellite SOS
+    await p.locator('#main .wlink', {hasText: X.phone}).click();
+    await expect(p.locator('#main details[data-sec="sos"]')).toHaveAttribute('open', '');
+    await expect(p.locator('#main details[data-sec="sos"]')).toContainText(X.phoneSec);
+    await p.goBack(); await openAll();
+    // Nødsituasjon opens at Hva du sier, and its button comes back to Slik leser du den opp
+    await p.locator('#main .wlink', {hasText: X.em}).click();
+    await expect(p.locator('#main details[data-sec="say"]')).toHaveAttribute('open', '');
+    await expect(p.locator('#main details[data-sec="say"]')).toContainText(X.emSec);
+    await p.locator('#main details[data-sec="say"] button', {hasText: X.btn}).click();
+    await expect(p.locator('#main details[data-sec="read"]')).toHaveAttribute('open', '');
+    await expect(p.locator('#main details[data-sec="read"]')).toContainText(X.readSec);
     await settle(p, err); await ctx.close();
   });
 });
