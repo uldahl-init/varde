@@ -77,6 +77,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Tegn i naturen, and the semicolon escape (build 106, 0.33.0)
 - Topptur og skred: course first, runout rule, rain, «Blir noen tatt», with sources (build 179, 0.69.9)
 - Møte med dyr checked against sources: moose from NINA, adder first aid, the 5 cm rash, TBE, the bear additions (build 180, 0.69.10)
+- Kantgrop checked against sources: the NIH building steps, the flame line from SNL and FFI, the insulated stove base (build 181, 0.69.11)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)

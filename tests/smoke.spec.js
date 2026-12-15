@@ -10959,3 +10959,67 @@ test.describe('møte med dyr 0.69.10', () => {
     });
   });
 });
+
+test.describe('kantgrop 0.69.11', () => {
+  // build 181: Kantgrop checked against NIH (Høyem 2025; Augestad, Høyem & Beames 2020), SNL, Varsom, FFI, the USAP field
+  // manual, DSB and Fjellvettreglene; the building steps as NIH describes them, the yellow-flame line replaced; both languages
+  const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(']]}', a)); };
+  const T = {
+    no: {txt: part("kantgrop:{title:'Kantgrop'"),
+      add: ['to personer lager et brukbart ly på rundt en time',
+        'fordi taket er tynne blokker, så det er lite snø over deg',
+        'lavere enn fem meter, så den ikke er skredfarlig',
+        'rundt tre meter lang og skulder- eller hoftebredde',
+        'Minst en meter dyp gir en rask bivuakk',
+        'Skjær ut snøblokker fra innsiden av veggene',
+        'Legg blokkene på tvers over grøfta, så de hviler på kantene.',
+        'Stikk et lufthull i taket med staven mens du bygger',
+        'kan du bruke et hjørne; snøen tar lukten',
+        'Lag maten før du lukker inngangen med de siste blokkene.',
+        'Sett brenneren på et stødig, isolert underlag',
+        'et levende lys som brenner dårlig, viser at det er for lite luft',
+        'Med en gryte over brenneren blir det mye mer kullos',
+        'med tak av snøblokker, når det ikke finnes noen kant; mer arbeid enn en snøhule',
+        'Blant annet etter Norges idrettshøgskole'],
+      gone: ['gul, urolig flamme', 'saltak', 'klapp lett', 'rundt 2,5 meter', 'fonn på rundt to meter', 'tak av ski, staver']},
+    en: {txt: part("kantgrop:{title:'Snow trench shelter'"),
+      add: ['two people make a usable shelter in about an hour',
+        'since the roof is thin blocks, so there is little snow above you',
+        'lower than five metres, so it is not prone to avalanches',
+        'about three metres long and shoulder or hip wide',
+        'At least a metre deep gives a quick bivouac',
+        'Cut snow blocks from the inside of the walls',
+        'Lay the blocks across the trench, so they rest on its edges.',
+        'Push an air vent through the roof with the pole while you build',
+        'you can use a corner; the snow takes the smell',
+        'Cook before you close the entrance with the last blocks.',
+        'Put the stove on a steady, insulated base',
+        'a candle that burns poorly shows there is too little air',
+        'With a pot over the stove there is much more carbon monoxide',
+        'with a roof of snow blocks, when there is no bank; more work than a snow cave',
+        'Partly after the Norwegian School of Sport Sciences'],
+      gone: ['yellow, flickering flame', 'pitched roof', 'pat lightly', 'about 2.5 metres', 'drift of about two metres', 'roof of skis, poles']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(2000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('the seven sections are there and both word links open', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'kantgrop');
+      for (const s of ['why', 'site', 'build', 'inside', 'stove', 'other', 'practice']) await expect(page.locator(`#main details[data-sec="${s}"]`)).toHaveCount(1);
+      const stove = page.locator('#main details[data-sec="stove"]');
+      if (await stove.getAttribute('open') === null) await stove.locator('summary').click();
+      await expect(stove.locator('[data-guide="stoveboard"]')).toHaveCount(1);
+      await expect(stove).not.toContainText('[[g:');
+      const site = page.locator('#main details[data-sec="site"]');
+      if (await site.getAttribute('open') === null) await site.locator('summary').click();
+      await expect(site.locator('[data-guide="aval"]')).toHaveCount(1);
+      await settle(page, errors);
+    });
+  });
+});
