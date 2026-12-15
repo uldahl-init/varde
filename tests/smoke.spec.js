@@ -11023,3 +11023,59 @@ test.describe('kantgrop 0.69.11', () => {
     });
   });
 });
+
+test.describe('vinterråd 0.69.12', () => {
+  // build 182: Vinterråd checked against Forsvaret (UD 6-81-2 E, the cold-injury page), FFI (Teien 2023, Rones & Teien 2022),
+  // TB MED 508, Lehmuskallio 1999 and 2000, Castellani 2017, NHI and sundhed.dk; unsourced lines out; both languages
+  const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf('\n    ],', a)); };
+  const T = {
+    no: {txt: part("winterTool:'Vinterråd'"),
+      add: ['og skift til noe tørt når du stopper i ly.',
+        'smør minst en halvtime før du går ut, så vannet rekker å fordampe',
+        'Ikke vask ansiktet med såpe rett før du går ut i kulda',
+        '<b>Metall</b> leder kulde svært godt. Ha alltid et lag mellom hud og metall',
+        'Tenk på ringer, øreringer og klokker.',
+        'tung sekk øker energibehovet</b>, så spis ofte.',
+        'Rød hud, hevelse, prikking eller nummenhet',
+        'Varm hud mot hud, for eksempel hendene i armhulene, og ikke gni, heller ikke med snø.',
+        'Ikke varm ved bål eller ovn: nummen hud brenner lett.',
+        'hvis huden fortsatt er hvit, hard eller nummen etter en halvtime med oppvarming',
+        'Unngå harde intervaller i sterk kulde'],
+      gone: ['–15 °C', 'barbering', 'fryse fast', 'før du sover', 'stikking', 'smør i god tid', 'forblir hvit og hard']},
+    en: {txt: part("winterTool:'Winter advice'"),
+      add: ['and change into something dry when you stop in shelter.',
+        'apply it at least half an hour before you go out, so the water has time to evaporate',
+        'Do not wash your face with soap right before going out in the cold',
+        '<b>Metal</b> conducts cold very well. Always keep a layer between your skin and metal',
+        'Be aware of rings, earrings and watches.',
+        'heavy pack increase the energy you need</b>, so eat often.',
+        'Red skin, swelling, tingling or numbness',
+        'Warm skin on skin, for example your hands in your armpits, and do not rub, not even with snow.',
+        'Do not warm it at a fire or stove: numb skin burns easily.',
+        'if the skin is still white, hard or numb after half an hour of warming',
+        'Avoid hard intervals in severe cold'],
+      gone: ['–15 °C', 'shaving', 'freeze to it', 'before you sleep', 'stinging', 'apply it well before', 'stays white and hard']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(2000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+  test('index.html holds no raw zero-width space; the caret helper keeps its escape', () => {
+    expect(HTML.includes('\u200b')).toBe(false);
+    expect(HTML).toContain("s.textContent = '\\u200b'; m.appendChild(s);");
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('the eight sections are there and the word links render', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'winter');
+      await expect(page.locator('#main section.guide details')).toHaveCount(8);
+      await expect(page.locator('#main section.guide')).not.toContainText('[[');
+      await expect(page.locator('#main section.guide .wlink[data-tool="food"]')).toHaveCount(1);
+      await expect(page.locator('#main section.guide .wlink[data-tool="wind"]')).toHaveCount(1);
+      await settle(page, errors);
+    });
+  });
+});
