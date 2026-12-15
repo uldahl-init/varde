@@ -11321,3 +11321,39 @@ test.describe('himmelen 0.69.18', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('himmelen 0.69.19', () => {
+  // build 189: Nattehimmelen, Melkeveien and Nordlys checked against sources: the Winter Hexagon (NASA APOD), sjǫstjarna
+  // (Cleasby & Vigfusson), 100–400 billion stars (NASA), the Orion Arm without «small», the Nordlys stories on
+  // forskning.no, Gaski and Yle, sildeblikk and the waving-and-whistling line removed
+  const T = {
+    no: {add: ['<b>Vintersekskanten:</b> seks klare stjerner i en stor ring rundt Betelgeuse', 'sjǫstjarna, «sjustjerna».',
+        '100–400 milliarder stjerner', 'sola ligger i Orion-armen, mellom', 'forskerne er uenige om vikingene så det som gjenskinn fra valkyrienes skjold',
+        'I samisk tradisjon skal man ikke terge nordlyset', 'I gammel finsk folketro løper en ildrev langt mot nord'],
+      gone: ['sjaustirni', 'rundt 300 milliarder', 'en liten arm', 'er senere tolkninger', 'vinke, plystre eller synge', 'sildeblikk', 'halen slår gnister']},
+    en: {add: ['<b>The Winter Hexagon:</b> six bright stars in a big ring around Betelgeuse', 'sjǫstjarna, «the seven-star».',
+        '100 to 400 billion stars', 'the Sun lies in the Orion Arm, between', "researchers disagree on whether the Vikings saw it as the gleam of the Valkyries' shields",
+        'In Sámi tradition you must not provoke the aurora', 'In old Finnish folk belief a fire fox runs far in the north'],
+      gone: ['around 300 billion', 'a small arm', 'later interpretations', 'wave, whistle or sing', 'herring gleam', 'tail strikes sparks']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    for (const s of t.add) expect(HTML, s).toContain(s);
+    for (const s of t.gone) expect(HTML, s).not.toContain(s);
+  });
+  for (const L of LANGS) test(`the Winter Hexagon and the new aurora lines show on the page (${L.lang})`, async ({browser}) => {
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const open = async k => {
+      await p.goto('./'); await goTab(p, 'guide'); await openRow(p, k);
+      await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    };
+    await open('nightsky');
+    await expect(p.locator('#main')).toContainText(L.lang === 'no' ? 'Vintersekskanten:' : 'The Winter Hexagon:');
+    await open('aurora');
+    await expect(p.locator('#main')).toContainText(L.lang === 'no' ? 'terge nordlyset' : 'provoke the aurora');
+    await expect(p.locator('#main')).not.toContainText('sildeblikk');
+    await settle(p, err); await ctx.close();
+  });
+});
