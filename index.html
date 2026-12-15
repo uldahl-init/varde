@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WxpaZU5amBdA0WrQHUYtaSt6Dz7DFyHhKTQMlKo4QWo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TNGttfvC0/lnvi0d97X3nlJ3A7ODq6MqcV1/KCMwaQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1165,7 +1165,8 @@ body.night .lt-btn{--lc:currentColor}
 .sos .sos-st{margin:4px 0 8px;font-weight:600;font-size:1.1rem}
 .sos .sos-st.sos-ok{color:var(--s-fg)}
 .sos .sos-st.sos-warn{color:var(--s-fg);border:2px solid var(--s-sig);border-radius:12px;padding:8px 12px}
-.sos-pos{font-size:1.55rem!important;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25!important}
+.sos-fmt{margin:10px 0 0!important;font-size:.85rem!important;opacity:.8}
+.sos-pos{margin-top:2px!important;font-size:1.55rem!important;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25!important}
 .sos-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .sos-row > *{flex:1 1 150px;min-height:56px;padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .sos .sos-glink{display:block;width:100%;margin:8px 0 0;min-height:48px;padding:8px 14px;text-align:left;font-weight:400;border-width:1px;border-color:var(--s-line)}
@@ -1596,8 +1597,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.73.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 194;         // raised on every commit, together with CACHE ('varde-b194') in sw.js
+const APP_VERSION = '0.73.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 195;         // raised on every commit, together with CACHE ('varde-b195') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1747,7 +1748,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode for 1 second to open it.', holdGrow:'Hold to open',
       call:'Call for help', aml:'Most newer phones send your position automatically when you call.',
       pos:'Position', posNone:'No position saved. Tap Get position, or find the coordinates in your phone’s map app.', sms:'Send position by SMS',
-      smsNote:'Your messages app opens with the text written. It is sent only when you press send.', smsText:(c, w) => `My position: ${c} (WGS84), measured ${w}`,
+      smsNote:'Your messages app opens with the text written. It is sent only when you press send.', smsText:(c, d, w) => `My position: ${c} (${d}), WGS84, measured ${w}`, fmtDD:'Decimal degrees', fmtDDM:'Degrees and decimal minutes',
       posFind:'Getting position…', posFound:w => `Position found at ${w}`, posOld:a => `Old position, measured ${a} ago. Tap Update position, preferably in the open.`,
       posRough:m => `Uncertain position (±${m} m). Tap Update position, preferably in the open.`,
       ago:{min:n => `${n} min`, h:n => `${n} h`, d:n => n === 1 ? '1 day' : `${n} days`},
@@ -2019,7 +2020,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus inne i 1 sekund for å åpne.', holdGrow:'Hold inne for å åpne',
       call:'Ring etter hjelp', aml:'De fleste nyere mobiler sender posisjonen din automatisk når du ringer.',
       pos:'Posisjon', posNone:'Ingen posisjon lagret. Trykk Hent posisjon, eller finn koordinatene i kartappen på mobilen.', sms:'Send posisjon på SMS',
-      smsNote:'Meldingsappen åpnes med teksten skrevet. Den sendes bare når du selv trykker send.', smsText:(c, w) => `Min posisjon: ${c} (WGS84), målt ${w}`,
+      smsNote:'Meldingsappen åpnes med teksten skrevet. Den sendes bare når du selv trykker send.', smsText:(c, d, w) => `Min posisjon: ${c} (${d}), WGS84, målt ${w}`, fmtDD:'Desimalgrader', fmtDDM:'Grader og desimalminutter',
       posFind:'Henter posisjon…', posFound:w => `Posisjon funnet kl. ${w}`, posOld:a => `Gammel posisjon, målt for ${a} siden. Trykk Oppdater posisjon, gjerne i åpent lende.`,
       posRough:m => `Usikker posisjon (±${m} m). Trykk Oppdater posisjon, gjerne i åpent lende.`,
       ago:{min:n => `${n} min`, h:n => `${n} t`, d:n => n === 1 ? '1 døgn' : `${n} døgn`},
@@ -3924,7 +3925,7 @@ const GUIDE_TXT = {
     // as Nødmodus shows them; the example point is made up.
     pos:{title:"Posisjon og koordinater", short:"Finn, forstå og les opp posisjonen", sub:"Slik finner mobilen hvor du er, hva tallene betyr og hvordan du leser dem opp.", secs:[
       ["Mobilen finner deg", "<p>GPS-satellittene sender signaler én vei, og mobilen regner ut posisjonen selv. Derfor finner den posisjonen også uten mobildekning, for eksempel i Nødmodus.</p><p>Under åpen himmel er en mobil som regel nøyaktig til rundt 5 meter, men nær bygninger og under trær blir den dårligere.</p>", "gps"],
-      ["Hva tallene betyr", "<p>Nødmodus viser breddegrad og lengdegrad i desimalgrader, for eksempel 61.63640° N, 8.31280° Ø. Breddegraden (N) sier hvor langt nord for ekvator du er, og lengdegraden (Ø) hvor langt øst for nullmeridianen.</p><p>En breddegrad er rundt 111 km, så den femte desimalen er rundt én meter.</p>", "numbers"],
+      ["Hva tallene betyr", "<p>Nødmodus viser breddegrad og lengdegrad både i desimalgrader og i grader og desimalminutter, for eksempel 61.63640° N, 8.31280° Ø og 61° 38,184' N, 8° 18,768' Ø. Breddegraden (N) sier hvor langt nord for ekvator du er, og lengdegraden (Ø) hvor langt øst for nullmeridianen.</p><p>En breddegrad er rundt 111 km, så den femte desimalen er rundt én meter.</p>", "numbers"],
       ["Tre måter å skrive det samme", "<p>Det samme punktet kan skrives på tre måter:</p><ul><li><b>Desimalgrader:</b> 61.63640°&nbsp;N</li><li><b>Grader og desimalminutter:</b> 61°&nbsp;38,184'&nbsp;N</li><li><b>Grader, minutter og sekunder:</b> 61°&nbsp;38'&nbsp;11&quot;&nbsp;N</li></ul><p>Kartapper bruker oftest desimalgrader, mens fly og redningshelikopter bruker grader og desimalminutter. En grad har 60 minutter, så 61.5° er 61° 30', ikke 61° 50'. Bland ikke formatene.</p>", "formats"],
       ["Slik leser du den opp", "<p>Si først hvilket format det er, for eksempel «desimalgrader». Les så nord først og øst etterpå, tall for tall, og si hvor gradtegnet og punktumet står.</p><p>Gi posisjonen tidlig i samtalen, for forbindelsen kan bli brutt. Si også stedsnavn og hva du ser rundt deg, se [[g:emergency#say|Nødsituasjon]].</p>", "read"],
       ["Når du ringer", "<p>Ringer du 110, 112 eller 113, sender mobilen som regel posisjonen automatisk, og du trenger ikke gjøre noe annet enn å ringe som vanlig. Står posisjonstjenester av, slås de på under samtalen.</p><p>Posisjonen er som oftest nøyaktig til under 50 meter, men den kommer ikke alltid fram, så vær klar til å lese den opp selv.</p>", "call"],
@@ -4098,7 +4099,7 @@ const GUIDE_TXT = {
     // build 194 (0.73.0): Position and coordinates; see the Norwegian text
     pos:{title:"Position and coordinates", short:"Find, understand and read out your position", sub:"How the phone finds where you are, what the numbers mean and how to read them out.", secs:[
       ["Your phone finds you", "<p>GPS satellites send signals one way, and the phone works out the position itself. So it finds the position without phone coverage too, for example in Emergency mode.</p><p>Under open sky a phone is typically accurate to about 5 metres, but near buildings and under trees it gets worse.</p>", "gps"],
-      ["What the numbers mean", "<p>Emergency mode shows latitude and longitude in decimal degrees, for example 61.63640° N, 8.31280° E. Latitude (N) says how far north of the equator you are, and longitude (E) how far east of the prime meridian.</p><p>One degree of latitude is about 111 km, so the fifth decimal is about one metre.</p>", "numbers"],
+      ["What the numbers mean", "<p>Emergency mode shows latitude and longitude both in decimal degrees and in degrees and decimal minutes, for example 61.63640° N, 8.31280° E and 61° 38.184' N, 8° 18.768' E. Latitude (N) says how far north of the equator you are, and longitude (E) how far east of the prime meridian.</p><p>One degree of latitude is about 111 km, so the fifth decimal is about one metre.</p>", "numbers"],
       ["Three ways to write the same", "<p>The same point can be written three ways:</p><ul><li><b>Decimal degrees:</b> 61.63640°&nbsp;N</li><li><b>Degrees and decimal minutes:</b> 61°&nbsp;38.184'&nbsp;N</li><li><b>Degrees, minutes and seconds:</b> 61°&nbsp;38'&nbsp;11&quot;&nbsp;N</li></ul><p>Map apps mostly use decimal degrees, while aircraft and rescue helicopters use degrees and decimal minutes. A degree has 60 minutes, so 61.5° is 61° 30', not 61° 50'. Don't mix the formats.</p>", "formats"],
       ["How to read it out", "<p>First say which format it is, for example «decimal degrees». Then read north first and east after, digit by digit, and say where the degree sign and the decimal point are.</p><p>Give the position early in the call, as the connection may drop. Also give place names and what you see around you, see [[g:emergency#say|Emergency]].</p>", "read"],
       ["When you call", "<p>When you call 110, 112 or 113, the phone usually sends your position automatically, and you only need to call as normal. If location services are off, they are switched on during the call.</p><p>The position is usually accurate to within 50 metres, but it doesn't always get through, so be ready to read it out yourself.</p>", "call"],
@@ -10740,6 +10741,18 @@ function sosCoord(p){
   const no = state.lang === 'no';
   return Math.abs(p.lat).toFixed(5) + '° ' + (p.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(p.lon).toFixed(5) + '° ' + (p.lon >= 0 ? (no ? 'Ø' : 'E') : (no ? 'V' : 'W'));
 }
+/* 0.73.1: the same position in degrees and decimal minutes, as aircraft and rescue helicopters use it: three decimals
+   (about 2 m), the minutes always two digits, a rounding to 60 minutes carried to the next degree; comma in Norwegian */
+function sosDDM(p){
+  const no = state.lang === 'no';
+  const f = (v, pos, neg) => {
+    const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 60000) / 1000;
+    if (m >= 60){ d += 1; m = 0; }
+    let ms = m.toFixed(3).padStart(6, '0'); if (no) ms = ms.replace('.', ',');
+    return d + "° " + ms + "' " + (v >= 0 ? pos : neg);
+  };
+  return f(p.lat, 'N', 'S') + ', ' + f(p.lon, no ? 'Ø' : 'E', no ? 'V' : 'W');
+}
 function sosBattery(){
   try {
     if (!navigator.getBattery) return;
@@ -10772,8 +10785,8 @@ function renderSos(){
   let pos;
   if (p && typeof p.lat === 'number'){
     const when = sosWhen(p);
-    pos = `<div id="sosStat">${sosStat()}</div><p class="sos-pos">${sosCoord(p)}</p><p class="s-mut">${p.acc ? '±' + Math.round(p.acc) + ' m · ' : ''}${when}</p>
-      <div class="sos-row"><a class="sos-act" href="sms:?&body=${encodeURIComponent(S.smsText(sosCoord(p), when))}">${S.sms}</a><button data-sa="pos">${T.updPos}</button></div>
+    pos = `<div id="sosStat">${sosStat()}</div><p class="sos-fmt">${S.fmtDD}</p><p class="sos-pos">${sosCoord(p)}</p><p class="sos-fmt">${S.fmtDDM}</p><p class="sos-pos sos-ddm">${sosDDM(p)}</p><p class="s-mut">${p.acc ? '±' + Math.round(p.acc) + ' m · ' : ''}${when}</p>
+      <div class="sos-row"><a class="sos-act" href="sms:?&body=${encodeURIComponent(S.smsText(sosCoord(p), sosDDM(p), when))}">${S.sms}</a><button data-sa="pos">${T.updPos}</button></div>
       <p class="s-mut">${S.smsNote}</p>`;
   } else pos = `<div id="sosStat">${sosStat()}</div>` + (sosBusy ? '' : `<p>${S.posNone}</p><div class="sos-row"><button data-sa="pos">${T.getPos}</button></div>`);
   const y = sosEl.scrollTop; // 0.69.6: a redraw (position found, colour) keeps the place

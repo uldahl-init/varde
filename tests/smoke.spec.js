@@ -790,7 +790,7 @@ test.describe('nødmodus', () => {
     await hold(p, '#main [data-sos-hold]', 1200);
     await expect(p.locator('#sos')).toBeVisible();
     await expect(p.locator('#sos')).toHaveClass(/h-green/);
-    await expect(p.locator('#sos .sos-pos')).toContainText('59.91000° N, 10.75000° Ø');
+    await expect(p.locator('#sos .sos-pos:not(.sos-ddm)')).toContainText('59.91000° N, 10.75000° Ø');
     await expect(p.locator('#sos .sos-pos + .s-mut')).toContainText('±12 m');
     const href = await p.locator('#sos a[href^="sms:"]').getAttribute('href');
     expect(href, 'iOS reads the body only after &').toMatch(/^sms:\?&body=/);
@@ -852,7 +852,7 @@ test.describe('nødmodus', () => {
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now() - 3 * 3600000, acc:12}});
     await p.locator('#tabbar [data-tab="guide"]').click();
     await hold(p, '#main [data-sos-hold]', 1200);
-    await expect(p.locator('#sos .sos-pos')).toContainText('60.39000° N, 5.32000° Ø');
+    await expect(p.locator('#sos .sos-pos:not(.sos-ddm)')).toContainText('60.39000° N, 5.32000° Ø');
     await expect(p.locator('#sos .sos-st.sos-ok')).toContainText('Posisjon funnet');
     await expect(p.locator('#sos .sos-warn')).toHaveCount(0);
     const href = await p.locator('#sos a[href^="sms:"]').getAttribute('href');
@@ -873,7 +873,7 @@ test.describe('nødmodus', () => {
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now() - 3 * 3600000, acc:12}});
     await p.locator('#tabbar [data-tab="guide"]').click();
     await hold(p, '#main [data-sos-hold]', 1200);
-    await expect(p.locator('#sos .sos-pos')).toContainText('59.91000° N, 10.75000° Ø');
+    await expect(p.locator('#sos .sos-pos:not(.sos-ddm)')).toContainText('59.91000° N, 10.75000° Ø');
     await expect(p.locator('#sos .sos-warn').filter({hasText:'Gammel posisjon'})).toContainText('3 t');
     await expect(p.locator('#sos .sos-st.sos-ok')).toHaveCount(0);
     await p.waitForTimeout(200);
@@ -11561,5 +11561,54 @@ test.describe('posisjon og koordinater 0.73.0', () => {
     await expect(p.locator('#main details[data-sec="read"]')).toHaveAttribute('open', '');
     await expect(p.locator('#main details[data-sec="read"]')).toContainText(X.readSec);
     await settle(p, err); await ctx.close();
+  });
+});
+test.describe('nødmodus 0.73.1', () => {
+  // build 195: Nødmodus shows the position in decimal degrees and in degrees and decimal minutes, each line with its label;
+  // three decimals on the minutes, always two digits, a rounding to 60 carried to the next degree; both formats in the SMS;
+  // the guide Posisjon og koordinater says so in Hva tallene betyr
+  const T = {
+    no:{dd:'Desimalgrader', ddm:'Grader og desimalminutter', line:"61° 38,184' N, 8° 18,768' Ø", sms:"Min posisjon: 61.63640° N, 8.31280° Ø (61° 38,184' N, 8° 18,768' Ø), WGS84, målt",
+      guide:"både i desimalgrader og i grader og desimalminutter"},
+    en:{dd:'Decimal degrees', ddm:'Degrees and decimal minutes', line:"61° 38.184' N, 8° 18.768' E", sms:"My position: 61.63640° N, 8.31280° E (61° 38.184' N, 8° 18.768' E), WGS84, measured",
+      guide:'both in decimal degrees and in degrees and decimal minutes'},
+  };
+  const open = async (browser, L, pos, geo) => {
+    const ctx = await browser.newContext(Object.assign({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}},
+      geo ? {permissions:['geolocation'], geolocation:{latitude:pos.lat, longitude:pos.lon, accuracy:6}} : {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang, sosOpen:true, pos:Object.assign({t:Date.now(), acc:6}, pos)}]);
+    await p.goto('./');
+    await expect(p.locator('#sos')).toBeVisible();
+    return {ctx, p, err};
+  };
+  test('both guide languages name the two formats', () => {
+    expect(HTML).toContain(T.no.guide);
+    expect(HTML).toContain(T.en.guide);
+    expect(HTML).not.toContain('Nødmodus viser breddegrad og lengdegrad i desimalgrader');
+  });
+  for (const L of LANGS) test(`two labelled lines and both formats in the SMS (${L.lang})`, async ({browser}) => {
+    const X = T[L.lang];
+    const {ctx, p, err} = await open(browser, L, {lat:61.6364, lon:8.3128}, true);
+    await expect(p.locator('#sos .sos-fmt')).toHaveText([X.dd, X.ddm]);
+    await expect(p.locator('#sos .sos-ddm')).toHaveText(X.line);
+    const href = await p.locator('#sos a.sos-act').getAttribute('href');
+    expect(decodeURIComponent(href.split('body=')[1])).toContain(X.sms);
+    // the same size as the decimal line, on one line at phone width
+    const [a, b] = await p.locator('#sos .sos-pos').evaluateAll(els => els.map(e => ({fs:getComputedStyle(e).fontSize, h:e.getBoundingClientRect().height})));
+    expect(b.fs).toBe(a.fs);
+    expect(b.h).toBeLessThan(a.h * 1.5);
+    await settle(p, err); await ctx.close();
+  });
+  test('padding, carry at 60 minutes, south and west', async ({browser}) => {
+    const no = LANGS.find(L => L.lang === 'no'), en = LANGS.find(L => L.lang === 'en');
+    let r = await open(browser, no, {lat:59.9999999, lon:8.0833333}, false);
+    await expect(r.p.locator('#sos .sos-ddm')).toHaveText("60° 00,000' N, 8° 05,000' Ø");
+    await r.ctx.close();
+    r = await open(browser, en, {lat:-33.8, lon:-0.0833333}, false);
+    await expect(r.p.locator('#sos .sos-ddm')).toHaveText("33° 48.000' S, 0° 05.000' W");
+    await expect(r.p.locator('#sos .sos-pos:not(.sos-ddm)')).toHaveText('33.80000° S, 0.08333° W');
+    await r.ctx.close();
   });
 });
