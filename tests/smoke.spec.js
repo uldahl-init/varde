@@ -11283,3 +11283,41 @@ test.describe('fiske 0.69.17', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('himmelen 0.69.18', () => {
+  // build 188: Formørkelser, Retning om dagen and Retning om natta checked against sources: the 2039 annular eclipse from
+  // Levanger to Bodø (NASA's path, confirmed with eclSolarLocal), «rundt et kvarter», Skoll and Hate credited to Snorri,
+  // the Polaris line with 8 degrees about 1500 years ago, the Finnish star names gone for lack of a source
+  const T = {
+    no: {add: ['ringformet fra Levanger til Bodø.', 'rundt et kvarter fram eller tilbake.', 'I Snorres Edda kjører søsknene',
+        'og for rundt 1500 år siden sto polen rundt 8 grader unna.'],
+      gone: ['i deler av Nordland', 'opptil et kvarter', 'I norrøn mytologi kjører', 'de siste rundt tusen årene', 'Väinämöinens belte']},
+    en: {add: ['annular from Levanger to Bodø.', 'about a quarter of an hour either way.', "In Snorri's Edda the siblings",
+        'and about 1500 years ago the pole was about 8 degrees away.'],
+      gone: ['in parts of Nordland', 'up to a quarter of an hour', 'In Norse mythology the siblings', 'for the last thousand years or so', "Väinämöinen's Belt"]},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    for (const s of t.add) expect(HTML, s).toContain(s);
+    for (const s of t.gone) expect(HTML, s).not.toContain(s);
+  });
+  test('the 2039 annular path: Levanger and Bodø inside, Trondheim and Tromsø outside (the app\'s own eclipse code)', () => {
+    const a = HTML.indexOf('const ECL_UNTIL'), b = HTML.indexOf('function eclLunarLocal');
+    const f = new Function(HTML.slice(a, b) + `
+      const r = ECL_SOLAR.find(r => new Date(r[0]).toISOString().startsWith('2039-06-21'));
+      const at = (la, lo) => { const e = eclSolarLocal(r, la, lo); return e && e.type; };
+      return {lev: at(63.75, 11.30), bodo: at(67.28, 14.40), trd: at(63.43, 10.40), tos: at(69.65, 18.96)};`);
+    expect(f()).toEqual({lev: 'annular', bodo: 'annular', trd: 'partial', tos: 'partial'});
+  });
+  for (const L of LANGS) test(`the eclipse line shows in Formørkelser (${L.lang})`, async ({browser}) => {
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./');
+    await goTab(p, 'guide');
+    await openRow(p, 'eclipses');
+    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    await expect(p.locator('#main')).toContainText(L.lang === 'no' ? 'fra Levanger til Bodø' : 'from Levanger to Bodø');
+    await settle(p, err); await ctx.close();
+  });
+});
