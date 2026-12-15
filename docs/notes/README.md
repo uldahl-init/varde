@@ -81,6 +81,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Vinterråd checked against sources: Forsvaret, FFI, TB MED 508 and the emollient studies; the zero-width space in the caret helper written as an escape (build 182, 0.69.12)
 - Sol og UV checked against sources: FHI, DSA, UiO, FOPH, DSB, the ski-filter papers; the lens chart rebuilt on DSB's uses, and its heading row fixed (build 183, 0.69.13)
 - Vann på tur checked against sources: EFSA, NATA, FHI, Mattilsynet, CDC, WHO and the WMS guidelines; ponds and puddles, the lake outlet after rain, the lid line (build 184, 0.69.14)
+- Mat og vann checked against sources: Brenner og drivstoff (the vestibule line, «minst dobbelt så mye»), Mat på tur and Brennerplate unchanged, the Drivstoff snow note (build 185, 0.69.15)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
