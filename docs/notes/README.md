@@ -88,6 +88,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Himmelen checked against sources, second half: the Winter Hexagon in Nattehimmelen, sjǫstjarna, 100–400 billion stars and the Orion Arm in Melkeveien, the Nordlys stories rewritten (no sildeblikk, no waving and whistling) (build 189, 0.69.19)
 - Utstyr og vedlikehold checked against sources, the last group: Skalltøy follows the care label (no temperature or drying time), the dark-screen line on Mobilen på tur, the Android Emergency SOS warning (build 190, 0.69.20)
 - A Navigasjon group in Guider: Kart og kompass, Retning om dagen, Retning om natta and Tegn i naturen together, a compass-rose icon in dark yellow (build 191, 0.70.0)
+- A new guide, Gått deg bort?, last in Navigasjon: stop, why not to walk on, find out where you are, stay or go, be easy to find (build 192, 0.71.0)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)

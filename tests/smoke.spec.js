@@ -2201,7 +2201,7 @@ test.describe('retning om dagen 0.30', () => {
   test('Retning om natta links to Retning om dagen, first in Himmelen', async () => {
     expect(HTML).toContain('<p>[[g:daydir|Retning om dagen]]</p>');
     expect(HTML).toContain('<p>[[g:daydir|Directions by day]]</p>');
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs']");   // build 191: Retning om dagen right before Retning om natta, in Navigasjon
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']");   // build 191, 192: Retning om dagen right before Retning om natta, in Navigasjon
   });
 });
 
@@ -5016,7 +5016,7 @@ test.describe('tegn i naturen 0.33', () => {
       verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits in Navigasjon (build 191)', () => {
     expect(HTML).toContain("items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']");
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs']");
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']");
   });
   for (const L of LANGS) test(`sections, verdicts and the buttons both ways (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
@@ -11392,7 +11392,7 @@ test.describe('navigasjon 0.70.0', () => {
   const NAMES = {no:['Navigasjon', 'Kart og kompass', 'Retning om dagen', 'Retning om natta', 'Tegn i naturen'],
     en:['Navigation', 'Map and compass', 'Directions by day', 'Directions at night', 'Signs in nature']};
   test('the groups in the source', () => {
-    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs']}");
+    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']}");
     expect(HTML.indexOf("{key:'field'")).toBeLessThan(HTML.indexOf("{key:'nav'"));
     expect(HTML.indexOf("{key:'nav'")).toBeLessThan(HTML.indexOf("{key:'safety'"));
     expect(HTML).toContain('.g-nav{--gc:var(--gnav)}');
@@ -11421,6 +11421,43 @@ test.describe('navigasjon 0.70.0', () => {
     const col = await p.locator('#main [data-open="daydir"]').evaluate(e => getComputedStyle(e).borderLeftColor);
     const dark = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
     expect(col).toBe(dark ? 'rgb(227, 199, 82)' : 'rgb(122, 100, 4)');
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('gått deg bort 0.71.0', () => {
+  // build 192: a new guide, Gått deg bort? / Lost?, last in Navigasjon; five sections, word links to Kart og kompass and
+  // Nødsituasjon (sources: US Forest Service, Souman et al. 2009, Wattne & Volden 2023, the fjellvettreglene)
+  const T = {
+    no:{title:'Gått deg bort?', secs:['Stopp med en gang', 'Hvorfor du ikke skal gå videre', 'Finn ut hvor du er', 'Bli eller gå?', 'Bli lett å finne'],
+      line:'Panikk er den største faren', mc:'kart og kompass', em:'Nødsituasjon', emSec:'Ring etter hjelp'},
+    en:{title:'Lost?', secs:['Stop at once', 'Why not to walk on', 'Find out where you are', 'Stay or go?', 'Be easy to find'],
+      line:'Panic is the biggest danger', mc:'map and compass', em:'Emergency', emSec:'Call for help'},
+  };
+  test('last in Navigasjon, and the APP_BUILD comment names the right cache', () => {
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']");
+    const b = HTML.match(/const APP_BUILD = (\d+);[^\n]*'varde-b(\d+)'/);
+    expect(b && b[1]).toBe(b && b[2]);
+  });
+  for (const L of LANGS) test(`the guide opens from Navigasjon with its sections and word links (${L.lang})`, async ({browser}) => {
+    const X = T[L.lang];
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./'); await goTab(p, 'guide');
+    await p.locator('#main [data-gfold="nav"]').click();
+    const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
+    expect(rows.indexOf('lost')).toBe(rows.indexOf('signs') + 1);
+    await p.locator('#main [data-open="lost"]').click();
+    await expect(p.locator('body')).toContainText(X.title);
+    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    for (const s of X.secs) await expect(p.locator('#main')).toContainText(s);
+    await expect(p.locator('#main')).toContainText(X.line);
+    await expect(p.locator('#main .wlink', {hasText: X.mc})).toHaveCount(1);
+    await expect(p.locator('#main .wlink', {hasText: X.em})).toHaveCount(1);
+    await p.locator('#main .wlink', {hasText: X.em}).click();
+    await expect(p.locator('#main')).toContainText(X.emSec);
     await settle(p, err); await ctx.close();
   });
 });
