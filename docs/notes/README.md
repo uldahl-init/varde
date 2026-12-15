@@ -90,6 +90,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - A Navigasjon group in Guider: Kart og kompass, Retning om dagen, Retning om natta and Tegn i naturen together, a compass-rose icon in dark yellow (build 191, 0.70.0)
 - A new guide, Gått deg bort?, last in Navigasjon: stop, why not to walk on, find out where you are, stay or go, be easy to find (build 192, 0.71.0)
 - A new guide, Tåke og dårlig sikt, after Gått deg bort?: walking on a bearing in pairs and alone, flat light and whiteout, the fjellvettreglene link in both guides (build 193, 0.72.0)
+- A new guide, Posisjon og koordinater, after Kart og kompass: the numbers in Nødmodus, three formats, reading them out, AML, UTM (with a new section in Kart og kompass), satellite SOS in Mobilen på tur (build 194, 0.73.0)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
