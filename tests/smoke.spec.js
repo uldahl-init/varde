@@ -5009,11 +5009,11 @@ test.describe('fra testing 0.28.1', () => {
    Skyggestokken). And the calendar file's text escape: a semicolon becomes \; as RFC 5545 asks (review of build 105). */
 test.describe('tegn i naturen 0.33', () => {
   const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen ›',
-      secs:['Snøen som smelter', 'Parabolantenner', 'Gamle kirker', 'Maurtua', 'Mose på trærne', 'Ring rundt sola eller månen', 'Fra fortellingene'],
-      verdicts:['Ganske sikkert.', 'Sikkert der det er hus.', 'Ofte, men ikke alltid.', 'Delvis.', 'Lite sikkert.', 'Et værtegn, ikke et retningstegn.'], q:'maurtua'},
+      secs:['Snøen som smelter', 'Gamle kirker', 'Maurtua', 'Mose på trærne', 'Ring rundt sola eller månen', 'Fra fortellingene'],
+      verdicts:['Ganske sikkert.', 'Ofte, men ikke alltid.', 'Delvis.', 'Lite sikkert.', 'Et værtegn, ikke et retningstegn.'], q:'maurtua'},
     en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature ›',
-      secs:['Melting snow', 'Satellite dishes', 'Old churches', 'The ant mound', 'Moss on trees', 'A ring around the sun or moon', 'From the stories'],
-      verdicts:['Fairly reliable.', 'Reliable where there are houses.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
+      secs:['Melting snow', 'Old churches', 'The ant mound', 'Moss on trees', 'A ring around the sun or moon', 'From the stories'],
+      verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits after Kart og kompass', () => {
     const keys = guideKeysFromSource();
     expect(keys.indexOf('signs')).toBe(keys.indexOf('mapcompass') + 1);
@@ -5030,8 +5030,8 @@ test.describe('tegn i naturen 0.33', () => {
     await openRow(p, 'signs');
     await expect(p.locator('#listName')).toHaveText(X.title);
     const sums = p.locator('#main details > summary');
-    await expect(sums).toHaveCount(7);
-    for (let i = 0; i < 7; i++) await expect(sums.nth(i)).toContainText(X.secs[i]);
+    await expect(sums).toHaveCount(6);   // build 186: the satellite dish section is gone
+    for (let i = 0; i < 6; i++) await expect(sums.nth(i)).toContainText(X.secs[i]);
     const bolds = await p.locator('#main details > summary + p > b:first-child').allTextContents();
     expect(bolds).toEqual(X.verdicts);
     // to Retning om dagen, and back from Skyggestokken
@@ -11211,6 +11211,41 @@ test.describe('mat og vann 0.69.15', () => {
       const all = await page.locator('#main section.guide').textContent();
       expect(all).toContain(no ? 'Kok helst ute.' : 'Cook outside if you can.');
       expect(all).toContain(no ? 'minst dobbelt så mye' : 'at least twice the');
+      await settle(page, errors);
+    });
+  });
+});
+
+test.describe('ferdigheter i felt 0.69.16', () => {
+  // build 186: Bål (the ban also covers disposable grills and stoves, «svært mye nedbør», no fire on bare rock, DSB and
+  // forskrift om brannforebygging § 3), the fire-ban line in Brenner og drivstoff, the satellite dish section gone from
+  // Tegn i naturen; Kart og kompass and Sove godt på tur checked without changes
+  const T = {
+    no: {add: ['og det skal svært mye nedbør til før det er åpenbart. Forbudet gjelder også engangsgrill og stormkjøkken.',
+        'Ikke tenn bål på svaberg: det er ikke lov, og berget får varige merker. Hold avstand til teltet: gnister smelter stoffet.',
+        '[[g:fire|Bålforbudet]] fra 15. april til 15. september gjelder også brenneren i og nær skog og utmark.'],
+      gone: ['Unngå bart fjell', 'Parabolantenner', 'ofte litt mot sørvest']},
+    en: {add: ['and it takes a great deal of rain before that is clear. The ban also covers disposable grills and camping stoves.',
+        'Do not light a fire on bare rock: it is not allowed, and the rock is marked for good. Keep away from the tent: sparks melt the fabric.',
+        'The [[g:fire|fire ban]] from 15 April to 15 September also covers the stove in and near forest and open country.'],
+      gone: ['Avoid bare rock', 'Satellite dishes', 'often a little south-west']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    for (const s of t.add) expect(HTML, s).toContain(s);
+    for (const s of t.gone) expect(HTML, s).not.toContain(s);
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('the fire-ban word link in Brenner og drivstoff opens Bål', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'stove');
+      const d = page.locator('#main section.guide details').nth(3);
+      if (await d.getAttribute('open') === null) await d.locator('summary').click();
+      const link = d.locator('[data-guide="fire"]');
+      await expect(link).toHaveCount(1);
+      await link.click();
+      await expect(page.locator('#main section.guide details').first()).toContainText(L.locale.startsWith('nb') ? 'Før du tenner' : 'Before you light it');
       await settle(page, errors);
     });
   });
