@@ -11141,3 +11141,43 @@ test.describe('sol og uv 0.69.13', () => {
     });
   });
 });
+
+test.describe('vann på tur 0.69.14', () => {
+  // build 184: Vann på tur checked against EFSA 2010, NATA 2017, FHI (web page and the 2014 brochure), Mattilsynet, NHI,
+  // CDC (the hiking page and Yellow Book 2026), WHO 2015 and the WMS guidelines 2024; both languages
+  const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf("]]};", a)); };
+  const T = {
+    no: {txt: part('GUIDE_TXT.no.drinkwater'),
+      add: ['fra mat og drikke på en vanlig dag.',
+        '<li>rennende og klart vann, ikke små dammer og pytter, og uten lukt og smak</li>',
+        'Etter kraftig regn er utløpet av et vann eller tjern ofte et bedre sted å hente vann enn bekken.',
+        'Utenfor Norge: rens alltid vann fra naturen.',
+        'La det kjøle seg med lokk på, så det holder seg rent.'],
+      gone: ['i ro.', 'stillestående', 'På reise utenfor Norge']},
+    en: {txt: part('GUIDE_TXT.en.drinkwater'),
+      add: ['from food and drink on an ordinary day.',
+        '<li>running, clear water, not small ponds or puddles, and with no smell or taste</li>',
+        'After heavy rain, the outlet of a lake or tarn is often a better place to fetch water than the stream.',
+        'Outside Norway: always treat water from nature.',
+        'Let it cool with the lid on, so it stays clean.'],
+      gone: ['at rest', 'standing water', 'Travelling outside Norway']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(2000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('the eight sections are there, and Velg vannet shows four choosing points', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'drinkwater');
+      await expect(page.locator('#main section.guide details')).toHaveCount(8);
+      const src = page.locator('#main details[data-sec="source"]');
+      if (await src.getAttribute('open') === null) await src.locator('summary').click();
+      await expect(src.locator('li')).toHaveCount(4);
+      await settle(page, errors);
+    });
+  });
+});
