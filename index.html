@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A7UZFd2cT30oWieT1/8Iey46qOPzkU0/mGHLSnI2HuI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XRIqJrnLa/3vlzZwrStm2Ox5QUMGHctPLRLntjCrj3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1596,8 +1596,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.69.16';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 186;         // raised on every commit, together with CACHE ('varde-b186') in sw.js
+const APP_VERSION = '0.69.17';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 187;         // raised on every commit, together with CACHE ('varde-b187') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1650,10 +1650,10 @@ const UI = {
       where:'The numbers follow the last position fetched, on Compass or in Emergency mode. With no position, the Norwegian numbers are shown.'},
     fishRules:{title:'Fishing licences and rules', intro:'The rules vary between lakes, rivers and regions. Always check the local rules where you fish.', linksHd:'Useful links', secs:[
       ['Fresh water','<p>You need a fishing licence or permission from whoever owns the fishing rights, usually the landowner. Licences are sold locally or online.</p>'],
-      ['Children under 16','<p>Children fish for free with rod and handline for freshwater fish from 1 January to 20 August, in lakes and rivers without salmon, sea trout and sea char. Where licences are sold, they are entitled to a free one. Waters where an exception has been made must be marked with signs.</p>'],
+      ['Children under 16','<p>Children fish for free with rod and handline for freshwater fish from 1 January to 20 August, in lakes and rivers without salmon, sea trout and sea char. Where licences are sold, they are entitled to a free one. Waters where an exception has been made must be marked with signs. Bring something that shows your age.</p>'],
       ['Salmon, sea trout and sea char in rivers','<p>You need a fishing licence and must also pay the national fishing fee from the age of 18. Under 18 you need a licence but pay no fee. Catches must be reported. Seasons vary, and some rivers may be closed in some years.</p>'],
-      ['The sea','<p>Fishing with rod and handline is free for everyone. Minimum sizes, protected species and closed areas apply. Release fish under the minimum size carefully. Just outside salmon and sea trout rivers, special strict rules apply.</p>'],
-      ['Do not spread disease','<p>Dry or disinfect fishing gear, waders and boat before using them in another watercourse. Gut and wash fish where you caught them. Never move fish between watercourses, and never use fish from one watercourse as bait in another.</p>']],
+      ['The sea','<p>Fishing with rod and handline is free for everyone. Minimum sizes, protected species and closed areas apply. Release fish under the minimum size carefully. Do not fish closer than 100 metres to where a river runs into the sea.</p>'],
+      ['Do not spread disease','<p>Dry or disinfect fishing gear, waders and boat before using them in another watercourse. Gut and wash fish where you caught them. Never move fish, alive or dead, to another watercourse or another part of the same one, and never use fish from one watercourse as bait in another. Never use live fish as bait.</p>']],
       links:[['Buy a fishing licence','https://www.inatur.no'],['Recreational sea fishing','https://www.fiskeridir.no/Fritidsfiske'],['Fishing fee (salmon, sea trout, sea char)','https://www.miljodirektoratet.no/ansvarsomrader/arter-naturtyper/fiske/nar-kan-jeg-fiske-laks-sjoorret-og-sjoroye/betale-fiskeravgift/']]},
     linksTitle:'Weather and warnings', linksNote:'Opens in the browser and needs a connection.', yrLink:'Weather forecast (worldwide)', varsomLink:'Avalanche, flood and landslide warnings',
     skyTitle:'The sky', moonTitle:'Moon', moonUp:'The moon is up', moonDown:'The moon is below the horizon', moonrise:'Moonrise', moonset:'Moonset', phaseLbl:'Phase', litLbl:'Lit', noneToday:'not this day',
@@ -1922,10 +1922,10 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       where:'Numrene følger den sist hentede posisjonen, fra Kompass eller Nødmodus. Uten posisjon vises de norske numrene.'},
     fishRules:{title:'Fiskekort og regler', intro:'Reglene varierer mellom vann, elver og landsdeler. Sjekk alltid de lokale reglene der du skal fiske.', linksHd:'Nyttige lenker', secs:[
       ['Ferskvann','<p>Du trenger fiskekort eller tillatelse fra den som eier fiskeretten, oftest grunneieren. Fiskekort kjøpes lokalt eller på nett.</p>'],
-      ['Barn under 16 år','<p>Barn fisker gratis med stang og håndsnøre etter innlandsfisk fra 1. januar til og med 20. august, i vann og vassdrag uten laks, sjøørret og sjørøye. Der det selges fiskekort, har de rett på gratis kort. Vann der det er gjort unntak fra denne retten, skal være merket med skilt.</p>'],
+      ['Barn under 16 år','<p>Barn fisker gratis med stang og håndsnøre etter innlandsfisk fra 1. januar til og med 20. august, i vann og vassdrag uten laks, sjøørret og sjørøye. Der det selges fiskekort, har de rett på gratis kort. Vann der det er gjort unntak fra denne retten, skal være merket med skilt. Ta med noe som viser alderen.</p>'],
       ['Laks, sjøørret og sjørøye i elv','<p>Du trenger fiskekort og må i tillegg betale statlig fiskeravgift fra du fyller 18 år. Under 18 år trenger du fiskekort, men ingen avgift. Fangsten skal rapporteres. Fisketidene varierer, og noen elver kan være stengt enkelte år.</p>'],
-      ['Sjøen','<p>Fiske med stang og håndsnøre er gratis for alle. Minstemål, fredede arter og fredningsområder gjelder. Fisk under minstemålet slippes forsiktig ut igjen. Like utenfor lakse- og sjøørretelver gjelder egne, strenge regler.</p>'],
-      ['Ikke spre smitte','<p>Tørk eller desinfiser fiskeutstyr, vadere og båt før du bruker dem i et annet vassdrag. Sløy og vask fisken der du fanget den. Flytt aldri fisk mellom vassdrag, og bruk ikke fisk fra ett vassdrag som agn i et annet.</p>']],
+      ['Sjøen','<p>Fiske med stang og håndsnøre er gratis for alle. Minstemål, fredede arter og fredningsområder gjelder. Fisk under minstemålet slippes forsiktig ut igjen. Ikke fisk nærmere enn 100 meter fra der en elv renner ut i sjøen.</p>'],
+      ['Ikke spre smitte','<p>Tørk eller desinfiser fiskeutstyr, vadere og båt før du bruker dem i et annet vassdrag. Sløy og vask fisken der du fanget den. Flytt aldri fisk, levende eller død, til et annet vassdrag eller en annen del av samme vassdrag, og bruk ikke fisk fra ett vassdrag som agn i et annet. Bruk aldri levende fisk som agn.</p>']],
       links:[['Kjøp fiskekort','https://www.inatur.no'],['Fritidsfiske i sjøen','https://www.fiskeridir.no/Fritidsfiske'],['Fiskeravgift (laks, sjøørret, sjørøye)','https://www.miljodirektoratet.no/ansvarsomrader/arter-naturtyper/fiske/nar-kan-jeg-fiske-laks-sjoorret-og-sjoroye/betale-fiskeravgift/']]},
     linksTitle:'Vær og varsler', linksNote:'Åpnes i nettleseren og krever nett.', yrLink:'Værmelding', varsomLink:'Snøskred-, flom- og jordskredvarsel',
     skyTitle:'Himmelen', moonTitle:'Måne', moonUp:'Månen er oppe', moonDown:'Månen er under horisonten', moonrise:'Måneoppgang', moonset:'Månenedgang', phaseLbl:'Fase', litLbl:'Opplyst', noneToday:'ikke denne dagen',

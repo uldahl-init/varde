@@ -11250,3 +11250,36 @@ test.describe('ferdigheter i felt 0.69.16', () => {
     });
   });
 });
+
+test.describe('fiske 0.69.17', () => {
+  // build 187: Fiske's rules checked against Miljødirektoratet, Statsforvalteren and Mattilsynet (the age line for
+  // children, the 100-metre rule at the river mouth, moving fish alive or dead, no live fish as bait); Pakk sekken,
+  // Tarp and Knuter checked without changes
+  const T = {
+    no: {add: ['Ta med noe som viser alderen.', 'Ikke fisk nærmere enn 100 meter fra der en elv renner ut i sjøen.',
+        'Flytt aldri fisk, levende eller død, til et annet vassdrag eller en annen del av samme vassdrag', 'Bruk aldri levende fisk som agn.'],
+      gone: ['egne, strenge regler', 'Flytt aldri fisk mellom vassdrag'], sec: 'Ikke spre smitte'},
+    en: {add: ['Bring something that shows your age.', 'Do not fish closer than 100 metres to where a river runs into the sea.',
+        'Never move fish, alive or dead, to another watercourse or another part of the same one', 'Never use live fish as bait.'],
+      gone: ['special strict rules apply', 'Never move fish between watercourses'], sec: 'Do not spread disease'},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    for (const s of t.add) expect(HTML, s).toContain(s);
+    for (const s of t.gone) expect(HTML, s).not.toContain(s);
+  });
+  for (const L of LANGS) test(`the rules show on the page (${L.lang})`, async ({browser}) => {
+    const t = T[L.lang];
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./');
+    await goTab(p, 'guide');
+    await openRow(p, 'fishing');
+    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    const main = p.locator('#main');
+    await expect(main).toContainText(t.sec);
+    for (const s of t.add) await expect(main).toContainText(s);
+    await settle(p, err); await ctx.close();
+  });
+});
