@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9S5FujC9peyo4nrJcGPcacDt9anIYv6HMODU8oJzfWM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9UOP0o/paO6Vx4YNmfCDG99CNEQcpx8Atu0qKJsptjQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -433,8 +433,8 @@ button.ix-group::after{content:none}
 button.ix-group + .index{margin-top:4px}
 @media (prefers-reduced-motion: reduce){.ix-group .gf-ch{transition:none}}
 .tool-sub + .ix-group{margin-top:20px}
-.index button.g-gear,.index button.g-field,.index button.g-safety,.index button.g-food,.index button.g-health,.index button.g-sky{border-left:5px solid var(--gc)}
-.g-gear{--gc:var(--lichen)}.g-field{--gc:var(--red)}.g-safety{--gc:var(--gsafe)}.g-food{--gc:var(--gfood)}.g-health{--gc:var(--ghealth)}.g-sky{--gc:var(--gsky)}
+.index button.g-gear,.index button.g-field,.index button.g-nav,.index button.g-safety,.index button.g-food,.index button.g-health,.index button.g-sky{border-left:5px solid var(--gc)}
+.g-gear{--gc:var(--lichen)}.g-field{--gc:var(--red)}.g-nav{--gc:var(--gnav)}.g-safety{--gc:var(--gsafe)}.g-food{--gc:var(--gfood)}.g-health{--gc:var(--ghealth)}.g-sky{--gc:var(--gsky)}
 /* 0.7.0: Helse og nød, own colour (indigo, clear of the other groups and the Planlegg colours) and a heart with a pulse line */
 .ix-group .gh-ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .link-btn .gh-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -460,7 +460,7 @@ body.night.field .wlink{background:var(--surface)}
 .pg-sec .link-btn.g-health{color:color-mix(in srgb,var(--gc) 80%,var(--ink))} /* 0.22.0: contrast on Berg's grey page */
 body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--ink))}
 /* Nattlys: group colours become shades of the night light (pure red or green); --gsafe was left blue before 0.7.0 */
-:root body.night.night{--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink)}
+:root body.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink)}
 .link-btn .gh-ic{width:16px;height:16px;margin-right:4px}
 .em-list{list-style:none;margin:0;padding:0}
 .em-list li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
@@ -494,9 +494,9 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-lang{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted);vertical-align:1px}
 .gs-hit mark{color:inherit;font-weight:700;background:var(--line);background:color-mix(in srgb,var(--red) 22%,transparent);border-radius:3px;padding:0 1px}
 body.locked .gs-btn,body.locked .gs-field{opacity:.45}
-body{--gsafe:#3F7FA8;--gfood:#1E7F86;--ghealth:#4F55A8;--gsky:#7B4AA0}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}}
-:root[data-theme="dark"] body{--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}
+body{--gnav:#7A6404;--gsafe:#3F7FA8;--gfood:#1E7F86;--ghealth:#4F55A8;--gsky:#7B4AA0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--gnav:#E3C752;--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}}
+:root[data-theme="dark"] body{--gnav:#E3C752;--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}
 .index svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2.5;stroke-linecap:round}
 /* Planlegg cards (v26): solid outline and icon in the calculator's own colour */
 body{--pc-food:#94700F;--pc-drinking:#2F78B5;--pc-fuel:#BF5418;--pc-weight:#7352A6;--pc-water:#13807A;--pc-wind:#A23B7A}
@@ -1549,7 +1549,7 @@ textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-h
    (Lett bris in dark mode kept Vær og sikkerhet orange; web links stayed blue in dark mode). This rule is stronger and last.
    Every colour that means something must be listed here or built from --ink, --muted, --red or --lichen. */
 :root body.night.night .btn.priv-btn{background:var(--surface);border-color:var(--lichen);color:var(--ink)}
-:root body.night.night.night{--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--link:var(--ink);--nc1:var(--ink);--nc2:var(--red);--nc3:var(--lichen);--nc4:var(--muted);--nc5:var(--line-strong);--nc6:var(--red);--nc7:var(--ink);--nc7s:var(--ink);--nc7t:var(--ink)}
+:root body.night.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--link:var(--ink);--nc1:var(--ink);--nc2:var(--red);--nc3:var(--lichen);--nc4:var(--muted);--nc5:var(--line-strong);--nc6:var(--red);--nc7:var(--ink);--nc7s:var(--ink);--nc7t:var(--ink)}
 </style>
 </head>
 <body>
@@ -1596,8 +1596,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.69.20';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 190;         // raised on every commit, together with CACHE ('varde-b190') in sw.js
+const APP_VERSION = '0.70.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 191;         // raised on every commit, together with CACHE ('varde-b190') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -4163,12 +4163,14 @@ const GUIDE_TXT = {
   GUIDE_TXT.en.stove = {title:'Stoves and fuel', short:'Gas, petrol and spirit, safety and snow to water', sub:'Which stove suits the trip, and how to use it safely.', secs:P([en.manGas, en.manPetrol, en.manSpirit, en.manSafety, snowEn])};
 })();
 const GUIDE_GROUPS = [
-  {key:'field', no:'Ferdigheter i felt', en:'Skills in the field', items:['knots', 'tarp', 'sleep', 'pack', 'mapcompass', 'signs', 'fishing', 'fire', 'tracks']}, // 0.33.0: Tegn i naturen after Kart og kompass,
+  {key:'field', no:'Ferdigheter i felt', en:'Skills in the field', items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']},
+  // build 191 (0.70.0): the navigation guides in one group right below Ferdigheter i felt
+  {key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs']}, // 0.33.0: Tegn i naturen after Kart og kompass,
   {key:'safety', no:'Vær og sikkerhet', en:'Weather and safety', items:['sun', 'winter', 'kantgrop', 'aval', 'animals']},
   // build 147 (0.59.0): water, food and the stove, with Brennerplate moved here from Utstyr og vedlikehold
   {key:'food', no:'Mat og vann', en:'Food and water', items:['drinkwater', 'trailfood', 'stove', 'stoveboard']},
   // 0.13.0: night sky guides, a new group with three guides for a clearly new use (stars and aurora at night)
-  {key:'sky', no:'Himmelen', en:'The sky', items:['daydir', 'nightdir', 'nightsky', 'eclipses', 'milkyway', 'aurora']}, // 0.30.0: Retning om dagen first
+  {key:'sky', no:'Himmelen', en:'The sky', items:['nightsky', 'eclipses', 'milkyway', 'aurora']}, // 0.30.0: Retning om dagen first; build 191: the direction guides moved to Navigasjon
   {key:'gear', no:'Utstyr og vedlikehold', en:'Gear and care', items:['tent', 'repair', 'shell', 'boots', 'ski', 'phone']},
   // 0.7.0: started with one guide (agreed exception); 0.11.0: Nødsituasjon first
   {key:'health', no:'Helse og nød', en:'Health and emergency', items:['emergency', 'meds']} // 0.15.1: folds like the rest (Nødmodus sits above the groups)
@@ -4180,6 +4182,7 @@ const GROUP_ICONS = {
   field: gIco('<g transform="matrix(0.5144 0.5144 -0.5144 0.5144 15.781 5.878)" stroke-width="2.749"><path d="M-1.7 5.6V19.4c0 1.6-.5 3-1.1 4.2 1.4.8 3.9.9 5.4.2-.7-1.4-.9-2.9-.9-4.4V5.6"/><path d="M-2.8 0h5.6v5.6h-5.6z"/><path d="M2.8 .5C5 .4 7.6-.4 9.9-1.8c1.2 3.8 1.2 8.1-.2 12-2.1-2.2-4.5-3.6-7.3-4.2"/></g>'), // axe
   food: gIco('<path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11.5h1.5a2.2 2.2 0 0 1 0 4.4H15.6"/><path d="M8.5 3.5c-1 1.4 1 2.4 0 4M12 3.5c-1 1.4 1 2.4 0 4"/>'), // build 147: a steaming cup
   safety: gIco('<path d="M8 6.5a3.5 3.5 0 0 1 6.6-1.6"/><path d="M5 18.5h12a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-.6A4.3 4.3 0 0 0 5 18.5z"/><path d="M3.5 4.5l1.2 1.2M8 1.8v1.6M1.6 9.2h1.6"/>'), // sun behind a cloud
+  nav: gIco('<path d="M12 1.6L14.3 9.7 22.4 12 14.3 14.3 12 22.4 9.7 14.3 1.6 12 9.7 9.7z"/><path d="M14.93 5.42A7.2 7.2 0 0 1 18.58 9.07M18.58 14.93A7.2 7.2 0 0 1 14.93 18.58M9.07 18.58A7.2 7.2 0 0 1 5.42 14.93M5.42 9.07A7.2 7.2 0 0 1 9.07 5.42"/><circle cx="12" cy="12" r="1.2"/>'), // build 191: a compass rose
   sky: gIco('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3l.7 1.8 1.8.7-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7z"/>'), // moon and star
   gear: gIco('<path d="M2 20.5h20"/><path d="M4 20.5L12 5.5l8 15"/><path d="M9.3 20.5L12 15l2.7 5.5"/><path d="M12 5.5L10.6 3M12 5.5L13.4 3"/>'), // tent
   health: ICO_HEALTH

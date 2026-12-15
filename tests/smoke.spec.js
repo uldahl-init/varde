@@ -1391,13 +1391,13 @@ test.describe('guider folds', () => {
     await goTab(page, 'guide');
     const head = k => page.locator(`#main [data-gfold="${k}"]`);
     // a fresh start: every group folded (0.15.1: Helse og nød too), Nødmodus still at the top
-    for (const k of ['field', 'safety', 'sky', 'gear', 'health']) await expect(head(k)).toHaveAttribute('aria-expanded', 'false');
+    for (const k of ['field', 'nav', 'safety', 'sky', 'gear', 'health']) await expect(head(k)).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#main [data-open="knots"]')).toBeHidden();
     await expect(page.locator('#main [data-open="emergency"]')).toBeHidden();
     await expect(page.locator('#main [data-sos-hold]')).toBeVisible();
     await expect(head('field').locator('.gf-p')).toContainText('Knuter');
     // 0.15.1: every group heading has its icon
-    for (const k of ['field', 'safety', 'sky', 'gear', 'health']) await expect(head(k).locator('svg.gh-ic')).toHaveCount(1);
+    for (const k of ['field', 'nav', 'safety', 'sky', 'gear', 'health']) await expect(head(k).locator('svg.gh-ic')).toHaveCount(1);
     // open and close
     await head('sky').click();
     await expect(head('sky')).toHaveAttribute('aria-expanded', 'true');
@@ -2201,7 +2201,7 @@ test.describe('retning om dagen 0.30', () => {
   test('Retning om natta links to Retning om dagen, first in Himmelen', async () => {
     expect(HTML).toContain('<p>[[g:daydir|Retning om dagen]]</p>');
     expect(HTML).toContain('<p>[[g:daydir|Directions by day]]</p>');
-    expect(HTML).toContain("items:['daydir', 'nightdir', 'nightsky',");   // 0.31.0 put Formørkelser after Nattehimmelen
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs']");   // build 191: Retning om dagen right before Retning om natta, in Navigasjon
   });
 });
 
@@ -2305,7 +2305,7 @@ test.describe('formørkelser 0.31', () => {
     expect(err).toEqual([]); await ctx.close();
   });
   test('Formørkelser sits after Nattehimmelen in Himmelen', () => {
-    expect(HTML).toContain("items:['daydir', 'nightdir', 'nightsky', 'eclipses', 'milkyway', 'aurora']");
+    expect(HTML).toContain("items:['nightsky', 'eclipses', 'milkyway', 'aurora']");   // build 191: the direction guides moved to Navigasjon
   });
 });
 
@@ -5014,10 +5014,9 @@ test.describe('tegn i naturen 0.33', () => {
     en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature ›',
       secs:['Melting snow', 'Old churches', 'The ant mound', 'Moss on trees', 'A ring around the sun or moon', 'From the stories'],
       verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
-  test('the guide sits after Kart og kompass', () => {
-    const keys = guideKeysFromSource();
-    expect(keys.indexOf('signs')).toBe(keys.indexOf('mapcompass') + 1);
-    expect(HTML).toContain("items:['knots', 'tarp', 'sleep', 'pack', 'mapcompass', 'signs', 'fishing', 'fire', 'tracks']");
+  test('the guide sits in Navigasjon (build 191)', () => {
+    expect(HTML).toContain("items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']");
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs']");
   });
   for (const L of LANGS) test(`sections, verdicts and the buttons both ways (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
@@ -8501,7 +8500,7 @@ test.describe('review 0.58.5', () => {
     const ctx = await browser.newContext({locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'en'});
     await p.locator('#tabbar [data-tab="guide"]').click();
-    await p.locator('#main [data-gfold="sky"]').click();
+    await p.locator('#main [data-gfold="nav"]').click();
     await p.locator('#main [data-open="daydir"]').click();
     await expect(p.locator('#main')).toContainText('Compass shows when the sun sets');
     await expect(p.locator('#main')).not.toContainText('Kompass');
@@ -11383,6 +11382,45 @@ test.describe('utstyr 0.69.20', () => {
     await p.goto('./'); await goTab(p, 'guide'); await openRow(p, t.guide);
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
     await expect(p.locator('#main')).toContainText(t.see);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('navigasjon 0.70.0', () => {
+  // build 191: a Navigasjon group right below Ferdigheter i felt, with Kart og kompass, Retning om dagen, Retning om natta
+  // and Tegn i naturen; a compass-rose icon and dark yellow (#7A6404 light, #E3C752 dark, ink with Nattlys)
+  const NAMES = {no:['Navigasjon', 'Kart og kompass', 'Retning om dagen', 'Retning om natta', 'Tegn i naturen'],
+    en:['Navigation', 'Map and compass', 'Directions by day', 'Directions at night', 'Signs in nature']};
+  test('the groups in the source', () => {
+    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs']}");
+    expect(HTML.indexOf("{key:'field'")).toBeLessThan(HTML.indexOf("{key:'nav'"));
+    expect(HTML.indexOf("{key:'nav'")).toBeLessThan(HTML.indexOf("{key:'safety'"));
+    expect(HTML).toContain('.g-nav{--gc:var(--gnav)}');
+    expect(HTML).toContain('.index button.g-nav,');
+    expect(HTML).toContain('--gnav:#7A6404'); expect(HTML).toContain('--gnav:#E3C752');
+    expect(HTML).toContain('{--gnav:var(--ink);');
+  });
+  for (const L of LANGS) test(`the group opens with its four guides, the icon and the colour (${L.lang})`, async ({browser}) => {
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./'); await goTab(p, 'guide');
+    const head = p.locator('#main [data-gfold="nav"]');
+    await expect(head).toHaveAttribute('aria-expanded', 'false');
+    await expect(head).toContainText(NAMES[L.lang][0]);
+    await expect(head.locator('svg.gh-ic circle')).toHaveCount(1);
+    // right below Ferdigheter i felt
+    const order = await p.locator('#main [data-gfold]').evaluateAll(els => els.map(e => e.dataset.gfold));
+    expect(order.indexOf('nav')).toBe(order.indexOf('field') + 1);
+    await head.click();
+    await expect(head).toHaveAttribute('aria-expanded', 'true');
+    for (const k of ['mapcompass', 'daydir', 'nightdir', 'signs']) await expect(p.locator(`#main [data-open="${k}"]`)).toBeVisible();
+    const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
+    expect(rows.slice(rows.indexOf('mapcompass'), rows.indexOf('mapcompass') + 4)).toEqual(['mapcompass', 'daydir', 'nightdir', 'signs']);
+    const col = await p.locator('#main [data-open="daydir"]').evaluate(e => getComputedStyle(e).borderLeftColor);
+    const dark = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+    expect(col).toBe(dark ? 'rgb(227, 199, 82)' : 'rgb(122, 100, 4)');
     await settle(p, err); await ctx.close();
   });
 });

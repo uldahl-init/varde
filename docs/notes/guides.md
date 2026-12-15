@@ -82,6 +82,13 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 - **The chart's heading row** (`.lc-head` in `lensChart()`) shares its class with the list cards in Dine lister, whose `.lc-head{display:flex}` overrode the chart's grid, so the column headings slid one column left (older than build 183). `.lchart .lc-head{display:grid}` scopes it, and `.lc-cols` uses `minmax(0,1fr)` so a long heading cannot widen its column.
 - **Sources** (never shown in the app): the full table with links is in the build's spec in the project notes. Filed in the library with tag Varde: Moon, Kim & Yu 2020; Lingelbach & Jendrusch 2005 and 2010; Hwang, Tuccar-Burak & Peli 2019; FAA 2024 («Sunglasses for Pilots»); to download: Statens strålevern 2013 and 2006, FOPH 2024, Midtsund et al. 2025.
 
+## A Navigasjon group in Guider (build 191, 0.70.0)
+- **Why** (Svein Atle, 15 Dec 2026): the navigation guides were spread over Ferdigheter i felt and Himmelen; when you need them they should be in one place.
+- **The group:** `{key:'nav', no:'Navigasjon', en:'Navigation'}` right below Ferdigheter i felt in `GUIDE_GROUPS`, with Kart og kompass, Retning om dagen, Retning om natta and Tegn i naturen in that order. Ferdigheter i felt keeps Knuter, Tarp, Sove godt på tur, Pakk sekken, Fiske, Bål and Dyrespor; Himmelen keeps Nattehimmelen, Formørkelser, Melkeveien and Nordlys. No guide text changed; word links, «Vis i Guider», search and the afterglow follow the group through `guideGroup()`.
+- **The icon** (`GROUP_ICONS.nav`): a compass rose in the line style of the other group icons, four long points reaching outside a ring broken where they cross it, and a small dot in the centre (draft E2, chosen by Svein Atle from four drafts). No letters, and unlike the Kompass tab icon.
+- **The colour:** `--gnav` dark yellow, #7A6404 in light mode and #E3C752 in dark mode, `var(--ink)` in both Nattlys rules; chosen over amber and clear orange so it does not sit close to the red of Ferdigheter i felt above it. `.g-nav{--gc:var(--gnav)}` and `g-nav` in the left-border rule.
+- **Later, guide by guide with sources:** Gått deg bort? first, then Tåke og dårlig sikt (sources in the project notes).
+
 ## Utstyr og vedlikehold checked against sources (build 190, 0.69.20)
 - **The last group in the Guides review** (32 of 32 guides checked).
 - **Skalltøy** (`shell`): «Vask … etter vaskeanvisningen» without «(ofte 30–40 °C)», and the tumble dryer «en kort stund» in place of «omtrent 20 minutter». The care label and the maker's instructions decide; the guide gives no temperature or time that could go against them (Svein Atle, 15 Dec: we do not want to be blamed for gear broken by our advice). Fluorine-free wax: Miljødirektoratet.
