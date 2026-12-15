@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hiFVyQNeWTiDgoucpy8ZNkYO/q6vyUQYhlSDpWLwbag='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QwE+ahIjj645QhfK17070a9p5dqf77ncKqmPezHaYHQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1596,8 +1596,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.69.14';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 184;         // raised on every commit, together with CACHE ('varde-b184') in sw.js
+const APP_VERSION = '0.69.15';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 185;         // raised on every commit, together with CACHE ('varde-b185') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1825,7 +1825,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     amountG:'Amount (g)', count:'Number', kcalEach:'kcal each', kcalPer100:'kcal per 100 g',
     defaultNote:'Default values. Check the packets of your own food and change the numbers; the app remembers them.',
     zone_red:'Too little for a full day on the trail.', zone_yellow:'Low, but fine for shorter trips.', zone_green:'Good for a normal day on the trail.',
-    fuelNeed:'Fuel for the trip', snowWater:'Water from snow', snowNote:'Everything you heat starts as snow, which takes about two and a half times the fuel.',
+    fuelNeed:'Fuel for the trip', snowWater:'Water from snow', snowNote:'Everything you heat starts as snow, which takes at least twice the fuel. The calculator counts 2.5 times to give some margin.',
     heatPerDay:'What you boil per person per day (litres)', preOvernight:'Overnight trip', preDayTrip:'Day hike', dayL:'Litres boiled on the trip, per person',
     useL:{breakfast:'Breakfast (porridge)', coffee:'Coffee / tea in the morning', thermos:'Thermos for the day', lunch:'Lunch cooked outdoors', dinner:'Dinner (trail meal)', evening:'Evening drink', drink:'Drinking water (boiled)'},
     waterTotal:l=>`In total ${l} l boiled per person per day.`, stoveUse:'Your stove', perL:u=>`Your stove: ${u} per litre boiled`,
@@ -1868,7 +1868,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     manGas:['Gas','The simplest and cleanest: screw on and light. Best for summer and shorter trips. Ordinary canisters work poorly below freezing, so in winter use a winter mix and keep the canister warm. Empty canisters must be carried home.'],
     manPetrol:['Petrol / multifuel','The most reliable choice in cold weather and high mountains, and fuel is available almost everywhere. Needs priming and some maintenance, and can soot. The first choice for winter trips and melting snow.'],
     manSpirit:['Methylated spirit','A simple, reliable burner with no moving parts: quiet and cheap. Gives less heat per litre than gas and petrol, so you need more, and it is slow in the cold. The flame is almost invisible in daylight.'],
-    manSafety:['Safety','Never mix fuels, and label your bottles clearly. Never refuel near an open flame. Do not cook inside a closed tent: there is a risk of fire and carbon monoxide poisoning. If you must, use a well-ventilated vestibule. Do not fill fuel bottles completely to the top.'],
+    manSafety:['Safety','Never mix fuels, and label your bottles clearly. Never refuel near an open flame. Do not cook inside a closed tent: there is a risk of fire and carbon monoxide poisoning. Cook outside if you can. If you must cook in the vestibule, keep it well ventilated the whole time and turn the stove off when you are done: with a pot over the flame, a stove makes far more carbon monoxide. Do not fill fuel bottles completely to the top.'],
     // build 147 (0.59.0): Drikkevann, Utemodus lock message, Vis i Guider
     drinkTool:'Drinking water', drinkShort:'How much water to carry', drinkSub:'Work out the [[g:drinkwater|water]] for the stretch ahead. The figures are starting values: change them for weather, terrain and yourself.',
     drinkOut:'Water to carry', drinkPer:l => `${l} l per person`, drinkCarry:'Carry it all', drinkRefill:'Fill up on the way', drinkHours:'Hours on the trip', drinkHoursNext:'Hours to the next water source', drinkRate:'Litres per hour per person', drinkNight:'Overnight',
@@ -2097,7 +2097,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     amountG:'Mengde (g)', count:'Antall', kcalEach:'kcal per stk.', kcalPer100:'kcal per 100 g',
     defaultNote:'Standardverdier. Sjekk pakken på din egen mat og endre tallene; appen husker dem.',
     zone_red:'For lite til en hel turdag.', zone_yellow:'Lavt, men greit på kortere turer.', zone_green:'Godt for en vanlig turdag.',
-    fuelNeed:'Drivstoff til turen', snowWater:'Vann fra snø', snowNote:'Alt du varmer starter som snø, og det tar omtrent to og en halv gang så mye drivstoff.',
+    fuelNeed:'Drivstoff til turen', snowWater:'Vann fra snø', snowNote:'Alt du varmer starter som snø, og det tar minst dobbelt så mye drivstoff. Kalkulatoren regner med 2,5 ganger for å gi litt margin.',
     heatPerDay:'Hva du koker per person per dag (liter)', preOvernight:'Overnattingstur', preDayTrip:'Dagstur', dayL:'Liter kokt på turen, per person',
     useL:{breakfast:'Frokost (grøt)', coffee:'Kaffe / te om morgenen', thermos:'Termos til dagen', lunch:'Lunsj kokt ute', dinner:'Middag (turmat)', evening:'Kveldsdrikke', drink:'Drikkevann (kokt)'},
     waterTotal:l=>`Til sammen ${l} l kokt per person per dag.`, stoveUse:'Brenneren din', perL:u=>`Din brenner: ${u} per liter kokt`,
@@ -2140,7 +2140,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     manGas:['Gass','Enklest og renest: skru på og tenn. Best om sommeren og på kortere turer. Vanlige bokser fungerer dårlig under frysepunktet, så om vinteren bør du bruke vintergass og holde boksen varm. Tomme bokser må bæres hjem.'],
     manPetrol:['Bensin / multifuel','Det mest driftssikre valget i kulde og høyfjell, og drivstoffet finnes nesten overalt. Krever forvarming og litt vedlikehold, og kan sote. Førstevalget på vinterturer og til snøsmelting.'],
     manSpirit:['Rødsprit','En enkel og driftssikker brenner uten bevegelige deler: stille og billig. Gir mindre varme per liter enn gass og bensin, så du trenger mer, og den er treg i kulde. Flammen er nesten usynlig i dagslys.'],
-    manSafety:['Sikkerhet','Bland aldri drivstoff, og merk flaskene tydelig. Fyll aldri drivstoff nær åpen flamme. Ikke kok inne i lukket telt: det gir fare for brann og kullosforgiftning. Må du, bruk et godt ventilert fortelt. Fyll ikke drivstoffflasker helt opp.'],
+    manSafety:['Sikkerhet','Bland aldri drivstoff, og merk flaskene tydelig. Fyll aldri drivstoff nær åpen flamme. Ikke kok inne i lukket telt: det gir fare for brann og kullosforgiftning. Kok helst ute. Må du koke i forteltet, sørg for god lufting hele tiden og slå av brenneren når du er ferdig: med en kjele over flammen lager brenneren langt mer kullos. Fyll ikke drivstoffflasker helt opp.'],
     // build 147 (0.59.0): Drikkevann, Utemodus lock message, Vis i Guider
     drinkTool:'Drikkevann', drinkShort:'Hvor mye vann du bør bære', drinkSub:'Regn ut [[g:drinkwater|vannet]] for etappen. Tallene er startverdier: endre dem etter vær, terreng og deg selv.',
     drinkOut:'Vann å bære', drinkPer:l => `${l} l per person`, drinkCarry:'Bære alt', drinkRefill:'Fylle underveis', drinkHours:'Timer på tur', drinkHoursNext:'Timer til neste vannkilde', drinkRate:'Liter per time per person', drinkNight:'Med overnatting',
@@ -4159,8 +4159,8 @@ const GUIDE_TXT = {
     ['Best together', '<p>If you are unsure of the water, filter first and then treat it with chemicals or UV: the filter takes the parasites, the treatment takes viruses and bacteria. Boiling alone is enough.</p>', 'combo']]};
   GUIDE_TXT.no.trailfood = {title:'Mat på tur', short:'Dagsrasjoner og pakking av maten', sub:'Slik pakker du maten, så den holder seg tørr og er lett å finne.', secs:P(no.pack.map((x, i) => i ? x : [x[0], x[1] + ' [[p:food|Mat]] i Planlegg regner ut hvor mye som går i hver pose.']))};
   GUIDE_TXT.en.trailfood = {title:'Food on the trip', short:'Day rations and packing the food', sub:'How to pack the food so it stays dry and is easy to find.', secs:P(en.pack.map((x, i) => i ? x : [x[0], x[1] + ' The [[p:food|Food planner]] in Plan works out how much goes in each bag.']))};
-  const snowNo = ['Snø til vann', 'Alt du varmer starter som snø, og det tar omtrent to og en halv gang så mye [[p:fuel|drivstoff]]. Ha litt vann i bunnen av kjelen før du fyller på snø, så brenner ikke kjelen seg. På snø står brenneren støtt på en [[g:stoveboard|brennerplate]].', 'snow'];
-  const snowEn = ['Snow to water', 'Everything you heat starts as snow, which takes about two and a half times the [[p:fuel|fuel]]. Keep a little water in the bottom of the pot before adding snow, so the pot does not scorch. On snow, the stove stands steady on a [[g:stoveboard|stove board]].', 'snow'];
+  const snowNo = ['Snø til vann', 'Alt du varmer starter som snø, og det tar minst dobbelt så mye [[p:fuel|drivstoff]]. Ha litt vann i bunnen av kjelen før du fyller på snø, så brenner ikke kjelen seg. På snø står brenneren støtt på en [[g:stoveboard|brennerplate]].', 'snow'];
+  const snowEn = ['Snow to water', 'Everything you heat starts as snow, which takes at least twice the [[p:fuel|fuel]]. Keep a little water in the bottom of the pot before adding snow, so the pot does not scorch. On snow, the stove stands steady on a [[g:stoveboard|stove board]].', 'snow'];
   GUIDE_TXT.no.stove = {title:'Brenner og drivstoff', short:'Gass, bensin og rødsprit, sikkerhet og snø til vann', sub:'Hvilken brenner som passer turen, og hvordan du bruker den trygt.', secs:P([no.manGas, no.manPetrol, no.manSpirit, no.manSafety, snowNo])};
   GUIDE_TXT.en.stove = {title:'Stoves and fuel', short:'Gas, petrol and spirit, safety and snow to water', sub:'Which stove suits the trip, and how to use it safely.', secs:P([en.manGas, en.manPetrol, en.manSpirit, en.manSafety, snowEn])};
 })();

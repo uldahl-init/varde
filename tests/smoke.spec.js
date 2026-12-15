@@ -11181,3 +11181,37 @@ test.describe('vann på tur 0.69.14', () => {
     });
   });
 });
+
+test.describe('mat og vann 0.69.15', () => {
+  // build 185: Brenner og drivstoff checked against SNL, FFI 2010, Helsenorge, DSB, 1177, the US DOE fuel table and
+  // forurensningsloven § 28; Mat på tur and Brennerplate checked without text changes; the Drivstoff calculator keeps 2.5
+  const T = {
+    no: {add: ['Kok helst ute. Må du koke i forteltet, sørg for god lufting hele tiden og slå av brenneren når du er ferdig: med en kjele over flammen lager brenneren langt mer kullos.',
+        "'Alt du varmer starter som snø, og det tar minst dobbelt så mye [[p:fuel|drivstoff]].",
+        'Kalkulatoren regner med 2,5 ganger for å gi litt margin.'],
+      gone: ['Må du, bruk et godt ventilert fortelt.', 'to og en halv gang']},
+    en: {add: ['Cook outside if you can. If you must cook in the vestibule, keep it well ventilated the whole time and turn the stove off when you are done: with a pot over the flame, a stove makes far more carbon monoxide.',
+        "'Everything you heat starts as snow, which takes at least twice the [[p:fuel|fuel]].",
+        'The calculator counts 2.5 times to give some margin.'],
+      gone: ['If you must, use a well-ventilated vestibule.', 'two and a half times']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    for (const s of t.add) expect(HTML, s).toContain(s);
+    for (const s of t.gone) expect(HTML, s).not.toContain(s);
+    expect(HTML).toContain("' × 2.5 for snow'");
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('Brenner og drivstoff has its five sections, the new safety line and the snow line', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'stove');
+      await expect(page.locator('#main section.guide details')).toHaveCount(5);
+      const no = L.locale.startsWith('nb');
+      const all = await page.locator('#main section.guide').textContent();
+      expect(all).toContain(no ? 'Kok helst ute.' : 'Cook outside if you can.');
+      expect(all).toContain(no ? 'minst dobbelt så mye' : 'at least twice the');
+      await settle(page, errors);
+    });
+  });
+});
