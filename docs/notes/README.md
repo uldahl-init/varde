@@ -83,6 +83,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Vann på tur checked against sources: EFSA, NATA, FHI, Mattilsynet, CDC, WHO and the WMS guidelines; ponds and puddles, the lake outlet after rain, the lid line (build 184, 0.69.14)
 - Mat og vann checked against sources: Brenner og drivstoff (the vestibule line, «minst dobbelt så mye»), Mat på tur and Brennerplate unchanged, the Drivstoff snow note (build 185, 0.69.15)
 - Ferdigheter i felt checked against sources, first half: Bål (the ban covers disposable grills and stoves, much rain needed, no fire on bare rock), the fire-ban line for the stove, the satellite dish section out of Tegn i naturen, Kart og kompass and Sove godt på tur unchanged (build 186, 0.69.16)
+- Ferdigheter i felt checked against sources, second half: Fiske's rules (the age line for children, the 100-metre rule at the river mouth, moving fish alive or dead, no live fish as bait), Pakk sekken, Tarp and Knuter unchanged (build 187, 0.69.17)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
