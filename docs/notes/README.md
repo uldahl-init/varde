@@ -84,6 +84,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Mat og vann checked against sources: Brenner og drivstoff (the vestibule line, «minst dobbelt så mye»), Mat på tur and Brennerplate unchanged, the Drivstoff snow note (build 185, 0.69.15)
 - Ferdigheter i felt checked against sources, first half: Bål (the ban covers disposable grills and stoves, much rain needed, no fire on bare rock), the fire-ban line for the stove, the satellite dish section out of Tegn i naturen, Kart og kompass and Sove godt på tur unchanged (build 186, 0.69.16)
 - Ferdigheter i felt checked against sources, second half: Fiske's rules (the age line for children, the 100-metre rule at the river mouth, moving fish alive or dead, no live fish as bait), Pakk sekken, Tarp and Knuter unchanged (build 187, 0.69.17)
+- Himmelen checked against sources, first half: Formørkelser (the 2039 ring from Levanger to Bodø), Retning om dagen («rundt et kvarter», Skoll and Hate credited to Snorri), Retning om natta (Polaris 8 degrees about 1500 years ago, the Finnish names out) (build 188, 0.69.18)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
