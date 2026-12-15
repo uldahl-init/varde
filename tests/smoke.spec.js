@@ -10906,3 +10906,56 @@ test.describe('topptur og skred 0.69.9', () => {
     });
   });
 });
+
+test.describe('møte med dyr 0.69.10', () => {
+  // build 180: Møte med dyr checked against NINA, FHI, Helsenorge, Miljødirektoratet, Statsforvalteren, Sysselmesteren and the
+  // Svalbard law; new moose lines, adder first aid, the 5 cm rash, the TBE line, the bear additions; both languages
+  const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(']]}', a)); };
+  const T = {
+    no: {txt: part("animals:{title:'Møte med dyr'"),
+      add: ['Elgen er i utgangspunktet fredelig og løper som regel sin vei.',
+        'Legger den ørene bakover og senker hodet, er den stresset.',
+        'Kua kan ha kalv i nærheten selv om du ikke ser den.',
+        'En elg som angriper, slår med frambeina.',
+        'Gifttennene er korte, så den biter ikke gjennom skotøy',
+        'Ikke klem, skjær eller sug på bittstedet. Bær barn som er bitt.',
+        'som vokser og blir større enn 5 cm, kontakt lege',
+        'hvis du ofte blir bitt av flått i områder med TBE',
+        'og ikke før den viser tegn til å angripe',
+        'behold sekken på som skjold',
+        'trekker deg unna hvis du er nærmere'],
+      gone: ['Gode sko eller støvler gir litt beskyttelse', 'nesten hvor som helst', 'en rød ring som vokser', 'Spør lege om du bør ta den', 'Sysselmesteren sier', 'normalt sky']},
+    en: {txt: part("animals:{title:'Meeting animals'"),
+      add: ['Moose are peaceful by nature and usually run away.',
+        'If it lays its ears back and lowers its head, it is stressed.',
+        'The cow may have a calf nearby even if you cannot see it.',
+        'A moose that attacks strikes with its front legs.',
+        'Its fangs are short, so it cannot bite through footwear',
+        'Do not squeeze, cut or suck the bite. Carry a child who has been bitten.',
+        'grows larger than 5 cm, contact a doctor',
+        'if you are often bitten by ticks in areas with TBE',
+        'and not before it shows signs of attacking',
+        'keep your pack on as a shield',
+        'to move away if you are closer'],
+      gone: ['Good shoes or boots give some protection', 'almost anywhere', 'If a red ring grows', 'Ask a doctor whether you should have it', 'says: do not leave', 'normally shy']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, unsourced lines out (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(2000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('Hoggorm names the emergency number, the five sections are there', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'animals');
+      for (const s of ['moose', 'grazing', 'adder', 'ticks', 'bear']) await expect(page.locator(`#main details[data-sec="${s}"]`)).toHaveCount(1);
+      const adder = page.locator('#main details[data-sec="adder"]');
+      if (await adder.getAttribute('open') === null) await adder.locator('summary').click();
+      await expect(adder).toContainText('113');
+      await expect(adder).not.toContainText('[[em]]');
+      await settle(page, errors);
+    });
+  });
+});
