@@ -11062,7 +11062,7 @@ test.describe('vinterråd 0.69.12', () => {
     for (const s of t.gone) expect(t.txt, s).not.toContain(s);
   });
   test('index.html holds no raw zero-width space; the caret helper keeps its escape', () => {
-    expect(HTML.includes('​')).toBe(false);
+    expect(HTML.includes('\u200b')).toBe(false);
     expect(HTML).toContain("s.textContent = '\\u200b'; m.appendChild(s);");
   });
   for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
