@@ -86,6 +86,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Ferdigheter i felt checked against sources, second half: Fiske's rules (the age line for children, the 100-metre rule at the river mouth, moving fish alive or dead, no live fish as bait), Pakk sekken, Tarp and Knuter unchanged (build 187, 0.69.17)
 - Himmelen checked against sources, first half: Formørkelser (the 2039 ring from Levanger to Bodø), Retning om dagen («rundt et kvarter», Skoll and Hate credited to Snorri), Retning om natta (Polaris 8 degrees about 1500 years ago, the Finnish names out) (build 188, 0.69.18)
 - Himmelen checked against sources, second half: the Winter Hexagon in Nattehimmelen, sjǫstjarna, 100–400 billion stars and the Orion Arm in Melkeveien, the Nordlys stories rewritten (no sildeblikk, no waving and whistling) (build 189, 0.69.19)
+- Utstyr og vedlikehold checked against sources, the last group: Skalltøy follows the care label (no temperature or drying time), the dark-screen line on Mobilen på tur, the Android Emergency SOS warning (build 190, 0.69.20)
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
