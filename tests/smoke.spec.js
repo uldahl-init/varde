@@ -11357,3 +11357,32 @@ test.describe('himmelen 0.69.19', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('utstyr 0.69.20', () => {
+  // build 190: Utstyr og vedlikehold checked against sources, the last group in the Guides review: the care label
+  // decides (no washing temperature or drying time of our own), the dark-screen line on Purdue's measurements, and the
+  // Android warning that Emergency SOS does not work with Battery Saver or airplane mode on (Google's own page)
+  const T = {
+    no: {add: ['slutter å perle, etter vaskeanvisningen.', 'på lav eller middels varme en kort stund', 'Lavere lysstyrke sparer mest. På mobiler med OLED-skjerm',
+        'På Android virker ikke Nød-SOS med strømsparemodus eller flymodus på'],
+      gone: ['(ofte 30–40 °C)', 'i omtrent 20 minutter', 'Mørke skjermer bruker mindre strøm på de fleste mobiler'], guide: 'phone', see: 'strømsparemodus eller flymodus'},
+    en: {add: ['stops beading, following the care label.', 'on low or medium for a short while', 'Lower brightness saves the most. On phones with an OLED screen',
+        'On Android, Emergency SOS does not work with Battery Saver or airplane mode on'],
+      gone: ['(usually 30–40 °C)', 'for about 20 minutes', 'Dark screens use less power on most phones'], guide: 'phone', see: 'Battery Saver or airplane mode'},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    for (const s of t.add) expect(HTML, s).toContain(s);
+    for (const s of t.gone) expect(HTML, s).not.toContain(s);
+  });
+  for (const L of LANGS) test(`the Android warning shows in Mobilen på tur (${L.lang})`, async ({browser}) => {
+    const t = T[L.lang];
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./'); await goTab(p, 'guide'); await openRow(p, t.guide);
+    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    await expect(p.locator('#main')).toContainText(t.see);
+    await settle(p, err); await ctx.close();
+  });
+});
