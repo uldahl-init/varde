@@ -2201,7 +2201,7 @@ test.describe('retning om dagen 0.30', () => {
   test('Retning om natta links to Retning om dagen, first in Himmelen', async () => {
     expect(HTML).toContain('<p>[[g:daydir|Retning om dagen]]</p>');
     expect(HTML).toContain('<p>[[g:daydir|Directions by day]]</p>');
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']");   // build 191, 192: Retning om dagen right before Retning om natta, in Navigasjon
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");   // build 191, 192: Retning om dagen right before Retning om natta, in Navigasjon
   });
 });
 
@@ -5016,7 +5016,7 @@ test.describe('tegn i naturen 0.33', () => {
       verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits in Navigasjon (build 191)', () => {
     expect(HTML).toContain("items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']");
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']");
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
   });
   for (const L of LANGS) test(`sections, verdicts and the buttons both ways (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
@@ -11392,7 +11392,7 @@ test.describe('navigasjon 0.70.0', () => {
   const NAMES = {no:['Navigasjon', 'Kart og kompass', 'Retning om dagen', 'Retning om natta', 'Tegn i naturen'],
     en:['Navigation', 'Map and compass', 'Directions by day', 'Directions at night', 'Signs in nature']};
   test('the groups in the source', () => {
-    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']}");
+    expect(HTML).toContain("{key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']}");
     expect(HTML.indexOf("{key:'field'")).toBeLessThan(HTML.indexOf("{key:'nav'"));
     expect(HTML.indexOf("{key:'nav'")).toBeLessThan(HTML.indexOf("{key:'safety'"));
     expect(HTML).toContain('.g-nav{--gc:var(--gnav)}');
@@ -11435,7 +11435,7 @@ test.describe('gått deg bort 0.71.0', () => {
       line:'Panic is the biggest danger', mc:'map and compass', em:'Emergency', emSec:'Call for help'},
   };
   test('last in Navigasjon, and the APP_BUILD comment names the right cache', () => {
-    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost']");
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
     const b = HTML.match(/const APP_BUILD = (\d+);[^\n]*'varde-b(\d+)'/);
     expect(b && b[1]).toBe(b && b[2]);
   });
@@ -11458,6 +11458,51 @@ test.describe('gått deg bort 0.71.0', () => {
     await expect(p.locator('#main .wlink', {hasText: X.em})).toHaveCount(1);
     await p.locator('#main .wlink', {hasText: X.em}).click();
     await expect(p.locator('#main')).toContainText(X.emSec);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('tåke og dårlig sikt 0.72.0', () => {
+  // build 193: a new guide, Tåke og dårlig sikt / Fog and poor visibility, right after Gått deg bort? in Navigasjon; seven
+  // sections, word links to Gått deg bort?, Kart og kompass, Sol og UV (#color) and Topptur og skred (#terrain), and the
+  // fjellvettreglene web link (dnt.no) at the end of this guide and of Gått deg bort?
+  const T = {
+    no:{title:'Tåke og dårlig sikt', secs:['Før sikten forsvinner', 'Stol på kompasset', 'To og to', 'Hvorfor det virker', 'Alene', 'Flatt lys og whiteout', 'Vent eller snu'],
+      line:'Kast en snøball foran deg', lost:'Gått deg bort?', mc:'kart og kompass', sun:'kontraster', sunSec:'Farge på glasset', aval:'hvor bratt det er', avalSec:'Skavler kan brekke langt inn', web:'Fjellvettreglene (DNT)'},
+    en:{title:'Fog and poor visibility', secs:['Before visibility goes', 'Trust the compass', 'In pairs', 'Why it works', 'Alone', 'Flat light and whiteout', 'Wait or turn back'],
+      line:'Throw a snowball ahead of you', lost:'Lost?', mc:'map and compass', sun:'contrasts', sunSec:'Lens colour', aval:'how steep it is', avalSec:'Cornices can break far back', web:'The Norwegian Mountain Code (DNT)'},
+  };
+  test('right after Gått deg bort?, with the two new section anchors', () => {
+    expect(HTML).toContain("items:['mapcompass', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
+    expect((HTML.match(/<\/li><\/ul>', 'terrain'\]/g) || []).length).toBe(2);
+    expect((HTML.match(/<\/p>', 'color'\]/g) || []).length).toBe(2);
+    expect((HTML.match(/\[\[web:https:\/\/www\.dnt\.no\/fjellvettreglene\/\|/g) || []).length).toBe(4);
+  });
+  for (const L of LANGS) test(`the guide opens with its sections, word links and the fjellvettreglene (${L.lang})`, async ({browser}) => {
+    const X = T[L.lang];
+    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    await p.goto('./'); await goTab(p, 'guide');
+    await p.locator('#main [data-gfold="nav"]').click();
+    const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
+    expect(rows.indexOf('fog')).toBe(rows.indexOf('lost') + 1);
+    await p.locator('#main [data-open="fog"]').click();
+    await expect(p.locator('body')).toContainText(X.title);
+    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    for (const s of X.secs) await expect(p.locator('#main')).toContainText(s);
+    await expect(p.locator('#main')).toContainText(X.line);
+    for (const w of [X.lost, X.mc, X.sun, X.aval]) await expect(p.locator('#main .wlink', {hasText: w})).toHaveCount(1);
+    await expect(p.locator('#main a[href="https://www.dnt.no/fjellvettreglene/"]', {hasText: X.web})).toHaveCount(1);
+    await p.locator('#main .wlink', {hasText: X.sun}).click();
+    await expect(p.locator(`#main details[data-sec="color"]`)).toHaveAttribute('open', '');
+    await expect(p.locator('#main details[data-sec="color"]')).toContainText(X.sunSec);
+    await p.goBack();
+    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    await p.locator('#main .wlink', {hasText: X.aval}).click();
+    await expect(p.locator('#main details[data-sec="terrain"]')).toHaveAttribute('open', '');
+    await expect(p.locator('#main details[data-sec="terrain"]')).toContainText(X.avalSec);
     await settle(p, err); await ctx.close();
   });
 });
