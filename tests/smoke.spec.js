@@ -11079,3 +11079,65 @@ test.describe('vinterråd 0.69.12', () => {
     });
   });
 });
+
+
+test.describe('sol og uv 0.69.13', () => {
+  // build 183: Sol og UV checked against FHI, DSA (Statens strålevern 2013, 2006), UiO Pharma-Safe 2025, FOPH 2024, DSB,
+  // NHI, 1177, NHS Scotland, Lingelbach & Jendrusch 2005 and 2010, Hwang 2019, Moon 2020 and the FAA; the lens chart
+  // rebuilt on DSB's uses instead of a gear maker's chart; both languages
+  const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf('\n    ],', a)); };
+  const T = {
+    no: {txt: part("sunCond:['Overskyet'"),
+      add: ['som er CE-merket og merket UV400',
+        'vanlig skydekke demper bare 30–50 % av UV-strålingen',
+        'Smør på rikelig, 15–30 minutter før du går ut.',
+        'Solkrem er et tillegg: det sikreste er å begrense tiden i sterk sol.',
+        'opptil 80–90 % av UV-strålingen',
+        '<b>0:</b> klart eller svakt farget. Overskyet.',
+        '<b>4:</b> ekstra mørkt. Høyfjell, bre og sjø. Ikke til bilkjøring.',
+        'Kategoriene følger EU-standarden for solbriller.',
+        'Glass som demper det blå lyset (rav, brun, kobber, rosa) gir bedre kontrast',
+        'Glass som fjerner alt blått, er mindre egnet på ski.',
+        'De blir mørkere i kulde og bruker lengre tid på å bli lyse igjen.',
+        'Det går vanligvis over på 1–2 døgn.'],
+      gone: ['Snø / tåke', 'stopper varmen', 'neve', 'Høy faktor betyr', 'Kveld og mørke', 'Mange produsenter', 'skumring', 'Speilbelegg', '1–3 døgn', 'skifte tregere']},
+    en: {txt: part("sunCond:['Overcast'"),
+      add: ['that are CE marked and marked UV400',
+        'ordinary cloud cover only dampens UV by 30–50 %',
+        'Put it on generously, 15–30 minutes before you go out.',
+        'Sunscreen is an extra: the safest is to limit your time in strong sun.',
+        'up to 80–90 % of UV radiation',
+        '<b>0:</b> clear or faintly tinted. Overcast.',
+        '<b>4:</b> extra dark. High mountains, glaciers and the sea. Not for driving.',
+        'The categories follow the EU standard for sunglasses.',
+        'Lenses that dampen blue light (amber, brown, copper, rose) give better contrast',
+        'Lenses that remove all blue are less suited to skiing.',
+        'They get darker in the cold and take longer to clear again.',
+        'It usually passes in 1–2 days.'],
+      gone: ['Snow / fog', 'stop the heat', 'handful', 'high SPF', 'Evening and dark', 'Many manufacturers', 'dusk', 'Mirror coating', '1–3 days', 'more slowly in the cold']},
+  };
+  for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
+    expect(t.txt.length).toBeGreaterThan(3000);
+    for (const s of t.add) expect(t.txt, s).toContain(s);
+    for (const s of t.gone) expect(t.txt, s).not.toContain(s);
+  });
+  for (const L of LANGS) test.describe(`page (${L.locale})`, () => {
+    test.use({locale: L.locale});
+    test('the chart has five columns and one bar per category, each in its own column', async ({page}) => {
+      const errors = watchErrors(page);
+      await openApp(page);
+      await goTab(page, 'guide'); await openRow(page, 'sun');
+      await expect(page.locator('#main section.guide details')).toHaveCount(9);
+      const cat = page.locator('#main details[data-sec="cat"]');
+      if (await cat.getAttribute('open') === null) await cat.locator('summary').click();
+      await expect(cat.locator('.lc-head .lc-cols span')).toHaveCount(5);
+      const bars = await cat.locator('.lc-row .lc-track i').evaluateAll(els => els.map(e => [e.style.left, e.style.width]));
+      expect(bars).toEqual([['0%', '20%'], ['20%', '20%'], ['40%', '20%'], ['60%', '20%'], ['80%', '20%']]);
+      // each column heading stands over its own column of the tracks (the list cards' .lc-head once made the heading row flex)
+      const t0 = await cat.locator('.lc-row .lc-track').first().boundingBox();
+      const heads = await cat.locator('.lc-head .lc-cols span').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }));
+      heads.forEach((x, i) => expect(Math.abs(x - (t0.x + t0.width * (i + 0.5) / 5)), `heading ${i}`).toBeLessThan(6));
+      await settle(page, errors);
+    });
+  });
+});
