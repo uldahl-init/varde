@@ -11693,3 +11693,80 @@ test.describe('hold 0.73.2', () => {
     await settle(p, err); await ctx.close();
   });
 });
+test.describe('utseende 0.74.0', () => {
+  // build 197: a tap on a skin chooses it; a hold (whole button fills over 1 s) shows it in full screen without choosing it:
+  // the page hidden, the pattern stronger, motion on even with Bevegelse off, the slide knob closes it; let go early and only
+  // the reminder shows; with Spar batteri a hold shows a message and opens nothing; reduced motion shows the still pattern
+  const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
+  const open = async (browser, lang, extra, opts) => {
+    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, ST(lang, extra)]);
+    await p.goto('./');
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .skin-btn[data-skin="fjord"]')).toBeVisible();
+    return {ctx, p, err};
+  };
+  const press = async (p, sel, ms) => {
+    const b = p.locator(sel); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)).skin, KEY);
+  for (const L of LANGS) test(`the hint line, and a tap still chooses (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await expect(p.locator('#main .skin-hint')).toHaveText(L.lang === 'no' ? 'Hold på et utseende for å se det i fullskjerm.' : 'Hold a skin to see it in full screen.');
+    await p.locator('#main .skin-btn[data-skin="mose"]').click();
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'mose');
+    expect(await stored(p)).toBe('mose');
+    await settle(p, err); await ctx.close();
+  });
+  test('a hold shows the skin in full screen, with motion, without choosing it; the knob closes it', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await press(p, '#main .skin-btn[data-skin="fjord"]', 1200);
+    await expect(p.locator('#slight')).toBeVisible();
+    await expect(p.locator('#slight')).toHaveClass(/skinv/);
+    await expect(p.locator('body')).toHaveClass(/skinview/);
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
+    await expect(p.locator('body')).toHaveClass(/pattern/);
+    await expect(p.locator('body')).toHaveClass(/pm-on/);   // motion although Bevegelse is off
+    await expect(p.locator('#slTxt')).toHaveText('Dra for å lukke');
+    expect(await p.locator('header.top').evaluate(e => getComputedStyle(e).visibility)).toBe('hidden');
+    expect(await p.locator('#main').evaluate(e => getComputedStyle(e).visibility)).toBe('hidden');
+    expect(await stored(p), 'a hold never chooses the skin').toBe('fjell');
+    // slide the knob to close
+    const k = await p.locator('#slKnob').boundingBox(), tr = await p.locator('#slTrack').boundingBox();
+    await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down();
+    await p.mouse.move(tr.x + tr.width - 10, k.y + k.height / 2, {steps:12}); await p.mouse.up();
+    await expect(p.locator('#slight')).toBeHidden();
+    await expect(p.locator('body')).not.toHaveClass(/skinview/);
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjell');
+    await expect(p.locator('body')).not.toHaveClass(/pattern/);
+    await expect(p.locator('#main')).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+  test('let go early: only the reminder; Spar batteri: a message, nothing opens', async ({browser}) => {
+    let r = await open(browser, 'no');
+    await press(r.p, '#main .skin-btn[data-skin="sand"]', 600);
+    await expect(r.p.locator('#toast')).toContainText('Hold til knappen er full for å se utseendet i fullskjerm');
+    await expect(r.p.locator('#slight')).toBeHidden();
+    await r.p.waitForTimeout(700);
+    expect(await stored(r.p), 'a press let go early does not choose').toBe('fjell');
+    await settle(r.p, r.err); await r.ctx.close();
+    r = await open(browser, 'no', {saver:true});
+    await press(r.p, '#main .skin-btn[data-skin="sand"]', 1200);
+    await expect(r.p.locator('#toast')).toContainText('Slå av Spar batteri for å se');
+    await expect(r.p.locator('#slight')).toBeHidden();
+    await settle(r.p, r.err); await r.ctx.close();
+  });
+  test('reduced motion: the still pattern, no moving layer', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {}, {reducedMotion:'reduce'});
+    await press(p, '#main .skin-btn[data-skin="mose"]', 1200);
+    await expect(p.locator('body')).toHaveClass(/skinview/);
+    await p.waitForTimeout(300);
+    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    expect(await p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)).not.toBe('none');
+    await settle(p, err); await ctx.close();
+  });
+});

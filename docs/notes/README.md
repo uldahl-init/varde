@@ -95,6 +95,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 
 ## `look.md` – Look and feel: skins, light, folds, messages (35 KB)
 - Fjell's ridges on a canvas (build 171, 0.69.1)
+- The skins in full screen: hold a skin in Utseende, a stronger pattern with motion, Fjell and Sand given more (build 197, 0.74.0)
 - The pattern in motion (build 170, 0.69.0)
 - The Bål sound set from four fire recordings (build 169, 0.68.0)
 - The Turtyper switch answers a tap, and the service worker ignores query strings (build 168, 0.67.3)
