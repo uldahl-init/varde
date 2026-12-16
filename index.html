@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GGgtc4TUG9zip0JT/nc13BXCbcziDMXDvO50auokFME='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xIrIoMqBfjvCDuPMo++nmH1fs6w1/pBxLzaTQdbEtbk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1250,6 +1250,8 @@ body.night .sos-btn .fill{background:currentColor;opacity:.3}
 .sl-knob{position:absolute;left:4px;top:4px;width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;touch-action:none}
 .sl-note,.sl-track{transition:opacity 1s}
 .slight.calm .sl-note,.slight.calm .sl-track{opacity:0;pointer-events:none}
+.slight.skinv .sl-note{top:calc(26px + env(safe-area-inset-top,0px));left:72px;right:72px;font-size:1.35rem;font-weight:600;letter-spacing:.04em;color:rgba(0,0,0,.55);transition:opacity .4s}   /* 0.81.0: the skin's name, level with the sound button */
+.slight.skinv.dk .sl-note{color:rgba(255,255,255,.75)}
 @media (prefers-reduced-motion: reduce){.sl-note,.sl-track{transition:none}}
 .sl-knob svg{width:26px;height:26px;stroke:rgba(255,255,255,.75);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* Bål (build 55): the fire is drawn on a canvas under the note and the track; light text, since the fire burns down to dark embers */
@@ -1388,6 +1390,14 @@ body.saver *{transition:none!important}
 .role > .ph-btn.lk{opacity:1;color:var(--muted);border-color:var(--line)}
 .role-hint{margin:12px 0 0;color:var(--muted);font-size:.9rem}
 .lc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* 0.81.0: two even columns; Se listen and Slett across the width, Slett apart at the end; Del and Til notat carry a symbol
+   and a soft tint (a light shade of the text colour), as the two that take the list somewhere else */
+.lc-actions{display:grid;grid-template-columns:1fr 1fr}
+.lc-actions .btn{width:100%;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;line-height:1.25;text-align:center}
+.lc-actions .lc-wide{grid-column:1/-1}
+.lc-actions .lc-del{grid-column:1/-1;margin-top:10px}
+.lc-actions .lc-out{--out:color-mix(in srgb,var(--ink) 7%,var(--surface));background:var(--out);border-color:var(--out)}
+.lc-actions .lc-out svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 /* 0.24.0: the note's buttons, one even row, an icon over a short word */
 .note-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px}
@@ -1645,8 +1655,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.80.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 207;         // raised on every commit, together with CACHE ('varde-b207') in sw.js
+const APP_VERSION = '0.81.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 208;         // raised on every commit, together with CACHE ('varde-b208') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1751,7 +1761,7 @@ const UI = {
     mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, a category to put it inside, or + New list for a new list.', mcHintItem:'Tap a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
     editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
     editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, nothingMoved:'Nothing was moved', nothingCopied:'Nothing was copied', copiedList:x => `Copied: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, looseHead:'Items', ungroup:'Ungroup', ungroupMsg:'The items are now in Items', tingHint:'Give it a name and it becomes an ordinary category.', toCat:'Make into a category', toCatMsg:x => `New category: ${x}`, stdEditMsg:"The standard list can't be changed. Make your own copy to change it.", actMsg:'Coloured lists are on Packing now', catUntitled:'(no heading)',
-    copyInto:'Copy into another list', copyIntoT:'Copy into which list?', copyIntoX:x => `Copy “${x}” into …`, copyIntoHint:x => `The categories in ${x} are added to the list you tap. ${x} stays as it is.`, selChip:'Select', selN:n => `${n} selected`, nThings:n => n === 1 ? '1 item' : `${n} items`, selCatX:x => `Select everything in ${x}`, selDeleted:n => n === 1 ? '1 item deleted' : `${n} items deleted`, selDelQ:n => `Delete ${n === 1 ? '1 item' : n + ' items'} and everything in them?`, selDelMsg:k => `${k} items inside go with them. You can undo it straight afterwards, but not later.`, copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
+    copyInto:'Copy to list', copyIntoT:'Copy into which list?', copyIntoX:x => `Copy “${x}” into …`, copyIntoHint:x => `The categories in ${x} are added to the list you tap. ${x} stays as it is.`, selChip:'Select', selN:n => `${n} selected`, nThings:n => n === 1 ? '1 item' : `${n} items`, selCatX:x => `Select everything in ${x}`, selDeleted:n => n === 1 ? '1 item deleted' : `${n} items deleted`, selDelQ:n => `Delete ${n === 1 ? '1 item' : n + ' items'} and everything in them?`, selDelMsg:k => `${k} items inside go with them. You can undo it straight afterwards, but not later.`, copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
     resetQ:'Clear ticks?', resetMsg:n=>`All ticks in "${n}", including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`, resetMsgT:n=>`All ticks in "${n}" and in the trip types that are on, including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`,
     resetOk:'Clear ticks', newItem:c=>`New item in ${c}`, renameX:x=>`Rename ${x}`, deleteX:x=>`Delete ${x}`,
@@ -1991,7 +2001,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsLock:'Bruk en egen liste som hovedliste for å endre', stdTripsN:n => `${n} på`,
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
     noOwn:'Du har ikke laget noen lister ennå. Lag en fra standardlisten eller start med en tom liste.', showIntro:'Vis introduksjonen igjen', fromStd:'Start fra standardlisten',
-    app:`${APP_NAME}`, hide:'Skjul pakket', edit:'Rediger liste', doneEdit:'Ferdig', reset:'Fjern avkrysninger', activeKey:'Aktiv', activeKeyL:'Aktiv: listene som er på forsiden nå',
+    app:`${APP_NAME}`, hide:'Skjul pakket', edit:'Rediger liste', doneEdit:'Ferdig', reset:'Fjern kryss', activeKey:'Aktiv', activeKeyL:'Aktiv: listene som er på forsiden nå',
     packed:(d,t)=>`${d} av ${t} pakket`, skipSr:'ikke med denne gangen', noItems:'Ingen ting ennå', allDone:'Alt er pakket. God tur!',
     empty:'Listen er tom. Trykk på blyanten for å legge til ting.',
     rename:'Gi nytt navn', delCat:'Slett kategori', catPacked:'Alt i denne kategorien er pakket.', catEmpty:'Ingen ting ennå.',
@@ -2023,10 +2033,10 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, på en kategori for å legge den inni, eller på + Ny liste for en ny liste.', mcHintItem:'Trykk på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
     editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
     editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, nothingMoved:'Ingenting er flyttet', nothingCopied:'Ingenting er kopiert', copiedList:x => `Kopiert: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, looseHead:'Ting', ungroup:'Løs opp kategorien', ungroupMsg:'Tingene ligger nå i Ting', tingHint:'Gi den et navn, så blir den en vanlig kategori.', toCat:'Gjør til kategori', toCatMsg:x => `Ny kategori: ${x}`, stdEditMsg:'Standardlisten kan ikke endres. Lag en egen kopi for å endre den.', actMsg:'Fargede lister er på Pakkliste nå', catUntitled:'(uten overskrift)',
-    copyInto:'Kopier inn i en annen liste', copyIntoT:'Kopier inn i hvilken liste?', copyIntoX:x => `Kopier «${x}» inn i …`, copyIntoHint:x => `Kategoriene i ${x} legges til i listen du trykker på. ${x} blir som den er.`, selChip:'Velg', selN:n => `${n} valgt`, nThings:n => `${n} ting`, selCatX:x => `Velg alt i ${x}`, selDeleted:n => `${n} ting slettet`, selDelQ:n => `Slette ${n} ting og alt i dem?`, selDelMsg:k => `${k} ting inni går med. Du kan angre rett etterpå, men ikke senere.`, copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
+    copyInto:'Kopier til liste', copyIntoT:'Kopier inn i hvilken liste?', copyIntoX:x => `Kopier «${x}» inn i …`, copyIntoHint:x => `Kategoriene i ${x} legges til i listen du trykker på. ${x} blir som den er.`, selChip:'Velg', selN:n => `${n} valgt`, nThings:n => `${n} ting`, selCatX:x => `Velg alt i ${x}`, selDeleted:n => `${n} ting slettet`, selDelQ:n => `Slette ${n} ting og alt i dem?`, selDelMsg:k => `${k} ting inni går med. Du kan angre rett etterpå, men ikke senere.`, copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
-    resetQ:'Fjerne avkrysninger?', resetMsg:n=>`Alle avkrysninger i «${n}», også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`, resetMsgT:n=>`Alle avkrysninger i «${n}» og i turtypene som er slått på, også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
-    resetOk:'Fjern avkrysninger', newItem:c=>`Ny ting i ${c}`, renameX:x=>`Gi ${x} nytt navn`, deleteX:x=>`Slett ${x}`,
+    resetQ:'Fjerne alle kryss?', resetMsg:n=>`Alle kryss i «${n}», også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`, resetMsgT:n=>`Alle kryss i «${n}» og i turtypene som er slått på, også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
+    resetOk:'Fjern kryss', newItem:c=>`Ny ting i ${c}`, renameX:x=>`Gi ${x} nytt navn`, deleteX:x=>`Slett ${x}`,
     catNote:'Notat', editCatNote:'Notat til kategorien', notesEmpty:'Ingen notater ennå. Skriv ned erfaringer fra turene her.', indent:'Gjør til underpunkt', outdent:'Gjør til hovedpunkt',
     medNote:'Les pakningsvedlegget. Spør lege eller apotek hvis du er usikker, bruker andre medisiner, er gravid eller har en sykdom.', tripType:'Turtype', lightDay:'Lett dagstur',
 appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om ${APP_NAME}`, setLink:`Innstillinger og om ${APP_NAME}`, aboutApp:`Om ${APP_NAME}`, fgHint:'Hvor ofte noen kommer innom bålet.', fg:{off:'Av', rare:'Sjelden', some:'Av og til', often:'Ofte'}, photosTitle:'Bildene', landTxt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.', photosTxt:'Bildene i appen er ekte foto, og flere av tegningene er laget etter foto. Alle er tatt av utvikleren av appen, om ikke annet er oppgitt.', tabCompass:'Kompass', cStart:'Start kompasset', cHold:'Hold retningen', cRelease:'Slipp', cSkyNow:'Sol og måne nå', cRiseSet:'Soloppgang og solnedgang', cSkyNoPos:'Trenger posisjonen din: trykk Hent posisjon lenger ned.', cPosNone:ic => `Ingen posisjon. Trykk ${ic} for sol, måne og sann nord.`, cPosAt:w => `Posisjon hentet ${w}`, cPosToday:'i dag', cPosYday:'i går', cPosOld:(d, n) => `Posisjon fra ${d} · ${n} døgn gammel`, cFlat:'Holdt flatt: viser retningen til toppen av mobilen', cUp:'Holdt oppreist: viser retningen du ser',
@@ -2078,7 +2088,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, hold den varm, og slå på strømsparemodus. Følg rådene fra nødsentralen.'},
     field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', skinSlide:'Dra for å lukke', skinSound:'Lyd', skinHint:'Hold på et utseende for å se det i fullskjerm.', skinHoldMsg:'Hold for å se i fullskjerm', skinSaverMsg:'Slå av Spar batteri for å se', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.', patMove:'Bevegelse', patMoveFirst:'Slå på mønsteret først', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold til den er full', navHoldMsg:'Hold Naviger til knappen er full',
     startOver:'Start på nytt', startOverHint:'Fjerner alle avkrysninger og turtyper og gjør standardlisten til hovedliste, som da appen var ny. Lister, notater og innstillinger blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger i alle lister fjernes, turtypene og Lett dagstur slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utemodus, Regnlås, nattlys og Skjul pakket slås av. Ingenting slettes: lister, notater, lenker, sekkvekt, tall i planleggerne, posisjonen din og innstillinger blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
-    resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
+    resetDone:'Kryss fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
     phoneSub:'Få mobilen til å fungere i dårlig vær, uten å være avhengig av den for sikkerheten.',
     phone:[
@@ -2938,7 +2948,7 @@ function renderTabs(){
   $('tabbar').innerHTML = [['list', T.tabList], ['notes', T.tabNotes], ['plan', T.tabPlan], ['guide', T.tabGuide], ['compass', T.tabCompass]].map(([k, label]) =>
     `<button data-tab="${k}" data-nav ${tab === k ? 'aria-current="page"' : ''}>${ICONS[k]}<span>${label}</span></button>`).join('');
 }
-const SKINS = { fjell:{no:'Fjell', en:'Mountain', c:['#1F3532','#E9ECEA','#C8372D']}, mose:{no:'Mose', en:'Moss', c:['#3D4F2E','#EFEBE2','#B9730C']}, fjord:{no:'Fjord', en:'Fjord', c:['#1D3A4F','#E8EEF2','#E0651B']}, eng:{no:'Sommereng', en:'Summer meadow', c:['#6B4A73','#F4EFF2','#C93D78']}, berg:{no:'Berg', en:'Rock', c:['#26272A','#D3D0CA','#A84A24']}, bris:{no:'Lett bris', en:'Soft breeze', c:['#A9D6F2','#FBF3D9','#2E6FA3']}, sno:{no:'Snø', en:'Snow', c:['#1C1C1E','#F2F2F4','#1F63C6']}, sand:{no:'Sand', en:'Sand', c:['#E3D3B4','#F3ECDF','#2A6F6D']} }; // 0.34.0: Snø, neutral; 0.35.0: Sand
+const SKINS = { fjell:{no:'Fjell', en:'Mountain', c:['#1F3532','#E9ECEA','#C8372D']}, mose:{no:'Mose', en:'Moss', c:['#3D4F2E','#EFEBE2','#B9730C']}, fjord:{no:'Fjord', en:'Fjord', c:['#1D3A4F','#E8EEF2','#E0651B']}, eng:{no:'Sommereng', en:'Meadow', fn:{en:'Summer meadow'}, c:['#6B4A73','#F4EFF2','#C93D78']}, berg:{no:'Berg', en:'Rock', c:['#26272A','#D3D0CA','#A84A24']}, bris:{no:'Lett bris', en:'Soft breeze', c:['#A9D6F2','#FBF3D9','#2E6FA3']}, sno:{no:'Snø', en:'Snow', c:['#1C1C1E','#F2F2F4','#1F63C6']}, sand:{no:'Sand', en:'Sand', c:['#E3D3B4','#F3ECDF','#2A6F6D']} }; // 0.34.0: Snø, neutral; 0.35.0: Sand
 var pmSyncFn = null;   // build 170: set by the moving pattern (pmSyncFn below), called after the classes change
 let skinView = null;   // 0.74.0: the skin shown in full screen (held in Utseende), or null
 function bodyClasses(){
@@ -3539,22 +3549,23 @@ function listCard(L){
       h += `<div class="role"><button class="switch" data-role="trip" data-id="${L.id}" aria-pressed="${!!L.tripType}"><i></i></button>
         <div><b>${T.useTrip}</b><span>${T.useTripHint}</span></div></div>`;
     }
-    h += '<div class="lc-actions">' + seeB;
+    // 0.81.0: two even columns, in this order: Se listen (wide); Gi nytt navn | Dupliser; Kopier til liste | Fjern kryss;
+    // Del | Til notat (symbol and tint: they take the list elsewhere); Slett (wide, apart). A button left alone on its row goes wide.
+    const out = (la, ic, txt) => `<button class="btn lc-out" data-la="${la}" data-id="${L.id}">${ic.includes('aria-hidden') ? ic : ic.replace('<svg ', '<svg aria-hidden="true" ')}<span>${txt}</span></button>`;
+    const bs = [];
     if (locked){
-      if (!L.std) h += `<button class="btn" data-la="share" data-id="${L.id}">${T.share}</button>`;
+      if (!L.std) bs.push(out('share', SHARE_IC, T.share));
     } else if (L.std){
-      h += `<button class="btn" data-la="copy" data-id="std">${T.makeCopy}</button><button class="btn" data-la="copyInto" data-id="std">${T.copyInto}</button>`;
+      bs.push(`<button class="btn" data-la="copy" data-id="std">${T.makeCopy}</button>`, `<button class="btn" data-la="copyInto" data-id="std">${T.copyInto}</button>`,
+        `<button class="btn" data-la="reset" data-id="${L.id}">${T.reset}</button>`);
     } else {
-      h += `<button class="btn" data-la="rename" data-id="${L.id}">${T.rename}</button>
-        <button class="btn" data-la="dup" data-id="${L.id}">${T.duplicate}</button>
-        <button class="btn" data-la="share" data-id="${L.id}">${T.share}</button>
-        <button class="btn" data-la="toNote" data-id="${L.id}">${T.toNote}</button>
-        <button class="btn" data-la="copyInto" data-id="${L.id}">${T.copyInto}</button>`;
+      bs.push(`<button class="btn" data-la="rename" data-id="${L.id}">${T.rename}</button>`, `<button class="btn" data-la="dup" data-id="${L.id}">${T.duplicate}</button>`,
+        `<button class="btn" data-la="copyInto" data-id="${L.id}">${T.copyInto}</button>`, `<button class="btn" data-la="reset" data-id="${L.id}">${T.reset}</button>`,
+        out('share', SHARE_IC, T.share), out('toNote', ICONS.notes, T.toNote));
     }
-    if (!locked){
-      h += `<button class="btn" data-la="reset" data-id="${L.id}">${T.reset}</button>`;
-      if (!L.std) h += `<button class="btn danger" data-la="delete" data-id="${L.id}">${T.del}</button>`;
-    }
+    if (bs.length % 2) bs[bs.length - 1] = bs[bs.length - 1].replace('class="btn', 'class="btn lc-wide');
+    h += '<div class="lc-actions">' + seeB.replace('class="btn primary"', 'class="btn primary lc-wide"') + bs.join('');
+    if (!locked && !L.std) h += `<button class="btn danger lc-del" data-la="delete" data-id="${L.id}">${T.del}</button>`;
     h += '</div></div>';
   }
   return h + '</div>';
@@ -11300,10 +11311,12 @@ function sndBtn(){
   b.innerHTML = on ? SND_ON : SND_OFF;
   b.setAttribute('aria-label', t().skinSound); b.setAttribute('aria-pressed', String(on));
 }
+// 0.81.0: a skin's full name, shown in its full-screen view; the button may carry a shorter one (English «Meadow»)
+const skinFull = k => { const v = SKINS[k] || {}; return (v.fn && v.fn[state.lang]) || v[state.lang] || v.en || ''; };
 function openSkinView(k){
   const el = $('slight');
   slStop(); slMode = 'skin'; skinView = k;
-  $('slNote').textContent = ''; $('slTxt').textContent = t().skinSlide;
+  $('slNote').textContent = skinFull(k); $('slTxt').textContent = t().skinSlide;   // 0.81.0: the skin's full name at the top, fading with the controls
   el.classList.remove('fire'); el.classList.add('skinv'); el.style.background = '';
   el.classList.toggle('dk', !!state.saver || (themeFix() ? themeFix() === 'dark' : phoneDark()));
   $('slKnob').style.transition = 'none'; $('slKnob').style.transform = '';
@@ -11315,7 +11328,7 @@ function openSkinView(k){
   slFs(); updateWake();
 }
 function closeLight(){
-  if (skinView){ skinView = null; $('slight').classList.remove('skinv', 'dk'); bodyClasses(); }
+  if (skinView){ skinView = null; $('slight').classList.remove('skinv', 'dk'); $('slNote').textContent = ''; bodyClasses(); }
   SkinSound.stop(); $('slSnd').hidden = true;
   slStop(); slMode = null; clearTimeout(slHideT); slDragging = false; $('slight').hidden = true; $('slight').classList.remove('calm');
   try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch(e){}
