@@ -11868,15 +11868,16 @@ test.describe('del appen 0.76.0', () => {
   for (const L of LANGS) test(`the card comes first and shares the app link with the line (${L.lang})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, L.lang);
     const no = L.lang === 'no';
+    const NAME = await p.evaluate(() => document.title.split(' · ').pop());   // the app's name (APP_NAME), so a rename needs no test change
     expect(await p.evaluate(() => document.querySelector('#main .pg-sec').classList.contains('app-share'))).toBe(true);
-    await expect(p.locator('#main .app-share b')).toHaveText(no ? 'Del Varde' : 'Share Varde');
+    await expect(p.locator('#main .app-share b')).toHaveText(no ? `Del ${NAME}` : `Share ${NAME}`);
     await expect(p.locator('#main .app-share img')).toHaveAttribute('src', 'icon.svg');
     await p.evaluate(() => { window.__sh = null; navigator.share = async d => { window.__sh = d; }; });
     await p.locator('#main [data-act="shareApp"]').click();
     const d = await p.evaluate(() => window.__sh);
     expect(d.url).toBe('https://uldahl-init.github.io/varde/');
-    expect(d.title).toBe('Varde');
-    expect(d.text).toBe(no ? 'Varde – pakkliste, kompass og guider for tur. Gratis, uten reklame.' : 'Varde – packing list, compass and guides for trips. Free, no ads.');
+    expect(d.title).toBe(NAME);
+    expect(d.text).toBe(no ? `${NAME} – pakkliste, kompass og guider for tur. Gratis, uten reklame.` : `${NAME} – packing list, compass and guides for trips. Free, no ads.`);
     await settle(p, err); await ctx.close();
   });
   test('the QR sheet: the code black on white, the address, copy; also without a share sheet', async ({browser}) => {

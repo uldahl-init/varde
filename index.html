@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BvFdxuAlw+owOy4VClF1krfmnwWjbhYEcOJsXHvdIpQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-97YQovhdEMchHsObXgd2H8RfufhZG98zs3+tqZa//6M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1660,7 +1660,7 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 /* ---------- interface text ---------- */
 const UI = {
   en: {
-    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareApp:'Share Varde', shareAppHint:'Tell a hiking friend about the app', shareAppText:'Varde – packing list, compass and guides for trips. Free, no ads.', appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
+    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareApp:`Share ${APP_NAME}`, shareAppHint:'Tell a hiking friend about the app', shareAppText:`${APP_NAME} – packing list, compass and guides for trips. Free, no ads.`, appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
     shareBad:'This share link could not be read. Ask for a new link.', importQ:n=>`Add "${n}" to your lists?`, importMsg:n=>`Someone has shared a list with ${n} items with you. It is added under Shared lists, where you can use it as your main list or add it as a trip type.`, importOk:'Add list', introSkip:'Skip', introNext:'Next', introStart:'Get started', introLang:'Choose language',
     intro:[
       [`Welcome to ${APP_NAME}`,'A packing list and trip planner for day hikes and shorter trips with a tent. It works without coverage. At the bottom you also find Notes, Plan with calculators, Guides and Compass with the sun, moon and stars.'],
@@ -1932,7 +1932,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     langNote:'The standard list follows the language chosen here. Your own lists keep the language they were made in.'
   },
   no: {
-    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareApp:'Del Varde', shareAppHint:'Tips en turvenn om appen', shareAppText:'Varde – pakkliste, kompass og guider for tur. Gratis, uten reklame.', appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
+    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareApp:`Del ${APP_NAME}`, shareAppHint:'Tips en turvenn om appen', shareAppText:`${APP_NAME} – pakkliste, kompass og guider for tur. Gratis, uten reklame.`, appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
     shareBad:'Denne delingslenken kunne ikke leses. Be om en ny lenke.', importQ:n=>`Legge til «${n}» i dine lister?`, importMsg:n=>`Noen har delt en liste med ${n} ting med deg. Den legges under Delte lister, der du kan bruke den som hovedliste eller legge den til i turtype.`, importOk:'Legg til liste', introSkip:'Hopp over', introNext:'Neste', introStart:'Kom i gang', introLang:'Velg språk',
     intro:[
       [`Velkommen til ${APP_NAME}`,'En pakkliste og turplanlegger for dagsturer og kortere turer med telt. Den virker uten dekning. Nederst finner du også Notater, Planlegg med kalkulatorer, Guider og Kompass med sol, måne og stjerner.'],
