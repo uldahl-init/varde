@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A list into a note: «Til notat» (build 204, 0.78.0)
+- **What** (Svein Atle, 16 Dec 2026, after testing note → list: «it would complete the app as a list app»): draft a list in Notater, make it a list, and turn a list back into a note to keep drafting. Mockup on the real app; approved with four choices: hidden in Utemodus, own categories only, the round trip exact for lists without bags, own lists only.
+- **Where:** «Til notat» / «To note» in an own list's card in Dine lister, right after Del (`data-la="toNote"`). Not in Utemodus (the card's Utemodus branch shows only Del) and not on the standard list.
+- **What it makes** (`listToNote()`): a new ordinary note at the top (`noteAddTop`), title = the list's name, text = `listText(L, true)` without its name line and with plain line ends: own categories only (`!c.bag && !c.mode`, so trip types that are on are left out), each as a heading, things as ☐ / ☑, a heading thing without a box, sub-items and a bag's contents indented two spaces. One Angre (`withUndo`, «Notatet «…» er laget»), then the note opens; Back leads to Dine lister. The list is never changed.
+- **Round trip:** Til liste on that note gives the same things, ticks, sub-items and heading things back; a bag comes back as a thing with its contents as sub-items.
+- Smoke test `til notat 0.78.0`.
+
 ## The colour row keeps its place when a colour is chosen (build 202, 0.77.2)
 - **What** (Svein Atle, 16 Dec 2026, phone check of 0.77.1): choosing a colour put the floating row back under the last note, since `ncFloat()` measured only the notes shown and a colour usually leaves few. It should keep its place.
 - **How:** `ncFloat()` keeps the last measure made with no colour chosen (`ncFloatAll`); while a colour is chosen (`ncFilter`), the row floats if it floats for the notes shown or floated with all notes shown. With no colour chosen it is measured as before, so a list that never needed the float keeps the row after the last note. `ncFloatAll` lives in memory only; `ncFilter` starts at 0 on every start, so the first draw of Notater measures all notes.

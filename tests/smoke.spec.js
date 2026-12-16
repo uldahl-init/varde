@@ -12127,6 +12127,89 @@ test.describe('tekst og liste 0.77.0', () => {
   });
 });
 
+test.describe('til notat 0.78.0', () => {
+  // build 204: «Til notat» on an own list's card in Dine lister makes a new note: the list's name as title, the text as in
+  // the text file without the name line, own categories only (trip types that are on left out), a bag's contents indented;
+  // the note opens, with Angre; hidden in Utemodus and on the standard list; the round trip list → note → list
+  const IT = (id, text, o) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, o || {});
+  const CAT = (id, name, items, o) => Object.assign({id, name, note:'', mode:null, bag:false, open:false, items}, o || {});
+  const L1 = {id:'L1', name:'Påsketur', notes:'', modes:{vinter:true}, tripType:false, cats:[
+    CAT('c1', 'Klær', [IT('i1', 'Lue', {done:true}), IT('i2', 'Votter')]),
+    CAT('c2', 'Kjøkken', [IT('i3', 'Brenner', {head:true}), IT('i4', 'Gass', {sub:true, done:true}), IT('i5', 'Pose', {link:'b1'})]),
+    CAT('b1', 'Pose', [IT('i6', 'Skje')], {bag:true}),
+    CAT('c3', 'Vinter', [IT('i7', 'Snøspade')], {mode:'vinter'})]};
+  const L2 = {id:'L2', name:'Dagstur', notes:'', modes:{}, tripType:false, cats:[
+    CAT('d1', 'Klær', [IT('j1', 'Ullundertøy', {done:true}), IT('j2', 'Lue og votter'), IT('j3', 'Ekstra votter', {sub:true})]),
+    CAT('d2', 'Mat', [IT('j4', 'Brenner', {head:true}), IT('j5', 'Gass', {sub:true}), IT('j6', 'Kopp', {done:true})])]};
+  const NTXT = 'Klær\n☑ Lue\n☐ Votter\n\nKjøkken\nBrenner\n  ☑ Gass\n☐ Pose\n  ☐ Skje';
+  const open = async (browser, lang, extra) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:JSON.parse(JSON.stringify([L1, L2])), notes:[], introDone:true, lang, headMig:1}, extra || {})]);
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const card = async (p, name) => { await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#listBtn').click();
+    await p.locator('#main .lc-name', {hasText:name}).first().click(); };
+  for (const L of LANGS) test(`the note: title and text exact, own categories only, opened with Angre (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await card(p, 'Påsketur');
+    const b = p.locator('#main [data-la="toNote"][data-id="L1"]');
+    await expect(b).toHaveText(L.lang === 'no' ? 'Til notat' : 'To note');
+    // right after Del
+    expect(await b.evaluate(x => x.previousElementSibling && x.previousElementSibling.dataset.la)).toBe('share');
+    await b.click();
+    await expect(p.locator('#toast')).toContainText(L.lang === 'no' ? 'Notatet «Påsketur» er laget' : 'The note «Påsketur» is made');
+    const s = await stored(p);
+    expect(s.notes.length).toBe(1);
+    expect(s.notes[0].title).toBe('Påsketur');
+    expect(s.notes[0].text).toBe(NTXT);
+    expect(s.notes[0].priv || false).toBe(false);
+    expect(s.notes[0].text).not.toContain('Snøspade');
+    await expect(p.locator('#main [data-act="noteToList"]'), 'the new note is open').toBeVisible();
+    // the list is unchanged
+    expect(s.lists.find(x => x.id === 'L1').cats.length).toBe(4);
+    await settle(p, err); await ctx.close();
+  });
+  test('Angre takes the note away again', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await card(p, 'Påsketur');
+    await p.locator('#main [data-la="toNote"][data-id="L1"]').click();
+    await expect.poll(async () => (await stored(p)).notes.length).toBe(1);
+    await p.locator('#toast button', {hasText:'Angre'}).click();
+    await expect.poll(async () => (await stored(p)).notes.length).toBe(0);
+    await settle(p, err); await ctx.close();
+  });
+  test('not in Utemodus, not on the standard list', async ({browser}) => {
+    let r = await open(browser, 'no');
+    await r.p.locator('#tabbar [data-tab="list"]').click(); await r.p.locator('#listBtn').click();
+    await r.p.locator('#main .lcard[data-lid="std"] .lc-top').click();
+    await expect(r.p.locator('#main [data-la="toNote"]')).toHaveCount(0);
+    await settle(r.p, r.err); await r.ctx.close();
+    r = await open(browser, 'no', {field:true, hiddenAt:Date.now(), lastNav:{tab:'list', view:'lists'}});   // reopens Dine lister in Utemodus
+    await r.p.locator('#main .lc-name', {hasText:'Påsketur'}).first().click();
+    await expect(r.p.locator('#main [data-la="share"][data-id="L1"]')).toHaveCount(1);
+    await expect(r.p.locator('#main [data-la="toNote"]')).toHaveCount(0);
+    await settle(r.p, r.err); await r.ctx.close();
+  });
+  test('the round trip: list → note → list gives the same things and ticks', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await card(p, 'Dagstur');
+    await p.locator('#main [data-la="toNote"][data-id="L2"]').click();
+    await expect(p.locator('#main [data-act="noteToList"]')).toBeVisible();
+    await p.waitForTimeout(300);
+    await p.locator('#main [data-act="noteToList"]').click();
+    await p.locator('#tlName').fill('Dagstur 2');
+    await p.locator('#panel [data-t="go"]').click();
+    await expect.poll(async () => (await stored(p)).lists.some(l => l.name === 'Dagstur 2')).toBe(true);
+    const s = await stored(p), a = s.lists.find(l => l.id === 'L2'), b = s.lists.find(l => l.name === 'Dagstur 2');
+    const shape = l => l.cats.filter(c => c.items.length).map(c => [c.name, c.items.map(i => [i.text, !!i.done, !!i.sub, !!i.head])]);
+    expect(shape(b)).toEqual(shape(a));
+    await settle(p, err); await ctx.close();
+  });
+});
 test.describe('fargeraden svever 0.77.1', () => {
   // build 201: with more notes than fit, the colour row floats as it is above the tab bar, and the notes fade out just
   // above it (a mask on the list, so the page and its pattern show through); the list gets room, so the last note ends
