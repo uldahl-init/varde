@@ -12127,6 +12127,74 @@ test.describe('tekst og liste 0.77.0', () => {
   });
 });
 
+test.describe('søk 0.79.0', () => {
+  // build 206: Søk i Guider ranks its hits: a search word's target first, with «Søkeord: … → …»; then one safety hit for
+  // a safety word; then titles and headings where a word starts with the query; then text; matches inside a word last
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    return {ctx, p, err};
+  };
+  const first = p => p.locator('#main .gs-hit').first();
+  // every search word, in its own language: the first hit is its target, with the line
+  const WORDS = {
+    no:[['hypotermi', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'], ['nedkjøling', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'],
+      ['forfrysning', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'], ['lavine', 'aval', null, 'skred'], ['huggorm', 'animals', 'Hoggorm', 'hoggorm'],
+      ['borrelia', 'animals', 'Flått', 'flått'], ['deklinasjon', 'mapcompass', 'Misvisning', 'misvisning'], ['vannrensing', 'drinkwater', null, 'vann på tur'],
+      ['koke vann', 'drinkwater', null, 'vann på tur'], ['primus', 'stove', null, 'brenner'], ['gått meg bort', 'lost', null, 'gått deg bort']],
+    en:[['hypothermia', 'winter', 'Warning signs of cold injury', 'cold injury'], ['frostnip', 'winter', 'Warning signs of cold injury', 'cold injury'],
+      ['viper', 'animals', 'Adder', 'adder'], ['borrelia', 'animals', 'Ticks', 'ticks'], ['purify', 'drinkwater', null, 'water on the trip'],
+      ['primus', 'stove', null, 'stove'], ['got lost', 'lost', null, 'lost']]
+  };
+  for (const L of ['no', 'en']) test(`search words find their target first, with the line (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    for (const [w, k, sec, to] of WORDS[L]){
+      await p.locator('#gsInput').fill(w);
+      await expect(first(p), w).toHaveAttribute('data-guide', k);
+      await expect(first(p).locator('.gs-w'), w).toHaveText(`${L === 'no' ? 'Søkeord' : 'Search word'}: ${w} → ${to}`);
+      if (sec) await expect(first(p).locator('.gs-s'), w).toHaveText(sec);
+      else await expect(first(p).locator('.gs-s'), w).toHaveCount(0);
+      await expect(p.locator('#main .gs-w'), `${w}: one search-word hit`).toHaveCount(1);
+    }
+    // the start of a search word is enough from three letters
+    await p.locator('#gsInput').fill(L === 'no' ? 'hypo' : 'hypo');
+    await expect(first(p)).toHaveAttribute('data-guide', 'winter');
+    // a search-word hit opens its section
+    await p.locator('#gsInput').fill(L === 'no' ? 'huggorm' : 'viper');
+    await first(p).click();
+    const opened = await p.locator('#main details[open] > summary').allInnerTexts();
+    expect(opened.some(x => x.includes(L === 'no' ? 'Hoggorm' : 'Adder'))).toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+  test('a safety word pins one safety hit first; a heading comes before text', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    for (const q of ['skred', 'tåke', 'flått', '113', 'førstehjelp']){
+      await p.locator('#gsInput').fill(q);
+      const k = await first(p).getAttribute('data-guide');
+      expect(['emergency', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
+      await expect(p.locator('#main .gs-w')).toHaveCount(0);
+    }
+    // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first
+    await p.locator('#gsInput').fill('misvisning');
+    await expect(first(p)).toHaveAttribute('data-guide', 'mapcompass');
+    await expect(first(p).locator('.gs-s')).toHaveText('Misvisning');
+    // a word that starts with the query comes before a match inside a word: «is» finds «is…» words before «…is…»
+    await p.locator('#gsInput').fill('is');
+    const rows = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => {
+      const t = (b.querySelector('.gs-t').textContent + ' ' + (b.querySelector('.gs-s') ? b.querySelector('.gs-s').textContent : '')).toLowerCase();
+      return /(^|[^\p{L}\p{N}])is/u.test(t);
+    }));
+    const firstInner = rows.indexOf(false), lastHead = rows.lastIndexOf(true);
+    expect(rows.length).toBeGreaterThan(3);
+    expect(lastHead < firstInner || firstInner < 0, 'every hit with a heading word starting «is» comes before the others').toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+});
 test.describe('til notat 0.78.0', () => {
   // build 204: «Til notat» on an own list's card in Dine lister makes a new note: the list's name as title, the text as in
   // the text file without the name line, own categories only (trip types that are on left out), a bag's contents indented;

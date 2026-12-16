@@ -73,6 +73,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
 ## `guides.md` – Guides, Bål, Nødmodus and health (16 KB)
+- Søk i Guider ranks its hits, with search words (build 206, 0.79.0)
 - Mat og vann, Drikkevann, Vis i Guider, Sol og UV (build 147, 0.59.0)
 - Bål (from build 55, 0.12.0)
 - Helse og nød and emergency numbers (from build 42, 0.7.0; Medisiner på tur: the adrenaline pen first and when to see a doctor, build 175, 0.69.5)
