@@ -9,6 +9,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Smoke test: what it checks, by build
 
 ## `lists.md` – Packing lists: data, Rediger, bags, trip types (60 KB)
+- An even list card, «Kopier til liste» and «Fjern kryss», and skin names (build 208, 0.81.0)
 - The Turtyper card in Standardliste (build 161, 0.65.0)
 - A hand-ticked main thing closes its group, no «+ Legg til underpunkt» on a group, and the iPhone status bar (build 160, 0.64.0)
 - Velg, built-in trip types on own lists, and one copy path: list editing build C (build 158, 0.63.0)

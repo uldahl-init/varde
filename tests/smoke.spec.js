@@ -7662,7 +7662,7 @@ test.describe('lister-sider 0.56', () => {
     await p.locator('#main [data-sel="L1"]').click();
     await expect(p.locator('#main .lcard.sel [data-la="rename"]')).toBeVisible();
     await expect(p.locator('#main .lcard.sel .lc-actions [data-la="edit"]')).toHaveCount(0);
-    await expect(p.locator('#main .lcard.sel [data-la="reset"]')).toHaveText('Fjern avkrysninger');
+    await expect(p.locator('#main .lcard.sel [data-la="reset"]')).toHaveText('Fjern kryss');
     await p.locator('#main .lc-pen[data-id="L1"]').click();
     await expect(p.locator('#main .edit-bar')).toBeVisible();
     expect(err).toEqual([]); await ctx.close();
@@ -12127,6 +12127,93 @@ test.describe('tekst og liste 0.77.0', () => {
   });
 });
 
+test.describe('listekort 0.81.0', () => {
+  // build 208: the buttons on a list's card in Dine lister in two even columns (Se listen and Slett wide, Slett apart and last;
+  // Del and Til notat with a symbol and a soft tint); «Kopier til liste» and «Fjern kryss»; «Meadow» on the English skin
+  // button, and every skin's full name at the top of its full-screen view, fading with the controls
+  const ST = lang => ({lists:[{id:'A', name:lang === 'en' ? 'Weekend trip' : 'Helgetur', cats:[{id:'c1', name:'', items:[{id:'i1', text:'Tursekk', done:true}]}]}], introDone:true, lang});
+  const open = async (browser, lang, width) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:width || 390, height:900}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, ST(lang)]);
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const X = {
+    no:{labels:['Se listen', 'Gi nytt navn', 'Dupliser', 'Kopier til liste', 'Fjern kryss', 'Del', 'Til notat', 'Slett'], q:'Fjerne alle kryss?', done:'Kryss fjernet', std:['Lag egen kopi', 'Kopier til liste', 'Fjern kryss']},
+    en:{labels:['View list', 'Rename', 'Duplicate', 'Copy to list', 'Clear ticks', 'Share', 'To note', 'Delete'], q:'Clear ticks?', done:'Ticks cleared', std:['Make my own copy', 'Copy to list', 'Clear ticks']}
+  };
+  for (const L of ['no', 'en']) for (const W of [390, 360]) test(`an own list's card: order, two even columns, symbols on Del and Til notat (${L}, ${W} px)`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L, W);
+    await p.locator('#listBtn').click();
+    await p.locator('#main [data-sel="A"]').click();
+    const bs = p.locator('#main .lcard.sel .lc-actions > button');
+    await expect(bs).toHaveText(X[L].labels);
+    const r = await bs.evaluateAll(els => els.map(e => { const b = e.getBoundingClientRect(); return {x:b.left, y:b.top, w:b.width, h:b.height, b:b.bottom, svg:!!e.querySelector('svg')}; }));
+    const box = await p.locator('#main .lcard.sel .lc-actions').evaluate(e => e.getBoundingClientRect().width);
+    // Se listen and Slett across the width; the six between in pairs of equal width on one row
+    expect(Math.abs(r[0].w - box)).toBeLessThan(2);
+    expect(Math.abs(r[7].w - box)).toBeLessThan(2);
+    for (const [a, b] of [[1, 2], [3, 4], [5, 6]]){
+      expect(Math.abs(r[a].y - r[b].y), `${a}/${b} on one row`).toBeLessThan(1);
+      expect(Math.abs(r[a].w - r[b].w), `${a}/${b} equal width`).toBeLessThan(1);
+      expect(Math.abs(r[a].h - r[b].h), `${a}/${b} equal height`).toBeLessThan(1);
+      expect(r[b].x).toBeGreaterThan(r[a].x);
+    }
+    // Slett last and apart; symbols on Del and Til notat only
+    expect(r[7].y - r[6].b).toBeGreaterThan(12);
+    expect(r.map(x => x.svg)).toEqual([false, false, false, false, false, true, true, false]);
+    await expect(p.locator('#main .lcard.sel .lc-out')).toHaveCount(2);
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of ['no', 'en']) test(`the standard list's card, and Fjern kryss with its question and message (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await p.locator('#listBtn').click();
+    // the standard list (the main list here): Lag egen kopi | Kopier til liste, Fjern kryss across the width
+    await p.locator('#main .lcard:not(.sel) .lc-top').first().click();
+    const std = p.locator('#main .lcard.sel .lc-actions > button');
+    await expect(std).toHaveText(X[L].std);
+    await expect(std.last()).toHaveClass(/lc-wide/);
+    // Fjern kryss on the own list asks, and says it is done
+    await p.locator('#main [data-sel="A"]').click();
+    await p.locator('#main .lcard.sel [data-la="reset"]').click();
+    await expect(p.locator('#panel')).toContainText(X[L].q);
+    await p.locator('#panel [data-s="ok"]').last().click();
+    await expect(p.locator('#toast')).toContainText(X[L].done);
+    await settle(p, err); await ctx.close();
+  });
+  const press = async (p, sel, ms) => {
+    const b = p.locator(sel); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
+  };
+  for (const [L, short, full] of [['en', 'Meadow', 'Summer meadow'], ['no', 'Sommereng', 'Sommereng']]) test(`skin names: «${short}» on the button, «${full}» in full screen (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await p.locator('#hdrSet').click();
+    const eng = p.locator('#main .skin-btn[data-skin="eng"]');
+    await expect(eng).toHaveText(short);
+    // every skin button is one line, the same height
+    const hs = await p.locator('#main .skin-btn').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().height)));
+    expect(new Set(hs).size, hs.join(',')).toBe(1);
+    await press(p, '#main .skin-btn[data-skin="eng"]', 1200);
+    await expect(p.locator('#slight')).toHaveClass(/skinv/);
+    await expect(p.locator('#slNote')).toHaveText(full);
+    // the name fades with the controls, and is gone after closing
+    await expect(p.locator('#slight')).toHaveClass(/calm/, {timeout:8000});
+    await expect.poll(() => p.locator('#slNote').evaluate(e => getComputedStyle(e).opacity), {timeout:3000}).toBe('0');
+    // a touch brings the name back with the controls; the knob closes the view
+    await p.mouse.click(195, 400);
+    await expect(p.locator('#slight')).not.toHaveClass(/calm/);
+    await expect.poll(() => p.locator('#slNote').evaluate(e => getComputedStyle(e).opacity), {timeout:3000}).toBe('1');
+    const k = await p.locator('#slKnob').boundingBox(), tr = await p.locator('#slTrack').boundingBox();
+    await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down();
+    await p.mouse.move(tr.x + tr.width - 10, k.y + k.height / 2, {steps:12}); await p.mouse.up();
+    await expect(p.locator('#slight')).toBeHidden();
+    await expect(p.locator('#slNote')).toHaveText('');
+    await settle(p, err); await ctx.close();
+  });
+});
 test.describe('skogbrann 0.80.0', () => {
   // build 207: Bål gets a «Skogbrann» / «Forest fire» section (five bullets), a dryness line in «Før du tenner», a new first
   // bullet in «Etterpå» (plenty of water, stir, feel, no sand instead of water), and search words that lead to the section

@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## An even list card, «Kopier til liste» and «Fjern kryss», and skin names (build 208, 0.81.0)
+- **What** (Svein Atle, 16–17 Dec 2026, looking for symmetry and space): the buttons on a list's card in Dine lister wrapped unevenly, and the English «Summer meadow» made its skin row taller. Mocked up on the app; spec approved 17 Dec.
+- **The card** (`.lc-actions`, now a two-column grid): Se listen across the width (`lc-wide`), then Gi nytt navn | Dupliser, Kopier til liste | Fjern kryss, Del | Til notat, and Slett across the width with room above it (`lc-del`). Del and Til notat (`lc-out`) carry the share symbol (`SHARE_IC`) and the Notater tab's icon (`ICONS.notes`) and a soft tint (7 % of `--ink` in `--surface`, no outline): the two that take the list somewhere else. A button left alone on its row goes wide (the standard list's Fjern kryss; in Utemodus only Del on own lists).
+- **Labels:** `copyInto` «Kopier til liste» / «Copy to list» (the sheet title `copyIntoT` stays). «Fjern avkrysninger» is «Fjern kryss» everywhere: `reset`, `resetOk`, `resetQ` «Fjerne alle kryss?», `resetDone` «Kryss fjernet», `resetMsg` / `resetMsgT` «Alle kryss i …» (Svein Atle chose it over «Fjern valg», which could be mixed up with Velg). English «Clear ticks» stays. CLAUDE.md's design rules say «Fjern kryss».
+- **Skin names:** `SKINS.eng.en` is «Meadow», so every skin button is one line in both languages; a skin may carry a full name `fn` (only `eng` in English: «Summer meadow»). `skinFull(k)` puts the full name in `#slNote` at the top of the full-screen view, level with the sound button; it fades with the slider and sound button (`.slight.calm`) and is cleared on close.
+- Smoke test `listekort 0.81.0`; the 0.56 test checks «Fjern kryss».
+
 ## The Turtyper card in Standardliste (build 161, 0.65.0)
 The first item of the personalisation review (13 Dec 2026); mockups D on the real app approved by Svein Atle on 13 Dec (Doc «Varde – personalisering: skisser og gjennomgang»). Since build 158 an own main list's Turtype offered all eight built-in trip types, which crowded it, and once people use their own lists the standard list's offer is easy to forget.
 - **The card** (`stdTripsCard()`, `data-lid="stdtrips"`, opened through `selList` like the list cards): «Turtyper» / «Trip types» with the «turtype» mark, no pencil, a count `stdTripsN` of the built-in trip types switched on in the main list, tinted (`.act`, Aktiv) when that count is above 0. Open: the switch «Vis under Turtype» (`data-act="stdTrips"`) and the eight names in one line.
