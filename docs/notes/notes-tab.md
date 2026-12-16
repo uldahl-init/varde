@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## «Til notat» pressed again makes no copy (build 205, 0.78.1)
+- **What** (Svein Atle, 16 Dec 2026, phone check of 0.78.0): the button is easy to press several times without thinking, and each press made a new copy of the note.
+- **How:** `listToNote()` first looks for an ordinary (not private) note with the same title and the same text; if there is one, it opens that note with the message used for a shared note you already have (`noteHave`, «Du har allerede dette notatet.») and makes nothing. A list that has changed since (a new name, a tick, a new thing) no longer matches, so a new note is made; so is one after the earlier note was edited. No confirmation step was added.
+- Smoke test `til notat 0.78.0`: a new test, three presses give one note with the message on the second and third, and a renamed list makes a second note.
+
 ## A list into a note: «Til notat» (build 204, 0.78.0)
 - **What** (Svein Atle, 16 Dec 2026, after testing note → list: «it would complete the app as a list app»): draft a list in Notater, make it a list, and turn a list back into a note to keep drafting. Mockup on the real app; approved with four choices: hidden in Utemodus, own categories only, the round trip exact for lists without bags, own lists only.
 - **Where:** «Til notat» / «To note» in an own list's card in Dine lister, right after Del (`data-la="toNote"`). Not in Utemodus (the card's Utemodus branch shows only Del) and not on the standard list.

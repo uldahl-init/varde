@@ -34,6 +34,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
 ## `notes-tab.md` – Notater, private notes and encryption (27 KB)
+- «Til notat» pressed again makes no copy (build 205, 0.78.1)
 - A list into a note: «Til notat» (build 204, 0.78.0)
 - The colour row keeps its place when a colour is chosen (build 202, 0.77.2)
 - The colour row floats above the tab bar (build 201, 0.77.1)
