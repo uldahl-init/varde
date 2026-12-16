@@ -11770,3 +11770,83 @@ test.describe('utseende 0.74.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('skinlyd 0.75.0', () => {
+  // build 198: a quiet sound per skin in the full-screen view: it starts with the hold, the speaker button turns it off and
+  // on and the choice is kept; closing the view stops it; the app in the background suspends it; every skin plays in day
+  // and night without errors; the button is hidden in the other full-screen lights
+  const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
+  const open = async (browser, lang, extra, opts) => {
+    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, ST(lang, extra)]);
+    await p.goto('./');
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .skin-btn[data-skin="fjord"]')).toBeVisible();
+    return {ctx, p, err};
+  };
+  const hold = async (p, k) => {
+    const b = p.locator(`#main .skin-btn[data-skin="${k}"]`); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up();
+    await expect(p.locator('#slight')).toBeVisible();
+  };
+  const close = async p => {
+    await p.locator('#slight').click({position:{x:60, y:300}});   // a touch shows the controls again
+    const k = await p.locator('#slKnob').boundingBox(), tr = await p.locator('#slTrack').boundingBox();
+    await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down();
+    await p.mouse.move(tr.x + tr.width - 10, k.y + k.height / 2, {steps:12}); await p.mouse.up();
+    await expect(p.locator('#slight')).toBeHidden();
+  };
+  const info = p => p.evaluate(() => window.__vardeTest.SkinSound.info());
+  for (const L of LANGS) test(`the hold starts the sound, the speaker turns it off and on and is kept (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang, null, {colorScheme:'light'});
+    await hold(p, 'fjord');
+    const b = p.locator('#slSnd');
+    await expect(b).toBeVisible();
+    await expect(b).toHaveAttribute('aria-pressed', 'true');
+    await expect(b).toHaveAttribute('aria-label', L.lang === 'no' ? 'Lyd' : 'Sound');
+    let i = await info(p);
+    expect(i.on).toBe(true); expect(i.skin).toBe('fjord'); expect(i.mode).toBe('dag'); expect(i.layers).toBeGreaterThan(0); expect(i.guest).toBe(true);
+    await b.click();
+    await expect(b).toHaveAttribute('aria-pressed', 'false');
+    expect((await info(p)).on).toBe(false);
+    expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).skinSound, KEY)).toBe(false);
+    await close(p);
+    await p.reload(); await p.locator('#hdrSet').click();
+    await hold(p, 'mose');
+    await expect(p.locator('#slSnd')).toHaveAttribute('aria-pressed', 'false');
+    expect((await info(p)).on, 'off stays off after a reload').toBe(false);
+    await p.locator('#slSnd').click();
+    await expect(p.locator('#slSnd')).toHaveAttribute('aria-pressed', 'true');
+    i = await info(p); expect(i.on).toBe(true); expect(i.skin).toBe('mose');
+    await close(p);
+    expect((await info(p)).on, 'closing the view stops the sound').toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+  test('dark look gives the night sound; the background suspends it; closed, the button is gone', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', null, {colorScheme:'dark'});
+    await hold(p, 'eng');
+    let i = await info(p); expect(i.mode).toBe('natt'); expect(i.skin).toBe('eng');
+    await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', {value:'hidden', configurable:true}); Object.defineProperty(document, 'hidden', {value:true, configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
+    await expect.poll(async () => (await info(p)).state).toBe('suspended');
+    await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', {value:'visible', configurable:true}); Object.defineProperty(document, 'hidden', {value:false, configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
+    await close(p);
+    expect((await info(p)).on).toBe(false);
+    await expect(p.locator('#slSnd')).toBeHidden();
+    await settle(p, err); await ctx.close();
+  });
+  test('every skin plays by day and by night without errors', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    for (const k of ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand']) for (const dark of [false, true]){
+      await p.evaluate(([k, dark]) => window.__vardeTest.SkinSound.start(k, dark), [k, dark]);
+      await p.waitForTimeout(400);
+      const i = await info(p);
+      expect(i.on, `${k} ${dark}`).toBe(true); expect(i.layers, `${k} ${dark}`).toBeGreaterThan(0); expect(i.mode).toBe(dark ? 'natt' : 'dag');
+      await p.evaluate(() => window.__vardeTest.SkinSound.stop(true));
+    }
+    expect((await info(p)).on).toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+});
