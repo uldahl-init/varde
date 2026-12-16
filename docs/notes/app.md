@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Hold buttons: a shorter tap, no text on Rødt and Grønt, a double pulse on the skins (build 203, 0.77.3)
+- **What** (Svein Atle, 16 Dec 2026): Rødt and Grønt showed a large message on every early release, which was too much; he let go of Rødt at a quarter-filled bar and Nattlys came on; and the skins' hold buzzed too early on his Android phone, so it was easy to let go before the fill was full. Approved from the draft without a mockup.
+- **Tap limit** 0.4 s → 0.2 s (`TAP_MS` in the light buttons and the skins): only a really quick tap switches Nattlys on or chooses a skin; once the fill shows, letting go is a hold let go early.
+- **Rødt and Grønt let go early:** no text; `holdBack()` runs the fill back from where it was to empty and shakes the button a little (both about 0.3 s, Web Animations; off with reduced motion through `morphOff()`). Bål keeps its reminder (its tap); Naviger, Lås opp, Nødmodus and «‹ Nødmodus» keep theirs. `lampHoldFull` is gone.
+- **Skins:** let go early shows «Hold for å se i fullskjerm» / «Hold to see it in full screen», at most once in 10 s. Held full: `navigator.vibrate([30, 60, 30])`, a double pulse. Android's own long-press buzz at about 0.5 s may still come, since the skin press does not block scrolling (option B, Svein Atle 16 Dec: scrolling matters more; option A, blocking the long press as on the lights, is the fallback). iPhone web apps cannot vibrate.
+- CLAUDE.md's hold rule now says < 200 ms and the early-release answer of Rødt and Grønt. Smoke test `hold 0.77.3`; `hold 0.73.2` and `utseende 0.74.0` updated.
+
 ## Every control decided for Regnlås (build 154, 0.60.3)
 Svein Atle 12 Dec 2026: in Regnlås, «Start kompasset» did nothing even with Naviger held, and leaving Kompass stops the compass, so it could not be started again without unlocking. The button had no `data-nav`. A check of every `data-act` against the rule found the same gap on a few more; approved the same day.
 - **Now navigation (`data-nav`):** Start kompasset (`cStart`), Hold retningen / Slipp (`cHold`, stores nothing), every position button (`getPos` on Kompass, Melkeveien nå and Sol og UV; `mwGetPos` in the Melkeveien guide; it stores the position, approved as navigation since it only reads the phone's location), Ferdig in Rediger (`back`, never reachable in Utemodus, now consistent), the varsom.no link in Topptur og skred (both languages) and the Wikimedia credit links under the knots.

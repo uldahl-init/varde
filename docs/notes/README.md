@@ -127,6 +127,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
 ## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (33 KB)
+- Hold buttons: a shorter tap, no text on Rødt and Grønt, a double pulse on the skins (build 203, 0.77.3)
 - Every control decided for Regnlås (build 154, 0.60.3)
 - One rule for every hold button: the whole button fills, let go early and nothing happens but a reminder, a quick tap only on Rødt and Grønt (build 196, 0.73.2)
 - Rain-proof Regnlås (build 152, 0.60.1)

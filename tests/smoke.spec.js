@@ -11626,7 +11626,7 @@ test.describe('nødmodus 0.73.1', () => {
 test.describe('hold 0.73.2', () => {
   // build 196: one rule for every hold button: the whole button fills from the left over 1 s and acts when full; let go
   // early and nothing happens but the reminder; a quick tap (under 0.4 s) does the button's own tap, only Rødt and Grønt
-  // have one; the reminder reads «hold til den er full»
+  // have one; the reminder reads «hold til den er full». 0.77.3: the tap limit is 0.2 s, and Rødt and Grønt show no text
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
   const ctxFor = (browser, L) => browser.newContext({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const start = async (p, st) => {
@@ -11670,11 +11670,11 @@ test.describe('hold 0.73.2', () => {
     expect(lines, 'the hint sits on the title\'s line').toBeLessThan(8);
     await settle(p, err); await ctx.close();
   });
-  test('Rødt and Grønt: a quick tap switches, a hold let go early does nothing but the reminder; Bål the same', async ({browser}) => {
+  test('Rødt and Grønt: a quick tap switches, a hold let go early does nothing (0.77.3: no text); Bål shows its reminder', async ({browser}) => {
     const ctx = await ctxFor(browser, 'no'), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST('no'));
     await press(p, '#main .lt-btn[data-light="red"]', 600);
-    await expect(p.locator('#toast')).toContainText('Hold til knappen er full for å lyse med hele skjermen');
+    await expect(p.locator('#toast')).not.toBeVisible();
     await expect(p.locator('body')).not.toHaveClass(/night/);
     await expect(p.locator('#slight')).toBeHidden();
     await p.clock.runFor(4000);
@@ -11682,7 +11682,7 @@ test.describe('hold 0.73.2', () => {
     await expect(p.locator('body')).toHaveClass(/night/);
     await p.clock.runFor(4000);
     await press(p, '#main .lt-btn[data-light="green"]', 700);
-    await expect(p.locator('#toast')).toContainText('Hold til knappen er full');
+    await expect(p.locator('#toast')).not.toBeVisible();
     await expect(p.locator('body')).not.toHaveClass(/ngreen/);
     await p.clock.runFor(4000);
     await press(p, '#main .lt-btn[data-light="fire"]', 600);
@@ -11701,6 +11701,63 @@ test.describe('hold 0.73.2', () => {
     await press(p, '#unlockBtn', 500);
     await expect(p.locator('#toast')).toContainText('Lås opp');
     await expect(p.locator('body')).toHaveClass(/locked/);
+    await settle(p, err); await ctx.close();
+  });
+});
+test.describe('hold 0.77.3', () => {
+  // build 203: the tap limit is 0.2 s; Rødt and Grønt let go early show no text, the fill runs back with a small shake
+  // (off with reduced motion); a skin let go early shows «Hold for å se i fullskjerm» once in 10 s; a skin held full
+  // gives a double pulse (navigator.vibrate([30, 60, 30]))
+  const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
+  const ctxFor = (browser, L, opts) => browser.newContext(Object.assign({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
+      window.__vib = []; try { navigator.vibrate = v => { window.__vib.push(v); return true; }; } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+  };
+  const press = async (p, sel, ms) => {
+    const b = p.locator(sel).first(); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
+  };
+  test('Rødt: 0.3 s is a hold let go early (nothing, no text, the fill runs back and shakes); 0.1 s switches', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'no'), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST('no'));
+    await press(p, '#main .lt-btn[data-light="red"]', 350);
+    const anims = await p.locator('#main .lt-btn[data-light="red"]').evaluate(b => b.getAnimations({subtree:true}).length);
+    expect(anims, 'the fill runs back and the button shakes').toBeGreaterThanOrEqual(2);
+    await expect(p.locator('#toast')).not.toBeVisible();
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    await p.waitForTimeout(400);
+    await press(p, '#main .lt-btn[data-light="red"]', 60);
+    await expect(p.locator('body')).toHaveClass(/night/);
+    await settle(p, err); await ctx.close();
+  });
+  test('reduced motion: no run-back or shake', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'no', {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST('no'));
+    await press(p, '#main .lt-btn[data-light="green"]', 350);
+    const anims = await p.locator('#main .lt-btn[data-light="green"]').evaluate(b => b.getAnimations({subtree:true}).length);
+    expect(anims).toBe(0);
+    await expect(p.locator('body')).not.toHaveClass(/ngreen/);
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of ['no', 'en']) test(`skins: let go early, one short reminder in 10 s; held full, a double pulse (${L})`, async ({browser}) => {
+    const ctx = await ctxFor(browser, L), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST(L, {field:false, skin:'fjell', pattern:false}));
+    await p.locator('#hdrSet').click();
+    await press(p, '#main .skin-btn[data-skin="sand"]', 350);
+    await expect(p.locator('#toast')).toContainText(L === 'no' ? 'Hold for å se i fullskjerm' : 'Hold to see it in full screen');
+    await p.waitForTimeout(3500);
+    await expect(p.locator('#toast')).not.toBeVisible();
+    await press(p, '#main .skin-btn[data-skin="sand"]', 350);
+    await p.waitForTimeout(200);
+    await expect(p.locator('#toast'), 'not again within 10 s').not.toBeVisible();
+    expect(await p.evaluate(() => window.__vib.length)).toBe(0);
+    await press(p, '#main .skin-btn[data-skin="fjord"]', 1200);
+    await expect(p.locator('#slight')).toBeVisible();
+    expect(await p.evaluate(() => window.__vib)).toEqual([[30, 60, 30]]);
     await settle(p, err); await ctx.close();
   });
 });
@@ -11760,7 +11817,7 @@ test.describe('utseende 0.74.0', () => {
   test('let go early: only the reminder; Spar batteri: a message, nothing opens', async ({browser}) => {
     let r = await open(browser, 'no');
     await press(r.p, '#main .skin-btn[data-skin="sand"]', 600);
-    await expect(r.p.locator('#toast')).toContainText('Hold til knappen er full for å se utseendet i fullskjerm');
+    await expect(r.p.locator('#toast')).toContainText('Hold for å se i fullskjerm');
     await expect(r.p.locator('#slight')).toBeHidden();
     await r.p.waitForTimeout(700);
     expect(await stored(r.p), 'a press let go early does not choose').toBe('fjell');
