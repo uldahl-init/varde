@@ -12127,6 +12127,57 @@ test.describe('tekst og liste 0.77.0', () => {
   });
 });
 
+test.describe('skogbrann 0.80.0', () => {
+  // build 207: Bål gets a «Skogbrann» / «Forest fire» section (five bullets), a dryness line in «Før du tenner», a new first
+  // bullet in «Etterpå» (plenty of water, stir, feel, no sand instead of water), and search words that lead to the section
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    return {ctx, p, err};
+  };
+  const first = p => p.locator('#main .gs-hit').first();
+  const T = {
+    no:{sec:'Skogbrann', to:'skogbrann', label:'Søkeord', words:['lyngbrann', 'gressbrann', 'naturbrann', 'villbrann'],
+      has:['ring 110', 'fuktig klut', 'aldri oppover', 'etterslokke'], before:'snøfritt', after:['håndbaken', 'i stedet for vann'], pos:'Posisjon og koordinater'},
+    en:{sec:'Forest fire', to:'forest fire', label:'Search word', words:['wildfire', 'bushfire', 'heath fire', 'grass fire'],
+      has:['call 110', 'damp cloth', 'never uphill', 'must come and check'], before:'no snow', after:['back of your hand', 'instead of water'], pos:'Position and coordinates'}
+  };
+  for (const L of ['no', 'en']) test(`search words and the section heading lead to the forest fire section (${L})`, async ({browser}) => {
+    const X = T[L], {ctx, p, err} = await open(browser, L);
+    for (const w of X.words){
+      await p.locator('#gsInput').fill(w);
+      await expect(first(p), w).toHaveAttribute('data-guide', 'fire');
+      await expect(first(p).locator('.gs-s'), w).toHaveText(X.sec);
+      await expect(first(p).locator('.gs-w'), w).toHaveText(`${X.label}: ${w} → ${X.to}`);
+    }
+    // the guide's own word finds the heading first, with no search-word line
+    await p.locator('#gsInput').fill(X.to);
+    await expect(first(p)).toHaveAttribute('data-guide', 'fire');
+    await expect(first(p).locator('.gs-s')).toHaveText(X.sec);
+    await expect(p.locator('#main .gs-w')).toHaveCount(0);
+    // the hit opens the section, last in Bål, with its five bullets
+    await first(p).click();
+    const sec = p.locator('#main details[open]').filter({has:p.locator('summary', {hasText:X.sec})});
+    await expect(sec).toHaveCount(1);
+    await expect(sec.locator('li')).toHaveCount(5);
+    for (const t of X.has) await expect(sec, t).toContainText(t);
+    const heads = await p.locator('#main details > summary').allInnerTexts();
+    expect(heads[heads.length - 1]).toContain(X.sec);
+    // Før du tenner and Etterpå carry the new lines
+    const all = await p.locator('#main').evaluate(m => m.textContent);
+    expect(all).toContain(X.before);
+    for (const t of X.after) expect(all, t).toContain(t);
+    // the word link in the first bullet opens Posisjon og koordinater
+    await sec.locator('.wlink[data-guide="pos"]').click();
+    await expect(p.locator('#listName')).toHaveText(X.pos);
+    await settle(p, err); await ctx.close();
+  });
+});
 test.describe('søk 0.79.0', () => {
   // build 206: Søk i Guider ranks its hits: a search word's target first, with «Søkeord: … → …»; then one safety hit for
   // a safety word; then titles and headings where a word starts with the query; then text; matches inside a word last
