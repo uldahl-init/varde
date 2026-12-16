@@ -4941,7 +4941,7 @@ test.describe('fra testing 0.28.1', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign({}, BASE, {notes:[NOTE]}));
     await p.locator('#hdrSet').click();
-    const first = p.locator('#main .pg-sec').nth(2);
+    const first = p.locator('#main .pg-sec:not(.app-share)').nth(2);   // build 199: «Del Varde» comes first, in a section of its own
     await expect(first.locator('.sec-lbl')).toHaveText('Sikkerhetskopi');
     await expect(first.locator('.bk-status')).toContainText('Sist sikkerhetskopi: aldri');
     await first.locator('[data-la="backup"]').click();
@@ -9049,7 +9049,8 @@ test.describe('regnlås-kart 0.60.3', () => {
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
-    'selToggle', 'selItem', 'selCat', 'selMc', 'selDel'];   // build 158: Velg (Rediger only)
+    'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // build 158: Velg (Rediger only)
+    'shareApp', 'appQr'];   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
     expect(NAV.filter(a => LOCKED.includes(a))).toEqual([]);
@@ -10093,8 +10094,8 @@ test.describe('mørk modus 0.67', () => {
     expect((await ph.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await theme(p)).toBe(null);
     const light = await bg(p);
-    // the row sits under the skins, before Helsvart
-    expect(await p.locator('#main .pg-sec.first .role b').allTextContents()).toEqual(['Mørk modus', 'Helsvart i mørk modus', 'Mønster i bakgrunnen']);
+    // the row sits under the skins, before Helsvart; build 199: Mønster i bakgrunnen first, and «Del Varde» is the first section
+    expect(await p.locator('#main .app-share + .pg-sec .role b').allTextContents()).toEqual(['Mønster i bakgrunnen', 'Mørk modus', 'Helsvart i mørk modus']);
     await sw.click();
     await expect(row).toContainText('Appen er mørk uansett hva telefonen står på.');
     await expect(sw).toHaveAttribute('aria-pressed', 'true'); await expect(sw).not.toHaveClass(/\bfollow\b/);
@@ -11847,6 +11848,64 @@ test.describe('skinlyd 0.75.0', () => {
       await p.evaluate(() => window.__vardeTest.SkinSound.stop(true));
     }
     expect((await info(p)).on).toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('del appen 0.76.0', () => {
+  // build 199: «Del Varde» first in Innstillinger (no box, no heading), the share sheet with the app link and the short
+  // line, the QR sheet (black on white, the address, Kopier lenke), the QR sheet also where the phone has no share sheet;
+  // Mønster i bakgrunnen right under the skins, before Mørk modus
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang, skin:'fjell'}]);
+    await p.goto('./');
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .app-share')).toBeVisible();
+    return {ctx, p, err};
+  };
+  for (const L of LANGS) test(`the card comes first and shares the app link with the line (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    const no = L.lang === 'no';
+    expect(await p.evaluate(() => document.querySelector('#main .pg-sec').classList.contains('app-share'))).toBe(true);
+    await expect(p.locator('#main .app-share b')).toHaveText(no ? 'Del Varde' : 'Share Varde');
+    await expect(p.locator('#main .app-share img')).toHaveAttribute('src', 'icon.svg');
+    await p.evaluate(() => { window.__sh = null; navigator.share = async d => { window.__sh = d; }; });
+    await p.locator('#main [data-act="shareApp"]').click();
+    const d = await p.evaluate(() => window.__sh);
+    expect(d.url).toBe('https://uldahl-init.github.io/varde/');
+    expect(d.title).toBe('Varde');
+    expect(d.text).toBe(no ? 'Varde – pakkliste, kompass og guider for tur. Gratis, uten reklame.' : 'Varde – packing list, compass and guides for trips. Free, no ads.');
+    await settle(p, err); await ctx.close();
+  });
+  test('the QR sheet: the code black on white, the address, copy; also without a share sheet', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await p.locator('#main [data-act="appQr"]').click();
+    const qr = p.locator('.app-qr svg');
+    await expect(qr).toBeVisible();
+    expect(await qr.locator('rect').getAttribute('fill')).toBe('#fff');
+    expect(await qr.locator('path').getAttribute('fill')).toBe('#000');
+    expect((await qr.locator('path').getAttribute('d')).length).toBeGreaterThan(500);
+    await expect(p.locator('.app-url')).toHaveText('uldahl-init.github.io/varde');
+    await p.evaluate(() => { window.__cp = null; navigator.clipboard.writeText = async t => { window.__cp = t; }; });
+    await p.locator('#qrCopy').click();
+    await expect(p.locator('#qrSt')).toHaveText('Lenken er kopiert.');
+    expect(await p.evaluate(() => window.__cp)).toBe('https://uldahl-init.github.io/varde/');
+    await p.keyboard.press('Escape');
+    await expect(qr).toBeHidden();
+    await p.evaluate(() => { try { delete Navigator.prototype.share; } catch(e){} navigator.share = undefined; });
+    await p.locator('#main [data-act="shareApp"]').click();
+    await expect(p.locator('.app-qr svg')).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+  test('Mønster i bakgrunnen comes right under the skins, before Mørk modus', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    const order = await p.evaluate(() => [...document.querySelectorAll('#main .skins, #main [data-act="bgPattern"], #main [data-act="blackDark"]')].map(e => e.matches('.skins') ? 'skins' : e.dataset.act));
+    expect(order).toEqual(['skins', 'bgPattern', 'blackDark']);
+    const pat = await p.locator('#main [data-act="bgPattern"]').boundingBox(), skins = await p.locator('#main .skins').boundingBox();
+    const dark = await p.locator('#main .role').filter({hasText:'Mørk modus'}).first().boundingBox();
+    expect(pat.y).toBeGreaterThan(skins.y); expect(pat.y).toBeLessThan(dark.y);
     await settle(p, err); await ctx.close();
   });
 });

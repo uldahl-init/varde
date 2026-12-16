@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AQqR5bmcL/lN3AHYMpJiF/KIZ1MsBqXHMRroXmFL/xM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BvFdxuAlw+owOy4VClF1krfmnwWjbhYEcOJsXHvdIpQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -776,6 +776,15 @@ body.skinview[data-skin="sand"]::before{background-color:inherit;filter:contrast
 body.skinview #pfx{--a:.3!important}
 body.skinview[data-skin="fjell"] #pfx{--a:.45!important}
 .slight.skinv{background:transparent!important}
+/* 0.76.0: «Del Varde», calm (no box), first in Innstillinger; the QR sheet always black on white */
+.app-share .shc{display:flex;align-items:center;gap:12px;padding:2px 0}
+.app-share img{width:44px;height:44px;border-radius:11px;flex:none}
+.shc-tx{flex:1;min-width:0}.shc-tx b{display:block;font-family:var(--head);font-weight:600;font-size:1.1rem;line-height:1.15}.shc-tx span{display:block;font-size:.88rem;color:var(--muted);line-height:1.3}
+.shc-b{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.shc-b.pri{background:var(--red);border-color:var(--red);color:var(--on-red,#fff)}
+.shc-b svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app-qr{background:#fff;border-radius:14px;padding:10px;width:min(240px,70vw);margin:6px auto 8px}.app-qr svg{display:block;width:100%;height:auto}
+.app-url{text-align:center;margin:0 0 10px;overflow-wrap:anywhere}
 /* 0.75.0: the speaker button in the full-screen skin view; it fades with the slide knob */
 .sl-snd{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 1s}
 .sl-snd[hidden]{display:none}
@@ -1620,8 +1629,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.75.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 198;         // raised on every commit, together with CACHE ('varde-b198') in sw.js
+const APP_VERSION = '0.76.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 199;         // raised on every commit, together with CACHE ('varde-b199') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1651,7 +1660,7 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 /* ---------- interface text ---------- */
 const UI = {
   en: {
-    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', linkCopied:'Link copied.',
+    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareApp:'Share Varde', shareAppHint:'Tell a hiking friend about the app', shareAppText:'Varde – packing list, compass and guides for trips. Free, no ads.', appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
     shareBad:'This share link could not be read. Ask for a new link.', importQ:n=>`Add "${n}" to your lists?`, importMsg:n=>`Someone has shared a list with ${n} items with you. It is added under Shared lists, where you can use it as your main list or add it as a trip type.`, importOk:'Add list', introSkip:'Skip', introNext:'Next', introStart:'Get started', introLang:'Choose language',
     intro:[
       [`Welcome to ${APP_NAME}`,'A packing list and trip planner for day hikes and shorter trips with a tent. It works without coverage. At the bottom you also find Notes, Plan with calculators, Guides and Compass with the sun, moon and stars.'],
@@ -1923,7 +1932,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     langNote:'The standard list follows the language chosen here. Your own lists keep the language they were made in.'
   },
   no: {
-    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', linkCopied:'Lenken er kopiert.',
+    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareApp:'Del Varde', shareAppHint:'Tips en turvenn om appen', shareAppText:'Varde – pakkliste, kompass og guider for tur. Gratis, uten reklame.', appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
     shareBad:'Denne delingslenken kunne ikke leses. Be om en ny lenke.', importQ:n=>`Legge til «${n}» i dine lister?`, importMsg:n=>`Noen har delt en liste med ${n} ting med deg. Den legges under Delte lister, der du kan bruke den som hovedliste eller legge den til i turtype.`, importOk:'Legg til liste', introSkip:'Hopp over', introNext:'Neste', introStart:'Kom i gang', introLang:'Velg språk',
     intro:[
       [`Velkommen til ${APP_NAME}`,'En pakkliste og turplanlegger for dagsturer og kortere turer med telt. Den virker uten dekning. Nederst finner du også Notater, Planlegg med kalkulatorer, Guider og Kompass med sol, måne og stjerner.'],
@@ -3446,6 +3455,32 @@ function breatheHdr(){
   h.addEventListener('animationend', () => h.classList.remove('breathe'), {once:true});
 }
 const SHARE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+// 0.76.0 (build 199): «Del Varde» at the top of Innstillinger. The address is fixed, so its QR code is made once by
+// tools/make-qr.py and stored here (no QR library in the app); make it again when the address changes with the final name.
+const APP_URL = 'https://uldahl-init.github.io/varde/';
+const APP_QR = {size:33, d:'M2 2h7v1h-7zM10 2h3v1h-3zM15 2h5v1h-5zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM14 3h3v1h-3zM18 3h1v1h-1zM21 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h2v1h-2zM20 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM13 5h1v1h-1zM16 5h4v1h-4zM21 5h2v1h-2zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h3v1h-3zM14 6h3v1h-3zM20 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM14 7h3v1h-3zM19 7h2v1h-2zM22 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM2 10h1v1h-1zM5 10h6v1h-6zM12 10h2v1h-2zM15 10h5v1h-5zM21 10h1v1h-1zM23 10h1v1h-1zM26 10h1v1h-1zM28 10h3v1h-3zM3 11h1v1h-1zM6 11h2v1h-2zM9 11h2v1h-2zM14 11h1v1h-1zM16 11h2v1h-2zM21 11h1v1h-1zM25 11h2v1h-2zM28 11h2v1h-2zM2 12h4v1h-4zM7 12h3v1h-3zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h2v1h-2zM19 12h1v1h-1zM22 12h3v1h-3zM26 12h1v1h-1zM28 12h1v1h-1zM4 13h3v1h-3zM10 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h2v1h-2zM24 13h4v1h-4zM30 13h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM15 14h4v1h-4zM22 14h1v1h-1zM24 14h2v1h-2zM30 14h1v1h-1zM5 15h2v1h-2zM11 15h1v1h-1zM13 15h1v1h-1zM17 15h2v1h-2zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h7v1h-7zM3 16h1v1h-1zM5 16h1v1h-1zM8 16h4v1h-4zM14 16h1v1h-1zM16 16h6v1h-6zM26 16h1v1h-1zM28 16h1v1h-1zM30 16h1v1h-1zM2 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM14 17h5v1h-5zM20 17h1v1h-1zM24 17h3v1h-3zM28 17h1v1h-1zM30 17h1v1h-1zM2 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM13 18h2v1h-2zM17 18h2v1h-2zM20 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM2 19h2v1h-2zM5 19h2v1h-2zM10 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM20 19h3v1h-3zM26 19h1v1h-1zM28 19h2v1h-2zM2 20h3v1h-3zM6 20h7v1h-7zM14 20h4v1h-4zM21 20h1v1h-1zM25 20h3v1h-3zM30 20h1v1h-1zM2 21h2v1h-2zM5 21h1v1h-1zM7 21h1v1h-1zM11 21h3v1h-3zM15 21h1v1h-1zM20 21h4v1h-4zM25 21h1v1h-1zM27 21h2v1h-2zM2 22h2v1h-2zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM17 22h3v1h-3zM22 22h8v1h-8zM10 23h3v1h-3zM14 23h2v1h-2zM17 23h1v1h-1zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h2v1h-2zM2 24h7v1h-7zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h2v1h-2zM17 24h1v1h-1zM19 24h4v1h-4zM24 24h1v1h-1zM26 24h2v1h-2zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h2v1h-2zM14 25h2v1h-2zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h2v1h-2zM26 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h6v1h-6zM17 26h1v1h-1zM21 26h7v1h-7zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM16 27h6v1h-6zM23 27h1v1h-1zM30 27h1v1h-1zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h2v1h-2zM17 28h1v1h-1zM19 28h1v1h-1zM22 28h2v1h-2zM25 28h2v1h-2zM28 28h3v1h-3zM2 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM16 29h2v1h-2zM25 29h4v1h-4zM30 29h1v1h-1zM2 30h7v1h-7zM10 30h1v1h-1zM14 30h2v1h-2zM20 30h3v1h-3zM26 30h2v1h-2z'};   // tools/make-qr.py https://uldahl-init.github.io/varde/
+const QR_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>';
+function appShareCard(T){
+  return `<section class="pg-sec app-share"><div class="shc"><img src="icon.svg" alt="" width="44" height="44"><div class="shc-tx"><b>${T.shareApp}</b><span>${T.shareAppHint}</span></div>
+    <button class="shc-b" data-act="appQr" aria-label="${esc(T.appQrBtn)}">${QR_IC}</button><button class="shc-b pri" data-act="shareApp" aria-label="${esc(T.shareApp)}">${SHARE_IC}</button></div></section>`;
+}
+// the QR sheet: always black on white, the address under it and Kopier lenke; also the fallback where the phone has no share sheet
+function appQrSheet(){
+  const T = t();
+  openSheet(`<h3>${T.shareApp}</h3><p class="tool-tip">${T.appQrHint}</p><div class="app-qr"><svg viewBox="0 0 ${APP_QR.size} ${APP_QR.size}" role="img" aria-label="${esc(T.appQrBtn)}"><rect width="${APP_QR.size}" height="${APP_QR.size}" fill="#fff"/><path d="${APP_QR.d}" fill="#000" shape-rendering="crispEdges"/></svg></div>
+    <p class="app-url">${esc(APP_URL.replace(/^https:\/\//, '').replace(/\/$/, ''))}</p><div class="row" style="justify-content:center"><button class="btn" id="qrCopy">${T.copyLink}</button></div><div class="status" id="qrSt"></div>`, true);
+  $('qrCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(APP_URL); $('qrSt').textContent = T.linkCopied; } catch(e){ $('qrSt').textContent = APP_URL; }
+  };
+}
+async function shareApp(){
+  const T = t();
+  if (navigator.share){
+    try { await navigator.share({title:APP_NAME, text:T.shareAppText, url:APP_URL}); return; }
+    catch(e){ if (e && e.name === 'AbortError') return; }
+  }
+  appQrSheet();
+}
 
 /* ---------- lists page ---------- */
 let selList = null;
@@ -3621,12 +3656,13 @@ function renderSettings(){
   let html = `${backBtn(backTo)}`;
   // even sections with a thin line between (as on Dine lister from v29); the first without the line
   const sec = (label, body) => `<section class="pg-sec"><h2 class="sec-lbl">${label}</h2>${body}</section>`;
+  html += appShareCard(T);   // 0.76.0: «Del Varde» first, with no heading; Utseende keeps its line under it
   html += sec(T.appearance, `<div class="skins">${Object.entries(SKINS).map(([k, v]) => `<button class="skin-btn" data-skin="${k}" aria-pressed="${(state.skin || 'fjell') === k}"><i class="fill"></i><span class="sw">${v.c.map(c => `<i style="background:${c}"></i>`).join('')}</span><span class="sn">${v[state.lang] || v.en}</span></button>`).join('')}</div><p class="skin-hint">${T.skinHint}</p>
+    <div class="role"><button class="switch" data-act="bgPattern" aria-pressed="${!!state.pattern && !state.saver}" aria-label="${T.patternOn}"${state.saver ? ' aria-disabled="true"' : ''}><i></i></button>
+    <div><b>${T.patternOn}</b><span>${state.saver ? T.patternSaver : T.patternHint}</span></div><button class="chip ph-btn${!state.pattern || state.saver ? ' lk' : ''}" data-act="bgMove" aria-pressed="${!!(state.pattern && state.patMove && !state.saver)}"${!state.pattern || state.saver ? ' aria-disabled="true"' : ''}>${T.patMove}</button></div>
     ${darkRow(T)}
     <div class="role"><button class="switch" data-act="blackDark" aria-pressed="${!!(state.black || state.saver)}" aria-label="${T.blackOn}"${state.saver ? ' aria-disabled="true"' : ''}><i></i></button>
-    <div><b>${T.blackOn}</b><span>${state.saver ? T.blackSaver : T.blackHint}</span></div></div>
-    <div class="role"><button class="switch" data-act="bgPattern" aria-pressed="${!!state.pattern && !state.saver}" aria-label="${T.patternOn}"${state.saver ? ' aria-disabled="true"' : ''}><i></i></button>
-    <div><b>${T.patternOn}</b><span>${state.saver ? T.patternSaver : T.patternHint}</span></div><button class="chip ph-btn${!state.pattern || state.saver ? ' lk' : ''}" data-act="bgMove" aria-pressed="${!!(state.pattern && state.patMove && !state.saver)}"${!state.pattern || state.saver ? ' aria-disabled="true"' : ''}>${T.patMove}</button></div>`);   // 0.34.0; 0.36.0: the pattern switch; build 170: «Bevegelse» at its right edge
+    <div><b>${T.blackOn}</b><span>${state.saver ? T.blackSaver : T.blackHint}</span></div></div>`);   // 0.34.0; 0.36.0: the pattern switch; build 170: «Bevegelse» at its right edge; 0.76.0: the pattern right under the skins
   html += sec(T.language, `<div class="row-btns"><button class="btn" data-lang="no" aria-pressed="${state.lang === 'no'}">Norsk</button><button class="btn" data-lang="en" aria-pressed="${state.lang === 'en'}">English</button></div>
     <p class="tool-tip">${T.langNote}</p>`);
   // build 101: the backup also here (not only on Dine lister), right after Utseende and Språk: the data lives only on this phone
@@ -8367,6 +8403,8 @@ main.addEventListener('click', async e => {
   if (act === 'darkPhone'){ if (themeFix()) delete state.theme; else state.theme = phoneDark() ? 'dark' : 'light'; save(); render(); return; }   // build 165: on follows the phone; off keeps what it shows now
   if (act === 'blackDark'){ state.black = !state.black; save(); render(); return; }   // 0.34.0
   if (act === 'stdTrips'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } if (mainList().std){ lockToast(t().stdTripsLock, true); return; } state.stdTrips = !stdTripsOn(); save(); render(); return; }   // build 161; build 168: locked with Friluftsliv as main list, and says why
+  if (act === 'shareApp'){ shareApp(); return; }   // 0.76.0
+  if (act === 'appQr'){ appQrSheet(); return; }   // 0.76.0
   if (act === 'bgPattern'){ state.pattern = !state.pattern; save(); render(); return; }   // 0.36.0
   if (act === 'bgMove'){ if (!state.pattern){ showToast(T.patMoveFirst); return; } state.patMove = !state.patMove; save(); render(); return; }   // build 170: the pattern in motion; the choice is kept while the pattern is off
   if (act === 'saver'){ if (state.field){ lockToast(t().fieldEditMsg, true); return; } state.saver = !state.saver; save(); render(); if (state.saver) showToast(t().saverMsg); return; }   // build 162
