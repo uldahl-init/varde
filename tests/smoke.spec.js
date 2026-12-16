@@ -12073,7 +12073,7 @@ test.describe('tekst og liste 0.77.0', () => {
 test.describe('fargeraden svever 0.77.1', () => {
   // build 201: with more notes than fit, the colour row floats as it is above the tab bar, and the notes fade out just
   // above it (a mask on the list, so the page and its pattern show through); the list gets room, so the last note ends
-  // above the fade; with few notes the row stays after the last note; filtering to few notes puts it back
+  // above the fade; with few notes the row stays after the last note; 0.77.2: a colour that leaves few keeps it floating
   const N = (i, c) => ({id:'n' + i, t:Date.now() - i * 3600e3, title:'Notat ' + i, text:'x', c});
   const open = async (browser, notes, extra) => {
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12112,12 +12112,13 @@ test.describe('fargeraden svever 0.77.1', () => {
     // at the end of the list the last note is above the fade
     await p.evaluate(() => window.scrollTo(0, 1e6)); await p.waitForTimeout(100);
     g = await geo(p); expect(g.lastBottom).toBeLessThanOrEqual(g.fadeTop);
-    // the row works as before: open, choose a colour, and the few notes left put the row back after them
+    // the row works as before: open and choose a colour; 0.77.2: the row keeps floating with the few notes left
     await p.locator('#main .nc-sign').click();
     await expect(p.locator('#main .nc-filter .nc-dot[data-c]')).toHaveCount(7);
     await p.locator('#main .nc-filter .nc-dot[data-c="1"]').click();
     await expect(p.locator('#main .notes-ix > button')).toHaveCount(2);
-    g = await geo(p); expect(g.float).toBe(false);
+    g = await geo(p); expect(g.float).toBe(true); expect(g.pos).toBe('fixed');
+    expect(g.gap).toBeGreaterThan(8); expect(g.gap).toBeLessThan(24); expect(g.centre).toBeLessThan(2);
     // a note opened: no floating row behind it
     await p.locator('#main .nc-filter .nc-cur').click();
     await p.locator('#main [data-act="ncFilter"][data-c="1"]').click();
