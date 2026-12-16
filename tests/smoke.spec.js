@@ -10189,8 +10189,8 @@ test.describe('spar batteri mønster 0.67.1', () => {
     await expect(p.locator('#main')).toContainText('Av så lenge Spar batteri er på.');
     expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
     expect((await stored(p)).pattern).toBe(true);
-    // the room between the last skin and the Mørk modus row
-    const gap = await p.evaluate(() => { const r = document.querySelector('#main .dark-role'); return r.getBoundingClientRect().top - r.previousElementSibling.getBoundingClientRect().bottom; });
+    // the room between the skins (with the hold line under them) and the first row; build 199: that row is Mønster i bakgrunnen
+    const gap = await p.evaluate(() => { const r = document.querySelector('#main [data-act="bgPattern"]').closest('.role'); return r.getBoundingClientRect().top - r.previousElementSibling.getBoundingClientRect().bottom; });
     expect(gap).toBeGreaterThanOrEqual(10);
     await p.locator('[data-act="saver"]').click();
     await expect(pt).not.toHaveAttribute('aria-disabled', 'true'); await expect(pt).toHaveAttribute('aria-pressed', 'true');
