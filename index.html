@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TNGttfvC0/lnvi0d97X3nlJ3A7ODq6MqcV1/KCMwaQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ipk8krsUh5Nv/W2+k//InlqCZlju5pxSMzljT8j+NwM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1118,7 +1118,8 @@ html,body{touch-action:manipulation}
 .lt-btn svg{width:24px;height:24px;flex:none;stroke:var(--lc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lt-red{--lc:#d92d20}.lt-green{--lc:#1e8a3c}.lt-fire{--lc:#e0780f}
 body.night .lt-btn{--lc:currentColor}
-.lt-btn .fill{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--ink)}
+.lt-btn .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--lc);opacity:.3;pointer-events:none}
+.lt-btn>svg,.lt-btn>span{position:relative;z-index:1}
 .lt-btn.holding .fill{width:100%;transition:width 1s linear}
 .chip.pulse{outline:3px solid var(--red);animation:lockPulse 1s ease-out 3}
 @keyframes lockPulse{0%{outline-offset:0;outline-color:var(--red)}75%{outline-offset:7px;outline-color:transparent}100%{outline-offset:7px;outline-color:transparent}}
@@ -1174,11 +1175,13 @@ body.sosopen{overflow:hidden}
 .sos-btn{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:60px;margin:8px 0 12px;padding:8px 14px;border-radius:16px;border:2px solid #c62828;background:#161616;color:#fff;font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .sos-btn svg{width:24px;height:24px;flex:none;fill:none;stroke:#ff5a52;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sos-btn small{font-weight:400;font-size:.85rem;opacity:.85}
-.sos-btn .fill{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ff5a52}
+/* 0.73.2: one rule for every hold: the whole button fills from the left over 1 s (Regnlås sign, Naviger and Lås opp already did) */
+.sos-btn .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#ff5a52;opacity:.5;pointer-events:none}
+.sos-btn>svg,.sos-btn>span,.sos-btn>small{position:relative;z-index:1}
 .sos-btn.holding .fill{width:100%;transition:width 1s linear}
 /* build 177: «‹ Nødmodus» on a guide opened from Nødmodus takes a 1 s hold in Regnlås; the fill runs under it */
 .sos-ret{position:relative;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.sos-ret .fill{position:absolute;left:0;bottom:0;height:3px;width:0;background:currentColor;opacity:.7}
+.sos-ret .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor;opacity:.3;pointer-events:none}
 .sos-ret.holding .fill{width:100%;transition:width 1s linear}
 body.locked .sos-ret,body.locked .sos-ret *{pointer-events:auto}
 body.locked .sos-ret{touch-action:none}
@@ -1193,7 +1196,7 @@ body.locked .sos-ret{touch-action:none}
 body.locked .sos-btn,body.locked .sos-btn *{pointer-events:auto}
 body.night .sos-btn{background:#000;border-color:var(--ink);color:var(--ink)}
 body.night .sos-btn svg{stroke:currentColor}
-body.night .sos-btn .fill{background:currentColor}
+body.night .sos-btn .fill{background:currentColor;opacity:.3}
 .slight{position:fixed;inset:0;z-index:60;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .slight[hidden]{display:none}
 .sl-note{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top,0px));margin:0;text-align:center;font-size:.85rem;color:rgba(0,0,0,.55)}
@@ -1597,8 +1600,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.73.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 195;         // raised on every commit, together with CACHE ('varde-b195') in sw.js
+const APP_VERSION = '0.73.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 196;         // raised on every commit, together with CACHE ('varde-b196') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1745,7 +1748,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     noteShareEdit:'Edit first', noteShareText:n=>`Note "${n}" from ${APP_NAME}`, noteShareFallback:'Copy the link and send it to the person you want to share the note with.',
     noteImportQ:'Add to your notes?', noteImportFrom:n=>`${n} has shared a note with you.`, noteImportAnon:'Someone has shared a note with you.', noteImportOk:'Add note', noteHave:'You already have this note.', noteBad:'This note link could not be read. Ask for a new link.',
     tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
-    sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode for 1 second to open it.', holdGrow:'Hold to open',
+    sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode until it\'s full to open it', holdGrow:'Hold until it\'s full to open',
       call:'Call for help', aml:'Most newer phones send your position automatically when you call.',
       pos:'Position', posNone:'No position saved. Tap Get position, or find the coordinates in your phone’s map app.', sms:'Send position by SMS',
       smsNote:'Your messages app opens with the text written. It is sent only when you press send.', smsText:(c, d, w) => `My position: ${c} (${d}), WGS84, measured ${w}`, fmtDD:'Decimal degrees', fmtDDM:'Degrees and decimal minutes',
@@ -1756,7 +1759,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       sig:'Signals', sigTxt:'Six signals a minute with a whistle, light or shouts, then a minute’s pause. The answer is three a minute. To a helicopter: both arms up means «yes, we need help», one up and one down means «no». Use the whistle in your pack; it carries much further than the phone.',
       warm:'Keep warm and wait', warmTxt:'Find shelter and insulate yourself from the ground. In shelter: change into dry clothes. Without shelter: put them on over the wet ones. If you have brought a reflective vest or a headlamp, use them.',
       bat:'Save battery', batLvl:p => `Battery: ${p} %`, batTxt:'Use the phone only for what is needed, keep it warm, and turn on low power mode. Follow the advice from the emergency centre.'},
-    field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern, different for each look. Motion lets it move slowly.', patMove:'Motion', patMoveFirst:'Turn on the pattern first', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', saverLockMsg:'Turn off Battery saver to change this', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold 1 second',
+    field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern, different for each look. Motion lets it move slowly.', patMove:'Motion', patMoveFirst:'Turn on the pattern first', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', saverLockMsg:'Turn off Battery saver to change this', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold until it\'s full', lampHoldFull:'Hold until the button is full to light the whole screen', navHoldMsg:'Hold Navigate until the button is full',
     startOver:'Start over', startOverHint:'Clears all ticks and trip types and makes the standard list the main list, as when the app was new. Lists, notes and settings stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks in all lists are cleared, trip types and Light day hike are switched off, the standard list becomes the main list and all categories are folded. Outdoor mode, Rain lock, Night light and Hide packed are turned off. Nothing is deleted: lists, notes, links, pack weight, planner figures, your position and settings stay.', startOverOk:'Start over', startOverDone:'The app has started over',
     resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Moved: ${x}`, listDeleted:'List deleted', undo:'Undo',
     phoneTool:'Your phone outdoors', phoneShort:'Rain, cold and gloves',
@@ -2017,7 +2020,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     noteShareEdit:'Rediger først', noteShareText:n=>`Notat «${n}» fra ${APP_NAME}`, noteShareFallback:'Kopier lenken og send den til den du vil dele notatet med.',
     noteImportQ:'Legg til i notatene dine?', noteImportFrom:n=>`${n} har delt et notat med deg.`, noteImportAnon:'Noen har delt et notat med deg.', noteImportOk:'Legg til notat', noteHave:'Du har allerede dette notatet.', noteBad:'Denne notatlenken kunne ikke leses. Be om en ny lenke.',
     tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
-    sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus inne i 1 sekund for å åpne.', holdGrow:'Hold inne for å åpne',
+    sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus til den er full for å åpne', holdGrow:'Hold til den er full for å åpne',
       call:'Ring etter hjelp', aml:'De fleste nyere mobiler sender posisjonen din automatisk når du ringer.',
       pos:'Posisjon', posNone:'Ingen posisjon lagret. Trykk Hent posisjon, eller finn koordinatene i kartappen på mobilen.', sms:'Send posisjon på SMS',
       smsNote:'Meldingsappen åpnes med teksten skrevet. Den sendes bare når du selv trykker send.', smsText:(c, d, w) => `Min posisjon: ${c} (${d}), WGS84, målt ${w}`, fmtDD:'Desimalgrader', fmtDDM:'Grader og desimalminutter',
@@ -2028,7 +2031,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       sig:'Signaler', sigTxt:'Seks signaler i minuttet med fløyte, lys eller rop, så ett minutt pause. Svaret er tre i minuttet. Mot helikopter: begge armene opp betyr «ja, vi trenger hjelp», én opp og én ned betyr «nei». Bruk fløyta i sekken; den høres mye lenger enn mobilen.',
       warm:'Hold varmen og vent', warmTxt:'Søk ly og isoler deg mot bakken. I ly: skift til tørre klær. Uten ly: ta dem utenpå de våte. Har du med refleksvest eller hodelykt, bruk dem.',
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, hold den varm, og slå på strømsparemodus. Følg rådene fra nødsentralen.'},
-    field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.', patMove:'Bevegelse', patMoveFirst:'Slå på mønsteret først', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold 1 sekund',
+    field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.', patMove:'Bevegelse', patMoveFirst:'Slå på mønsteret først', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold til den er full', lampHoldFull:'Hold til knappen er full for å lyse med hele skjermen', navHoldMsg:'Hold Naviger til knappen er full',
     startOver:'Start på nytt', startOverHint:'Fjerner alle avkrysninger og turtyper og gjør standardlisten til hovedliste, som da appen var ny. Lister, notater og innstillinger blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger i alle lister fjernes, turtypene og Lett dagstur slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utemodus, Regnlås, nattlys og Skjul pakket slås av. Ingenting slettes: lister, notater, lenker, sekkvekt, tall i planleggerne, posisjonen din og innstillinger blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
     resetDone:'Avkrysninger fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
@@ -9750,8 +9753,8 @@ function renderLock(){
       <button class="unlock" id="navBtn"><span class="fill"></span><span class="ul-t">${NAV_IC}${T.navHold}<small>${T.holdWord}</small></span></button>
       <button class="unlock" id="unlockBtn"><span class="fill"></span><span class="ul-t">${LOCK_IC}${T.unlockTxt}<small>${T.holdWord}</small></span></button>
     </div>`;
-    holdButton($('navBtn'), 1000, openNav);
-    holdButton($('unlockBtn'), 1000, unlockRain);
+    holdButton($('navBtn'), 1000, openNav, null, () => holdHint(t().navHoldMsg));   // 0.73.2: let go early, and the reminder shows
+    holdButton($('unlockBtn'), 1000, unlockRain, null, () => lockHint(t().lockSignHint));
   }
   const was = r.classList.contains('open');
   r.classList.toggle('open', open);
@@ -9770,6 +9773,8 @@ let blockedT = null, rainMsgAt = 0;
 // build 152 (rain-proof): while locked, at most one message per RAIN_MSG_MS, so rain never keeps one on screen
 const RAIN_MSG_MS = 10000;
 function rainMsg(fn){ const now = Date.now(); if (now - rainMsgAt < RAIN_MSG_MS) return false; rainMsgAt = now; fn(); return true; }
+/* 0.73.2: the reminder after a hold let go before the button was full; in Regnlås at most one message per 10 s */
+function holdHint(msg){ if (rainLocked) rainMsg(() => showToast(msg)); else showToast(msg); }
 function lockHint(msg){
   if (!rainMsg(() => lockToast(msg, true))) return;
   const bar = $('rainlock');
@@ -10695,13 +10700,14 @@ function closeLight(){
 })();
 /* tap or hold on the light buttons (delegated, since the row is redrawn with the page) */
 (function(){
-  let btn = null, timer = null, held = false, sx = 0, sy = 0;
+  const TAP_MS = 400; // 0.73.2: about where phones themselves start counting a press as a long press
+  let btn = null, timer = null, held = false, sx = 0, sy = 0, t0 = 0;
   const pt = e => e.touches ? e.touches[0] : e;
   const cancel = () => { clearTimeout(timer); if (btn) btn.classList.remove('holding'); btn = null; };
   const start = (b, e) => {
     if (e.cancelable) e.preventDefault();
     cancel(); btn = b; held = false;
-    const p = pt(e); sx = p.clientX; sy = p.clientY;
+    const p = pt(e); sx = p.clientX; sy = p.clientY; t0 = Date.now();
     b.classList.add('holding');
     timer = setTimeout(() => { const m = b.dataset.light; held = true; cancel(); openLight(m); }, 1000);
   };
@@ -10710,7 +10716,11 @@ function closeLight(){
     if (held){ held = false; slFs(); Fire.resumeAudio(); return; }
     if (!btn) return;
     const m = btn.dataset.light, ok = !multi; cancel();
-    if (ok) tapLight(m);
+    if (!ok) return;
+    // 0.73.2: only a quick tap (under TAP_MS) does the tap; a press held longer but let go before the fill was full does nothing but the reminder
+    if (Date.now() - t0 < TAP_MS) tapLight(m);
+    else if (m === 'fire') tapLight(m);   // Bål's tap is already its reminder
+    else holdHint(t().lampHoldFull);
   };
   main.addEventListener('touchstart', e => { const b = e.target.closest('.lt-btn'); if (b) start(b, e); }, {passive:false});
   main.addEventListener('touchmove', move, {passive:true});

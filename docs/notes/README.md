@@ -122,6 +122,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 
 ## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (33 KB)
 - Every control decided for Regnlås (build 154, 0.60.3)
+- One rule for every hold button: the whole button fills, let go early and nothing happens but a reminder, a quick tap only on Rødt and Grønt (build 196, 0.73.2)
 - Rain-proof Regnlås (build 152, 0.60.1)
 - A smaller Regnlås (build 151, 0.60.0)
 - Review fixes: Angre, rescue copies, typing sheets, copies (build 142, 0.58.2)

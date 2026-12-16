@@ -1099,7 +1099,7 @@ test.describe('innstillinger 0.22', () => {
     expect(s1.height).toBeGreaterThan(125);
     expect(Math.abs(s1.y - f.y)).toBeLessThan(2);                                       // over the Utemodus button
     expect(Math.abs((s1.y + s1.height) - (s0.y + s0.height))).toBeLessThan(2);          // its bottom edge stays: nothing moves
-    await expect(p.locator('#main .sos-btn .g')).toHaveText('Hold inne for å åpne');
+    await expect(p.locator('#main .sos-btn .g')).toHaveText('Hold til den er full for å åpne');
     const hit = await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y).closest('.sos-btn'), [f.x + f.width / 2, f.y + f.height / 2]);
     expect(hit).toBe(true);
     // back to its size after about 3 s
@@ -11610,5 +11610,86 @@ test.describe('nødmodus 0.73.1', () => {
     await expect(r.p.locator('#sos .sos-ddm')).toHaveText("33° 48.000' S, 0° 05.000' W");
     await expect(r.p.locator('#sos .sos-pos:not(.sos-ddm)')).toHaveText('33.80000° S, 0.08333° W');
     await r.ctx.close();
+  });
+});
+test.describe('hold 0.73.2', () => {
+  // build 196: one rule for every hold button: the whole button fills from the left over 1 s and acts when full; let go
+  // early and nothing happens but the reminder; a quick tap (under 0.4 s) does the button's own tap, only Rødt and Grønt
+  // have one; the reminder reads «hold til den er full»
+  const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
+  const ctxFor = (browser, L) => browser.newContext({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const start = async (p, st) => {
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.clock.install();
+    await p.goto('./');
+  };
+  const press = async (p, sel, ms) => {
+    const b = await p.locator(sel).first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down(); await p.clock.runFor(ms); await p.mouse.up();
+  };
+  test('every hold button fills whole, over 1 s', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'no'), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST('no'));
+    for (const sel of ['#main [data-sos-hold]', '#main .lt-btn[data-light="red"]', '#main .lt-btn[data-light="fire"]', '#main .lt-btn[data-light="green"]']){
+      const r = await p.locator(sel).first().evaluate(b => {
+        b.classList.add('holding');
+        const f = b.querySelector('.fill'), cs = getComputedStyle(f), bh = b.getBoundingClientRect().height, fh = f.getBoundingClientRect().height;
+        const out = {top:cs.top, dur:cs.transitionDuration, ratio:fh / bh, op:parseFloat(cs.opacity)};
+        b.classList.remove('holding'); return out;
+      });
+      expect(r.top, sel).toBe('0px');
+      expect(r.dur, sel).toBe('1s');
+      expect(r.ratio, `${sel}: the fill covers the button's height`).toBeGreaterThan(0.9);
+      expect(r.op, sel).toBeGreaterThan(0.2);
+    }
+    expect(HTML).toContain('.sos-ret .fill{position:absolute;left:0;top:0;bottom:0;');
+    // the label stays readable on a full Nødmodus button: white over #ff5a52 at 50 % on #161616
+    const lum = c => { const v = c.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const mix = [0xff, 0x5a, 0x52].map((x, i) => x * 0.5 + [0x16, 0x16, 0x16][i] * 0.5);
+    expect((1.05) / (lum(mix) + 0.05)).toBeGreaterThan(4.5);
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of ['no', 'en']) test(`the reminder text, on one line (${L})`, async ({browser}) => {
+    const ctx = await ctxFor(browser, L), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST(L));
+    const b = p.locator('#main [data-sos-hold]').first();
+    await expect(b.locator('small').first()).toHaveText(L === 'no' ? 'hold til den er full' : "hold until it's full");
+    const lines = await b.evaluate(x => { const s = x.querySelector('span').getBoundingClientRect(), m = x.querySelector('small').getBoundingClientRect(); return Math.abs(s.top + s.height / 2 - (m.top + m.height / 2)); });
+    expect(lines, 'the hint sits on the title\'s line').toBeLessThan(8);
+    await settle(p, err); await ctx.close();
+  });
+  test('Rødt and Grønt: a quick tap switches, a hold let go early does nothing but the reminder; Bål the same', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'no'), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST('no'));
+    await press(p, '#main .lt-btn[data-light="red"]', 600);
+    await expect(p.locator('#toast')).toContainText('Hold til knappen er full for å lyse med hele skjermen');
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    await expect(p.locator('#slight')).toBeHidden();
+    await p.clock.runFor(4000);
+    await press(p, '#main .lt-btn[data-light="red"]', 100);
+    await expect(p.locator('body')).toHaveClass(/night/);
+    await p.clock.runFor(4000);
+    await press(p, '#main .lt-btn[data-light="green"]', 700);
+    await expect(p.locator('#toast')).toContainText('Hold til knappen er full');
+    await expect(p.locator('body')).not.toHaveClass(/ngreen/);
+    await p.clock.runFor(4000);
+    await press(p, '#main .lt-btn[data-light="fire"]', 600);
+    await expect(p.locator('#toast')).toContainText('Bål');
+    await expect(p.locator('#slight')).toBeHidden();
+    await settle(p, err); await ctx.close();
+  });
+  test('Naviger and Lås opp: let go early and the reminder shows, nothing else', async ({browser}) => {
+    const ctx = await ctxFor(browser, 'no'), p = await ctx.newPage(), err = watchErrors(p);
+    await start(p, ST('no', {rainLocked:true}));
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await press(p, '#navBtn', 500);
+    await expect(p.locator('#toast')).toContainText('Hold Naviger til knappen er full');
+    await expect(p.locator('#rainlock')).not.toHaveClass(/open/);
+    await p.clock.runFor(11000);
+    await press(p, '#unlockBtn', 500);
+    await expect(p.locator('#toast')).toContainText('Lås opp');
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await settle(p, err); await ctx.close();
   });
 });
