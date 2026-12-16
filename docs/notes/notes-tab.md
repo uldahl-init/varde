@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The colour row keeps its place when a colour is chosen (build 202, 0.77.2)
+- **What** (Svein Atle, 16 Dec 2026, phone check of 0.77.1): choosing a colour put the floating row back under the last note, since `ncFloat()` measured only the notes shown and a colour usually leaves few. It should keep its place.
+- **How:** `ncFloat()` keeps the last measure made with no colour chosen (`ncFloatAll`); while a colour is chosen (`ncFilter`), the row floats if it floats for the notes shown or floated with all notes shown. With no colour chosen it is measured as before, so a list that never needed the float keeps the row after the last note. `ncFloatAll` lives in memory only; `ncFilter` starts at 0 on every start, so the first draw of Notater measures all notes.
+- Smoke test `fargeraden svever 0.77.1` changed: a colour that leaves two notes keeps the row floating, centred above the tab bar; clearing the colour keeps it floating.
+
 ## The colour row floats above the tab bar (build 201, 0.77.1)
 - **What** (Svein Atle, 16 Dec 2026): with many notes the colour row sat after the last note and scrolled away with it. Mockups on the real app (today, A a floating pill, B a strip above the tab bar, C a corner button); he chose A, the pill unchanged, and asked that the notes give way around it rather than go behind it. A soft hole in the note under the pill was tried and dropped (hard to see, and recalculated for every note); the notes fading out just above the pill was chosen («feels natural and smooth»), and as a mask, not a colour layer, so the skin's pattern (Mønster i bakgrunnen) shows through too.
 - **When:** `ncFloat()`, after every draw (`queueMicrotask` in `render()`) and on resize, takes `body.nc-float` off, measures the row in its place after the last note, and floats it only when that place is below the tab bar with the page at the top. With few notes, or when a colour leaves few, the row stays where it was. Never in Utemodus (no row there) and never with a note open.
