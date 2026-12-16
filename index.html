@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5M1n+RsGaVfLQqUzcjFLZ4G1AFA4q28a48GyH3nC3UE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UMbveulOgjhLz3HsrSdaVwIKiGolkcRgsBuBp/fv68Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -496,6 +496,7 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-hit{display:block;width:100%;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--gc);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .gs-t{display:block;font-family:var(--head);font-weight:600;font-size:1.15rem;line-height:1.25}
 .gs-s{display:block;color:var(--muted);font-size:.95rem;font-weight:600}
+.gs-w{display:block;margin-bottom:2px;color:var(--muted);font-size:.85rem}   /* 0.79.0: «Søkeord: hypotermi → kuldeskader» above a search-word hit */
 .gs-n{display:block;margin-top:4px;line-height:1.45}
 .gs-lang{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted);vertical-align:1px}
 .gs-hit mark{color:inherit;font-weight:700;background:var(--line);background:color-mix(in srgb,var(--red) 22%,transparent);border-radius:3px;padding:0 1px}
@@ -1644,8 +1645,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.78.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 205;         // raised on every commit, together with CACHE ('varde-b205') in sw.js
+const APP_VERSION = '0.79.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 206;         // raised on every commit, together with CACHE ('varde-b206') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1791,7 +1792,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     noteShareWarn:'Check that the note contains no personal information (phone numbers, addresses, position, codes).', noteShareName:'Your name (optional)', noteShareNameHint:'Shown to the person who gets the note. Leave it empty to send no name.',
     noteShareEdit:'Edit first', noteShareText:n=>`Note "${n}" from ${APP_NAME}`, noteShareFallback:'Copy the link and send it to the person you want to share the note with.',
     noteImportQ:'Add to your notes?', noteImportFrom:n=>`${n} has shared a note with you.`, noteImportAnon:'Someone has shared a note with you.', noteImportOk:'Add note', noteHave:'You already have this note.', noteBad:'This note link could not be read. Ask for a new link.',
-    tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
+    tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsWord:(w, to)=>`Search word: ${w} → ${to}`, gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
     sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode until it\'s full to open it', holdGrow:'Hold until it\'s full to open',
       call:'Call for help', aml:'Most newer phones send your position automatically when you call.',
       pos:'Position', posNone:'No position saved. Tap Get position, or find the coordinates in your phone’s map app.', sms:'Send position by SMS',
@@ -2063,7 +2064,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     noteShareWarn:'Sjekk at notatet ikke inneholder personlige opplysninger (telefonnummer, adresser, posisjon, koder).', noteShareName:'Navnet ditt (valgfritt)', noteShareNameHint:'Vises for den som får notatet. La feltet stå tomt for å sende uten navn.',
     noteShareEdit:'Rediger først', noteShareText:n=>`Notat «${n}» fra ${APP_NAME}`, noteShareFallback:'Kopier lenken og send den til den du vil dele notatet med.',
     noteImportQ:'Legg til i notatene dine?', noteImportFrom:n=>`${n} har delt et notat med deg.`, noteImportAnon:'Noen har delt et notat med deg.', noteImportOk:'Legg til notat', noteHave:'Du har allerede dette notatet.', noteBad:'Denne notatlenken kunne ikke leses. Be om en ny lenke.',
-    tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
+    tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsWord:(w, to)=>`Søkeord: ${w} → ${to}`, gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
     sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus til den er full for å åpne', holdGrow:'Hold til den er full for å åpne',
       call:'Ring etter hjelp', aml:'De fleste nyere mobiler sender posisjonen din automatisk når du ringer.',
       pos:'Posisjon', posNone:'Ingen posisjon lagret. Trykk Hent posisjon, eller finn koordinatene i kartappen på mobilen.', sms:'Send posisjon på SMS',
@@ -3858,27 +3859,82 @@ function gsMark(text, q){
   while (q && (i = low.indexOf(q, from)) >= 0){ out += esc(text.slice(from, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>'; from = i + q.length; }
   return out + esc(text.slice(from));
 }
+/* 0.79.0 (build 206): the two word lists for Søk i Guider, one line per entry, so a word is a one-line change; new candidates
+   are collected in the project notes («Search words: candidates»). GS_WORDS: words people type that the guides do not use,
+   each pointing to a guide (k) and, where s is a number, the section at that place (the same in both languages); «to» is the
+   guide's own word, shown in the line above the hit. GS_SAFETY: a query that is (or starts) one of these pins one safety hit.
+   Nothing about searches is stored. */
+const GS_WORDS = [
+  {no:['hypotermi', 'nedkjøling', 'forfrysning'], en:['hypothermia', 'frostnip'], k:'winter', s:4, to:{no:'kuldeskader', en:'cold injury'}},
+  {no:['lavine'], en:[], k:'aval', s:null, to:{no:'skred', en:'avalanche'}},
+  {no:['huggorm'], en:['viper'], k:'animals', s:2, to:{no:'hoggorm', en:'adder'}},
+  {no:['borrelia'], en:['borrelia'], k:'animals', s:3, to:{no:'flått', en:'ticks'}},
+  {no:['deklinasjon'], en:[], k:'mapcompass', s:3, to:{no:'misvisning', en:'declination'}},
+  {no:['vannrensing', 'rense vann', 'koke vann', 'vannfilter'], en:['purify', 'purification', 'water treatment'], k:'drinkwater', s:null, to:{no:'vann på tur', en:'water on the trip'}},
+  {no:['primus'], en:['primus'], k:'stove', s:null, to:{no:'brenner', en:'stove'}},
+  {no:['gått meg bort', 'gikk meg bort', 'rotet meg bort'], en:['got lost'], k:'lost', s:null, to:{no:'gått deg bort', en:'lost'}}
+];
+const GS_SAFETY = {
+  no:['skred', 'nedkjøling', 'kuldeskade', 'frostskade', 'snøblind', 'hoggorm', 'flått', 'tåke', 'gått deg bort', 'gått meg bort', 'nød', '112', '113', 'førstehjelp'],
+  en:['avalanche', 'hypothermia', 'frostbite', 'snow blind', 'adder', 'tick', 'fog', 'lost', 'emergency', 'first aid', '112', '113']
+};
+const GS_SAFE_G = ['health', 'safety'], GS_SAFE_K = ['lost', 'fog'];
+// a list word matches when the query is it, starts with it, or (from three letters) is the start of it
+const gsWordHit = (w, q) => q === w || q.startsWith(w) || (q.length >= 3 && w.startsWith(q));
+// does a word in the text start with the query?
+function gsStarts(text, q){
+  const low = gsLow(text);
+  let i = low.indexOf(q);
+  while (i >= 0){ if (i === 0 || !/[\p{L}\p{N}]/u.test(low[i - 1])) return true; i = low.indexOf(q, i + 1); }
+  return false;
+}
 function guideSearch(raw){
   const q = gsLow(raw.trim().replace(/\s+/g, ' ')), hits = [];
   if (q.length < GS_MIN) return hits;
-  const other = state.lang === 'no' ? 'en' : 'no';
+  const lang = state.lang, other = lang === 'no' ? 'en' : 'no';
   const cur = guideIndex(), alt = guideIndex(other);
   const has = x => gsLow(x).includes(q);
+  // ranks (0.79.0): 2 a word in the title or heading starts with the query, 3 a word in the text does, 4 only inside a word
+  const rank = (head, body) => head.some(x => gsStarts(x, q)) ? 2 : gsStarts(body || '', q) ? 3 : 4;
   cur.forEach((g, gi) => {
     const o = alt.find(x => x.k === g.k);
     // the guide itself: title, short line or intro
     if (has(g.title) || has(g.short) || has(g.intro))
-      hits.push({g, sec:null, snip: has(g.intro) ? gsSnip(g.intro, q) : gsMark(g.short, q)});
+      hits.push({g, sec:null, snip: has(g.intro) ? gsSnip(g.intro, q) : gsMark(g.short, q), r:rank([g.title, g.short], g.intro)});
     else if (o && (has(o.title) || has(o.short) || has(o.intro)))
-      hits.push({g, sec:null, lang:other, snip: has(o.intro) ? gsSnip(o.intro, q) : gsMark(has(o.short) ? o.short : o.title, q)});
+      hits.push({g, sec:null, lang:other, snip: has(o.intro) ? gsSnip(o.intro, q) : gsMark(has(o.short) ? o.short : o.title, q), r:rank([o.title, o.short], o.intro)});
     // each section; the other language's section at the same place
     g.secs.forEach((s, i) => {
-      if (has(s.t) || has(s.x)){ hits.push({g, sec:s.t, snip:gsSnip(s.x, q)}); return; }
+      if (has(s.t) || has(s.x)){ hits.push({g, sec:s.t, snip:gsSnip(s.x, q), r:rank([s.t], s.x)}); return; }
       const os = o && o.secs[i];
-      if (os && (has(os.t) || has(os.x))) hits.push({g, sec:s.t, lang:other, snip: has(os.x) ? gsSnip(os.x, q) : gsMark(os.t, q)});
+      if (os && (has(os.t) || has(os.x))) hits.push({g, sec:s.t, lang:other, snip: has(os.x) ? gsSnip(os.x, q) : gsMark(os.t, q), r:rank([os.t], os.x)});
     });
   });
-  return hits;
+  hits.forEach((h, i) => { h.i = i; });
+  // a search word: its target first, with the line «Søkeord: …»; the same section found the ordinary way is dropped
+  const top = [];
+  GS_WORDS.forEach(e => {
+    const w = (e[lang] || []).concat(e[other] || []).find(x => gsWordHit(x, q));
+    if (!w) return;
+    const g = cur.find(x => x.k === e.k);
+    if (!g) return;
+    const s = e.s == null ? null : g.secs[e.s];
+    if (e.s != null && !s) return;
+    const to = e.to[lang], tl = gsLow(to);
+    top.push({g, sec:s ? s.t : null, snip: s ? gsSnip(s.x, gsLow(s.x).includes(tl) ? tl : '') : gsMark(g.short, ''), r:0, word:{w, to}});
+  });
+  const rest = hits.filter(h => !top.some(t => t.g.k === h.g.k && t.sec === h.sec));
+  // a safety word: the best safety hit goes first (after any search word), one only
+  const safe = GS_SAFETY[lang].concat(GS_SAFETY[other]).some(w => gsWordHit(w, q));
+  if (safe){
+    const isSafe = h => GS_SAFE_G.includes(h.g.grp) || GS_SAFE_K.includes(h.g.k);
+    let best = null;
+    rest.forEach(h => { if (isSafe(h) && (!best || h.r < best.r || (h.r === best.r && !h.lang && best.lang))) best = h; });
+    if (best && !top.some(t => t.g.k === best.g.k)) best.r = 1;
+  }
+  // order: rank, then this language before the other at the same rank, then Guider's order
+  rest.sort((a, b) => a.r - b.r || (a.lang ? 1 : 0) - (b.lang ? 1 : 0) || a.i - b.i);
+  return top.concat(rest);
 }
 function gsShow(){
   const body = $('gsBody');
@@ -3888,7 +3944,7 @@ function gsShow(){
   const hits = guideSearch(q), ql = gsLow(q.replace(/\s+/g, ' '));
   if (!hits.length){ body.innerHTML = `<p class="gs-count" role="status">${T.gsNone}</p>`; return; }
   body.innerHTML = `<p class="gs-count" role="status">${T.gsCount(hits.length)}</p><div class="gs-res">` + hits.slice(0, GS_MAX).map(h =>
-    `<button class="gs-hit g-${h.g.grp}" data-nav data-act="gsHit" data-guide="${h.g.k}"${h.sec ? ` data-sec="${esc(h.sec)}"` : ''}><span class="gs-t">${gsMark(h.g.title, ql)}</span>${h.sec ? `<span class="gs-s">${gsMark(h.sec, ql)}</span>` : ''}<span class="gs-n">${h.lang ? `<span class="gs-lang" lang="${h.lang === 'no' ? 'nb' : 'en'}">${h.lang === 'no' ? 'NO' : 'EN'}</span>` : ''}${h.snip}</span></button>`).join('') +
+    `<button class="gs-hit g-${h.g.grp}" data-nav data-act="gsHit" data-guide="${h.g.k}"${h.sec ? ` data-sec="${esc(h.sec)}"` : ''}>${h.word ? `<span class="gs-w">${esc(T.gsWord(h.word.w, h.word.to))}</span>` : ''}<span class="gs-t">${gsMark(h.g.title, ql)}</span>${h.sec ? `<span class="gs-s">${gsMark(h.sec, ql)}</span>` : ''}<span class="gs-n">${h.lang ? `<span class="gs-lang" lang="${h.lang === 'no' ? 'nb' : 'en'}">${h.lang === 'no' ? 'NO' : 'EN'}</span>` : ''}${h.snip}</span></button>`).join('') +
     `</div>${hits.length > GS_MAX ? `<p class="gs-count">${T.gsMore(GS_MAX)}</p>` : ''}`;
 }
 // after a guide opens from a result: unfold the section with that heading and scroll it into view

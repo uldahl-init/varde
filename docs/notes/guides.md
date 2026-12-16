@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Søk i Guider ranks its hits, with search words (build 206, 0.79.0)
+- **What** (Svein Atle, 16 Dec 2026): search listed every hit in Guider's order, so a short query could bury the section that matters, and a beginner typing «hypotermi» or «lavine» found nothing, since the guides say kuldeskader and skred. Spec approved 16 Dec: the «Søkeord» line, one pinned safety hit, the lists as written.
+- **Order** (`guideSearch()`): 0 a search word's target; 1 one safety hit when the query is a safety word; 2 a word in the guide's title or a section heading starts with the query (`gsStarts()`); 3 a word in the text does; 4 only inside a word. Ties: this language before the other, then Guider's order. The search-word target is not listed twice.
+- **Search words** (`GS_WORDS`, one line per entry): words the guides do not use, each with its guide (`k`), its section by place (`s`, the same in both languages, or null for the guide itself) and the guide's own word (`to`) for the line «Søkeord: hypotermi → kuldeskader» / «Search word: …» (`gsWord`, class `.gs-w`). A list word matches when the query is it, starts with it, or (from three letters) is its start. Each word was checked against the guide text of its language on 16 Dec; words already in the guides (whiteout, GPS, koordinater, skogflått, snøskred) were left out.
+- **Safety words** (`GS_SAFETY`, both languages): the best hit in Helse og nød, Vær og sikkerhet, Gått deg bort? or Tåke og dårlig sikt goes first, one only.
+- **Keeping the lists up to date:** a new word is one line in `GS_WORDS` or `GS_SAFETY`; candidates are collected in the project notes («Search words: candidates») and go in with the next build that touches search or a guide, each with a line in the test. Nothing about searches is stored.
+- Smoke test `søk 0.79.0`.
+
 ## Mat og vann, Drikkevann and Vis i Guider (build 147, 0.59.0)
 - **Group:** `GUIDE_GROUPS` key `food` («Mat og vann» / «Food and water»), after Vær og sikkerhet, colour `--gfood` (teal #1E7F86, dark #6CC5CB, `var(--ink)` in Nattlys), icon a steaming cup. Items: `drinkwater` (Vann på tur), `trailfood` (Mat på tur), `stove` (Brenner og drivstoff), `stoveboard` (moved from Utstyr og vedlikehold).
 - **Moved text:** the guide folds on Mat (`UI.pack`) became `trailfood`, the manual on Drivstoff (`manGas`, `manPetrol`, `manSpirit`, `manSafety`) became `stove` with a new «Snø til vann» section; both are built from the UI texts in an IIFE after `GUIDE_TXT`, so one text lives in one place. The calculators keep a word link in their subtitle (`gLinks()` now runs on the subtitles of Mat, Drivstoff and Vindkjøling) and `planLink()` rows to the neighbouring calculators; Vindkjøling's «Vinterråd ›» button became a word link.
