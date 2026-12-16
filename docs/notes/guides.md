@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Bål: Skogbrann, dryness and putting the fire out properly (build 207, 0.80.0)
+- **What** (Svein Atle, 16 Dec 2026): a search for forest fire found nothing, and no guide said what to do near one. Spec approved 16 Dec, with every line sourced in the project notes (DSB, Bergen brann og redning, Statsforvalteren, SNL; the escape direction and «Kommer du ikke unna» from foreign official sources, as no Norwegian page gives them).
+- **Skogbrann / Forest fire:** a sixth section, last in Bål (`fire`, id `wildfire`), so the five old sections keep their places: report (110; 112 outside Norway in English; word link to Posisjon og koordinater), a small fire (the leafy tree, sweep, don't beat), too big (downhill or across, never uphill; wind, dry grass and heather, rolling embers), «Kommer du ikke unna» (cover, low, water, damp cloth; onto burnt ground after), and the fire service checking afterwards.
+- **Før du tenner:** the fire-ban bullet adds that dead grass and heather can give high fire danger after a few dry days, also in snow-free winters.
+- **Etterpå:** the first bullet is now plenty of water also around it, stir, pour again, the back of the hand first, smouldering in soil and roots for days, and no sand or soil instead of water (Fraser et al. 2003, Med J Aust).
+- **Search words** (`GS_WORDS`): lyngbrann, gressbrann, naturbrann, villbrann / wildfire, bushfire, heath fire, grass fire → section 5 («skogbrann» / «forest fire»). The section's own word finds its heading without a search-word line. Each word checked against the guide text on 16 Dec.
+- Smoke test `skogbrann 0.80.0`.
+
 ## Søk i Guider ranks its hits, with search words (build 206, 0.79.0)
 - **What** (Svein Atle, 16 Dec 2026): search listed every hit in Guider's order, so a short query could bury the section that matters, and a beginner typing «hypotermi» or «lavine» found nothing, since the guides say kuldeskader and skred. Spec approved 16 Dec: the «Søkeord» line, one pinned safety hit, the lists as written.
 - **Order** (`guideSearch()`): 0 a search word's target; 1 one safety hit when the query is a safety word; 2 a word in the guide's title or a section heading starts with the query (`gsStarts()`); 3 a word in the text does; 4 only inside a word. Ties: this language before the other, then Guider's order. The search-word target is not listed twice.
