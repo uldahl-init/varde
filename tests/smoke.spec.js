@@ -339,6 +339,7 @@ for (const L of LANGS){
       // Del: preview first, then the link carries only title, text and the optional name
       await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url; }; });
       await page.locator('#main [data-act="noteShare"]').click();
+      await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
       await expect(page.locator('#overlay .sh-prev')).toContainText('changed text');
       await page.locator('#shName').fill('Kari');
       await sheetOk.click();
@@ -2934,6 +2935,7 @@ test.describe('privat', () => {
     await expect(page.locator('#toast')).toContainText('privat og kryptert');
     // the share link's password
     await page.locator('#main [data-act="noteShare"]').click();
+    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
     await page.locator('#shPw').fill('sommer2024!');
     await expect(page.locator('#shPwM')).toContainText('Svakt');
     await page.locator('#overlay [data-sheet-close]').click();
@@ -2957,6 +2959,7 @@ test.describe('privat', () => {
     await openApp(p2);
     await newNote(p2, 'Strength', 'text');
     await p2.locator('#main [data-act="noteShare"]').click();
+    await p2.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
     await expect(p2.locator('#shPwM')).toContainText('Tip: three or four ordinary words');
     await p2.locator('#shPw').fill('pass'); await expect(p2.locator('#shPwM')).toHaveText('Too short: 4 of 8 characters.');
     await p2.locator('#shPw').fill('password1');
@@ -3073,6 +3076,7 @@ test.describe('privat', () => {
     await newNote(page, 'Ny lenke', 'kartet ligger i sekken');
     await page.evaluate(() => { navigator.share = async d => { window.__shared = d.url; }; });
     await page.locator('#main [data-act="noteShare"]').click();
+    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
     await page.locator('#shPw').fill('lenke-passord-2');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect.poll(() => page.evaluate(() => String(window.__shared))).toContain('#note=e');
@@ -3168,6 +3172,7 @@ test.describe('privat', () => {
     await newNote(page, 'Til Kari', 'møt meg ved varden');
     await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url; window.__shareText = d.title + ' ' + d.text; }; });
     await page.locator('#main [data-act="noteShare"]').click();
+    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
     await expect(page.locator('#shPw')).toHaveAttribute('type', 'password');
     await page.locator('#shPw').fill('kort');
     await page.locator('#overlay [data-s="ok"]').click();
@@ -3184,6 +3189,7 @@ test.describe('privat', () => {
     // a private note: the password is required
     await makePrivate(page, PW, true);
     await page.locator('#main [data-act="noteShare"]').click();
+    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
     await expect(page.locator('#overlay label[for="shPw"]')).toHaveText('Passord for lenken');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#shPwSt')).toHaveText('Minst 8 tegn.');
@@ -3576,6 +3582,7 @@ test.describe('fra testing 0.23', () => {
     expect(box.width).toBeGreaterThanOrEqual(48); expect(box.height).toBeGreaterThanOrEqual(48);
     await p.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url || d.text; }; });
     await sh.click();
+    await p.locator('#panel [data-how="link"]').click();   // build 200: Del asks how
     await expect.poll(() => p.evaluate(() => window.__shared)).toContain('#share=');
     expect(err).toEqual([]);
     await ctx.close();
@@ -3614,6 +3621,7 @@ test.describe('fra testing 0.23', () => {
     await p.evaluate(() => { navigator.share = async () => {}; });
     await cards.nth(1).click();
     await p.locator('#main [data-act="noteShare"]').click();
+    await p.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
     await p.locator('#overlay [data-s="ok"]').click();
     await expect.poll(async () => (await stored(p)).notes.find(n => n.id === 'n2').shN).toBe(4);
     await p.locator('#main [data-act="back"]').click();
@@ -3888,15 +3896,15 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#tabbar [data-tab="notes"]').click();
     await p.locator('#main .notes-ix [data-act="openNote"]', {hasText:'Fiske'}).click();
     const acts = p.locator('#main .note-acts button');
-    await expect(acts).toHaveCount(4);
-    await expect(acts.locator('span')).toHaveText(['Fest', 'Del', 'Privat', 'Slett']);
+    await expect(acts).toHaveCount(5);   // build 200: Til liste after Del
+    await expect(acts.locator('span')).toHaveText(['Fest', 'Del', 'Til liste', 'Privat', 'Slett']);
     await expect(p.locator('#main .note-acts [data-act="editNote"], #main .row-btns [data-act="editNote"]')).toHaveCount(0);
     // one row, equal widths, each at least 48 px high
-    const boxes = await Promise.all([0, 1, 2, 3].map(i => acts.nth(i).boundingBox()));
+    const boxes = await Promise.all([0, 1, 2, 3, 4].map(i => acts.nth(i).boundingBox()));
     expect(new Set(boxes.map(b => Math.round(b.y))).size).toBe(1);
     expect(Math.max(...boxes.map(b => b.width)) - Math.min(...boxes.map(b => b.width))).toBeLessThan(2);
     boxes.forEach(b => expect(b.height).toBeGreaterThanOrEqual(48));
-    await expect(acts.nth(2)).toHaveAttribute('aria-label', 'Gjør privat');
+    await expect(acts.nth(3)).toHaveAttribute('aria-label', 'Gjør privat');   // build 200: Til liste is third
     // Fest: pressed and «Løsne»
     await acts.nth(0).click();
     await expect(acts.nth(0)).toHaveAttribute('aria-pressed', 'true');
@@ -7217,6 +7225,7 @@ test.describe('lister 0.53', () => {
     await start(p2, sh);
     await p2.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url || d.text; }; });
     await p2.locator('#main .field-listhead .share-btn').click();
+    await p2.locator('#panel [data-how="link"]').click();   // build 200: Del asks how
     await expect.poll(() => p2.evaluate(() => window.__shared)).toContain('#share=');
     const code = (await p2.evaluate(() => window.__shared)).split('#share=')[1];
     const zlib = require('zlib');
@@ -9050,7 +9059,8 @@ test.describe('regnlås-kart 0.60.3', () => {
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // build 158: Velg (Rediger only)
-    'shareApp', 'appQr'];   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
+    'shareApp', 'appQr',   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
+    'noteToList'];   // build 200: a note into a list (Utemodus off only)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
     expect(NAV.filter(a => LOCKED.includes(a))).toEqual([]);
@@ -11907,6 +11917,155 @@ test.describe('del appen 0.76.0', () => {
     const pat = await p.locator('#main [data-act="bgPattern"]').boundingBox(), skins = await p.locator('#main .skins').boundingBox();
     const dark = await p.locator('#main .role').filter({hasText:'Mørk modus'}).first().boundingBox();
     expect(pat.y).toBeGreaterThan(skins.y); expect(pat.y).toBeLessThan(dark.y);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('tekst og liste 0.77.0', () => {
+  // build 200: Del asks how (link or text) for notes and lists; the text of a note and of a list exactly; the file share,
+  // and the download where files cannot be shared; a note into a new list and into an existing category (no doubles),
+  // with Angre and the note unchanged; ordinary text and the comma-and-full-stop switch; the round trip list → text →
+  // note → list; Til liste not in Utemodus
+  const IT = (id, text, o) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, o || {});
+  const CAT = (id, name, items) => ({id, name, note:'', mode:null, bag:false, open:false, items});
+  const LIST = {id:'L1', name:'Påsketur', notes:'', modes:{}, tripType:false, cats:[
+    CAT('c1', 'Klær', [IT('i1', 'Ullundertøy', {done:true}), IT('i2', 'Lue og votter'), IT('i3', 'Ekstra votter', {sub:true})]),
+    CAT('c2', 'Mat', [IT('i4', 'Brenner'), IT('i5', 'Gass', {done:true})])]};
+  const LTXT = 'Påsketur\r\n\r\nKlær\r\n☑ Ullundertøy\r\n☐ Lue og votter\r\n  ☐ Ekstra votter\r\n\r\nMat\r\n☐ Brenner\r\n☑ Gass';
+  const NOTE = {id:'n1', t:Date.now() - 3600e3, title:'Fisketur', text:'Stang og snelle\n- Sluker\n- Ekstra sene\nVadere\nKniv'};
+  const PROSE = {id:'n2', t:Date.now() - 7200e3, title:'Huskelapp', text:'Husk kart og kompass, og sjekk været før vi drar. Gassen er nesten tom.'};
+  const open = async (browser, lang, extra) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[JSON.parse(JSON.stringify(LIST))], notes:[NOTE, PROSE], introDone:true, lang, headMig:1}, extra || {})]);   // headMig: lists of today, so a main thing stays a thing
+    await p.goto('./');
+    await p.evaluate(() => { window.__sh = null; navigator.canShare = d => !!(d && d.files); navigator.share = async d => { window.__sh = {title:d.title, name:d.files ? d.files[0].name : null, text:d.files ? await d.files[0].text() : d.text, url:d.url || null}; }; });
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const openNote = async (p, id) => { await p.locator('#tabbar [data-tab="notes"]').click(); await p.locator(`#main [data-act="openNote"][data-id="${id}"]`).click(); };
+  const shareListCard = async p => { await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#listBtn').click();
+    await p.locator('#main .lc-name', {hasText:'Påsketur'}).first().click(); await p.locator('#main [data-la="share"][data-id="L1"]').click(); };
+  for (const L of LANGS) test(`a list: Del asks how, and the text is exact (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await shareListCard(p);
+    await expect(p.locator('#panel [data-how]')).toHaveCount(2);
+    await expect(p.locator('#panel [data-how="text"] b')).toHaveText(L.lang === 'no' ? 'Som tekstfil' : 'As a text file');
+    await p.locator('#panel [data-how="text"]').click();
+    await expect(p.locator('#panel .txt-prev')).toHaveText(LTXT.replace(/\r/g, ''));
+    await expect(p.locator('#panel .txt-name')).toHaveText('Påsketur.txt');
+    await p.locator('#panel [data-t="go"]').click();
+    await expect.poll(() => p.evaluate(() => window.__sh && window.__sh.text)).toBe(LTXT);
+    expect((await p.evaluate(() => window.__sh)).name).toBe('Påsketur.txt');
+    // the link choice is as before
+    await p.locator('#main [data-la="share"][data-id="L1"]').click();
+    await p.locator('#panel [data-how="link"]').click();
+    await expect.poll(() => p.evaluate(() => window.__sh && window.__sh.url)).toContain('#share=');
+    await settle(p, err); await ctx.close();
+  });
+  test('a note as text, and the download where files cannot be shared', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await openNote(p, 'n1');
+    await p.locator('#main [data-act="noteShare"]').click();
+    await p.locator('#panel [data-how="text"]').click();
+    await p.locator('#panel [data-t="go"]').click();
+    await expect.poll(() => p.evaluate(() => window.__sh && window.__sh.text)).toBe('Fisketur\r\n\r\nStang og snelle\r\n- Sluker\r\n- Ekstra sene\r\nVadere\r\nKniv');
+    await p.evaluate(() => { navigator.canShare = () => false; });
+    await p.locator('#main [data-act="noteShare"]').click();
+    await p.locator('#panel [data-how="text"]').click();
+    const dl = p.waitForEvent('download');
+    await p.locator('#panel [data-t="go"]').click();
+    expect((await dl).suggestedFilename()).toBe('Fisketur.txt');
+    await expect(p.locator('#txSt')).toHaveText('Fila er lagret i Nedlastinger');
+    // the link choice still opens the old sheet
+    await p.keyboard.press('Escape');
+    await p.locator('#main [data-act="noteShare"]').click();
+    await p.locator('#panel [data-how="link"]').click();
+    await expect(p.locator('#panel .sh-prev')).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+  test('a note into a new list: things, sub-items, Rediger, Angre, the note unchanged', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await openNote(p, 'n1');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await expect(p.locator('#panel [data-sheet-close]')).toHaveCount(0);
+    await expect(p.locator('#tlName')).toHaveValue('Fisketur');
+    await expect(p.locator('#tlCount')).toHaveText('Slik blir lista (3 ting, 2 underpunkter):');
+    await expect(p.locator('#panel .tl-split')).toHaveCount(0);   // a list-like note: no switch
+    await p.locator('#panel [data-t="go"]').click();
+    let s = await stored(p);
+    const nl = s.lists.find(l => l.name === 'Fisketur');
+    expect(nl.cats.flatMap(c => c.items.map(i => (i.sub ? '>' : '') + i.text))).toEqual(['Stang og snelle', '>Sluker', '>Ekstra sene', 'Vadere', 'Kniv']);
+    expect(s.notes.find(n => n.id === 'n1').text).toBe(NOTE.text);
+    await expect(p.locator('#main [data-add]').first()).toBeVisible();   // opened in Rediger
+    await p.locator('#toast button').first().click();   // Angre
+    await expect.poll(async () => (await stored(p)).lists.some(l => l.name === 'Fisketur')).toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+  test('a note into an existing category: only what is new', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {notes:[{id:'n3', t:Date.now(), title:'Mer mat', text:'Brenner\nKjele\n- Lokk\nKaffe'}]});
+    await openNote(p, 'n3');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await p.locator('#panel [data-m="into"]').click();
+    await p.locator('#tlCat').selectOption('c2');
+    await p.locator('#panel [data-t="go"]').click();
+    const s = await stored(p);
+    expect(s.lists[0].cats.find(c => c.id === 'c2').items.map(i => (i.sub ? '>' : '') + i.text)).toEqual(['Brenner', 'Gass', 'Kjele', '>Lokk', 'Kaffe']);
+    await expect(p.locator('#toast')).toContainText('3 ting lagt til');
+    await settle(p, err); await ctx.close();
+  });
+  test('the round trip: a list as text, pasted into a note, comes back as the same list', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {notes:[{id:'n4', t:Date.now(), title:'Påsketur', text:LTXT.replace(/\r/g, '')}]});
+    await openNote(p, 'n4');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await p.locator('#tlName').fill('Påsketur 2');
+    await p.locator('#panel [data-t="go"]').click();
+    const s = await stored(p), a = s.lists.find(l => l.id === 'L1'), b = s.lists.find(l => l.name === 'Påsketur 2');
+    const shape = l => l.cats.filter(c => c.items.length).map(c => [c.name, c.items.map(i => [i.text, !!i.done, !!i.sub, !!i.head])]);
+    expect(shape(a)[0][1][1][3]).toBe(false);   // «Lue og votter» is a thing with a sub-item, not a heading
+    expect(shape(b)).toEqual(shape(a));
+    await settle(p, err); await ctx.close();
+  });
+  test('ordinary text: the line and the switch; the switch splits at commas and full stops, not at «og»', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await openNote(p, 'n2');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await expect(p.locator('#panel .tl-prose')).toHaveText('Dette ser ut som vanlig tekst. Hver linje blir én ting.');
+    await expect(p.locator('#tlCount')).toHaveText('Slik blir lista (1 ting):');
+    await p.locator('#tlSplit').click();
+    await expect(p.locator('#tlPrev')).toHaveText('☐ Husk kart og kompass\n☐ sjekk været før vi drar\n☐ Gassen er nesten tom');
+    await settle(p, err); await ctx.close();
+  });
+  test('the file name keeps capitals, brackets and letters like å (security review of #150)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {lists:[Object.assign(JSON.parse(JSON.stringify(LIST)), {name:'Fjelltur Påske [A]: 2/3'})]});
+    await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#listBtn').click();
+    await p.locator('#main .lc-name', {hasText:'Fjelltur'}).first().click(); await p.locator('#main [data-la="share"][data-id="L1"]').click();
+    await p.locator('#panel [data-how="text"]').click();
+    await expect(p.locator('#panel .txt-name')).toHaveText('Fjelltur Påske [A] 23.txt');
+    await settle(p, err); await ctx.close();
+  });
+  test('a private note into a list says the list is not locked (security review of #150)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await openNote(p, 'n1');
+    await p.locator('#main [data-act="notePriv"]').click();
+    const PW = 'blåbær-hytte-7';
+    await expect(async () => { await p.locator('#pw1').fill(PW); await p.locator('#pw2').fill(PW);
+      await expect(p.locator('#pw1')).toHaveValue(PW, {timeout:1000}); await expect(p.locator('#pw2')).toHaveValue(PW, {timeout:1000}); }).toPass({timeout:10000});
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#toast')).toContainText('privat og kryptert');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await expect(p.locator('#panel .tl-priv')).toHaveText('Privat notat: lista blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.');
+    await p.locator('#panel [data-t="no"]').click();
+    await openNote(p, 'n2');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await expect(p.locator('#panel .tl-priv')).toHaveCount(0);   // an ordinary note: no warning
+    await settle(p, err); await ctx.close();
+  });
+  test('Til liste is not in Utemodus', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {field:true});
+    await openNote(p, 'n1');
+    await expect(p.locator('#main [data-act="noteToList"]')).toHaveCount(0);
     await settle(p, err); await ctx.close();
   });
 });

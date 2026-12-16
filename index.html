@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-97YQovhdEMchHsObXgd2H8RfufhZG98zs3+tqZa//6M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WgEG114hU0jdbGuKp+x8qhwFrUKBZerFfSBu2FRbQD0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -776,6 +776,15 @@ body.skinview[data-skin="sand"]::before{background-color:inherit;filter:contrast
 body.skinview #pfx{--a:.3!important}
 body.skinview[data-skin="fjell"] #pfx{--a:.45!important}
 .slight.skinv{background:transparent!important}
+/* 0.77.0: Del asks how; the text preview; a note into a list */
+.share-how{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.share-how svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.share-how b{display:block}.share-how span span{display:block;font-size:.88rem;color:var(--muted);line-height:1.35}
+.txt-prev{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.5;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);max-height:32vh;overflow:auto}
+.txt-name{font-size:.85rem;color:var(--muted);margin:0 0 10px;overflow-wrap:anywhere}
+.tl-seg{margin:4px 0 10px}
+.tl-into select{width:100%;min-height:44px;font:inherit;margin-bottom:8px}
+.tl-split{border-bottom:0;padding:4px 0}
 /* 0.76.0: «Del Varde», calm (no box), first in Innstillinger; the QR sheet always black on white */
 .app-share .shc{display:flex;align-items:center;gap:12px;padding:2px 0}
 .app-share img{width:44px;height:44px;border-radius:11px;flex:none}
@@ -1629,8 +1638,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.76.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 199;         // raised on every commit, together with CACHE ('varde-b199') in sw.js
+const APP_VERSION = '0.77.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 200;         // raised on every commit, together with CACHE ('varde-b200') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1660,7 +1669,7 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 /* ---------- interface text ---------- */
 const UI = {
   en: {
-    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareApp:`Share ${APP_NAME}`, shareAppHint:'Tell a hiking friend about the app', shareAppText:`${APP_NAME} – packing list, compass and guides for trips. Free, no ads.`, appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
+    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareHowQ:n=>`How do you want to share «${n}»?`, shareHowLink:`As a link to ${APP_NAME}`, shareHowLinkNote:`The receiver opens the note in ${APP_NAME}. It can be locked with a password.`, shareHowLinkList:`The receiver gets the list in ${APP_NAME}, with categories and sub-items.`, shareHowText:'As a text file', shareHowTextNote:'A plain .txt to save in OneDrive, Files or on the phone, and open in any text editor.', shareHowTextList:'A plain .txt with the categories as headings and ☐ / ☑ for what is packed.', textTitle:'Share as text', textIntro:'This is exactly what is sent:', textWarn:'The text is not locked. Check that it holds no personal details.', textPrivWarn:'Private note: the text is shared without a password.', toListPrivWarn:'Private note: the list is not locked. It is part of backups and can be shared like any other list.', textShare:'Share text', textCopy:'Copy the text', textCopied:'The text is copied', textSaved:'The file is saved in Downloads', toList:'To list', toListTitle:'Make a list from the note', toListNew:'New list', toListInto:'Add to a list', toListName:'List name', toListList:'List', toListCat:'Category', toListNewCat:n=>`New category: ${n}`, toListFromNote:'The categories from the note', toListPrev:(a,b)=>`The list will look like this (${a} ${a === 1 ? 'thing' : 'things'}${b ? `, ${b} sub-${b === 1 ? 'item' : 'items'}` : ''}):`, toListAddPrev:(a,b)=>`${a} ${a === 1 ? 'thing' : 'things'}${b ? ` and ${b} sub-${b === 1 ? 'item' : 'items'}` : ''} will be added. Things already in the category are not added twice.`, toListKeep:'The note stays as it is. Each line becomes a thing; a line starting with «-» or indented becomes a sub-item.', toListProse:'This looks like ordinary text. Each line becomes one thing.', toListSplit:'Split at commas and full stops', toListMake:'Make list', toListAdd:'Add', toListMade:n=>`The list «${n}» is made`, toListAdded:k=>`${k} ${k === 1 ? 'thing' : 'things'} added`, toListEmpty:'The note has no lines to make things from', toListNothing:'Everything is already in the list', shareApp:`Share ${APP_NAME}`, shareAppHint:'Tell a hiking friend about the app', shareAppText:`${APP_NAME} – packing list, compass and guides for trips. Free, no ads.`, appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
     shareBad:'This share link could not be read. Ask for a new link.', importQ:n=>`Add "${n}" to your lists?`, importMsg:n=>`Someone has shared a list with ${n} items with you. It is added under Shared lists, where you can use it as your main list or add it as a trip type.`, importOk:'Add list', introSkip:'Skip', introNext:'Next', introStart:'Get started', introLang:'Choose language',
     intro:[
       [`Welcome to ${APP_NAME}`,'A packing list and trip planner for day hikes and shorter trips with a tent. It works without coverage. At the bottom you also find Notes, Plan with calculators, Guides and Compass with the sun, moon and stars.'],
@@ -1932,7 +1941,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     langNote:'The standard list follows the language chosen here. Your own lists keep the language they were made in.'
   },
   no: {
-    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareApp:`Del ${APP_NAME}`, shareAppHint:'Tips en turvenn om appen', shareAppText:`${APP_NAME} – pakkliste, kompass og guider for tur. Gratis, uten reklame.`, appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
+    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareHowQ:n=>`Hvordan vil du dele «${n}»?`, shareHowLink:`Som lenke til ${APP_NAME}`, shareHowLinkNote:`Mottakeren åpner notatet i ${APP_NAME}. Kan låses med passord.`, shareHowLinkList:`Mottakeren får lista i ${APP_NAME}, med kategorier og underpunkter.`, shareHowText:'Som tekstfil', shareHowTextNote:'En vanlig .txt som kan lagres i OneDrive, Filer eller på telefonen og åpnes i alle tekstprogram.', shareHowTextList:'En vanlig .txt med kategoriene som overskrifter og ☐ / ☑ for det som er pakket.', textTitle:'Del som tekst', textIntro:'Dette er nøyaktig det som sendes:', textWarn:'Teksten er ikke låst. Sjekk at den ikke inneholder personlige opplysninger.', textPrivWarn:'Privat notat: teksten deles uten passord.', toListPrivWarn:'Privat notat: lista blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.', textShare:'Del tekst', textCopy:'Kopier teksten', textCopied:'Teksten er kopiert', textSaved:'Fila er lagret i Nedlastinger', toList:'Til liste', toListTitle:'Lag liste av notatet', toListNew:'Ny liste', toListInto:'Legg i en liste', toListName:'Navn på lista', toListList:'Liste', toListCat:'Kategori', toListNewCat:n=>`Ny kategori: ${n}`, toListFromNote:'Kategoriene fra notatet', toListPrev:(a,b)=>`Slik blir lista (${a} ting${b ? `, ${b} underpunkt${b === 1 ? '' : 'er'}` : ''}):`, toListAddPrev:(a,b)=>`${a} ting${b ? ` og ${b} underpunkt${b === 1 ? '' : 'er'}` : ''} legges til. Ting som alt finnes i kategorien, legges ikke inn to ganger.`, toListKeep:'Notatet blir liggende som det er. Hver linje blir en ting; en linje som starter med «-» eller er rykket inn, blir et underpunkt.', toListProse:'Dette ser ut som vanlig tekst. Hver linje blir én ting.', toListSplit:'Del opp ved komma og punktum', toListMake:'Lag liste', toListAdd:'Legg til', toListMade:n=>`Lista «${n}» er laget`, toListAdded:k=>`${k} ting lagt til`, toListEmpty:'Notatet har ingen linjer å lage ting av', toListNothing:'Alt finnes alt i lista', shareApp:`Del ${APP_NAME}`, shareAppHint:'Tips en turvenn om appen', shareAppText:`${APP_NAME} – pakkliste, kompass og guider for tur. Gratis, uten reklame.`, appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
     shareBad:'Denne delingslenken kunne ikke leses. Be om en ny lenke.', importQ:n=>`Legge til «${n}» i dine lister?`, importMsg:n=>`Noen har delt en liste med ${n} ting med deg. Den legges under Delte lister, der du kan bruke den som hovedliste eller legge den til i turtype.`, importOk:'Legg til liste', introSkip:'Hopp over', introNext:'Neste', introStart:'Kom i gang', introLang:'Velg språk',
     intro:[
       [`Velkommen til ${APP_NAME}`,'En pakkliste og turplanlegger for dagsturer og kortere turer med telt. Den virker uten dekning. Nederst finner du også Notater, Planlegg med kalkulatorer, Guider og Kompass med sol, måne og stjerner.'],
@@ -4685,6 +4694,7 @@ function renderNotes(){
     h += state.field ? `<p class="tool-sub">${T.notesField}</p>` : `<div class="note-acts">`
       + nb('notePin', PIN_IC, n.pin ? T.noteUnpin : T.notePinS, n.pin ? T.noteUnpin : T.notePin, ` aria-pressed="${!!n.pin}"`)
       + nb('noteShare', SHARE_IC, T.noteShare, T.noteShare)
+      + nb('noteToList', ICONS.list, T.toList, T.toListTitle)   // 0.77.0: a note into a list
       + (n.priv ? nb('notePubl', LOCK_IC, T.notePrivS, T.notePubl, ' aria-pressed="true"') : CRYPTO_OK ? nb('notePriv', LOCK_OPEN_IC, T.notePrivS, T.notePriv, ' aria-pressed="false"') : '')
       + nb('delNote', TRASH_IC, T.noteDel, T.noteDel, ' class="danger"')
       + `</div>`;
@@ -4811,6 +4821,172 @@ document.addEventListener('click', e => {
 }, true);
 /* 0.6.0: share one note. Step 1 shows exactly what is sent (title, text and the optional name, empty by default);
    step 2 is Rediger først or Del. Nothing else from the app goes into the link. */
+/* ---------- 0.77.0 (build 200): share notes and lists as text, and a note into a list (see «Text and lists» in the notes).
+   Del first asks how: as a link to the app (as before) or as a plain .txt file. The text of a list uses the same marks
+   that noteItems() reads back, so a list shared as text, pasted into a note and turned into a list again comes back. ---------- */
+const LINK_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
+function askShareHow(name, kind){
+  const T = t(), note = kind === 'note';
+  return new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${note ? T.noteShare : T.share}</h3><p class="tool-tip">${esc(T.shareHowQ(name))}</p>
+      <button class="share-how" data-how="link">${LINK_IC}<span><b>${esc(T.shareHowLink)}</b><span>${esc(note ? T.shareHowLinkNote : T.shareHowLinkList)}</span></span></button>
+      <button class="share-how" data-how="text">${ICONS.notes.replace('<svg ', '<svg aria-hidden="true" ')}<span><b>${T.shareHowText}</b><span>${note ? T.shareHowTextNote : T.shareHowTextList}</span></span></button>`, true);
+    panel.querySelectorAll('[data-how]').forEach(b => b.onclick = () => closeSheet(b.dataset.how));
+  });
+}
+const txtLines = s => String(s).replace(/\r\n?/g, '\n').split('\n');
+function noteText(n){ const body = txtLines(n.text || '').join('\r\n'); return n.title ? n.title + '\r\n\r\n' + body : body; }
+// a list: its name, then each category as a heading (the unnamed one as «Ting» beside others), things as ☐ / ☑, sub-items
+// and a bag's contents indented two spaces; trip types that are on come after, as on Pakkliste (visibleCats)
+function listText(L){
+  const T = t(), out = [L.name || '', ''];
+  const cats = visibleCats(L).filter(c => c.items.length);
+  const put = (items, lv, seen) => items.forEach(i => {
+    out.push('  '.repeat(lv + (i.sub ? 1 : 0)) + (i.head ? '' : (i.done ? '☑ ' : '☐ ')) + i.text);
+    const bag = i.link && L.cats.find(c => c.bag && c.id === i.link);
+    if (bag && lv < 3 && !seen.has(bag.id)) put(bag.items, lv + (i.sub ? 2 : 1), new Set([...seen, bag.id]));
+  });
+  cats.forEach(c => { const name = c.name || (cats.length > 1 ? T.looseHead : ''); if (name) out.push(name); put(c.items, 0, new Set()); out.push(''); });
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\r\n');
+}
+const txtFileName = name => (String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) || t().untitled) + '.txt';
+function shareAsText(name, text, priv){
+  const T = t(), fname = txtFileName(name);
+  openSheet(`<h3>${T.textTitle}</h3><p class="tool-tip">${T.textIntro}</p><pre class="txt-prev">${esc(text)}</pre><p class="txt-name">${esc(fname)}</p>
+    <div class="bk-warn"><p>${priv ? T.textPrivWarn + ' ' : ''}${T.textWarn}</p></div>
+    <div class="row"><button class="btn" data-t="no">${T.cancel}</button><button class="btn primary" data-t="go">${T.textShare}</button></div><div class="status" id="txSt"></div>`, true);
+  panel.querySelector('[data-t=no]').onclick = () => closeSheet(null);
+  panel.querySelector('[data-t=go]').onclick = async () => {
+    let file = null;
+    try { file = new File([text], fname, {type:'text/plain'}); } catch(e){}
+    if (file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], title:fname}); closeSheet(null); return; }
+      catch(e){ if (e && e.name === 'AbortError') return; }
+    }
+    // no file sharing: save the file (desktop browsers); where that is not possible either, the text can be copied
+    try {
+      const url = URL.createObjectURL(file || new Blob([text], {type:'text/plain'}));
+      const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      $('txSt').textContent = T.textSaved;
+    } catch(e){
+      try { await navigator.clipboard.writeText(text); $('txSt').textContent = T.textCopied; } catch(_){}
+    }
+  };
+}
+/* a note's lines as things: «-», «–», «•» or «*» first, or indented, makes a sub-item of the line above; ☐ / ☑ (also [ ]
+   and [x]) give unpacked or packed. When some line has a box, a line without one starts a category (a list shared as
+   text comes back with its categories), and a first line that is the note's title is skipped. split (the switch for
+   ordinary text) cuts each line at commas and full stops followed by a space; never at «og». */
+function noteItems(n, split){
+  const raw = txtLines(n.text || '').filter(x => x.trim());
+  const BOX = /^(\s*)([-–•*]\s+)?(☐|☑|☒|\[ \]|\[[xX]\])\s*/;
+  const boxed = raw.some(x => BOX.test(x));
+  const groups = [{name:null, items:[]}];
+  const isSub = x => !!x && (/^\s/.test(x) || /^[-–•*]\s/.test(x));
+  raw.forEach((line, k) => {
+    const b = line.match(BOX);
+    // a line without a box: a heading thing when sub-items follow it (as a list's headings are written), else a category
+    let head = false;
+    if (boxed && !b && !isSub(line)){
+      if (isSub(raw[k + 1])) head = true;
+      else {
+        const nm = line.trim().slice(0, 60);
+        if (k === 0 && nm === (n.title || '').trim()) return;
+        groups.push({name:nm, items:[]}); return;
+      }
+    }
+    const m = line.match(/^(\s*)([-–•*]\s+)?(?:(☐|☑|☒|\[ \]|\[[xX]\])\s*)?(.*)$/);
+    const sub = !!(m[1] || m[2]), done = !!m[3] && /[☑☒xX]/.test(m[3]);
+    let parts = [m[4].trim()];
+    if (split) parts = parts[0].split(/[,.]\s+/).map(x => x.replace(/[.,;:]+$/, '').replace(/^(og|and)\s+/i, '').trim());   // «…, og sjekk været» → «sjekk været»
+    parts.filter(Boolean).forEach(text => {
+      const g = groups[groups.length - 1];
+      g.items.push({text:text.slice(0, 300), sub: sub && g.items.length > 0, done, head});
+    });
+  });
+  return groups.filter(g => g.items.length || g.name);
+}
+// ordinary text: few lines, and long ones or sentences (no boxes, no bullets)
+function noteIsProse(n){
+  const raw = txtLines(n.text || '').filter(x => x.trim());
+  if (!raw.length || raw.some(x => /^\s*([-–•*]\s|☐|☑|\[[ xX]\])/.test(x))) return false;
+  const long = raw.filter(x => x.trim().length > 50 || /[.,]\s+\S/.test(x.trim())).length;
+  return long >= Math.max(1, raw.length / 2);
+}
+async function noteToList(n0){
+  const T = t();
+  if (n0.priv && !(await privEnsure())) return;
+  const n = noteView(n0);
+  if (!n) return;
+  const own = state.lists.filter(l => !l.std);
+  const prose = noteIsProse(n);
+  let mode = 'new', split = false;
+  const r = await new Promise(res => {
+    sheetResolve = res;
+    openSheet(`<h3>${T.toListTitle}</h3><div class="seg tl-seg" role="group" aria-label="${esc(T.toListTitle)}"><button data-m="new" aria-pressed="true">${T.toListNew}</button><button data-m="into" aria-pressed="false"${own.length ? '' : ' disabled'}>${T.toListInto}</button></div>
+      <div class="tl-new"><label class="sh-lbl" for="tlName">${T.toListName}</label><input type="text" id="tlName" maxlength="60" value="${esc((n.title || T.myList).slice(0, 60))}"></div>
+      <div class="tl-into" hidden><label class="sh-lbl" for="tlList">${T.toListList}</label><select id="tlList">${own.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>
+      <div class="tl-catrow"><label class="sh-lbl" for="tlCat">${T.toListCat}</label><select id="tlCat"></select></div></div>
+      ${prose ? `<p class="tool-tip tl-prose">${T.toListProse}</p><div class="role tl-split"><button class="switch" id="tlSplit" aria-pressed="false" aria-label="${esc(T.toListSplit)}"><i></i></button><div><b>${T.toListSplit}</b></div></div>` : ''}
+      <p class="tool-tip tl-count" id="tlCount"></p><pre class="txt-prev" id="tlPrev"></pre><p class="sh-hint">${T.toListKeep}</p>
+      ${n0.priv ? `<div class="bk-warn tl-priv"><p>${T.toListPrivWarn}</p></div>` : ''}
+      <div class="row"><button class="btn" data-t="no">${T.cancel}</button><button class="btn primary" data-t="go">${T.toListMake}</button></div>`, true);
+    sheetNoX(false);
+    const nm = (n.title || T.untitled).slice(0, 60);
+    const draw = () => {
+      const groups = noteItems(n, split), named = groups.some(g => g.name);
+      const all = groups.flatMap(g => g.items), subs = all.filter(i => i.sub).length;
+      panel.querySelector('.tl-new').hidden = mode !== 'new';
+      panel.querySelector('.tl-into').hidden = mode !== 'into';
+      panel.querySelector('.tl-catrow').hidden = named;
+      panel.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
+      $('tlCount').textContent = mode === 'new' ? T.toListPrev(all.length - subs, subs) : T.toListAddPrev(all.length - subs, subs);
+      $('tlPrev').textContent = groups.map(g => (g.name ? g.name + '\n' : '') + g.items.map(i => (i.sub ? '    ' : '') + (i.head ? '' : i.done ? '☑ ' : '☐ ') + i.text).join('\n')).join('\n\n');
+      panel.querySelector('[data-t=go]').textContent = mode === 'new' ? T.toListMake : T.toListAdd;
+    };
+    const cats = () => { const L = ownList($('tlList').value); $('tlCat').innerHTML = `<option value="">${esc(T.toListNewCat(nm))}</option>` + (L ? L.cats.filter(c => !c.bag && !c.mode).map(c => `<option value="${c.id}">${esc(c.name || T.looseHead)}</option>`).join('') : ''); };
+    if (own.length){ cats(); $('tlList').onchange = cats; }
+    panel.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (b.disabled) return; mode = b.dataset.m; draw(); });
+    if (prose) $('tlSplit').onclick = () => { split = !split; $('tlSplit').setAttribute('aria-pressed', String(split)); draw(); };
+    panel.querySelector('[data-t=no]').onclick = () => closeSheet(null);
+    panel.querySelector('[data-t=go]').onclick = () => closeSheet({mode, split, name: ($('tlName').value || '').trim().slice(0, 60) || nm, list: own.length ? $('tlList').value : null, cat: own.length ? $('tlCat').value : ''});
+    draw();
+  });
+  if (!r) return;
+  const groups = noteItems(n, r.split);
+  const count = groups.reduce((a, g) => a + g.items.length, 0);
+  if (!count){ showToast(T.toListEmpty); return; }
+  const mk = i => ({id:uid(), text:i.text, done:!!i.done && !i.head, sub:!!i.sub, head:!!i.head && !i.sub, link:null, light:false});
+  // things already in the category are skipped, with their sub-items; dry counts without changing anything
+  const fill = (c, items, dry) => { let k = 0, skip = false; const have = new Set(c ? c.items.map(x => x.text.trim().toLowerCase()) : []);
+    items.forEach(i => { if (!i.sub) skip = have.has(i.text.trim().toLowerCase()); if (skip) return; if (!dry) c.items.push(mk(i)); k++; }); return k; };
+  if (r.mode === 'new'){
+    const nl = {id:uid(), name:r.name, notes:'', modes:{}, cats:[], tripType:false};
+    groups.forEach(g => { const c = plainCat(); c.name = g.name || ''; g.items.forEach(i => c.items.push(mk(i))); nl.cats.push(c); });
+    keepOne(nl);
+    withUndo(T.toListMade(r.name), () => { state.lists.push(nl); selList = nl.id; });
+    go('list', 'edit:' + nl.id);
+    return;
+  }
+  const L = ownList(r.list);
+  if (!L) return;
+  const target = g => g.name ? L.cats.find(x => !x.bag && !x.mode && x.name.trim().toLowerCase() === g.name.toLowerCase()) || null
+    : r.cat ? L.cats.find(x => x.id === r.cat && !x.bag && !x.mode) || null : null;
+  const added = groups.reduce((a, g) => a + fill(target(g), g.items, true), 0);
+  if (!added){ showToast(T.toListNothing); return; }
+  withUndo(T.toListAdded(added), () => {
+    groups.forEach(g => {
+      let c = target(g);
+      if (!fill(c, g.items, true)) return;
+      if (!c){ c = plainCat(); c.name = g.name || (n.title || T.untitled).slice(0, 60); L.cats.push(c); }
+      fill(c, g.items, false);
+    });
+  });
+  go('list', 'edit:' + L.id);
+}
 function askShareNote(n, req){
   const T = t();
   return new Promise(res => {
@@ -4840,6 +5016,10 @@ async function shareNote(n0){
   if (n0.priv && !(await privEnsure())) return;
   const n = noteView(n0);
   if (!n) return;
+  // 0.77.0: as a link (as before) or as a text file; a private note as text only while open, with the extra warning
+  const how = await askShareHow(n.title || T.untitled, 'note');
+  if (!how) return;
+  if (how === 'text'){ shareAsText(n.title || T.untitled, noteText(n), !!n0.priv); return; }
   const r = await askShareNote(n, !!n0.priv);
   if (!r) return;
   if (r === 'edit'){ noteEdit = {id:n.id, title:n.title, text:n.text, c:n.c || 0, focus:'text'}; render(); return; }
@@ -5502,6 +5682,9 @@ async function decodePacked(code){
 }
 async function shareList(L){
   const T = t();
+  const how = await askShareHow(L.name, 'list');   // 0.77.0: as a link (as before) or as a text file
+  if (!how) return;
+  if (how === 'text'){ shareAsText(L.name, listText(L)); return; }
   const url = location.origin + location.pathname + '#share=' + await encodeList(L);
   if (navigator.share){
     try { await navigator.share({title:L.name, text:T.shareText(L.name), url}); return; }
@@ -8534,6 +8717,10 @@ main.addEventListener('click', async e => {
   if (act === 'noteShare'){
     if (state.field) return;
     const n = state.notes.find(x => x.id === b.dataset.id); if (n) shareNote(n); return;
+  }
+  if (act === 'noteToList'){   // 0.77.0
+    if (state.field) return;
+    const n = state.notes.find(x => x.id === b.dataset.id); if (n) noteToList(n); return;
   }
   // 0.18.0: private notes
   if (act === 'privOpen'){ await privEnsure(); render(); return; }
