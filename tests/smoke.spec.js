@@ -12037,6 +12037,31 @@ test.describe('tekst og liste 0.77.0', () => {
     await expect(p.locator('#tlPrev')).toHaveText('☐ Husk kart og kompass\n☐ sjekk været før vi drar\n☐ Gassen er nesten tom');
     await settle(p, err); await ctx.close();
   });
+  test('the file name keeps capitals, brackets and letters like å (security review of #150)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {lists:[Object.assign(JSON.parse(JSON.stringify(LIST)), {name:'Fjelltur Påske [A]: 2/3'})]});
+    await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#listBtn').click();
+    await p.locator('#main .lc-name', {hasText:'Fjelltur'}).first().click(); await p.locator('#main [data-la="share"][data-id="L1"]').click();
+    await p.locator('#panel [data-how="text"]').click();
+    await expect(p.locator('#panel .txt-name')).toHaveText('Fjelltur Påske [A] 23.txt');
+    await settle(p, err); await ctx.close();
+  });
+  test('a private note into a list says the list is not locked (security review of #150)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await openNote(p, 'n1');
+    await p.locator('#main [data-act="notePriv"]').click();
+    const PW = 'blåbær-hytte-7';
+    await expect(async () => { await p.locator('#pw1').fill(PW); await p.locator('#pw2').fill(PW);
+      await expect(p.locator('#pw1')).toHaveValue(PW, {timeout:1000}); await expect(p.locator('#pw2')).toHaveValue(PW, {timeout:1000}); }).toPass({timeout:10000});
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#toast')).toContainText('privat og kryptert');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await expect(p.locator('#panel .tl-priv')).toHaveText('Privat notat: lista blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.');
+    await p.locator('#panel [data-t="no"]').click();
+    await openNote(p, 'n2');
+    await p.locator('#main [data-act="noteToList"]').click();
+    await expect(p.locator('#panel .tl-priv')).toHaveCount(0);   // an ordinary note: no warning
+    await settle(p, err); await ctx.close();
+  });
   test('Til liste is not in Utemodus', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'no', {field:true});
     await openNote(p, 'n1');
