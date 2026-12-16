@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-T9fhq5vEwAkyxCH8HR0MUA27oKvHvdcC+lIN4Qfb6Mo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5M1n+RsGaVfLQqUzcjFLZ4G1AFA4q28a48GyH3nC3UE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1644,8 +1644,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.78.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 204;         // raised on every commit, together with CACHE ('varde-b204') in sw.js
+const APP_VERSION = '0.78.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 205;         // raised on every commit, together with CACHE ('varde-b205') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -5735,7 +5735,12 @@ async function shareList(L){
    without the name line), a new ordinary note at the top of Notater, opened, with Angre; the list stays as it is */
 function listToNote(L){
   const T = t(), txt = listText(L, true).split('\r\n').slice(2).join('\n');
-  const nn = {id:uid(), title:String(L.name || '').slice(0, 200), text:txt, t:Date.now()};
+  const title = String(L.name || '').slice(0, 200);
+  // 0.78.1 (build 205): a second press makes no copy: an identical ordinary note (same title and text) opens instead,
+  // with the message used for a shared note you already have (Svein Atle, 16 Dec)
+  const old = state.notes.find(n => !n.priv && (n.title || '') === title && (n.text || '') === txt);
+  if (old){ showToast(T.noteHave); go('notes', 'note:' + old.id); return; }
+  const nn = {id:uid(), title, text:txt, t:Date.now()};
   withUndo(T.toNoteMade(L.name || T.untitled), () => { noteAddTop(nn); });
   go('notes', 'note:' + nn.id);
 }

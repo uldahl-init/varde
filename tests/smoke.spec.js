@@ -12182,6 +12182,27 @@ test.describe('til notat 0.78.0', () => {
     await expect.poll(async () => (await stored(p)).notes.length).toBe(0);
     await settle(p, err); await ctx.close();
   });
+  test('0.78.1: pressed again, no copy: the note you have opens, with «Du har allerede dette notatet»; a changed list makes a new one', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    for (let k = 0; k < 3; k++){
+      await card(p, 'Påsketur');
+      await p.locator('#main [data-la="toNote"][data-id="L1"]').click();
+      await expect(p.locator('#main [data-act="noteToList"]')).toBeVisible();
+      if (k) await expect(p.locator('#toast')).toContainText('Du har allerede dette notatet');
+    }
+    expect((await stored(p)).notes.length, 'three presses, one note').toBe(1);
+    // the list changes (a new name): a new note, since it no longer matches
+    await card(p, 'Påsketur');
+    await p.locator('#main [data-la="rename"][data-id="L1"]').click();
+    const f = p.locator('#panel input[type="text"]').first();
+    await expect(f).toBeFocused();
+    await f.fill('Påsketur 2'); await f.press('Enter');
+    await expect(p.locator('#main .lc-name', {hasText:'Påsketur 2'})).toBeVisible();
+    await p.locator('#main [data-la="toNote"][data-id="L1"]').click();
+    await expect.poll(async () => (await stored(p)).notes.length).toBe(2);
+    expect((await stored(p)).notes.map(n => n.title).sort()).toEqual(['Påsketur', 'Påsketur 2']);
+    await settle(p, err); await ctx.close();
+  });
   test('not in Utemodus, not on the standard list', async ({browser}) => {
     let r = await open(browser, 'no');
     await r.p.locator('#tabbar [data-tab="list"]').click(); await r.p.locator('#listBtn').click();
