@@ -33,7 +33,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Trip types in the accent colour, and a grip on category headings (build 128, 0.48.0)
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
-## `notes-tab.md` – Notater, private notes and encryption (25 KB)
+## `notes-tab.md` – Notater, private notes and encryption (27 KB)
+- The colour row floats above the tab bar (build 201, 0.77.1)
 - Share notes and lists as text, and a note into a list (build 200, 0.77.0)
 - The colour row's morph, and a colour chosen in a long note (build 141, 0.58.1)
 - Seven note colours and a colour row that folds (build 140, 0.58.0)

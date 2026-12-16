@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WgEG114hU0jdbGuKp+x8qhwFrUKBZerFfSBu2FRbQD0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f3ttyZmP2Ot7FfqMw3eSPUVnlOHUPqcHieQOrX0PNIg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -370,6 +370,12 @@ body{--nc1:#2F6FB0;--nc2:#2E8B57;--nc3:#B8861B;--nc4:#7B4FB0;--nc5:#1E8C8C;--nc6
 .nc-filter.many .nc-dot{width:26px;height:26px}
 .nc-filter.many .nc-pen,.nc-filter.many .nc-sign{width:34px;height:34px}
 .nc-filter .nc-dot[aria-pressed="true"]{outline-offset:3px}
+/* build 201 (0.77.1): with more notes than fit on the screen, the colour row floats as it is, centred above the tab bar, and
+   the notes fade out just above it: a mask on the list (not a colour layer), so the page shows through as it is, the
+   skin's colour or its pattern. --ncf is the row's top inside the list, kept up to date while scrolling (ncFloat, ncMask).
+   The list gets room at the end, so the last note ends above the fade. */
+body.nc-float #main .nc-filter{position:fixed;left:0;right:0;bottom:calc(var(--tabbar-h,57px) + 14px);margin:0 auto;z-index:5;box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.18)}
+body.nc-float #main .notes-ix{margin-bottom:84px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--ncf,100000px) - 60px),transparent calc(var(--ncf,100000px) - 4px));mask-image:linear-gradient(to bottom,#000 calc(var(--ncf,100000px) - 60px),transparent calc(var(--ncf,100000px) - 4px))}
 .nc-pen{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:2px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;padding:0}
 .nc-pen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nc-names label{display:flex;align-items:center;gap:10px;margin:8px 0}
@@ -1638,8 +1644,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.77.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 200;         // raised on every commit, together with CACHE ('varde-b200') in sw.js
+const APP_VERSION = '0.77.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 201;         // raised on every commit, together with CACHE ('varde-b201') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3030,6 +3036,7 @@ function render(){
   if (tab !== 'list' || view) modesOpen = false;
   queueMicrotask(foldsApply);   // build 122: reopen the folds you left open (after this draw)
   queueMicrotask(tgPenPlace);   // build 134: lay the trip-type pencils over their slots
+  queueMicrotask(ncFloat);   // build 201: the colour row floats above the tab bar when the notes are more than fit
   const T = t();
   state.lastNav = {tab, view};
   if (!(tab === 'guide' && view && view.indexOf('tool:') === 0)) sosBack = false;
@@ -4738,6 +4745,26 @@ function renderNotes(){
 const NC_SIGN = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="10" cy="11" r="6.5" fill="var(--nc1)" opacity=".85"/><circle cx="19" cy="10" r="5.5" fill="var(--nc2)" opacity=".85"/><circle cx="21" cy="19" r="6" fill="var(--nc3)" opacity=".85"/><circle cx="12" cy="20" r="5.5" fill="var(--nc4)" opacity=".85"/><circle cx="15.5" cy="15" r="4" fill="var(--nc5)" opacity=".85"/></svg>';
 const ncMorphOk = () => !morphOff() && !document.body.classList.contains('field');
 function ncRow(){ return main.querySelector('.nc-filter'); }
+/* build 201 (0.77.1): the floating colour row (see the CSS). Floats only when the row, in its place after the last note,
+   would be below the tab bar with the page at the top; with few notes it stays where it is. Checked after every draw and
+   on resize; the fade follows the screen on scroll. */
+function ncFloat(){
+  const b = document.body, f = tab === 'notes' && !view ? ncRow() : null, ix = f && main.querySelector('.notes-ix');
+  b.classList.remove('nc-float');
+  if (!f || !ix) return;
+  const tb = $('tabbar').getBoundingClientRect();
+  b.style.setProperty('--tabbar-h', Math.round(innerHeight - tb.top) + 'px');
+  if (f.getBoundingClientRect().bottom + scrollY <= tb.top) return;
+  b.classList.add('nc-float'); ncMask();
+}
+function ncMask(){
+  if (!document.body.classList.contains('nc-float')) return;
+  const f = ncRow(), ix = main.querySelector('.notes-ix');
+  if (f && ix) ix.style.setProperty('--ncf', Math.round(f.getBoundingClientRect().top - ix.getBoundingClientRect().top) + 'px');
+}
+let ncMaskQ = false;
+addEventListener('scroll', () => { if (ncMaskQ) return; ncMaskQ = true; requestAnimationFrame(() => { ncMaskQ = false; ncMask(); }); }, {passive:true});
+addEventListener('resize', () => { if (tab === 'notes' && !view) ncFloat(); });
 // the closed head's drops (the sign's five, or the one ringed colour): centre and size on the screen
 function ncHeadPts(f){
   const sg = f && f.querySelector('.nc-sign'), cur = f && f.querySelector('.nc-cur');
