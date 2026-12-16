@@ -12069,3 +12069,68 @@ test.describe('tekst og liste 0.77.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('fargeraden svever 0.77.1', () => {
+  // build 201: with more notes than fit, the colour row floats as it is above the tab bar, and the notes fade out just
+  // above it (a mask on the list, so the page and its pattern show through); the list gets room, so the last note ends
+  // above the fade; with few notes the row stays after the last note; filtering to few notes puts it back
+  const N = (i, c) => ({id:'n' + i, t:Date.now() - i * 3600e3, title:'Notat ' + i, text:'x', c});
+  const open = async (browser, notes, extra) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], notes, introDone:true, lang:'no', headMig:1}, extra || {})]);
+    await p.goto('./'); await p.locator('#tabbar [data-tab="notes"]').click();
+    return {ctx, p, err};
+  };
+  const geo = p => p.evaluate(() => {
+    const f = document.querySelector('#main .nc-filter').getBoundingClientRect(), tb = document.getElementById('tabbar').getBoundingClientRect();
+    const ix = document.querySelector('#main .notes-ix'), last = [...ix.querySelectorAll(':scope > button')].pop().getBoundingClientRect();
+    return {float:document.body.classList.contains('nc-float'), pos:getComputedStyle(document.querySelector('#main .nc-filter')).position,
+      gap:tb.top - f.bottom, centre:Math.abs((f.left + f.right) / 2 - innerWidth / 2), fadeTop:f.top - 60, lastBottom:last.bottom,
+      mask:getComputedStyle(ix).webkitMaskImage || getComputedStyle(ix).maskImage, ncf:parseFloat(ix.style.getPropertyValue('--ncf')), rowTop:f.top - ix.getBoundingClientRect().top};
+  });
+  test('few notes: the row stays after the last note', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, [N(1, 1), N(2, 2), N(3, 3)]);
+    const g = await geo(p);
+    expect(g.float).toBe(false); expect(g.pos).toBe('static');
+    expect(g.mask).toBe('none');
+    await settle(p, err); await ctx.close();
+  });
+  test('many notes: the row floats above the tab bar, the notes fade above it, the last note ends clear of it', async ({browser}) => {
+    const notes = Array.from({length:14}, (_, i) => N(i + 1, i % 7 + 1));
+    const {ctx, p, err} = await open(browser, notes);
+    let g = await geo(p);
+    expect(g.float).toBe(true); expect(g.pos).toBe('fixed');
+    expect(g.gap).toBeGreaterThan(8); expect(g.gap).toBeLessThan(24);
+    expect(g.centre).toBeLessThan(2);
+    expect(g.mask).toContain('linear-gradient');
+    expect(Math.abs(g.ncf - g.rowTop)).toBeLessThan(2);
+    // the fade follows the screen while scrolling
+    await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(100);
+    g = await geo(p); expect(Math.abs(g.ncf - g.rowTop)).toBeLessThan(2);
+    // at the end of the list the last note is above the fade
+    await p.evaluate(() => window.scrollTo(0, 1e6)); await p.waitForTimeout(100);
+    g = await geo(p); expect(g.lastBottom).toBeLessThanOrEqual(g.fadeTop);
+    // the row works as before: open, choose a colour, and the few notes left put the row back after them
+    await p.locator('#main .nc-sign').click();
+    await expect(p.locator('#main .nc-filter .nc-dot[data-c]')).toHaveCount(7);
+    await p.locator('#main .nc-filter .nc-dot[data-c="1"]').click();
+    await expect(p.locator('#main .notes-ix > button')).toHaveCount(2);
+    g = await geo(p); expect(g.float).toBe(false);
+    // a note opened: no floating row behind it
+    await p.locator('#main .nc-filter .nc-cur').click();
+    await p.locator('#main [data-act="ncFilter"][data-c="1"]').click();
+    await expect(p.locator('body.nc-float')).toHaveCount(1);
+    await p.locator('#main [data-act="openNote"]').first().click();
+    await expect(p.locator('body.nc-float')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+  test('Utemodus: no colour row, nothing floats', async ({browser}) => {
+    const notes = Array.from({length:14}, (_, i) => N(i + 1, i % 7 + 1));
+    const {ctx, p, err} = await open(browser, notes, {field:true});
+    await expect(p.locator('#main .nc-filter')).toHaveCount(0);
+    await expect(p.locator('body.nc-float')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+});
