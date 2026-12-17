@@ -1707,41 +1707,40 @@ test.describe('melkeveien', () => {
       over:'nesten rett over deg', low:'Melkeveien ligger lavt langs horisonten nå, og er vanskelig å se.', mark:'Sentrum', whistle:'Bruk fløyta i sekken; den høres mye lenger enn mobilen.'},
     en:{mw:'Milky Way', gc:'Centre of the Milky Way (Sagittarius)', wE:'from W to E', high:'highest nearly overhead', barely:'only just clears the horizon here (highest 2°)',
       over:'nearly overhead', low:'The Milky Way lies low along the horizon now, and is hard to see.', mark:'Centre', whistle:'Use the whistle in your pack; it carries much further than the phone.'}};
-  for (const L of LANGS) test(`Milky Way band, centre and moon (${L.lang})`, async ({browser}) => {
+  // build 216: the Milky Way's rows stand on Melkeveien nå; Stjerner og planeter has no band, no triangles and no Milky Way group,
+  // but keeps the centre's mark on the ring
+  const toSky = async p => { await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#mwRows')).toBeVisible(); };
+  for (const L of LANGS) test(`Milky Way rows on Melkeveien nå, centre and moon (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
     let ctx = await ctxFor(browser, L.locale), p = await ctx.newPage(), err = watchErrors(p);
     await open(p, L.lang, {lat:58.97, lon:5.73}, '2026-11-17T21:00:00Z');
-    const rows = p.locator('#stList ul[data-g="mw"] .st-row');  // 0.19.0: the Milky Way rows are their own group, last
-    await expect(p.locator('#stList h3[data-g="mw"]')).toHaveText(X.mw);
+    await expect(p.locator('#stList [data-g="mw"]')).toHaveCount(0);
+    await expect(p.locator('#main .mwseg, #main .mwtri, #skyBand')).toHaveCount(0);
+    await expect(p.locator('#stMoon image.mn-big')).toHaveCount(1);  // 0.20.0: the Moon as it stands, as an image
+    await expect(p.locator('#stMoon image.mn-big')).toHaveAttribute('width', '124');   // build 216: larger
+    await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.mark + '$')})).toHaveCount(0);
+    expect(await p.content()).toContain(X.whistle);
+    await toSky(p);
+    const rows = p.locator('#mwRows .st-row');
+    await expect(rows).toHaveCount(2);
     await expect(rows.nth(0).locator('.st-name')).toHaveText(X.mw);
     await expect(rows.nth(0).locator('.st-pos')).toContainText(X.wE);
     await expect(rows.nth(0).locator('.st-pos')).toContainText(X.high);
     await expect(rows.nth(1).locator('.st-name')).toHaveText(X.gc);
     await expect(rows.nth(1).locator('.st-pos')).toContainText(X.barely);
-    // 0.19.0: the band lies inside the dial (r 150), and two triangles on the outer edge mark the horizon points
-    expect(await p.locator('#skyBand .mwseg').count()).toBeGreaterThan(20);
-    const far = await p.locator('#skyBand .mwseg').evaluateAll(ls => Math.max(...ls.flatMap(l => [[+l.getAttribute('x1'), +l.getAttribute('y1')], [+l.getAttribute('x2'), +l.getAttribute('y2')]]).map(q => Math.hypot(q[0] - 160, q[1] - 160))));
-    expect(far).toBeLessThanOrEqual(150.5);
-    const near = await p.locator('#skyBand .mwseg').evaluateAll(ls => Math.min(...ls.map(l => Math.hypot((+l.getAttribute('x1') + +l.getAttribute('x2')) / 2 - 160, (+l.getAttribute('y1') + +l.getAttribute('y2')) / 2 - 160))));
-    expect(near).toBeLessThan(30);  // nearly overhead: passes close to the middle
-    await expect(p.locator('#skyBand .mwtri')).toHaveCount(2);
-    await expect(p.locator('#skyBand path:not(.mwtri)')).toHaveCount(0);
-    await expect(p.locator('#stMoon image.mn-big')).toHaveCount(1);  // 0.20.0: the Moon as it stands, as an image
-    await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.mark + '$')})).toHaveCount(0);
-    expect(await p.content()).toContain(X.whistle);
     expect(err).toEqual([]);
     await ctx.close();
     ctx = await ctxFor(browser, L.locale); p = await ctx.newPage(); err = watchErrors(p);
     await open(p, L.lang, {lat:-33.87, lon:151.21}, '2026-07-15T12:00:00Z');
-    await expect(p.locator('#stList ul[data-g="mw"] .st-row').nth(1).locator('.st-pos')).toContainText(X.over);
     await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.mark + '$')})).toHaveCount(1);
+    await toSky(p);
+    await expect(p.locator('#mwRows .st-row').nth(1).locator('.st-pos')).toContainText(X.over);
     expect(err).toEqual([]);
     await ctx.close();
     ctx = await ctxFor(browser, L.locale); p = await ctx.newPage(); err = watchErrors(p);
     await open(p, L.lang, {lat:28.3, lon:-16.5}, '2026-03-01T03:20:00Z');
-    await expect(p.locator('#stList ul[data-g="mw"] .st-row').nth(0).locator('.st-pos')).toContainText(X.low);
-    await expect(p.locator('#skyBand .mwseg')).toHaveCount(0);
-    await expect(p.locator('#skyBand .mwtri')).toHaveCount(0);
+    await toSky(p);
+    await expect(p.locator('#mwRows .st-row').nth(0).locator('.st-pos')).toContainText(X.low);
     expect(err).toEqual([]);
     await ctx.close();
   });
@@ -1763,9 +1762,9 @@ test.describe('stjerner 0.19', () => {
     await p.locator('#main [data-act="cStars"]').click();
   };
   const TX = {no:{mp:'Månen og planetene', met:'Stjerneskudd', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
-      help:'De to trekantene på ytterkanten peker dit Melkeveien møter horisonten', guide:'Hvorfor den går rundt hele himmelen:', comp:'Månen i midten viser fasen akkurat nå'},
+      help:'Merket «Sentrum» på ringen er sentrum i Melkeveien', guide:'Hvorfor den går rundt hele himmelen:', comp:'Månen i midten viser fasen akkurat nå'},
     en:{mp:'The moon and planets', met:'Meteor showers', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
-      help:'The two triangles on the outer edge point to where the Milky Way meets the horizon', guide:'Why it runs all round the sky:', comp:'The moon in the middle shows its phase right now'}};
+      help:'The «Centre» mark on the ring is the centre of the Milky Way', guide:'Why it runs all round the sky:', comp:'The moon in the middle shows its phase right now'}};
   const dotOf = (p, name) => p.evaluate(n => {
     const g = [...document.querySelectorAll('#skyStars .stl')].find(e => e.querySelector('text').textContent === n);
     if (!g) return null;
@@ -1815,7 +1814,7 @@ test.describe('stjerner 0.19', () => {
     // the names sit under the dots: each name group comes before the dots in #skyStars
     expect(await p.evaluate(() => { const k = [...document.getElementById('skyStars').children]; const last = k.map(e => e.classList.contains('stl')).lastIndexOf(true); return k.slice(0, last + 1).every(e => e.classList.contains('stl')); })).toBe(true);
     // the groups in order (0.42.0: the Leonids are on in November), and Rigel low
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st, X.mw]);
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st]);   // build 216: the Milky Way group is on Melkeveien nå
     const stars = p.locator('#stList ul[data-g="st"] .st-name');
     await expect(p.locator('#stList ul[data-g="st"] .st-row', {hasText: 'Rigel'}).locator('small')).toHaveText(X.low);
     const order = async () => (await stars.allTextContents());
@@ -1831,7 +1830,7 @@ test.describe('stjerner 0.19', () => {
     const alts = await p.locator('#stList ul[data-g="st"] .st-row .st-pos small').allTextContents();
     const num = alts.map(a => /^(\d+)°/.test(a) ? +a.match(/^(\d+)/)[1] : (a === X.low ? 0 : 90));
     expect(num).toEqual(num.slice().sort((a, b) => b - a));
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st, X.mw]);
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st]);   // build 216: the Milky Way group is on Melkeveien nå
     // the choice is kept after a reload
     await p.reload();
     await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');
@@ -9070,7 +9069,8 @@ test.describe('regnlås-kart 0.60.3', () => {
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // build 158: Velg (Rediger only)
     'shareApp', 'appQr',   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
-    'noteToList'];   // build 200: a note into a list (Utemodus off only)
+    'noteToList',   // build 200: a note into a list (Utemodus off only)
+    'stHl', 'moonRS'];   // build 216: Stjerner og planeter's highlight and the moon's rise and set (show or hide, like the sun and moon chips)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
     expect(NAV.filter(a => LOCKED.includes(a))).toEqual([]);
@@ -12894,6 +12894,108 @@ test.describe('søk og smått 0.84.1', () => {
       await expect(hit, q).toHaveAttribute('data-guide', k);
       await expect(hit.locator('.gs-s'), q).toHaveText(sec);
     }
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- From build 216 (0.85.0): the compass review ----------
+   Stjerner og planeter: the highlight (Av → Planeter → Stjerner → Av, never stored, Av on every visit), the moon's rise and
+   set marks (stored, on from the start), the planets' reminder glow on arrival only; Nattlys's dim lit buttons; the compass
+   opens in the last mode used; the help texts link the two sky pages and «Lys som beveger seg». Stavanger, 27 Dec 2026 22:00. */
+test.describe('kompass 0.85.0', () => {
+  const open = async (browser, lang, extra) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}, extra || {})]);
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  const toStars = async p => { await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await settled(p); };
+  for (const L of LANGS) test(`the highlight steps and is never stored; the reminder glow only on arrival (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await toStars(p);
+    const hl = p.locator('#main [data-act="stHl"]'), rose = p.locator('#main svg.rose');
+    const lbl = L.lang === 'no' ? {off:'Fremhev: av', planets:'Fremhev: planetene', stars:'Fremhev: stjernene'} : {off:'Highlight: off', planets:'Highlight: planets', stars:'Highlight: stars'};
+    await expect(hl).toHaveAttribute('data-hl', 'off');
+    await expect(hl).toHaveAttribute('aria-label', lbl.off);
+    await expect(rose).toHaveClass(/hl-hint/);
+    await expect(rose).not.toHaveClass(/hl-hint/, {timeout:5000});   // the glow runs once and the class goes
+    for (const [k, pressed] of [['planets', 'true'], ['stars', 'true'], ['off', 'false']]){
+      await hl.click();
+      await expect(p.locator('#main [data-act="stHl"]')).toHaveAttribute('data-hl', k);
+      await expect(p.locator('#main [data-act="stHl"]')).toHaveAttribute('aria-pressed', pressed);
+      await expect(p.locator('#main [data-act="stHl"]')).toHaveAttribute('aria-label', lbl[k]);
+      await expect(p.locator('#main svg.rose')).toHaveClass(new RegExp('hl-' + k));
+      await expect(p.locator('#main svg.rose')).not.toHaveClass(/hl-hint/);   // no glow on the button's redraws
+    }
+    await p.locator('#main [data-act="stHl"]').click();
+    await p.locator('#main [data-act="stHl"]').click();
+    await expect(p.locator('#main svg.rose.hl-stars circle.st-top')).toHaveCount(3);   // the three brightest stars twinkle
+    expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).stHl, KEY)).toBeUndefined();
+    await goTab(p, 'guide'); await goTab(p, 'compass');
+    await expect(p.locator('#main [data-act="stHl"]')).toHaveAttribute('data-hl', 'off');   // Av again on the next visit
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of LANGS) test(`the moon's rise and set marks switch and are stored; no Milky Way band (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await toStars(p);
+    const btn = p.locator('#main [data-act="moonRS"]');
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await expect(btn).toHaveAttribute('aria-label', L.lang === 'no' ? 'Måneoppgang og månenedgang' : 'Moonrise and moonset');
+    await expect(p.locator('#moonRs .mn-rs')).toHaveCount(2);
+    // the marks stand clear of the larger moon (r 62): their symbols at r 94
+    const r = await p.locator('#moonRs .mn-rs .upr').first().evaluate(e => Math.hypot(+e.dataset.x - 160, +e.dataset.y - 160));
+    expect(Math.abs(r - 94)).toBeLessThan(1);
+    await btn.click();
+    await expect(p.locator('#main [data-act="moonRS"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(p.locator('#moonRs .mn-rs')).toHaveCount(0);
+    expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).moonRS, KEY)).toBe(false);
+    await expect(p.locator('#main .mwseg, #main .mwtri')).toHaveCount(0);
+    // the same three places on all modes: Melkeveien nå keeps only the position button visible
+    await p.locator('#main .c-nav .fwd').click(); await settled(p);
+    await expect(p.locator('#main .c-sky .chip.ico:not(.c-off)')).toHaveCount(1);
+    await expect(p.locator('#main .c-sky .chip.ico')).toHaveCount(3);
+    await settle(p, err); await ctx.close();
+  });
+  test('Nattlys: a lit round button is a dim fill, not the bright red', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {field:true, night:true});
+    const bg = await p.locator('#main [data-act="cSkyNow"]').evaluate(e => getComputedStyle(e).backgroundColor);
+    const ink = await p.locator('#main [data-act="cSkyNow"]').evaluate(e => getComputedStyle(e).borderTopColor);
+    expect(bg).not.toBe(ink);
+    const lum = c => { const n = (c.match(/[\d.]+/g) || []).map(Number); return n[0] + n[1] + n[2]; };
+    expect(lum(bg)).toBeLessThan(lum(ink) * 0.5);
+    await expect(p.locator('#main [data-act="cSkyNow"]')).toHaveAttribute('aria-pressed', 'true');
+    await settle(p, err); await ctx.close();
+  });
+  test('the compass opens in the last mode used; the tab you are on still leads to Kompass', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await toStars(p);
+    await p.locator('#main .c-nav .fwd').click(); await settled(p);
+    await expect(title(p)).toHaveText('Melkeveien nå');
+    await goTab(p, 'notes'); await goTab(p, 'compass');
+    await expect(title(p)).toHaveText('Melkeveien nå');
+    // the tab you are on goes to its main view, as everywhere
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(title(p)).toHaveText('Kompass');
+    await goTab(p, 'notes'); await goTab(p, 'compass');
+    await expect(title(p)).toHaveText('Kompass');
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of LANGS) test(`the help texts link the sky pages and the moving lights (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+    await expect(p.locator('#main section.pg-sec:last-of-type')).toContainText(L.lang === 'no' ? 'den i midten henter eller oppdaterer posisjonen din' : 'the one in the middle gets or updates your position');
+    await toStars(p);
+    await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+    const help = p.locator('#main section.pg-sec:last-of-type');
+    await expect(help).toContainText(L.lang === 'no' ? 'Fremhev' : 'Highlight');
+    await expect(help).not.toContainText(L.lang === 'no' ? 'trekantene' : 'triangles');
+    await expect(help.locator('.wlink')).toHaveCount(4);   // Melkeveien (guide), Melkeveien nå, Lys som beveger seg, Nattehimmelen
+    await help.locator('.wlink', {hasText: L.lang === 'no' ? 'Lys som beveger seg' : 'Lights that move'}).click();
+    await expect(p.locator('#main details[data-sec="moving"]')).toHaveAttribute('open', '');
     await settle(p, err); await ctx.close();
   });
 });
