@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Is og elv (build 214, 0.84.0)
+- A new text guide `ice` («Is og elv» / «Ice and rivers») in Vær og sikkerhet, right after Kantgrop. Nine sections with ids: before, thick, spring, danger, gear, through, help (ice); river, wade (rivers). Spec, texts and the full source table are in the project notes (built specs in Archive).
+- Sources, opened 17 Dec: NVE, Kvambekk, «Slik ferdes du trygt på isen» (course sheet on varsom.no) and NVE Isskolen (varsom.no/is/isskolen); Norges Livredningsselskap, «Livredning på is»; Metsähallitus (luontoon.fi), «Crossing watercourses»; Varsom flood warnings. Dropped: Aktiv i Oslo (the site names no owner) and DNT's wading tips (not an official source), so dry socks after wading, linking arms and the group figure of 14–15 cm are not in the guide. The group-rope technique was left out by Svein Atle's decision.
+- varsom.no is an inline web link (`target=_blank`, `rel=noopener`, `data-nav`), as in Topptur og skred. Word links in «Går du gjennom» to Førstehjelp › Kaldt vann (`coldwater`) and Nedkjølt (`hypo`).
+- Search words (`GS_WORDS`): isdekke, istykkelse, is på vann, isvett / ice thickness, lake ice → Tykkelse og istyper; vadested, vading, krysse elv, kryssing / ford, wading, river crossing, crossing a river → Velg stedet og vad. Words the guide itself uses (islagt, ispigger, kasteline, flom, frozen lake, flood, ice picks) are left out.
+- The guide's title starts with «is», which showed that `søk 0.79.0` judged section hits by the guide title too; the test now reads a section hit by its own heading, as the ranking does.
+
 ## Search finds more words (build 213, 0.83.2)
 - From the search-gap sweep of 17 Dec (306 common outdoor words typed into Guider's search; the results and the gaps with no section are in the project notes under «Search words: candidates»).
 - `gsLow()` turns a hyphen into a space (same length, so `gsMark()` still marks the right letters): «lag på lag» finds «Lag-på-lag», «hjerte lunge redning» finds the search word «hjerte-lunge-redning». `gsWordHit()` lowers the list word the same way.

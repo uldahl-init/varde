@@ -12425,7 +12425,9 @@ test.describe('søk 0.79.0', () => {
     // a word that starts with the query comes before a match inside a word: «is» finds «is…» words before «…is…»
     await p.locator('#gsInput').fill('is');
     const rows = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => {
-      const t = (b.querySelector('.gs-t').textContent + ' ' + (b.querySelector('.gs-s') ? b.querySelector('.gs-s').textContent : '')).toLowerCase();
+      // build 214: a section hit is ranked by its own heading, a guide hit by the guide's title (the guide «Is og elv»
+      // starts with «is», but its sections do not)
+      const t = (b.querySelector('.gs-s') ? b.querySelector('.gs-s').textContent : b.querySelector('.gs-t').textContent).toLowerCase();
       return /(^|[^\p{L}\p{N}])is/u.test(t);
     }));
     const firstInner = rows.indexOf(false), lastHead = rows.lastIndexOf(true);
@@ -12773,6 +12775,57 @@ test.describe('søk 0.83.2', () => {
     // still nothing: the Søk videre line, as before
     await p.locator('#gsInput').fill('fyrstikker');
     await expect(p.locator('#main .gs-on')).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('is og elv 0.84.0', () => {
+  // build 214: the guide Is og elv / Ice and rivers in Vær og sikkerhet, right after Kantgrop: nine sourced sections,
+  // varsom.no as web links, word links to Førstehjelp › Kaldt vann and Nedkjølt, and search words for ice and wading
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    return {ctx, p, err};
+  };
+  const T = {
+    no:{title:'Is og elv', first:'Før du går ut', last:'Velg stedet og vad', words:[['istykkelse', 'Tykkelse og istyper'], ['vading', 'Velg stedet og vad'], ['vadested', 'Velg stedet og vad']]},
+    en:{title:'Ice and rivers', first:'Before you go out', last:'Choose the place and wade', words:[['ice thickness', 'Thickness and types of ice'], ['river crossing', 'Choose the place and wade'], ['ford', 'Choose the place and wade']]}
+  };
+  for (const L of ['no', 'en']) test(`the guide sits after Kantgrop with nine sections, its links work and search finds it (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    const keys = await p.locator('#main [data-open]').evaluateAll(els => els.map(e => e.dataset.open));
+    expect(keys.indexOf('ice')).toBe(keys.indexOf('kantgrop') + 1);
+    await openRow(p, 'ice');
+    await expect(p.locator('#listName')).toHaveText(T[L].title);
+    const heads = (await p.locator('#main details > summary').allInnerTexts()).map(x => x.split('\n')[0].trim());
+    expect(heads.length).toBe(9);
+    expect(heads[0]).toBe(T[L].first);
+    expect(heads[8]).toBe(T[L].last);
+    // varsom.no opens outside the app, as a web link
+    await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+    const web = p.locator('#main a[href="https://www.varsom.no"]');
+    await expect(web).toHaveCount(2);
+    for (const a of await web.all()){ await expect(a).toHaveAttribute('target', '_blank'); await expect(a).toHaveAttribute('rel', /noopener/); }
+    // the word links open First aid at Cold water and Hypothermia
+    for (const sec of ['coldwater', 'hypo']){
+      await goTab(p, 'guide'); await openRow(p, 'ice');
+      await p.locator('#main details[data-sec="through"]').evaluate(d => d.open = true);
+      await p.locator(`#main .wlink[data-guide="firstaid"][data-sec="${sec}"]`).click();
+      await expect(p.locator(`#main details[data-sec="${sec}"]`)).toHaveAttribute('open', '');
+    }
+    // search words
+    await goTab(p, 'guide');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    for (const [q, sec] of T[L].words){
+      await p.locator('#gsInput').fill(q);
+      const hit = p.locator('#main .gs-hit').first();
+      await expect(hit, q).toHaveAttribute('data-guide', 'ice');
+      await expect(hit.locator('.gs-s'), q).toHaveText(sec);
+    }
     await settle(p, err); await ctx.close();
   });
 });
