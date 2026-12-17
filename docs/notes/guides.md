@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Search finds more words (build 213, 0.83.2)
+- From the search-gap sweep of 17 Dec (306 common outdoor words typed into Guider's search; the results and the gaps with no section are in the project notes under «Search words: candidates»).
+- `gsLow()` turns a hyphen into a space (same length, so `gsMark()` still marks the right letters): «lag på lag» finds «Lag-på-lag», «hjerte lunge redning» finds the search word «hjerte-lunge-redning». `gsWordHit()` lowers the list word the same way.
+- `guideSearch(raw)` first searches as before; only when that finds nothing does it try once more with one ending cut off (`GS_ENDS`, longest first: -ene, -ane, -er, -en, -et, -es, -e, -r, -s), keeping at least four letters. The hits then carry `hits.q`, the shorter word, which `gsShow()` marks. A word that already finds something gets exactly the same results as before.
+- New `GS_WORDS` lines: drikkevann / drinking water, hetebølge / heatwave (added to existing lines); klortablett / chlorine tablet → Vann på tur › Kjemisk rensing; water filter → Filter; skismøring / ski wax → Ski; ryggsekk → Pakk sekken; base layer → Vinterråd › Kle deg i lag; snøskuffe → Kantgrop; treeline → Tarp › Bruk; and four Friluftsord lines by stored place (peiling → Kompasskurs, turplan / trip plan → Fjellvettreglene, turisthytte → the hut entry, bivuaksekk → Bivuak). Each checked against the guide text in its language. Left out after the check: returtid / return time (the Fjellvettreglene entry does not say it), dunjakke / down jacket and rain jacket (Kle deg i lag names layers, not those garments), fyrstikker (no guide uses the word, so it stays without a hit and shows Søk videre).
+
 ## Friluftsord sorted per language (build 212, 0.83.1)
 - `renderTextGuide()` shows the `ord` sections sorted by the heading in the reader's language (`localeCompare` with `nb` or `en`; nb puts æ ø å after z). The stored order in `GUIDE_TXT.no.ord` and `.en.ord` is unchanged and the same in both languages, because `guideSearch()` pairs a section with the other language's section at the same place. A new word can be added anywhere in the data. Search hits open their entry by heading (`openHit()`), so the screen order does not matter to them.
 - On hold (17 Dec): a topic view for Friluftsord (it would be a second Guider inside Guider) and a letter row; to look at again in the personalisation review if the list passes 60–80 words.

@@ -12729,3 +12729,50 @@ test.describe('friluftsord 0.83.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('søk 0.83.2', () => {
+  // build 213: from the search-gap sweep of 17 Dec: search words to existing sections; a hyphen counts as a space; when a
+  // search finds nothing it tries once more without a common ending (another form of the word)
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    return {ctx, p, err};
+  };
+  // query → [guide, section heading shown on the first hit (null: the guide itself)]
+  const W = {
+    no:[['drikkevann', 'drinkwater', null], ['klortabletter', 'drinkwater', 'Kjemisk rensing'], ['hetebølge', 'firstaid', 'Varme og væske'],
+        ['peiling', 'ord', 'Kompasskurs'], ['turplan', 'ord', 'Fjellvettreglene'], ['skismøring', 'ski', null], ['ryggsekk', 'pack', null],
+        ['turisthytte', 'ord', 'ubetjent hytte'], ['bivuaksekk', 'ord', 'Bivuak'], ['snøskuffe', 'kantgrop', null],
+        ['høydekurver', 'ord', 'Høydekurve'], ['lag på lag', 'ord', 'Lag-på-lag'], ['hjerte lunge redning', 'firstaid', 'Svarer ikke']],
+    en:[['drinking water', 'drinkwater', null], ['water filter', 'drinkwater', 'Filter'], ['chlorine tablets', 'drinkwater', 'Chemical treatment'],
+        ['heatwave', 'firstaid', 'Heat and fluids'], ['trip plan', 'ord', 'Mountain code'], ['ski wax', 'ski', null], ['base layer', 'winter', 'Dress in layers'],
+        ['treeline', 'tarp', 'Uses'], ['tree-line', 'tarp', 'Uses'], ['contours', 'ord', 'Contour line']]
+  };
+  for (const L of ['no', 'en']) test(`the sweep's words find their sections (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    for (const [q, k, sec] of W[L]){
+      await p.locator('#gsInput').fill(q);
+      const hit = p.locator('#main .gs-hit').first();
+      await expect(hit, q).toHaveAttribute('data-guide', k);
+      if (sec) await expect(hit.locator('.gs-s'), q).toContainText(sec);
+      else expect(await hit.getAttribute('data-sec'), q).toBeNull();
+    }
+    await settle(p, err); await ctx.close();
+  });
+  test('a word that already finds something keeps its first hit, and the retry marks the shorter word (no)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await p.locator('#gsInput').fill('bål');
+    await expect(p.locator('#main .gs-hit').first().locator('.gs-s')).toContainText('Bålforbud');
+    await p.locator('#gsInput').fill('høydekurver');
+    await expect(p.locator('#main .gs-hit').first().locator('.gs-s mark')).toHaveText(/^høydekurv/i);
+    // still nothing: the Søk videre line, as before
+    await p.locator('#gsInput').fill('fyrstikker');
+    await expect(p.locator('#main .gs-on')).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+});
