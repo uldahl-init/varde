@@ -51,6 +51,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Long notes while editing (build 110, 0.36.1)
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (68 KB)
+- The compass keeps running for 30 s, planets as the stars, a clearer twinkle (build 218, 0.85.2)
 - From the phone check of 0.85.0 (build 217, 0.85.1)
 - The compass review: one place for the Milky Way, a highlight and the moon's rise and set (build 216, 0.85.0)
 - The start button's text in Utemodus (build 146, 0.58.6)
