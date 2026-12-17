@@ -195,8 +195,12 @@ for (const L of LANGS){
         await expect(title(page)).toHaveText(guider);
         await expect(input).toHaveValue(sec);
       }
-      // × closes, and leaving Guider clears the search
+      // × clears the text first (build 215), then closes; leaving Guider clears the search
       await page.locator('#main .gs-x').click();
+      await expect(input).toHaveValue('');
+      await expect(input).toBeVisible();
+      await page.locator('#main .gs-x').click();
+      await expect(page.locator('#gsInput')).toHaveCount(0);
       await expect(page.locator('#main .gs-btn')).toBeVisible();
       await page.locator('#main .gs-btn').click();
       await input.fill('telt');
@@ -4520,7 +4524,8 @@ test.describe('melkeveien guide 0.26', () => {
     await expect(p.locator('#listName')).toHaveText(X.title);
     for (const [g, s] of [['nightsky', 'milky'], ['nightdir', 'stories']]){
       await goTab(p, 'guide');
-      if (await p.locator('#main .gs-x').count()) await p.locator('#main .gs-x').click();
+      // build 215: × clears first, then closes
+      while (await p.locator('#main .gs-x').count()) await p.locator('#main .gs-x').click();
       await openRow(p, g);
       await sec(p, s).locator('> summary').click();
       await sec(p, s).locator('[data-guide="milkyway"]').click();
@@ -9059,7 +9064,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'actKey'];   // build 156: «Aktiv» only explains
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
     'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
-    'fuelSnow', 'gsClose', 'gsOpen', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
+    'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
@@ -12656,13 +12661,13 @@ test.describe('friluftsord 0.83.0', () => {
     return {ctx, p, err};
   };
   const T = {no:{title:'Friluftsord', back:'Friluftsord'}, en:{title:'Outdoor words', back:'Outdoor words'}};
-  for (const L of ['no', 'en']) test(`the page is last in Guider with 40 entries, and every word link opens its section (${L})`, async ({browser}) => {
+  for (const L of ['no', 'en']) test(`the page is last in Guider with 42 entries, and every word link opens its section (${L})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, L);
     const groups = await p.locator('#main [data-gfold]').evaluateAll(bs => bs.map(b => b.dataset.gfold));
     expect(groups[groups.length - 1]).toBe('words');
     await openRow(p, 'ord');
     await expect(p.locator('#listName')).toHaveText(T[L].title);
-    await expect(p.locator('#main details')).toHaveCount(40);
+    await expect(p.locator('#main details')).toHaveCount(42);   // build 215: Kuling and Gapahuk
     const n = await p.locator('#main .wlink').count();
     expect(n).toBeGreaterThan(25);
     for (let i = 0; i < n; i++){
@@ -12675,16 +12680,16 @@ test.describe('friluftsord 0.83.0', () => {
     }
     await settle(p, err); await ctx.close();
   });
-  test('the same 40 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
+  test('the same 42 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
     // build 212 (0.83.1): sorted on screen by the heading in the reader's language
     const a = await open(browser, 'no'), b = await open(browser, 'en');
     for (const x of [a, b]) await openRow(x.p, 'ord');
     const ids = async p => p.locator('#main details').evaluateAll(ds => ds.map(d => d.dataset.sec));
     const heads = async p => p.locator('#main details > summary').allInnerTexts();
     const no = await ids(a.p), en = await ids(b.p);
-    expect(no).toHaveLength(40);
+    expect(no).toHaveLength(42);
     expect([...en].sort()).toEqual([...no].sort());
-    expect(new Set(no).size).toBe(40);
+    expect(new Set(no).size).toBe(42);
     const hn = (await heads(a.p)).map(x => x.trim()), he = (await heads(b.p)).map(x => x.trim());
     expect(hn).toEqual([...hn].sort((x, y) => x.localeCompare(y, 'nb')));
     expect(he).toEqual([...he].sort((x, y) => x.localeCompare(y, 'en')));
@@ -12824,6 +12829,69 @@ test.describe('is og elv 0.84.0', () => {
       await p.locator('#gsInput').fill(q);
       const hit = p.locator('#main .gs-hit').first();
       await expect(hit, q).toHaveAttribute('data-guide', 'ice');
+      await expect(hit.locator('.gs-s'), q).toHaveText(sec);
+    }
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('søk og smått 0.84.1', () => {
+  // build 215: × in the search field clears, then closes; Friluftsord's law entries say «Reglene gjelder i Norge» with a saved
+  // position outside Norway; Kuling and Gapahuk in Friluftsord; Moskus last in Møte med dyr
+  const open = async (browser, lang, extra) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({lists:[], introDone:true, lang}, extra || {})]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    return {ctx, p, err};
+  };
+  test('× clears the text and keeps the field, then closes when it is empty; its label follows (no)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await p.locator('#main .gs-btn').click();
+    const input = p.locator('#gsInput'), x = p.locator('#main .gs-x');
+    await expect(input).toBeFocused();
+    await expect(x).toHaveAttribute('aria-label', 'Lukk søket');
+    await input.fill('moskus');
+    await expect(x).toHaveAttribute('aria-label', 'Tøm søket');
+    await expect(p.locator('#main .gs-hit').first()).toHaveAttribute('data-guide', 'animals');
+    await x.click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await expect(x).toHaveAttribute('aria-label', 'Lukk søket');
+    await x.click();
+    await expect(p.locator('#gsInput')).toHaveCount(0);
+    await expect(p.locator('#main .gs-btn')).toHaveAttribute('aria-expanded', 'false');
+    await settle(p, err); await ctx.close();
+  });
+  const law = ['allemann', 'balforbud', 'hosting', 'telt'];
+  for (const [where, pos, shows] of [['in Norway', {lat:59.91, lon:10.75}, false], ['in Sweden', {lat:59.33, lon:18.07}, true], ['with no position', null, false]])
+    test(`Friluftsord's law line ${where} (no and en)`, async ({browser}) => {
+      for (const L of ['no', 'en']){
+        const {ctx, p, err} = await open(browser, L, pos ? {pos:Object.assign({t:Date.now(), acc:12}, pos)} : {});
+        await openRow(p, 'ord');
+        await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+        for (const id of law) await expect(p.locator(`#main details[data-sec="${id}"] .ord-no`), `${L} ${id}`).toHaveCount(shows ? 1 : 0);
+        await expect(p.locator('#main .ord-no')).toHaveCount(shows ? law.length : 0);
+        if (shows) await expect(p.locator('#main details[data-sec="telt"] .ord-no')).toHaveText(L === 'no' ? 'Reglene gjelder i Norge' : 'These rules apply in Norway');
+        await settle(p, err); await ctx.close();
+      }
+    });
+  for (const L of ['no', 'en']) test(`Kuling, Gapahuk and Moskus are in place and found by search (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await openRow(p, 'animals');
+    const heads = (await p.locator('#main details > summary').allInnerTexts()).map(x => x.split('\n')[0].trim());
+    expect(heads[heads.length - 1]).toBe(L === 'no' ? 'Moskus' : 'Muskox');
+    await expect(p.locator('#main details[data-sec="muskox"]')).toContainText('200');
+    await goTab(p, 'guide');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    for (const [q, k, sec] of L === 'no'
+      ? [['kuling', 'ord', 'Kuling (gale)'], ['gapahuk', 'ord', 'Gapahuk (lean-to)'], ['moskus', 'animals', 'Moskus']]
+      : [['gale', 'ord', 'Gale (kuling)'], ['lean-to', 'ord', 'Lean-to (gapahuk)'], ['muskox', 'animals', 'Muskox']]){
+      await p.locator('#gsInput').fill(q);
+      const hit = p.locator('#main .gs-hit').first();
+      await expect(hit, q).toHaveAttribute('data-guide', k);
       await expect(hit.locator('.gs-s'), q).toHaveText(sec);
     }
     await settle(p, err); await ctx.close();
