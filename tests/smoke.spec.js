@@ -1547,8 +1547,13 @@ test.describe('kompass', () => {
     await turn(p, 20);
     const after = await modes();
     close(before, after, 'before / after Start');
-    // 0.40.1: leave Kompass (which stops the compass) and come back: Start stands alone, no degrees or letter from the last run
+    // build 218: leave Kompass and come back within 30 s: the compass still runs
     await p.locator('#tabbar [data-tab="list"]').click();
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    // 0.40.1: once it has stopped (here: leaving, then the app to the background), Start stands alone, no degrees or letter from the last run
+    await p.locator('#tabbar [data-tab="list"]').click();
+    await p.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable:true, get:() => true}); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
     await p.locator('#tabbar [data-tab="compass"]').click();
     await expect(p.locator('#main .c-read .c-go')).toBeVisible();
     await expect(p.locator('#cDeg')).toHaveText(''); await expect(p.locator('#cDir')).toHaveText('');
@@ -12948,7 +12953,7 @@ test.describe('kompass 0.85.0', () => {
     await expect(p.locator('#moonRs .mn-rs')).toHaveCount(2);
     // the marks stand clear of the larger moon (r 62): their symbols at r 94
     const r = await p.locator('#moonRs .mn-rs .upr').first().evaluate(e => Math.hypot(+e.dataset.x - 160, +e.dataset.y - 160));
-    expect(Math.abs(r - 94)).toBeLessThan(1);
+    expect(Math.abs(r - 88)).toBeLessThan(1);   // build 218: 88, clear of the moon and of Ø and V
     await btn.click();
     await expect(p.locator('#main [data-act="moonRS"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(p.locator('#moonRs .mn-rs')).toHaveCount(0);
@@ -13033,9 +13038,53 @@ test.describe('kompass 0.85.1', () => {
     await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
     await expect(p.locator('#main section.pg-sec:last-of-type')).toContainText(L.lang === 'no' ? 'de tre klareste stjernene blinker sakte' : 'the three brightest stars twinkle slowly');
     await p.locator('#main [data-act="stHl"]').click(); await p.locator('#main [data-act="stHl"]').click();
-    const sc = sel => p.locator(sel).first().evaluate(e => getComputedStyle(e).transform);
+    const sc = sel => p.locator(sel).first().evaluate(e => { e.getAnimations().forEach(a => a.cancel()); return getComputedStyle(e).transform; });   // build 218: the twinkle cancelled, to read the resting size
     expect(await sc('#main svg.rose.hl-stars #skyStars circle[fill="var(--ink)"]:not(.st-top)')).toMatch(/^matrix\(1\.35/);
     expect(await sc('#main svg.rose.hl-stars #skyStars circle.st-top')).toMatch(/^matrix\(1\.8/);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- From build 218 (0.85.2): the compass keeps running for 30 s after you leave it; planets highlighted as the stars ----------
+   Leaving the compass (another tab or Innstillinger) keeps it running for 30 s; back within that time it still runs, after it
+   Start stands alone; the app going to the background stops it at once. Under Fremhev: planetene the planets grow 1.35× and the
+   stars fade; the planets never twinkle; the three brightest stars twinkle faster (2.5 s). */
+test.describe('kompass 0.85.2', () => {
+  const open = async (browser, extra) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.install({time:new Date('2026-12-27T21:00:00Z')});
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
+      try { DeviceOrientationEvent.requestPermission = async () => 'granted'; } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:new Date('2026-12-27T21:00:00Z').getTime()}}, extra || {})]);
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  test('the compass keeps running for 30 s after you leave it, then stops', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    await p.locator('#hdrSet').click();
+    await p.clock.runFor(20000);
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();   // back within 30 s: still running
+    await goTab(p, 'notes');
+    await p.clock.runFor(31000);
+    await goTab(p, 'compass');
+    await expect(p.locator('#main .c-read .c-go')).toBeVisible();   // after 30 s away: stopped
+    await settle(p, err); await ctx.close();
+  });
+  test('planets highlighted as the stars, and they never twinkle; the stars twinkle in 2.5 s', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await p.locator('#main .c-nav .fwd').click(); await settled(p);
+    await p.locator('#main [data-act="stHl"]').click();
+    const pl = p.locator('#main svg.rose.hl-planets #skyStars circle[fill="var(--sun)"]').first();
+    expect(await pl.evaluate(e => getComputedStyle(e).transform)).toMatch(/^matrix\(1\.35/);
+    expect(await pl.evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+    expect(await p.locator('#main svg.rose.hl-planets #skyStars circle[fill="var(--ink)"]').first().evaluate(e => getComputedStyle(e).opacity)).toBe('0.65');
+    await p.locator('#main [data-act="stHl"]').click();
+    expect(await p.locator('#main svg.rose.hl-stars #skyStars circle.st-top').first().evaluate(e => getComputedStyle(e).animationDuration)).toBe('2.5s');
     await settle(p, err); await ctx.close();
   });
 });
