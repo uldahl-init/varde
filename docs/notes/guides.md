@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Friluftsord and Søk videre (build 211, 0.83.0)
+- A new guide `ord` (Friluftsord / Outdoor words), alone in a new group `words` last in Guider: colour `--gword` (#8A5630 light, #E0A878 dark, the ink in Nattlys, also in the triple-night rule), icon an open book in `GROUP_ICONS`. The group and its one guide share the name (Svein Atle's choice A, 17 Dec).
+- 40 sections, one per word, sorted by the Norwegian word in both languages, since search pairs sections by place: the English page follows Norwegian order. Heading: the word in the app's language with the other language's word in brackets. Each text and its source row are in the project notes (build 211 spec, Archive after the merge); entries rest on SNL, Norsk Ordbok, friluftsloven (Lovdata), Varsom/NVE, Miljødirektoratet, Statsforvalteren, Helsedirektoratet, NOAA SARSAT, ASTM F3340, dnt.no, or on the guide section they link to. No owner's experience; laws and the hut system say «I Norge».
+- Word links on 29 entries. Four sections got ids for this: Topptur og skred › Faretegn underveis (`signs`), Brenner og drivstoff › Bensin / multifuel (`petrol`, through `[...no.manPetrol, 'petrol']`), Bål › Før du tenner (`before`), Vinterråd › Kle deg i lag (`layers`). `renderWinter()` now sets `data-sec` and opens `guideSec`, as Sol og UV does.
+- Search: in `guideSearch()`, a section of `ord` whose heading has a word starting with the query gets rank 0.5 (after a search-word hit, before the pinned safety hit at 1) and its whole text as the snippet.
+- Søk videre: when nothing is found, `gsOnward(q)` adds «Søk videre i norske kilder:» and two `webLink()` rows, snl.no/.search?query= and helsenorge.no/sok/?q=, with the query through `encodeURIComponent`. Ordinary web links: `data-nav`, a new tab, `rel=noopener`, no «Legg til i Dine lenker», nothing fetched before a tap. snl.no added to CLAUDE.md rule 4.
+- Dropped for lack of a trusted source: gangtid, kuldebro, karttegn, kondens, komforttemperatur; dropped to keep health text in one place: nedkjøling, frostskade, snøblindhet and the first-aid words.
+
 ## Stabilt sideleie figure, Hoggorm and Regnlås texts (build 210, 0.82.1)
 - Førstehjelp › Svarer ikke has a figure under its two bullets: `guides/sideleie.svg`, three stacked panels seen from above with red step numbers (on the back with the far knee raised and ringed; the roll towards you; on the side with the top knee bent and the hand under the cheek), drawn with `--sb-ink`, `--sb-alu`, `--sb-accent` and `--sb-surface`, so it follows dark mode and Nattlys. Caption «Stabilt sideleie» / «Recovery position», and a three-step `<ol>` under it (Helsenorge, «Førstehjelp ved bevisstløshet»; «keep checking breathing» also NRR 2026). The file is in `ASSETS`.
 - The figure is a first version drawn in code; better figures are to be tried later with an outside drawing tool, as one job for all figures.

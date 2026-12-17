@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y1N33eN73ZLahrsbxcbYcl3hfWLxmZU29HnuJ0iErJE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rcXLHp/9y269poOQxU1dzdLsJgVJ2/v6XYx9qsXVgco='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -439,8 +439,8 @@ button.ix-group::after{content:none}
 button.ix-group + .index{margin-top:4px}
 @media (prefers-reduced-motion: reduce){.ix-group .gf-ch{transition:none}}
 .tool-sub + .ix-group{margin-top:20px}
-.index button.g-gear,.index button.g-field,.index button.g-nav,.index button.g-safety,.index button.g-food,.index button.g-health,.index button.g-sky{border-left:5px solid var(--gc)}
-.g-gear{--gc:var(--lichen)}.g-field{--gc:var(--red)}.g-nav{--gc:var(--gnav)}.g-safety{--gc:var(--gsafe)}.g-food{--gc:var(--gfood)}.g-health{--gc:var(--ghealth)}.g-sky{--gc:var(--gsky)}
+.index button.g-gear,.index button.g-field,.index button.g-nav,.index button.g-safety,.index button.g-food,.index button.g-health,.index button.g-sky,.index button.g-words{border-left:5px solid var(--gc)}
+.g-gear{--gc:var(--lichen)}.g-field{--gc:var(--red)}.g-nav{--gc:var(--gnav)}.g-safety{--gc:var(--gsafe)}.g-food{--gc:var(--gfood)}.g-health{--gc:var(--ghealth)}.g-sky{--gc:var(--gsky)}.g-words{--gc:var(--gword)}
 /* 0.7.0: Helse og nød, own colour (indigo, clear of the other groups and the Planlegg colours) and a heart with a pulse line */
 .ix-group .gh-ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .link-btn .gh-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -466,7 +466,7 @@ body.night.field .wlink{background:var(--surface)}
 .pg-sec .link-btn.g-health{color:color-mix(in srgb,var(--gc) 80%,var(--ink))} /* 0.22.0: contrast on Berg's grey page */
 body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--ink))}
 /* Nattlys: group colours become shades of the night light (pure red or green); --gsafe was left blue before 0.7.0 */
-:root body.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink)}
+:root body.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--gword:var(--ink)}
 .link-btn .gh-ic{width:16px;height:16px;margin-right:4px}
 .em-list{list-style:none;margin:0;padding:0}
 .em-list li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
@@ -492,6 +492,8 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-field input::-webkit-search-cancel-button,.gs-field input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .gs-x{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
 .gs-count{color:var(--muted);margin:14px 0 0}
+.gs-on{color:var(--muted);margin:14px 0 0}
+.gs-on-links{display:grid;gap:8px;margin-top:8px} /* build 211: Søk videre */
 .gs-res{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .gs-hit{display:block;width:100%;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--gc);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .gs-t{display:block;font-family:var(--head);font-weight:600;font-size:1.15rem;line-height:1.25}
@@ -501,9 +503,9 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-lang{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted);vertical-align:1px}
 .gs-hit mark{color:inherit;font-weight:700;background:var(--line);background:color-mix(in srgb,var(--red) 22%,transparent);border-radius:3px;padding:0 1px}
 body.locked .gs-btn,body.locked .gs-field{opacity:.45}
-body{--gnav:#7A6404;--gsafe:#3F7FA8;--gfood:#1E7F86;--ghealth:#4F55A8;--gsky:#7B4AA0}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--gnav:#E3C752;--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}}
-:root[data-theme="dark"] body{--gnav:#E3C752;--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6}
+body{--gnav:#7A6404;--gsafe:#3F7FA8;--gfood:#1E7F86;--ghealth:#4F55A8;--gsky:#7B4AA0;--gword:#8A5630}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{--gnav:#E3C752;--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6;--gword:#E0A878}}
+:root[data-theme="dark"] body{--gnav:#E3C752;--gsafe:#7FB2D4;--gfood:#6CC5CB;--ghealth:#A3A8EC;--gsky:#C59BE6;--gword:#E0A878}
 .index svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2.5;stroke-linecap:round}
 /* Planlegg cards (v26): solid outline and icon in the calculator's own colour */
 body{--pc-food:#94700F;--pc-drinking:#2F78B5;--pc-fuel:#BF5418;--pc-weight:#7352A6;--pc-water:#13807A;--pc-wind:#A23B7A}
@@ -1608,7 +1610,7 @@ textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-h
    (Lett bris in dark mode kept Vær og sikkerhet orange; web links stayed blue in dark mode). This rule is stronger and last.
    Every colour that means something must be listed here or built from --ink, --muted, --red or --lichen. */
 :root body.night.night .btn.priv-btn{background:var(--surface);border-color:var(--lichen);color:var(--ink)}
-:root body.night.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--link:var(--ink);--nc1:var(--ink);--nc2:var(--red);--nc3:var(--lichen);--nc4:var(--muted);--nc5:var(--line-strong);--nc6:var(--red);--nc7:var(--ink);--nc7s:var(--ink);--nc7t:var(--ink)}
+:root body.night.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--gword:var(--ink);--link:var(--ink);--nc1:var(--ink);--nc2:var(--red);--nc3:var(--lichen);--nc4:var(--muted);--nc5:var(--line-strong);--nc6:var(--red);--nc7:var(--ink);--nc7s:var(--ink);--nc7t:var(--ink)}
 </style>
 </head>
 <body>
@@ -1655,8 +1657,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.82.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 210;         // raised on every commit, together with CACHE ('varde-b210') in sw.js
+const APP_VERSION = '0.83.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 211;         // raised on every commit, together with CACHE ('varde-b211') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1802,7 +1804,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     noteShareWarn:'Check that the note contains no personal information (phone numbers, addresses, position, codes).', noteShareName:'Your name (optional)', noteShareNameHint:'Shown to the person who gets the note. Leave it empty to send no name.',
     noteShareEdit:'Edit first', noteShareText:n=>`Note "${n}" from ${APP_NAME}`, noteShareFallback:'Copy the link and send it to the person you want to share the note with.',
     noteImportQ:'Add to your notes?', noteImportFrom:n=>`${n} has shared a note with you.`, noteImportAnon:'Someone has shared a note with you.', noteImportOk:'Add note', noteHave:'You already have this note.', noteBad:'This note link could not be read. Ask for a new link.',
-    tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsWord:(w, to)=>`Search word: ${w} → ${to}`, gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
+    tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsWord:(w, to)=>`Search word: ${w} → ${to}`, gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsOn:'Search on in Norwegian sources (in Norwegian):', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
     sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode until it\'s full to open it', holdGrow:'Hold until it\'s full to open',
       call:'Call for help', aml:'Most newer phones send your position automatically when you call.',
       pos:'Position', posNone:'No position saved. Tap Get position, or find the coordinates in your phone’s map app.', sms:'Send position by SMS',
@@ -1855,7 +1857,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     ],
     winterTool:'Winter advice', winterShort:'Cold, clothing and winter camp', winterSub:'Short advice for cold days.',
     winterAdv:[
-      ['Dress in layers','<ul><li><b>Three layers:</b> wool closest to the skin, a looser mid layer, and a roomy wind- and water-repellent shell. Air between the layers insulates.</li><li><b>Mittens</b> keep warmer than gloves.</li><li>A <b>windproof hat that covers the ears</b>, and a neck gaiter or scarf: head, neck and face lose a lot of heat.</li><li><b>Boots one or two sizes bigger</b>, with room for thick wool socks and a good insole.</li></ul>'],
+      ['Dress in layers','<ul><li><b>Three layers:</b> wool closest to the skin, a looser mid layer, and a roomy wind- and water-repellent shell. Air between the layers insulates.</li><li><b>Mittens</b> keep warmer than gloves.</li><li>A <b>windproof hat that covers the ears</b>, and a neck gaiter or scarf: head, neck and face lose a lot of heat.</li><li><b>Boots one or two sizes bigger</b>, with room for thick wool socks and a good insole.</li></ul>', 'layers'],
       ['Avoid sweat and damp','<p>Damp is one of the biggest enemies in the cold. Take off a layer before you start sweating, vent your clothes, and change into something dry when you stop in shelter. Keep a dry set that is only used in the tent.</p>'],
       ['Skin, metal and nicotine','<ul><li><b>No cream protects against frostbite</b>, not even cold cream, and it can give a false sense of safety. Cover your skin with clothing. If you use moisturiser, apply it at least half an hour before you go out, so the water has time to evaporate.</li><li>Do not wash your face with soap right before going out in the cold: the skin\'s natural oils protect it.</li><li><b>Metal</b> conducts cold very well. Always keep a layer between your skin and metal, for example mittens, so the skin does not freeze. Be aware of rings, earrings and watches.</li><li><b>Nicotine</b> narrows the blood vessels in fingers and toes and increases the risk of cold injuries.</li></ul>'],
       ['Food and drink','<p><b>Cold, snow and a heavy pack increase the energy you need</b>, so eat often. Cold dulls thirst, so drink more than you feel like. Too little fluid makes it harder for the body to keep warm and increases the risk of cold injuries. Carry the water bottle inside your jacket so it does not freeze, and bring a thermos with a hot drink.</p><p>[[p:food|Plan the food and energy]] for the trip.</p>'],
@@ -2074,7 +2076,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     noteShareWarn:'Sjekk at notatet ikke inneholder personlige opplysninger (telefonnummer, adresser, posisjon, koder).', noteShareName:'Navnet ditt (valgfritt)', noteShareNameHint:'Vises for den som får notatet. La feltet stå tomt for å sende uten navn.',
     noteShareEdit:'Rediger først', noteShareText:n=>`Notat «${n}» fra ${APP_NAME}`, noteShareFallback:'Kopier lenken og send den til den du vil dele notatet med.',
     noteImportQ:'Legg til i notatene dine?', noteImportFrom:n=>`${n} har delt et notat med deg.`, noteImportAnon:'Noen har delt et notat med deg.', noteImportOk:'Legg til notat', noteHave:'Du har allerede dette notatet.', noteBad:'Denne notatlenken kunne ikke leses. Be om en ny lenke.',
-    tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsWord:(w, to)=>`Søkeord: ${w} → ${to}`, gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
+    tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsWord:(w, to)=>`Søkeord: ${w} → ${to}`, gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsOn:'Søk videre i norske kilder:', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
     sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus til den er full for å åpne', holdGrow:'Hold til den er full for å åpne',
       call:'Ring etter hjelp', aml:'De fleste nyere mobiler sender posisjonen din automatisk når du ringer.',
       pos:'Posisjon', posNone:'Ingen posisjon lagret. Trykk Hent posisjon, eller finn koordinatene i kartappen på mobilen.', sms:'Send posisjon på SMS',
@@ -2127,7 +2129,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     ],
     winterTool:'Vinterråd', winterShort:'Kulde, klær og vinterleir', winterSub:'Korte råd for kalde dager.',
     winterAdv:[
-      ['Kle deg i lag','<ul><li><b>Tre lag:</b> ull innerst, et løsere mellomlag, og et romslig vindtett og vannavvisende ytterlag. Luften mellom lagene isolerer.</li><li><b>Votter</b> holder varmere enn hansker.</li><li><b>Vindtett lue som dekker ørene</b>, og hals eller skjerf: hode, hals og ansikt taper mye varme.</li><li><b>Sko en til to størrelser større</b>, med plass til tykke ullsokker og en god såle.</li></ul>'],
+      ['Kle deg i lag','<ul><li><b>Tre lag:</b> ull innerst, et løsere mellomlag, og et romslig vindtett og vannavvisende ytterlag. Luften mellom lagene isolerer.</li><li><b>Votter</b> holder varmere enn hansker.</li><li><b>Vindtett lue som dekker ørene</b>, og hals eller skjerf: hode, hals og ansikt taper mye varme.</li><li><b>Sko en til to størrelser større</b>, med plass til tykke ullsokker og en god såle.</li></ul>', 'layers'],
       ['Unngå svette og fukt','<p>Fukt er en av de største fiendene i kulda. Ta av et lag før du blir svett, luft ut klærne, og skift til noe tørt når du stopper i ly. Ha et tørt sett som bare brukes i teltet.</p>'],
       ['Hud, metall og nikotin','<ul><li><b>Ingen krem beskytter mot frostskader</b>, heller ikke kuldekrem, og den kan gi falsk trygghet. Dekk til huden med klær. Bruker du fuktighetskrem, smør minst en halvtime før du går ut, så vannet rekker å fordampe.</li><li>Ikke vask ansiktet med såpe rett før du går ut i kulda: hudens naturlige fett beskytter.</li><li><b>Metall</b> leder kulde svært godt. Ha alltid et lag mellom hud og metall, for eksempel votter, så huden ikke fryser. Tenk på ringer, øreringer og klokker.</li><li><b>Nikotin</b> trekker sammen blodårene i fingre og tær og øker faren for kuldeskader.</li></ul>'],
       ['Mat og drikke','<p><b>Kulde, snø og tung sekk øker energibehovet</b>, så spis ofte. Kulde demper tørsten, så drikk mer enn tørsten tilsier. For lite væske gjør det vanskeligere for kroppen å holde varmen og øker faren for kuldeskader. Bær vannflasken innenfor jakka så den ikke fryser, og ha med termos med varm drikke.</p><p>[[p:food|Planlegg mat og energi]] til turen.</p>'],
@@ -3930,7 +3932,12 @@ function guideSearch(raw){
       hits.push({g, sec:null, lang:other, snip: has(o.intro) ? gsSnip(o.intro, q) : gsMark(has(o.short) ? o.short : o.title, q), r:rank([o.title, o.short], o.intro)});
     // each section; the other language's section at the same place
     g.secs.forEach((s, i) => {
-      if (has(s.t) || has(s.x)){ hits.push({g, sec:s.t, snip:gsSnip(s.x, q), r:rank([s.t], s.x)}); return; }
+      if (has(s.t) || has(s.x)){
+        // build 211: a Friluftsord entry whose heading has a word starting with the query comes right after a search-word
+        // hit and before the pinned safety hit, with its whole explanation
+        const w = g.k === 'ord' && gsStarts(s.t, q);
+        hits.push({g, sec:s.t, snip: w ? gsMark(s.x, q) : gsSnip(s.x, q), r: w ? 0.5 : rank([s.t], s.x)}); return;
+      }
       const os = o && o.secs[i];
       if (os && (has(os.t) || has(os.x))) hits.push({g, sec:s.t, lang:other, snip: has(os.x) ? gsSnip(os.x, q) : gsMark(os.t, q), r:rank([os.t], os.x)});
     });
@@ -3967,10 +3974,16 @@ function gsShow(){
   const T = t(), q = gSearch.q.trim();
   if (q.length < GS_MIN){ body.innerHTML = gsGroupsHtml; return; }
   const hits = guideSearch(q), ql = gsLow(q.replace(/\s+/g, ' '));
-  if (!hits.length){ body.innerHTML = `<p class="gs-count" role="status">${T.gsNone}</p>`; return; }
+  if (!hits.length){ body.innerHTML = `<p class="gs-count" role="status">${T.gsNone}</p>` + gsOnward(q); return; }
   body.innerHTML = `<p class="gs-count" role="status">${T.gsCount(hits.length)}</p><div class="gs-res">` + hits.slice(0, GS_MAX).map(h =>
     `<button class="gs-hit g-${h.g.grp}" data-nav data-act="gsHit" data-guide="${h.g.k}"${h.sec ? ` data-sec="${esc(h.sec)}"` : ''}>${h.word ? `<span class="gs-w">${esc(T.gsWord(h.word.w, h.word.to))}</span>` : ''}<span class="gs-t">${gsMark(h.g.title, ql)}</span>${h.sec ? `<span class="gs-s">${gsMark(h.sec, ql)}</span>` : ''}<span class="gs-n">${h.lang ? `<span class="gs-lang" lang="${h.lang === 'no' ? 'nb' : 'en'}">${h.lang === 'no' ? 'NO' : 'EN'}</span>` : ''}${h.snip}</span></button>`).join('') +
     `</div>${hits.length > GS_MAX ? `<p class="gs-count">${T.gsMore(GS_MAX)}</p>` : ''}`;
+}
+/* build 211 (0.83.0): Søk videre. When nothing is found, the word can be searched on in two Norwegian sources, as ordinary
+   web links (webLink: data-nav, a new tab, rel=noopener). The word leaves the phone only on a tap; nothing is fetched. */
+function gsOnward(q){
+  const T = t(), e = encodeURIComponent(q.trim());
+  return `<p class="gs-on">${T.gsOn}</p><div class="gs-on-links">${webLink('https://snl.no/.search?query=' + e, 'Store norske leksikon')}${webLink('https://www.helsenorge.no/sok/?q=' + e, 'Helsenorge')}</div>`;
 }
 // after a guide opens from a result: unfold the section with that heading and scroll it into view
 function openHit(){
@@ -4021,7 +4034,7 @@ const GUIDE_TXT = {
     aval:{title:'Topptur og skred', short:'Skredvarsel, terreng og faretegn', sub:'Det grunnleggende for turer i og nær skredterreng. Appen erstatter ikke et skredkurs.', secs:[
       ['Før turen','<ul><li>Ta et skredkurs før du går i skredterreng. Der lærer du å kjenne igjen skredterreng, vurdere skredfaren og redde en kamerat.</li><li>Sjekk skredvarselet på <a href="https://www.varsom.no" target="_blank" rel="noopener" data-nav>varsom.no</a> samme dag: faregrad (1–5) og hvilket skredproblem det gjelder.</li><li>Se på bratthetskart og aktsomhetskart for snøskred når du planlegger ruten. De viser også hvor et skred kan gå.</li><li>Avtal på forhånd hvor dere snur.</li></ul>'],
       ['Terreng','<ul><li>Skred løsner som regel i heng brattere enn 30 grader. Du kan likevel bli tatt lenger ned, i utløpssonen. Som tommelfingerregel kan den nå omtrent tre ganger så langt ut som henget er høyt.</li><li>Terrengfeller som renner, bekkedaler, stup og skog gjør konsekvensen av et lite skred mye verre.</li><li>Rygger er ofte tryggere enn flanker og renner, men hold god avstand til kanten. Skavler kan brekke langt inn, og ikke opphold deg under dem.</li></ul>', 'terrain'],
-      ['Faretegn underveis','<ul><li>Ferske skred, sprekker som skyter ut fra skiene, og drønn i snøen når den setter seg betyr ustabil snø. Snu eller velg slakere terreng.</li><li>Mye fersk snø, sterk vind som flytter snø, regn og rask oppvarming øker faren.</li></ul>'],
+      ['Faretegn underveis','<ul><li>Ferske skred, sprekker som skyter ut fra skiene, og drønn i snøen når den setter seg betyr ustabil snø. Snu eller velg slakere terreng.</li><li>Mye fersk snø, sterk vind som flytter snø, regn og rask oppvarming øker faren.</li></ul>', 'signs'],
       ['Utstyr og rutiner','<ul><li>Skredsøker, søkestang og spade til hver person, og øv på å bruke dem.</li><li>Test skredsøkerne i gruppen før dere går, som står i Forberedelser.</li><li>En skredsekk er et tillegg, ikke en erstatning for gode valg.</li><li>Kjør én og én i bratte heng, og stopp på trygge steder utenfor skredløpet.</li></ul><p>[[g:ski#skins|Feller og smøring]]</p>'],
       ['Blir noen tatt','<p>Tenk egen sikkerhet først. Start søket med en gang, med skredsøker og søkestang; er du alene, søk før du ringer. Sjansen for å overleve faller raskt etter 15 minutter. Ring [[em]] og si nøyaktig posisjon og hvor mange som er tatt.</p>']]},
     mapcompass:{title:'Kart og kompass', short:'Ta ut kursen og hold den', sub:'Ta ut kursen i tre steg, og hold den.', secs:[
@@ -4135,7 +4148,7 @@ const GUIDE_TXT = {
       ['Lekk i liggeunderlaget','<p>Blås det opp og lytt, eller smør på vann med litt såpe og se etter bobler. Merk stedet, tørk det, og lim og lapp etter anvisningen i reparasjonssettet. La limet tørke før du blåser opp igjen.</p>', 'pad'],
       ['Brukket teltstang','<p>Tre reparasjonshylsen over bruddet og tape den fast i begge ender med gaffatape. Har du ingen hylse, skinne med en plugg eller en rett pinne og tape godt.</p>', 'pole']]},
     fire:{title:'Bål', short:'Godt bål og ild i en nødsituasjon', sub:'Det grunnleggende om bål på tur.', secs:[
-      ['Før du tenner','<ul><li><b>Bålforbud:</b> det er forbudt å gjøre opp ild i eller nær skog og annen utmark fra 15. april til 15. september, med mindre det åpenbart ikke kan føre til brann, og det skal svært mye nedbør til før det er åpenbart. Forbudet gjelder også engangsgrill og stormkjøkken. Kommunen kan ha strengere regler. Tørt gress og lyng kan gi stor brannfare etter bare noen dager uten regn, også om vinteren når det er snøfritt. Følg med på farevarsel for skogbrannfare.</li><li>Bruk et eksisterende bålsted hvis det finnes. Ikke tenn bål på svaberg: det er ikke lov, og berget får varige merker. Hold avstand til teltet: gnister smelter stoffet.</li><li>Sjekk vinden, og ha vann klart.</li></ul>'],
+      ['Før du tenner','<ul><li><b>Bålforbud:</b> det er forbudt å gjøre opp ild i eller nær skog og annen utmark fra 15. april til 15. september, med mindre det åpenbart ikke kan føre til brann, og det skal svært mye nedbør til før det er åpenbart. Forbudet gjelder også engangsgrill og stormkjøkken. Kommunen kan ha strengere regler. Tørt gress og lyng kan gi stor brannfare etter bare noen dager uten regn, også om vinteren når det er snøfritt. Følg med på farevarsel for skogbrannfare.</li><li>Bruk et eksisterende bålsted hvis det finnes. Ikke tenn bål på svaberg: det er ikke lov, og berget får varige merker. Hold avstand til teltet: gnister smelter stoffet.</li><li>Sjekk vinden, og ha vann klart.</li></ul>', 'before'],
       ['Tenning','<ul><li>Samle alt før du tenner: never eller annet opptenningsmateriale, tynne kvister, tykkere pinner og ved.</li><li>Bjørkenever brenner også når den er våt. Døde kvister nederst på grantrær er som regel tørre.</li><li>Kløyv våt ved. Innsiden er ofte tørr.</li><li>Start smått og legg på gradvis. Et lite bål er lettere å holde i gang og gir bedre varme til matlaging.</li></ul>'],
       ['Tennstål','<figure class="sb-fig"><div data-svgsrc="guides/firesteel.svg"></div></figure><ul><li><b>Slik slår du:</b> Hold skrapen eller en skarp knivrygg stille, tett inntil tennmaterialet, og trekk staven bakover mot deg. Da slår du ikke tennmaterialet bort.</li><li><b>Tennmateriale:</b> Bjørkenever, tennposer eller annet som tar fyr av en gnist. Ha alt klart før du slår.</li></ul>', 'steel'],
       ['I en nødsituasjon','<ul><li>Bålet skal gi varme og tørke klær. Hold det lite og i le for vinden.</li><li>Tennposer og tennstål ligger i Ild i reparasjonssettet.</li><li>I en reell nødsituasjon går liv og helse foran.</li></ul>'],
@@ -4213,7 +4226,7 @@ const GUIDE_TXT = {
     aval:{title:'Ski touring and avalanches', short:'Forecast, terrain and warning signs', sub:'The basics for trips in and near avalanche terrain. The app does not replace an avalanche course.', secs:[
       ['Before the trip','<ul><li>Take an avalanche course before you go into avalanche terrain. It teaches you to recognise avalanche terrain, judge the danger and rescue a companion.</li><li>Check the avalanche forecast on <a href="https://www.varsom.no" target="_blank" rel="noopener" data-nav>varsom.no</a> the same day: the danger level (1–5) and which avalanche problem it is about.</li><li>Look at slope-angle maps and avalanche hazard maps when planning the route. They also show where an avalanche can run.</li><li>Agree in advance where you will turn back.</li></ul>'],
       ['Terrain','<ul><li>Avalanches usually release on slopes steeper than 30 degrees. You can still be caught further down, in the runout zone. As a rule of thumb, it can reach about three times as far out as the slope is high.</li><li>Terrain traps such as gullies, stream beds, cliffs and forest make the consequences of even a small avalanche much worse.</li><li>Ridges are often safer than open faces and gullies, but keep well back from the edge. Cornices can break far back, and don\'t stay underneath them.</li></ul>', 'terrain'],
-      ['Warning signs on the way','<ul><li>Fresh avalanches, cracks shooting out from your skis, and whumpf sounds as the snow settles mean unstable snow. Turn back or choose gentler terrain.</li><li>Lots of new snow, strong wind moving snow, rain and rapid warming increase the danger.</li></ul>'],
+      ['Warning signs on the way','<ul><li>Fresh avalanches, cracks shooting out from your skis, and whumpf sounds as the snow settles mean unstable snow. Turn back or choose gentler terrain.</li><li>Lots of new snow, strong wind moving snow, rain and rapid warming increase the danger.</li></ul>', 'signs'],
       ['Gear and routines','<ul><li>Transceiver, probe and shovel for each person, and practise using them.</li><li>Test the transceivers in the group before you set off, as listed under Preparations.</li><li>An avalanche airbag is an addition, not a replacement for good choices.</li><li>Ski one at a time on steep slopes, and stop at safe spots out of the avalanche path.</li></ul><p>[[g:ski#skins|Skins and wax]]</p>'],
       ['If someone is caught','<p>Think of your own safety first. Start searching at once, with transceiver and probe; if you are alone, search before you call. The chance of survival falls fast after 15 minutes. Call [[em]] and give your exact position and how many are caught.</p>']]},
     mapcompass:{title:'Map and compass', short:'Take a bearing and keep to it', sub:'Take a bearing in three steps, and keep to it.', secs:[
@@ -4323,7 +4336,7 @@ const GUIDE_TXT = {
       ['A leak in the sleeping pad','<p>Inflate it and listen, or spread on water with a little soap and look for bubbles. Mark the spot, dry it, and glue and patch as the repair kit describes. Let the glue dry before you inflate it again.</p>', 'pad'],
       ['A broken tent pole','<p>Slide the repair sleeve over the break and tape it at both ends with duct tape. Without a sleeve, splint it with a peg or a straight stick and tape it well.</p>', 'pole']]},
     fire:{title:'Campfire', short:'A good fire, and fire in an emergency', sub:'The basics of making a fire on a trip.', secs:[
-      ['Before you light it','<ul><li><b>Fire ban:</b> in Norway, lighting fires in or near forest and other open country is banned from 15 April to 15 September, unless there is clearly no chance of a fire spreading, and it takes a great deal of rain before that is clear. The ban also covers disposable grills and camping stoves. The municipality may have stricter rules. Dead grass and heather can bring high fire danger after only a few dry days, also in winter when there is no snow. Watch the forest fire danger warnings.</li><li>Use an existing fire pit if there is one. Do not light a fire on bare rock: it is not allowed, and the rock is marked for good. Keep away from the tent: sparks melt the fabric.</li><li>Check the wind, and have water ready.</li></ul>'],
+      ['Before you light it','<ul><li><b>Fire ban:</b> in Norway, lighting fires in or near forest and other open country is banned from 15 April to 15 September, unless there is clearly no chance of a fire spreading, and it takes a great deal of rain before that is clear. The ban also covers disposable grills and camping stoves. The municipality may have stricter rules. Dead grass and heather can bring high fire danger after only a few dry days, also in winter when there is no snow. Watch the forest fire danger warnings.</li><li>Use an existing fire pit if there is one. Do not light a fire on bare rock: it is not allowed, and the rock is marked for good. Keep away from the tent: sparks melt the fabric.</li><li>Check the wind, and have water ready.</li></ul>', 'before'],
       ['Lighting it','<ul><li>Gather everything before you strike a match: tinder, thin twigs, thicker sticks and firewood.</li><li>Birch bark burns even when wet. Dead twigs at the bottom of spruce trees are usually dry.</li><li>Split wet wood. The inside is often dry.</li><li>Start small and add fuel gradually. A small fire is easier to keep going and gives better heat for cooking.</li></ul>'],
       ['Fire steel','<figure class="sb-fig"><div data-svgsrc="guides/firesteel.svg"></div></figure><ul><li><b>How to strike:</b> Hold the striker or a sharp knife spine still, close to the tinder, and pull the rod back towards you. That way you don\'t knock the tinder away.</li><li><b>Tinder:</b> Birch bark, firelighter pouches or anything else that catches from a spark. Have everything ready before you strike.</li></ul>', 'steel'],
       ['In an emergency','<ul><li>The fire is for warmth and drying out. Keep it small and sheltered from the wind.</li><li>Firelighter pouches and the fire steel are under Fire in the repair kit.</li><li>In a real emergency, life and health come first.</li></ul>'],
@@ -4381,6 +4394,92 @@ const GUIDE_TXT = {
 (() => {
   const P = a => a.map(([t, x, k]) => [t, '<p>' + x + '</p>', k]);
   const no = UI.no, en = UI.en;
+  // build 211 (0.83.0): Friluftsord, short explanations of outdoor words, one section each, sorted by the Norwegian word
+  // in both languages (search pairs sections by place); each text and its source row are in the project notes (build 211)
+  // build 211 (0.83.0): Friluftsord, short explanations of outdoor words, one section each, sorted by the Norwegian word
+  // in both languages (search pairs sections by place); each text and its source row are in the project notes (build 211)
+  GUIDE_TXT.no.ord = {title:'Friluftsord', short:'Korte forklaringer på ord fra friluftslivet', sub:'Korte forklaringer på ord du møter på tur, med lenke til guiden som sier mer.', secs:[
+    ["Allemannsretten (right to roam)", "<p>I Norge: retten alle har til å ferdes, oppholde seg og høste i naturen, uansett hvem som eier grunnen. Den gjelder for alle, også turister, og følger med en plikt til å ta hensyn.</p>", "allemann"],
+    ["AMK", "<p>Akuttmedisinsk kommunikasjonssentral: de som svarer når du ringer 113 i Norge. De gir råd og sender ambulanse.</p>", "amk"],
+    ["Betjent, selvbetjent og ubetjent hytte (staffed, self-service, unstaffed cabin)", "<p>I Norge har en betjent hytte vertskap og serverer mat. En selvbetjent hytte har senger, kokeutstyr og mat du betaler for selv. En ubetjent hytte har det samme, men uten mat. Til de to siste trenger du sovepose eller lakenpose, og som regel nøkkel.</p>", "hytte"],
+    ["Bivuak (bivouac)", "<p>En enkel, [[g:kantgrop#other|midlertidig leir]] for å overnatte ute.</p>", "bivuak"],
+    ["Bålforbud (fire ban)", "<p>I Norge er det [[g:fire#before|forbudt å gjøre opp ild]] i eller nær skog og annen utmark fra 15. april til 15. september, med mindre det åpenbart ikke kan føre til brann. Kommunen kan ha strengere regler.</p>", "balforbud"],
+    ["Fjellvettreglene (the mountain code)", "<p>Ni råd for [[g:lost#stay|trygg ferdsel i fjellet]] fra DNT og Røde Kors, først laget etter ulykker i påskefjellet i 1950: planlegg og meld fra, tilpass turen, følg vær- og skredvarsel, vær forberedt på uvær, ha utstyr, velg trygg rute, bruk kart og kompass, vend i tide, og spar krefter og søk ly.</p>", "fjellvett"],
+    ["Flakskred (slab avalanche)", "<p>Et skred der et [[g:aval#signs|sammenhengende flak av snø]] løsner. Bruddkanten ligger oftest over der skredet ble utløst, så den som løser det ut, står på flaket. Det er skredtypen som tar flest liv.</p>", "flakskred"],
+    ["Flatt lys og whiteout (flat light, whiteout)", "<p>I flatt lys forsvinner skygger og kontraster over snøen, så det blir vanskelig å se terrenget. I whiteout flyter snø og himmel helt sammen. Gå roligere og [[g:fog#flat|følg kompasset]].</p>", "flatlys"],
+    ["Flerbrenselsbrenner (multifuel stove)", "<p>En [[g:stove#petrol|brenner for bensin]] (multifuel). Det mest driftssikre valget i kulde og høyfjell, men den krever forvarming og litt vedlikehold, og kan sote.</p>", "multi"],
+    ["Flått (tick)", "<p>[[g:animals#ticks|Skogflått]] er vanlig langs kysten fra Østfold til Nordland og er aktiv fra april til november. Den kan overføre borreliose og TBE.</p>", "flatt"],
+    ["Hoggorm (huggorm; adder)", "<p>Norges eneste [[g:animals#adder|giftige slange]]. Den kryper som regel unna, men biter hvis den blir tråkket på eller du kommer for nær. Hoggormen er fredet.</p>", "hoggorm"],
+    ["Høstingsretten (right to pick)", "<p>I Norge kan du plukke bær, sopp, ville blomster og planter i utmark, og spise ville nøtter på stedet. I Nordland, Troms og Finnmark kan eieren forby plukking av multer på multebærland, men du kan alltid spise multer på stedet.</p>", "hosting"],
+    ["Høydekurve (contour line)", "<p>En [[g:mapcompass#maps|linje på kartet]] gjennom punkter med samme høyde. På turkart i 1:50 000 er det 20 meter mellom kurvene.</p>", "hoydekurve"],
+    ["Kantgrop (snow trench shelter)", "<p>Et [[g:kantgrop#why|ly gravd inn i en snøkant]], med tak av snøblokker. Raskere å lage enn en snøhule, og tryggere, fordi det er lite snø over deg.</p>", "kantgrop"],
+    ["Kompasskurs (bearing)", "<p>Retningen du [[g:mapcompass#steps|tar ut på kartet med kompasset]] og så går etter: kurspila peker dit du skal når den røde nåla ligger i kompasshuspila.</p>", "kurs"],
+    ["Kullos (carbon monoxide)", "<p>En giftig gass uten lukt og farge som dannes når noe brenner ufullstendig. Med en gryte over flammen [[g:kantgrop#stove|lager en brenner mye mer kullos]], så sørg for rikelig lufting i telt og snøly.</p>", "kullos"],
+    ["Lag-på-lag og ull (layering, wool)", "<p>[[g:winter#layers|Tre lag klær]]: ull innerst, et løsere mellomlag og et romslig vindtett og vannavvisende ytterlag. Luften mellom lagene isolerer.</p>", "lag"],
+    ["Lavvo", "<p>Et samisk kjegleformet [[g:tent|telt]] med skråstilte stenger og røykhull i toppen. I dag lages det også lavvoer for tur og friluftsliv.</p>", "lavvo"],
+    ["Løssnøskred (loose snow avalanche)", "<p>Et snøskred i løs snø som starter i ett punkt og brer seg nedover og utover. De er oftest små, men i [[g:aval#terrain|bratt terreng]] kan faren for å falle være større enn faren for å bli tatt av skredet.</p>", "lossno"],
+    ["Melkeveien (the Milky Way)", "<p>Vår egen galakse, 100–400 milliarder stjerner med sola som én av dem. Vi ser den fra innsiden, så de fjerne stjernene flyter sammen til et [[g:milkyway#what|svakt, lysende bånd]].</p>", "melkeveien"],
+    ["Misvisning (deklinasjon; declination)", "<p>Forskjellen mellom kartets nord og [[g:mapcompass#decl|magnetisk nord]]. Den varierer med hvor du er; med 5 graders misvisning bommer du med om lag 90 meter på én kilometer.</p>", "misvisning"],
+    ["Nordlys (aurora)", "<p>[[g:aurora#what|Ladde partikler fra sola]] som jordas magnetfelt leder mot områdene rundt polene, der de får gassene høyt oppe i atmosfæren til å lyse. Grønt fra oksygen er vanligst.</p>", "nordlys"],
+    ["Nødnummer: 110, 112, 113 (emergency numbers)", "<p>I Norge: 113 medisinsk nødhjelp, 112 politiet, som også leder redning på land, og 110 brann. Du kan ringe 112 selv om ditt eget mobilselskap ikke har dekning, så lenge et annet nett har det.</p>", "nodnummer"],
+    ["Nødpeilesender (PLB; personal locator beacon)", "<p>En liten nødsender du bærer på deg og utløser selv. Den sender et nødsignal på 406 MHz via satellitt til redningstjenesten, også [[g:pos#nocov|der mobilen ikke har dekning]].</p>", "plb"],
+    ["Polarstjernen (Nordstjernen; Polaris)", "<p>Stjernen som står fast mens alt annet på himmelen dreier rundt den gjennom natta. Rett under den, ved horisonten, er [[g:nightdir#north|sant nord]]. Gjelder på nordlige halvkule.</p>", "polar"],
+    ["R-verdi (R-value)", "<p>Et tall for hvor godt et [[g:sleep|liggeunderlag]] isolerer mot kulden fra bakken. Jo høyere R-verdi, jo varmere. Tallene kan sammenlignes mellom merker når de er målt etter standarden ASTM F3340.</p>", "rverdi"],
+    ["Skavl (cornice)", "<p>En snøfonn med skarp kant som henger ut over på den ene siden. Skavler kan brekke langt inn, så hold god avstand til kanten, og ikke [[g:aval#terrain|opphold deg under dem]].</p>", "skavl"],
+    ["Skred (lavine; avalanche)", "<p>Snø som raser ned en fjellside. Skred løsner som regel i [[g:aval#terrain|heng brattere enn 30 grader]], men kan nå langt ut i flatere terreng.</p>", "skred"],
+    ["Sporløs ferdsel (leave no trace)", "<p>Å ferdes slik at du ikke setter spor: ta med søppel, og forlat stedet slik du fant det. Norsk lov sier at du ikke skal etterlate et sted skjemmende eller slik at det kan gjøre skade.</p>", "sporlos"],
+    ["Tarp", "<p>Et [[g:tarp|tak du spenner opp]], alene eller sammen med teltet. Alene er den lettere og luftigere enn telt, men med mindre ly mot vind og insekter.</p>", "tarp"],
+    ["TBE (tick-borne encephalitis)", "<p>Skogflåttencefalitt, en sykdom [[g:animals#ticks|flått kan overføre]]. Det finnes vaksine for deg som ofte blir bitt i områder med TBE.</p>", "tbe"],
+    ["Teltregelen (the camping rule)", "<p>I Norge kan du telte i utmark minst 150 meter fra bebodd hus eller hytte, og i inntil to døgn på samme sted uten å spørre eieren. På høyfjellet og langt fra bebyggelse kan du bli lenger, så lenge det ikke gjør skade.</p>", "telt"],
+    ["Tennstål (fire steel)", "<p>En stav som gir [[g:fire#steel|gnister]] når du trekker den mot en skrape eller knivrygg. Hold skrapen stille og trekk staven mot deg, inn i tennmaterialet.</p>", "tennstal"],
+    ["Truger (snowshoes)", "<p>Rammer med flettverk som festes under skoene, så du ikke synker ned i dyp, løs snø.</p>", "truger"],
+    ["Utløpsområde (runout zone)", "<p>Der et skred stopper. Det kan nå [[g:aval#terrain|langt ut på flatere terreng]], som tommelfingerregel omtrent tre ganger så langt ut som henget er høyt.</p>", "utlop"],
+    ["UTM", "<p>Et [[g:mapcompass#utm|rutenett på kartet]] med ruter på én kilometer. En UTM-posisjon er sone, østkoordinat og nordkoordinat i meter; oppgi alltid sonen.</p>", "utm"],
+    ["Utmark og innmark (outfield, infield)", "<p>Etter norsk lov er innmark gårdsplass, hustomt, dyrket mark, eng og kulturbeite. Utmark er udyrket mark som ikke er innmark. I utmark kan du gå hele året; i innmark bare når marken er frosset eller snødekt, og aldri fra 30. april til 14. oktober.</p>", "utmark"],
+    ["Varde (cairn)", "<p>En stabel av stein som merker en sti i fjellet, en grense eller et målepunkt. Ordet kan også bety et sted der man tente bål for å varsle over lange avstander.</p>", "varde"],
+    ["Villrein (wild reindeer)", "<p>Villrein er svært sky, og selv rolige turfolk kan få en flokk til å flykte i panikk. Ser du villrein, hold avstand, tenk på vindretningen og unngå å forstyrre dem unødig.</p>", "villrein"],
+    ["Vindavkjøling (wind chill)", "<p>Vind gjør det [[p:wind|kaldere på bar hud]] enn termometeret viser.</p>", "vind"]]};
+  GUIDE_TXT.en.ord = {title:'Outdoor words', short:'Short explanations of outdoor words', sub:'Short explanations of words you meet outdoors, with a link to the guide that says more.', secs:[
+    ["Right to roam (allemannsretten)", "<p>In Norway: everyone’s right to move through, stay in and pick from nature, whoever owns the land. It applies to everyone, visitors too, and comes with a duty to show consideration.</p>", "allemann"],
+    ["AMK", "<p>The emergency medical communication centre: who answers when you call 113 in Norway. They give advice and send an ambulance.</p>", "amk"],
+    ["Staffed, self-service and unstaffed cabin (betjent, selvbetjent, ubetjent hytte)", "<p>In Norway, a staffed cabin has hosts and serves meals. A self-service cabin has beds, cooking gear and food you pay for yourself. An unstaffed cabin has the same, but no food. For the last two you need a sleeping bag or liner, and usually a key.</p>", "hytte"],
+    ["Bivouac (bivuak)", "<p>A simple, [[g:kantgrop#other|temporary camp]] for a night outdoors.</p>", "bivuak"],
+    ["Fire ban (bålforbud)", "<p>In Norway it is [[g:fire#before|forbidden to light fires]] in or near forest and other outfield from 15 April to 15 September, unless it clearly cannot cause a fire. The municipality may have stricter rules.</p>", "balforbud"],
+    ["Mountain code (fjellvettreglene)", "<p>Nine pieces of advice for [[g:lost#stay|safe travel in the mountains]] from DNT and the Red Cross, first made after accidents in the Easter mountains in 1950: plan and tell someone, fit the trip to you, follow weather and avalanche forecasts, be ready for bad weather, carry gear, choose a safe route, use map and compass, turn back in time, and save strength and seek shelter.</p>", "fjellvett"],
+    ["Slab avalanche (flakskred)", "<p>An avalanche where a [[g:aval#signs|connected slab of snow]] breaks loose. The fracture line is usually above the trigger point, so the person who sets it off is standing on the slab. It is the type that kills the most people.</p>", "flakskred"],
+    ["Flat light and whiteout (flatt lys, whiteout)", "<p>In flat light, shadows and contrast vanish over the snow, so the terrain is hard to read. In a whiteout, snow and sky merge completely. Slow down and [[g:fog#flat|follow the compass]].</p>", "flatlys"],
+    ["Multifuel stove (flerbrenselsbrenner)", "<p>A [[g:stove#petrol|stove for petrol]] (multifuel). The most reliable choice in cold and high mountains, but it needs priming and some upkeep, and can soot.</p>", "multi"],
+    ["Tick (flått)", "<p>The [[g:animals#ticks|tick]] is common along the coast from Østfold to Nordland and is active from April to November. It can pass on Lyme disease and TBE.</p>", "flatt"],
+    ["Adder (hoggorm, huggorm)", "<p>Norway’s only [[g:animals#adder|venomous snake]]. It usually slithers away, but bites if trodden on or if you come too close. The adder is protected.</p>", "hoggorm"],
+    ["Right to pick (høstingsretten)", "<p>In Norway you may pick berries, mushrooms, wild flowers and plants in outfield, and eat wild nuts on the spot. In Nordland, Troms and Finnmark an owner may ban picking cloudberries on cloudberry land, but you may always eat them on the spot.</p>", "hosting"],
+    ["Contour line (høydekurve)", "<p>A [[g:mapcompass#maps|line on the map]] through points at the same height. On 1:50 000 hiking maps there are 20 metres between the lines.</p>", "hoydekurve"],
+    ["Snow trench shelter (kantgrop)", "<p>A [[g:kantgrop#why|shelter dug into a snow edge]], roofed with snow blocks. Quicker to make than a snow cave, and safer, since there is little snow above you.</p>", "kantgrop"],
+    ["Bearing (kompasskurs)", "<p>The direction you [[g:mapcompass#steps|take from the map with the compass]] and then walk by: the direction arrow points where you are going when the red needle sits in the orienting arrow.</p>", "kurs"],
+    ["Carbon monoxide (kullos)", "<p>A poisonous gas with no smell or colour, formed when something burns incompletely. With a pot over the flame [[g:kantgrop#stove|a stove makes far more carbon monoxide]], so keep plenty of air flowing in a tent or snow shelter.</p>", "kullos"],
+    ["Layering and wool (lag-på-lag, ull)", "<p>[[g:winter#layers|Three layers]]: wool next to the skin, a looser mid layer and a roomy windproof, water-repellent outer layer. The air between them insulates.</p>", "lag"],
+    ["Lavvo", "<p>A Sámi cone-shaped [[g:tent|tent]] with slanting poles and a smoke hole at the top. Today lavvos are also made for hiking and outdoor life.</p>", "lavvo"],
+    ["Loose snow avalanche (løssnøskred)", "<p>An avalanche of loose snow that starts at one point and spreads downhill and outwards. They are usually small, but in [[g:aval#terrain|steep terrain]] the risk of a fall can be greater than the risk of being buried.</p>", "lossno"],
+    ["Milky Way (Melkeveien)", "<p>Our own galaxy, 100–400 billion stars with the sun as one of them. We see it from the inside, so the distant stars merge into a [[g:milkyway#what|faint, glowing band]].</p>", "melkeveien"],
+    ["Declination (misvisning, deklinasjon)", "<p>The difference between map north and [[g:mapcompass#decl|magnetic north]]. It varies with where you are; with 5 degrees of declination you miss by about 90 metres per kilometre.</p>", "misvisning"],
+    ["Aurora (nordlys)", "<p>[[g:aurora#what|Charged particles from the sun]], led by Earth’s magnetic field towards the polar regions, where they make the gases high in the atmosphere glow. Green from oxygen is the most common.</p>", "nordlys"],
+    ["Emergency numbers: 110, 112, 113 (nødnummer)", "<p>In Norway: 113 medical emergency, 112 police, who also lead rescue on land, and 110 fire. You can call 112 even if your own network has no coverage, as long as another network does.</p>", "nodnummer"],
+    ["Personal locator beacon (PLB; nødpeilesender)", "<p>A small distress beacon you carry and set off yourself. It sends a distress signal on 406 MHz via satellite to rescue services, also [[g:pos#nocov|where the phone has no coverage]].</p>", "plb"],
+    ["Polaris (Polarstjernen, Nordstjernen)", "<p>The star that stays put while everything else in the sky turns around it through the night. Straight below it, on the horizon, is [[g:nightdir#north|true north]]. Northern hemisphere only.</p>", "polar"],
+    ["R-value (R-verdi)", "<p>A number for how well a [[g:sleep|sleeping mat]] insulates against the cold from the ground. The higher the R-value, the warmer. Values can be compared across brands when they are measured to the ASTM F3340 standard.</p>", "rverdi"],
+    ["Cornice (skavl)", "<p>A snowdrift with a sharp edge that hangs over on one side. Cornices can break far back, so keep well away from the edge, and do not [[g:aval#terrain|stay below them]].</p>", "skavl"],
+    ["Avalanche (skred, lavine)", "<p>Snow sliding down a mountainside. Avalanches usually start on [[g:aval#terrain|slopes steeper than 30 degrees]], but can reach far out onto flatter ground.</p>", "skred"],
+    ["Leave no trace (sporløs ferdsel)", "<p>Travelling so you leave no trace: take your rubbish with you, and leave the place as you found it. Norwegian law says you must not leave a place unsightly or in a state that can do harm.</p>", "sporlos"],
+    ["Tarp", "<p>A [[g:tarp|roof you rig up]], alone or with the tent. On its own it is lighter and airier than a tent, but with less shelter from wind and insects.</p>", "tarp"],
+    ["TBE (skogflåttencefalitt)", "<p>Tick-borne encephalitis, a disease [[g:animals#ticks|ticks can pass on]]. There is a vaccine for people who are often bitten where TBE occurs.</p>", "tbe"],
+    ["Camping rule (teltregelen)", "<p>In Norway you may pitch a tent in outfield at least 150 metres from an inhabited house or cabin, and stay up to two nights in one place without asking the owner. In the high mountains and far from houses you may stay longer, as long as it does no harm.</p>", "telt"],
+    ["Fire steel (tennstål)", "<p>A rod that throws [[g:fire#steel|sparks]] when drawn against a scraper or knife spine. Hold the scraper still and pull the rod back towards you, into the tinder.</p>", "tennstal"],
+    ["Snowshoes (truger)", "<p>Frames with a woven mesh strapped under your boots, so you do not sink into deep, loose snow.</p>", "truger"],
+    ["Runout zone (utløpsområde)", "<p>Where an avalanche stops. It can reach [[g:aval#terrain|far out onto flatter ground]], as a rule of thumb about three times as far out as the slope is high.</p>", "utlop"],
+    ["UTM", "<p>A [[g:mapcompass#utm|grid on the map]] with one-kilometre squares. A UTM position is zone, easting and northing in metres; always give the zone.</p>", "utm"],
+    ["Outfield and infield (utmark, innmark)", "<p>Under Norwegian law, infield is the farmyard, house plots, cultivated fields, meadows and pasture. Outfield is uncultivated land that is not infield. You may walk in outfield all year; on infield only when the ground is frozen or snow-covered, and never from 30 April to 14 October.</p>", "utmark"],
+    ["Cairn (varde)", "<p>A stack of stones that marks a mountain path, a border or a survey point. The word can also mean a place where fires were lit to send warnings over long distances.</p>", "varde"],
+    ["Wild reindeer (villrein)", "<p>Wild reindeer are very shy, and even calm hikers can send a herd into panicked flight. If you see wild reindeer, keep your distance, think about the wind direction and avoid disturbing them needlessly.</p>", "villrein"],
+    ["Wind chill (vindavkjøling)", "<p>Wind makes it feel [[p:wind|colder on bare skin]] than the thermometer shows.</p>", "vind"]]};
   GUIDE_TXT.no.drinkwater = {title:'Vann på tur', short:'Hvor mye, hvor du finner det, og hvordan du renser det', sub:'Hvor mye du trenger, hvor du finner det, og hvordan du renser det.', secs:[
     ['Hvor mye du trenger', '<p>En voksen trenger omtrent 2–2,5 liter vann om dagen fra mat og drikke på en vanlig dag. På tur kommer svetten i tillegg: fra en halv til flere liter i timen, mest i varme og bratte stigninger.</p><p>Drikk jevnlig i små slurker, drikk godt før en lang stigning og igjen på toppen. Kulde demper tørsten, så drikk mer enn tørsten tilsier om vinteren. Hvor mye du bør bære, avhenger av timene til neste vannkilde: [[p:drinking|regn det ut]].</p>', 'amount'],
     ['Bære alt eller fylle underveis', '<p>Vann er tungt: én liter veier ett kilo. Sjekk kartet for bekker og vann langs ruta, men regn med at små bekker kan være tørre etter en tørr periode. Fyll før lange strekk uten vann, som opp mot en topp.</p>[[web:https://norgeskart.no|norgeskart.no]]', 'carry'],
@@ -4403,8 +4502,8 @@ const GUIDE_TXT = {
   GUIDE_TXT.en.trailfood = {title:'Food on the trip', short:'Day rations and packing the food', sub:'How to pack the food so it stays dry and is easy to find.', secs:P(en.pack.map((x, i) => i ? x : [x[0], x[1] + ' The [[p:food|Food planner]] in Plan works out how much goes in each bag.']))};
   const snowNo = ['Snø til vann', 'Alt du varmer starter som snø, og det tar minst dobbelt så mye [[p:fuel|drivstoff]]. Ha litt vann i bunnen av kjelen før du fyller på snø, så brenner ikke kjelen seg. På snø står brenneren støtt på en [[g:stoveboard|brennerplate]].', 'snow'];
   const snowEn = ['Snow to water', 'Everything you heat starts as snow, which takes at least twice the [[p:fuel|fuel]]. Keep a little water in the bottom of the pot before adding snow, so the pot does not scorch. On snow, the stove stands steady on a [[g:stoveboard|stove board]].', 'snow'];
-  GUIDE_TXT.no.stove = {title:'Brenner og drivstoff', short:'Gass, bensin og rødsprit, sikkerhet og snø til vann', sub:'Hvilken brenner som passer turen, og hvordan du bruker den trygt.', secs:P([no.manGas, no.manPetrol, no.manSpirit, no.manSafety, snowNo])};
-  GUIDE_TXT.en.stove = {title:'Stoves and fuel', short:'Gas, petrol and spirit, safety and snow to water', sub:'Which stove suits the trip, and how to use it safely.', secs:P([en.manGas, en.manPetrol, en.manSpirit, en.manSafety, snowEn])};
+  GUIDE_TXT.no.stove = {title:'Brenner og drivstoff', short:'Gass, bensin og rødsprit, sikkerhet og snø til vann', sub:'Hvilken brenner som passer turen, og hvordan du bruker den trygt.', secs:P([no.manGas, [...no.manPetrol, 'petrol'], no.manSpirit, no.manSafety, snowNo])};
+  GUIDE_TXT.en.stove = {title:'Stoves and fuel', short:'Gas, petrol and spirit, safety and snow to water', sub:'Which stove suits the trip, and how to use it safely.', secs:P([en.manGas, [...en.manPetrol, 'petrol'], en.manSpirit, en.manSafety, snowEn])};
 })();
 const GUIDE_GROUPS = [
   {key:'field', no:'Ferdigheter i felt', en:'Skills in the field', items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']},
@@ -4418,6 +4517,8 @@ const GUIDE_GROUPS = [
   {key:'gear', no:'Utstyr og vedlikehold', en:'Gear and care', items:['tent', 'repair', 'shell', 'boots', 'ski', 'phone']},
   // 0.7.0: started with one guide (agreed exception); 0.11.0: Nødsituasjon first
   {key:'health', no:'Helse og nød', en:'Health and emergency', items:['emergency', 'firstaid', 'meds']} // build 209: Førstehjelp between Nødsituasjon and Medisiner på tur; 0.15.1: folds like the rest (Nødmodus sits above the groups)
+  // build 211 (0.83.0): Friluftsord, the word list, last
+  ,{key:'words', no:'Friluftsord', en:'Outdoor words', items:['ord']}
 ];
 const ICO_HEALTH = '<svg class="gh-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M6.5 12.5h3l1.3-2.5 2 4.5 1.4-2h3.3"/></svg>';
 /* 0.15.1: one icon per Guider group, drawn in the same line style as the heart (no text, colour from the group) */
@@ -4429,7 +4530,8 @@ const GROUP_ICONS = {
   nav: gIco('<path d="M12 1.6L14.3 9.7 22.4 12 14.3 14.3 12 22.4 9.7 14.3 1.6 12 9.7 9.7z"/><path d="M14.93 5.42A7.2 7.2 0 0 1 18.58 9.07M18.58 14.93A7.2 7.2 0 0 1 14.93 18.58M9.07 18.58A7.2 7.2 0 0 1 5.42 14.93M5.42 9.07A7.2 7.2 0 0 1 9.07 5.42"/><circle cx="12" cy="12" r="1.2"/>'), // build 191: a compass rose
   sky: gIco('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3l.7 1.8 1.8.7-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7z"/>'), // moon and star
   gear: gIco('<path d="M2 20.5h20"/><path d="M4 20.5L12 5.5l8 15"/><path d="M9.3 20.5L12 15l2.7 5.5"/><path d="M12 5.5L10.6 3M12 5.5L13.4 3"/>'), // tent
-  health: ICO_HEALTH
+  health: ICO_HEALTH,
+  words: gIco('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>') // build 211: an open book
 };
 const guideGroup = k => (GUIDE_GROUPS.find(g => g.items.indexOf(k) >= 0) || {}).key;
 /* standard list line -> guide (standard list only) */
@@ -5938,7 +6040,9 @@ function renderWinter(){
   document.title = T.winterTool + ' · ' + T.app;
   main.innerHTML = `${guideBackRow('winter', backBtn(T.tabGuide))}
     <p class="tool-sub">${T.winterSub}</p>
-    <section class="manual guide">${T.winterAdv.map(x => `<details><summary>${x[0]}</summary>${gLinks(planLinks(x[1]))}</details>`).join('')}</section>`;
+    <section class="manual guide">${T.winterAdv.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && x[2] === guideSec ? ' open' : ''}><summary>${x[0]}</summary>${gLinks(planLinks(x[1]))}</details>`).join('')}</section>`;
+  // build 211: a word link to a section (Friluftsord › Lag-på-lag og ull) opens it, as in Sol og UV
+  if (guideSec){ const d = main.querySelector(`details[data-sec="${guideSec}"]`); guideSec = null; if (d) requestAnimationFrame(() => d.scrollIntoView({block:'start'})); }
 }
 function renderHowto(){
   const T = t();
