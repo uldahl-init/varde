@@ -237,11 +237,16 @@ for (const L of LANGS){
       for (const k of Object.keys(before)){
         await input.fill(before[k].first);
         tagged += await page.locator(`#main .gs-lang`).filter({hasText: L.lang === 'no' ? 'NO' : 'EN'}).count();
-        const hit = page.locator(`#main .gs-hit[data-guide="${k}"]`).filter({has: page.locator('.gs-s', {hasText: after[k].first})}).first();
+        // build 212: Friluftsord sorts on screen by the reader's language, so its first heading differs between the
+        // languages; there the result names its section, and that section opens
+        const hit = k === 'ord'
+          ? page.locator(`#main .gs-hit[data-guide="ord"]`).first()
+          : page.locator(`#main .gs-hit[data-guide="${k}"]`).filter({has: page.locator('.gs-s', {hasText: after[k].first})}).first();
         await expect(hit, `result for ${k} / ${before[k].first}`).toBeVisible();
+        const want = k === 'ord' ? (await hit.locator('.gs-s').innerText()).trim() : after[k].first;
         await hit.click();
         const open = await page.locator('#main details[open] > summary').allInnerTexts();
-        expect(open.some(x => x.replace(/\s+/g, ' ').toLowerCase().includes(after[k].first.toLowerCase())), `section ${after[k].first} in ${k} is open`).toBe(true);
+        expect(open.some(x => x.replace(/\s+/g, ' ').toLowerCase().includes(want.toLowerCase())), `section ${want} in ${k} is open`).toBe(true);
         await page.locator('#main .back').click();
         await expect(title(page)).toHaveText(guider);
       }
