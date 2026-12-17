@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rcXLHp/9y269poOQxU1dzdLsJgVJ2/v6XYx9qsXVgco='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4gtpBwwyYjtlA0Shte6d1UP/oDJb9XM0F4nGa7TeVoQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1657,8 +1657,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.83.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 211;         // raised on every commit, together with CACHE ('varde-b211') in sw.js
+const APP_VERSION = '0.83.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 212;         // raised on every commit, together with CACHE ('varde-b212') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -4644,10 +4644,13 @@ function renderTextGuide(k){
   const backR = guideBackRow(k, backBtn(T.tabGuide));
   // 0.13.0: Retning om natta and Nattehimmelen open the hemisphere of the saved position (no position: all folded)
   const hemi = !guideSec && (k === 'nightdir' || k === 'nightsky') && state.pos && isFinite(state.pos.lat) ? (state.pos.lat < 0 ? 'south' : 'north') : null;
+  // build 212 (0.83.1): Friluftsord is shown alphabetically by the heading in the reader's language (nb puts æ ø å last);
+  // the stored order stays the same in both languages, since search pairs sections by place
+  const secs = k === 'ord' ? g.secs.slice().sort((a, b) => a[0].localeCompare(b[0], state.lang === 'no' ? 'nb' : 'en')) : g.secs;
   main.innerHTML = `${backR}
     <p class="tool-sub">${g.sub}</p>${k === 'emergency' ? sosBtn(true) : ''}
     ${g.toc ? `<nav class="g-toc" aria-labelledby="gTocH"><h2 class="g-toc-h" id="gTocH">${T.mwg.toc}</h2><ol>${g.secs.map(x => `<li><button class="g-toc-b" data-nav data-act="gToc" data-sec="${x[2]}">${x[0]}</button></li>`).join('')}</ol></nav>` : ''}
-    <section class="manual guide">${g.secs.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && (x[2] === guideSec || x[2] === hemi) ? ' open' : ''}><summary>${x[0]}</summary>${gLinks(webMarks(planLinks(mwMarks(emMarks(x[1], state.lang, region(state.pos))))))}</details>`).join('')}</section>`;
+    <section class="manual guide">${secs.map(x => `<details${x[2] ? ` data-sec="${x[2]}"` : ''}${x[2] && (x[2] === guideSec || x[2] === hemi) ? ' open' : ''}><summary>${x[0]}</summary>${gLinks(webMarks(planLinks(mwMarks(emMarks(x[1], state.lang, region(state.pos))))))}</details>`).join('')}</section>`;
   loadSvgs();
   if (main.querySelector('.moon-anim')) initMoonAnims();  // 0.20.0: the Moon animations in Nattehimmelen
   if (main.querySelector('[data-mwphoto], [data-mwmap], [data-mwdark]')) mwInit();  // 0.26.0: Melkeveien
