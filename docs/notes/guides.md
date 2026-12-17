@@ -2,6 +2,10 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Friluftsord sorted per language (build 212, 0.83.1)
+- `renderTextGuide()` shows the `ord` sections sorted by the heading in the reader's language (`localeCompare` with `nb` or `en`; nb puts æ ø å after z). The stored order in `GUIDE_TXT.no.ord` and `.en.ord` is unchanged and the same in both languages, because `guideSearch()` pairs a section with the other language's section at the same place. A new word can be added anywhere in the data. Search hits open their entry by heading (`openHit()`), so the screen order does not matter to them.
+- On hold (17 Dec): a topic view for Friluftsord (it would be a second Guider inside Guider) and a letter row; to look at again in the personalisation review if the list passes 60–80 words.
+
 ## Friluftsord and Søk videre (build 211, 0.83.0)
 - A new guide `ord` (Friluftsord / Outdoor words), alone in a new group `words` last in Guider: colour `--gword` (#8A5630 light, #E0A878 dark, the ink in Nattlys, also in the triple-night rule), icon an open book in `GROUP_ICONS`. The group and its one guide share the name (Svein Atle's choice A, 17 Dec).
 - 40 sections, one per word, sorted by the Norwegian word in both languages, since search pairs sections by place: the English page follows Norwegian order. Heading: the word in the app's language with the other language's word in brackets. Each text and its source row are in the project notes (build 211 spec, Archive after the merge); entries rest on SNL, Norsk Ordbok, friluftsloven (Lovdata), Varsom/NVE, Miljødirektoratet, Statsforvalteren, Helsedirektoratet, NOAA SARSAT, ASTM F3340, dnt.no, or on the guide section they link to. No owner's experience; laws and the hut system say «I Norge».

@@ -12668,14 +12668,22 @@ test.describe('friluftsord 0.83.0', () => {
     }
     await settle(p, err); await ctx.close();
   });
-  test('the same 40 entries in both languages, in the same order', async ({browser}) => {
+  test('the same 40 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
+    // build 212 (0.83.1): sorted on screen by the heading in the reader's language
     const a = await open(browser, 'no'), b = await open(browser, 'en');
     for (const x of [a, b]) await openRow(x.p, 'ord');
     const ids = async p => p.locator('#main details').evaluateAll(ds => ds.map(d => d.dataset.sec));
+    const heads = async p => p.locator('#main details > summary').allInnerTexts();
     const no = await ids(a.p), en = await ids(b.p);
     expect(no).toHaveLength(40);
-    expect(en).toEqual(no);
+    expect([...en].sort()).toEqual([...no].sort());
     expect(new Set(no).size).toBe(40);
+    const hn = (await heads(a.p)).map(x => x.trim()), he = (await heads(b.p)).map(x => x.trim());
+    expect(hn).toEqual([...hn].sort((x, y) => x.localeCompare(y, 'nb')));
+    expect(he).toEqual([...he].sort((x, y) => x.localeCompare(y, 'en')));
+    // Norwegian order puts å after z: Bivuak before Bålforbud
+    expect(hn.indexOf('Bivuak (bivouac)')).toBeLessThan(hn.indexOf('Bålforbud (fire ban)'));
+    expect(he[0]).toBe('Adder (hoggorm, huggorm)');
     await settle(a.p, a.err); await settle(b.p, b.err); await a.ctx.close(); await b.ctx.close();
   });
   test('search: an entry comes after a search word and before the safety hit', async ({browser}) => {
