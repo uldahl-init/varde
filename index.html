@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CuMbhSkqHF7MPfHvgTyJZ8zrjtINVX1gg/4sTHkELw4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rcXLHp/9y269poOQxU1dzdLsJgVJ2/v6XYx9qsXVgco='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -492,6 +492,7 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-field input::-webkit-search-cancel-button,.gs-field input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .gs-x{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
 .gs-count{color:var(--muted);margin:14px 0 0}
+.gs-on{color:var(--muted);margin:14px 0 0}
 .gs-on-links{display:grid;gap:8px;margin-top:8px} /* build 211: Søk videre */
 .gs-res{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .gs-hit{display:block;width:100%;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--gc);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -3982,7 +3983,7 @@ function gsShow(){
    web links (webLink: data-nav, a new tab, rel=noopener). The word leaves the phone only on a tap; nothing is fetched. */
 function gsOnward(q){
   const T = t(), e = encodeURIComponent(q.trim());
-  return `<p class="gs-count gs-on">${T.gsOn}</p><div class="gs-on-links">${webLink('https://snl.no/.search?query=' + e, 'Store norske leksikon')}${webLink('https://www.helsenorge.no/sok/?q=' + e, 'Helsenorge')}</div>`;
+  return `<p class="gs-on">${T.gsOn}</p><div class="gs-on-links">${webLink('https://snl.no/.search?query=' + e, 'Store norske leksikon')}${webLink('https://www.helsenorge.no/sok/?q=' + e, 'Helsenorge')}</div>`;
 }
 // after a guide opens from a result: unfold the section with that heading and scroll it into view
 function openHit(){
