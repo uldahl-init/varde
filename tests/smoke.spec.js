@@ -12405,14 +12405,18 @@ test.describe('søk 0.79.0', () => {
     const {ctx, p, err} = await open(browser, 'no');
     for (const q of ['skred', 'tåke', 'flått', '113', 'førstehjelp']){
       await p.locator('#gsInput').fill(q);
-      const k = await first(p).getAttribute('data-guide');
+      // build 211: a Friluftsord entry for the word may come first; the safety hit is then right after it
+      const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.slice(0, 2).map(b => b.dataset.guide));
+      const k = ks[0] === 'ord' ? ks[1] : ks[0];
       expect(['emergency', 'firstaid', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
       await expect(p.locator('#main .gs-w')).toHaveCount(0);
     }
-    // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first
+    // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first (build 211: after its
+    // Friluftsord entry)
     await p.locator('#gsInput').fill('misvisning');
-    await expect(first(p)).toHaveAttribute('data-guide', 'mapcompass');
-    await expect(first(p).locator('.gs-s')).toHaveText('Misvisning');
+    await expect(first(p)).toHaveAttribute('data-guide', 'ord');
+    await expect(p.locator('#main .gs-hit').nth(1)).toHaveAttribute('data-guide', 'mapcompass');
+    await expect(p.locator('#main .gs-hit').nth(1).locator('.gs-s')).toHaveText('Misvisning');
     // a word that starts with the query comes before a match inside a word: «is» finds «is…» words before «…is…»
     await p.locator('#gsInput').fill('is');
     const rows = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => {
@@ -12629,6 +12633,86 @@ test.describe('sideleie 0.82.1', () => {
     const a = p.locator('#main details[data-sec="adder"]');
     await a.locator('summary').click();
     for (const t of X.adder) await expect(a).toContainText(t);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('friluftsord 0.83.0', () => {
+  // build 211: Friluftsord, a guide of 40 short entries alone in a new group last in Guider; an entry ranks right after a
+  // search-word hit and before the pinned safety hit; when nothing is found, Søk videre offers SNL and Helsenorge as web links
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    return {ctx, p, err};
+  };
+  const T = {no:{title:'Friluftsord', back:'Friluftsord'}, en:{title:'Outdoor words', back:'Outdoor words'}};
+  for (const L of ['no', 'en']) test(`the page is last in Guider with 40 entries, and every word link opens its section (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    const groups = await p.locator('#main [data-gfold]').evaluateAll(bs => bs.map(b => b.dataset.gfold));
+    expect(groups[groups.length - 1]).toBe('words');
+    await openRow(p, 'ord');
+    await expect(p.locator('#listName')).toHaveText(T[L].title);
+    await expect(p.locator('#main details')).toHaveCount(40);
+    const n = await p.locator('#main .wlink').count();
+    expect(n).toBeGreaterThan(25);
+    for (let i = 0; i < n; i++){
+      await goTab(p, 'guide'); await openRow(p, 'ord');
+      await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+      const l = p.locator('#main .wlink').nth(i), g = await l.getAttribute('data-guide'), sec = await l.getAttribute('data-sec'), plan = await l.getAttribute('data-tool');
+      await l.click();
+      if (sec) await expect(p.locator(`#main details[data-sec="${sec}"]`), `${g}#${sec}`).toHaveAttribute('open', '');
+      else if (!plan) await expect(p.locator('#listName')).not.toHaveText(T[L].title);
+    }
+    await settle(p, err); await ctx.close();
+  });
+  test('the same 40 entries in both languages, in the same order', async ({browser}) => {
+    const a = await open(browser, 'no'), b = await open(browser, 'en');
+    for (const x of [a, b]) await openRow(x.p, 'ord');
+    const ids = async p => p.locator('#main details').evaluateAll(ds => ds.map(d => d.dataset.sec));
+    const no = await ids(a.p), en = await ids(b.p);
+    expect(no).toHaveLength(40);
+    expect(en).toEqual(no);
+    expect(new Set(no).size).toBe(40);
+    await settle(a.p, a.err); await settle(b.p, b.err); await a.ctx.close(); await b.ctx.close();
+  });
+  test('search: an entry comes after a search word and before the safety hit', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    const top = async q => { await p.locator('#gsInput').fill(q); await expect(p.locator('#main .gs-hit').first()).toBeVisible(); return p.locator('#main .gs-hit').evaluateAll(hs => hs.slice(0, 2).map(h => h.dataset.guide + '|' + (h.dataset.sec || ''))); };
+    expect((await top('skavl'))[0]).toBe('ord|Skavl (cornice)');
+    expect((await top('cornice'))[0]).toBe('ord|Skavl (cornice)');
+    expect(await top('lavine')).toEqual(['aval|', 'ord|Skred (lavine; avalanche)']);
+    expect(await top('skred')).toEqual(['ord|Skred (lavine; avalanche)', 'aval|']);
+    // the whole explanation, not a snippet
+    await p.locator('#gsInput').fill('skavl');
+    await expect(p.locator('#main .gs-hit').first()).toContainText('ikke opphold deg under dem');
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of ['no', 'en']) test(`Søk videre: two web links with the word, nothing sent before a tap (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L), sent = [];
+    p.on('request', r => { if (/snl\.no|helsenorge\.no/.test(r.url())) sent.push(r.url()); });
+    await p.locator('#main .gs-btn').click();
+    await p.locator('#gsInput').fill('xyzæøå &');
+    await expect(p.locator('#main .gs-on')).toHaveText(L === 'no' ? 'Søk videre i norske kilder:' : 'Search on in Norwegian sources (in Norwegian):');
+    const a = p.locator('#main .gs-on-links a');
+    await expect(a).toHaveCount(2);
+    await expect(a.nth(0)).toHaveAttribute('href', 'https://snl.no/.search?query=xyz%C3%A6%C3%B8%C3%A5%20%26');
+    await expect(a.nth(1)).toHaveAttribute('href', 'https://www.helsenorge.no/sok/?q=xyz%C3%A6%C3%B8%C3%A5%20%26');
+    for (let i = 0; i < 2; i++){
+      await expect(a.nth(i)).toHaveAttribute('target', '_blank');
+      await expect(a.nth(i)).toHaveAttribute('rel', 'noopener');
+      await expect(a.nth(i)).toHaveAttribute('data-nav', '');
+    }
+    await expect(p.locator('#main .gs-on-links [data-act="sugLink"]')).toHaveCount(0);
+    await p.waitForTimeout(300);
+    expect(sent).toEqual([]);
+    // a search with hits has no Søk videre
+    await p.locator('#gsInput').fill(L === 'no' ? 'skavl' : 'cornice');
+    await expect(p.locator('#main .gs-on')).toHaveCount(0);
     await settle(p, err); await ctx.close();
   });
 });
