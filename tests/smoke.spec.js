@@ -5357,7 +5357,7 @@ test.describe('ordlenker 0.37', () => {
     // the old in-text guide buttons are gone from the guides (Nødsituasjon and its links keep their buttons)
     const guides = SRC.slice(SRC.indexOf('const GUIDE_TXT'), SRC.indexOf('const GUIDE_GROUPS'));
     const left = [...guides.matchAll(/data-act=\\?"openGuide\\?" data-guide=\\?"(\w+)/g)].map(m => m[1]);
-    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency', 'pos'].includes(g)), left.join(',')).toBe(true);   // build 194: Nødsituasjon › Hva du sier → Posisjon og koordinater
+    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency', 'pos', 'firstaid'].includes(g)), left.join(',')).toBe(true);   // build 194: Nødsituasjon › Hva du sier → Posisjon og koordinater; build 209: Nødsituasjon › Førstehjelp → Førstehjelp
     // build 112: links to other places in the app (Kompass, Stjerner og planeter, Melkeveien nå, the calculators) too
     expect(guides).not.toMatch(/data-act=\\?"(mwCompass|cStars|mwSkyGo|openPlan)\\?"/);
     expect(SRC).not.toContain('[[plan:');
@@ -12127,6 +12127,98 @@ test.describe('tekst og liste 0.77.0', () => {
   });
 });
 
+test.describe('førstehjelp 0.82.0', () => {
+  // build 209: a Førstehjelp / First aid guide in Helse og nød between Nødsituasjon and Medisiner på tur: twelve sections,
+  // the emergency number by place, a word link to Medisiner › Allergi og stikk, a button from Nødsituasjon › Førstehjelp,
+  // and search words for the terms that found nothing on 16 Dec (hypotermi now leads to Nedkjølt here)
+  const open = async (browser, lang, pos) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang}, pos ? {pos} : {})]);
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="guide"]').click();
+    return {ctx, p, err};
+  };
+  const og = async (p, k) => { await goTab(p, 'guide'); await openRow(p, k); };
+  const T = {
+    no:{title:'Førstehjelp', group:'Helse og nød', back:'Nødsituasjon', btn:'Førstehjelp ›', label:'Søkeord',
+      secs:['Først', 'Svarer ikke', 'Kraftig blødning', 'Forstuing og brudd', 'Brannskader', 'Gnagsår', 'Alvorlig allergisk reaksjon', 'Lyn', 'Varme og væske', 'Kaldt vann', 'Nedkjølt', 'Når du trenger hjelp'],
+      has:{'Svarer ikke':'stabilt sideleie', 'Brannskader':'kjøl bare det brente stedet', 'Lyn':'ikke strømførende', 'Kaldt vann':'flyt først', 'Nedkjølt':'opptil ett minutt'},
+      words:[['hjertestans', 'Svarer ikke', 'svarer ikke'], ['beinbrudd', 'Forstuing og brudd', 'brudd'], ['overtråkk', 'Forstuing og brudd', 'forstuing'],
+        ['skoldet', 'Brannskader', 'brannskader'], ['vannblemme', 'Gnagsår', 'gnagsår'], ['anafylaksi', 'Alvorlig allergisk reaksjon', 'alvorlig allergisk reaksjon'],
+        ['lynnedslag', 'Lyn', 'lyn'], ['solstikk', 'Varme og væske', 'varme og væske'], ['drukning', 'Kaldt vann', 'kaldt vann'], ['hypotermi', 'Nedkjølt', 'nedkjølt'], ['kutt', 'Kraftig blødning', 'blødning']],
+      meds:'Medisiner på tur'},
+    en:{title:'First aid', group:'Health and emergency', back:'Emergency', btn:'First aid ›', label:'Search word',
+      secs:['First', 'Not responding', 'Heavy bleeding', 'Sprains and fractures', 'Burns', 'Blisters', 'Severe allergic reaction', 'Lightning', 'Heat and fluids', 'Cold water', 'Hypothermia', 'When you need help'],
+      has:{'Not responding':'recovery position', 'Burns':'cool only the burned area', 'Lightning':'no electric charge', 'Cold water':'float first', 'Hypothermia':'up to a minute'},
+      words:[['cardiac arrest', 'Not responding', 'not responding'], ['broken leg', 'Sprains and fractures', 'fracture'], ['scald', 'Burns', 'burns'],
+        ['anaphylaxis', 'Severe allergic reaction', 'severe allergic reaction'], ['heatstroke', 'Heat and fluids', 'heat and fluids'], ['drowning', 'Cold water', 'cold water']],
+      meds:'Medicines on the trip'}
+  };
+  for (const L of ['no', 'en']) test(`the guide sits in Helse og nød with its twelve sections, and its links work (${L})`, async ({browser}) => {
+    const X = T[L], {ctx, p, err} = await open(browser, L);
+    // second in Helse og nød, between Nødsituasjon and Medisiner på tur
+    const keys = await p.locator('#gx-health [data-open]').evaluateAll(rs => rs.map(r => r.dataset.open));
+    expect(keys).toEqual(['emergency', 'firstaid', 'meds']);
+    await og(p, 'firstaid');
+    await expect(p.locator('#listName')).toHaveText(X.title);
+    const heads = await p.locator('#main details > summary').allInnerTexts();
+    expect(heads.map(h => h.trim())).toEqual(X.secs);
+    for (const [sec, txt] of Object.entries(X.has)){
+      const d = p.locator('#main details').filter({has:p.locator('summary', {hasText:sec})}).first();
+      await d.locator('summary').click();
+      await expect(d, sec).toContainText(txt);
+    }
+    // no position: the Norwegian numbers; «Ring [[em]]» gives 113
+    const first = p.locator('#main details[data-sec="first"]');
+    await first.locator('summary').click();
+    await expect(first.locator('b').first()).toHaveText('113');
+    await expect(p.locator('#main').getByText('[[')).toHaveCount(0);
+    // the word link in Alvorlig allergisk reaksjon opens Medisiner på tur › Allergi og stikk
+    const al = p.locator('#main details[data-sec="allergy"]');
+    await al.locator('summary').click();
+    await al.locator('.wlink[data-guide="meds"]').click();
+    await expect(p.locator('#listName')).toHaveText(X.meds);
+    await expect(p.locator('#main details[data-sec="allergy"]')).toHaveAttribute('open', '');
+    // Nødsituasjon › Førstehjelp has a button to the guide
+    await og(p, 'emergency');
+    const fa = p.locator('#main details[data-sec="firstaid"]');
+    await fa.locator('summary').click();
+    await fa.locator('button[data-guide="firstaid"]').click();
+    await expect(p.locator('#listName')).toHaveText(X.title);
+    await settle(p, err); await ctx.close();
+  });
+  test('in the EU the emergency number in the guide is 112', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'en', {lat:59.33, lon:18.07, acc:10, t:Date.now()});
+    await og(p, 'firstaid');
+    const first = p.locator('#main details[data-sec="first"]');
+    await first.locator('summary').click();
+    await expect(first.locator('b').first()).toHaveText('112');
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of ['no', 'en']) test(`search words lead to their section in Førstehjelp (${L})`, async ({browser}) => {
+    const X = T[L], {ctx, p, err} = await open(browser, L);
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    const first = () => p.locator('#main .gs-hit').first();
+    for (const [w, sec, to] of X.words){
+      await p.locator('#gsInput').fill(w);
+      await expect(first(), w).toHaveAttribute('data-guide', 'firstaid');
+      await expect(first().locator('.gs-s'), w).toHaveText(sec);
+      await expect(first().locator('.gs-w'), w).toHaveText(`${X.label}: ${w} → ${to}`);
+    }
+    // a safety word pins the guide; «lyn» finds Lyn before the forest fire word
+    await p.locator('#gsInput').fill(L === 'no' ? 'bevisstløs' : 'unconscious');
+    await expect(first()).toHaveAttribute('data-guide', 'firstaid');
+    if (L === 'no'){
+      await p.locator('#gsInput').fill('lyn');
+      await expect(first()).toHaveAttribute('data-guide', 'firstaid');
+      await expect(first().locator('.gs-s')).toHaveText('Lyn');
+    }
+    await settle(p, err); await ctx.close();
+  });
+});
 test.describe('listekort 0.81.0', () => {
   // build 208: the buttons on a list's card in Dine lister in two even columns (Se listen and Slett wide, Slett apart and last;
   // Del and Til notat with a symbol and a soft tint); «Kopier til liste» and «Fjern kryss»; «Meadow» on the English skin
@@ -12281,11 +12373,11 @@ test.describe('søk 0.79.0', () => {
   const first = p => p.locator('#main .gs-hit').first();
   // every search word, in its own language: the first hit is its target, with the line
   const WORDS = {
-    no:[['hypotermi', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'], ['nedkjøling', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'],
+    no:[['hypotermi', 'firstaid', 'Nedkjølt', 'nedkjølt'], ['nedkjøling', 'firstaid', 'Nedkjølt', 'nedkjølt'],  // build 209: moved from Vinterråd to Førstehjelp
       ['forfrysning', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'], ['lavine', 'aval', null, 'skred'], ['huggorm', 'animals', 'Hoggorm', 'hoggorm'],
       ['borrelia', 'animals', 'Flått', 'flått'], ['deklinasjon', 'mapcompass', 'Misvisning', 'misvisning'], ['vannrensing', 'drinkwater', null, 'vann på tur'],
       ['koke vann', 'drinkwater', null, 'vann på tur'], ['primus', 'stove', null, 'brenner'], ['gått meg bort', 'lost', null, 'gått deg bort']],
-    en:[['hypothermia', 'winter', 'Warning signs of cold injury', 'cold injury'], ['frostnip', 'winter', 'Warning signs of cold injury', 'cold injury'],
+    en:[['frostnip', 'winter', 'Warning signs of cold injury', 'cold injury'],
       ['viper', 'animals', 'Adder', 'adder'], ['borrelia', 'animals', 'Ticks', 'ticks'], ['purify', 'drinkwater', null, 'water on the trip'],
       ['primus', 'stove', null, 'stove'], ['got lost', 'lost', null, 'lost']]
   };
@@ -12300,8 +12392,8 @@ test.describe('søk 0.79.0', () => {
       await expect(p.locator('#main .gs-w'), `${w}: one search-word hit`).toHaveCount(1);
     }
     // the start of a search word is enough from three letters
-    await p.locator('#gsInput').fill(L === 'no' ? 'hypo' : 'hypo');
-    await expect(first(p)).toHaveAttribute('data-guide', 'winter');
+    await p.locator('#gsInput').fill(L === 'no' ? 'hypo' : 'frostn');
+    await expect(first(p)).toHaveAttribute('data-guide', L === 'no' ? 'firstaid' : 'winter');
     // a search-word hit opens its section
     await p.locator('#gsInput').fill(L === 'no' ? 'huggorm' : 'viper');
     await first(p).click();
@@ -12314,7 +12406,7 @@ test.describe('søk 0.79.0', () => {
     for (const q of ['skred', 'tåke', 'flått', '113', 'førstehjelp']){
       await p.locator('#gsInput').fill(q);
       const k = await first(p).getAttribute('data-guide');
-      expect(['emergency', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
+      expect(['emergency', 'firstaid', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
       await expect(p.locator('#main .gs-w')).toHaveCount(0);
     }
     // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first
