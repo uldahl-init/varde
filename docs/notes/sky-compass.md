@@ -2,6 +2,9 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## From the phone check of 0.85.0 (build 217, 0.85.1)
+Svein Atle's phone check of build 216 (17 Dec 2026): with Fremhev on stjernene the other stars hardly changed, the help did not say that the three brightest twinkle, and the Kompass tab from Innstillinger opened Kompass, not the mode he left (Back already did). Fixes: under `hl-stars` the other stars grow 1.35× (was 1.15×) with a two-step glow, the three brightest 1.8× (was 1.6×) with a stronger glow; «Slik leser du det» names the three brightest in both languages; the tab bar opens `state.cLast` also when coming from Innstillinger on the compass tab (`view === 'settings'`). Smoke test `kompass 0.85.1`.
+
 ## The compass review: one place for the Milky Way, a highlight and the moon's rise and set (build 216, 0.85.0)
 The compass's own review (17 Dec 2026), after the guides had theirs; tested in chat on a copy of the app before the spec («Kompass test 1–3»). Kompass itself is unchanged: the sun and the moon stay together there.
 - **The Milky Way in one place:** Stjerner og planeter no longer draws the band or its two triangles (`mwBand`, `mwHorizon`, `mwR` and the `#skyBand` layer are gone, and `placeStarLabels()` no longer avoids triangles). The «Melkeveien» group (the band row and «Melkeveiens sentrum (Skytten)») left `starList()` and stands on Melkeveien nå as `#mwRows`, right under «Slik står Melkeveien …», in the same row style; it is redrawn with the picture (every 5 minutes). The core's mark on the stars ring (`ringObjs`, «Sentrum») stays.

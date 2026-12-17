@@ -51,6 +51,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Long notes while editing (build 110, 0.36.1)
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (68 KB)
+- From the phone check of 0.85.0 (build 217, 0.85.1)
 - The compass review: one place for the Milky Way, a highlight and the moon's rise and set (build 216, 0.85.0)
 - The start button's text in Utemodus (build 146, 0.58.6)
 - Settings lines and the Bål guard (build 164, 0.66.2)

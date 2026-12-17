@@ -12999,3 +12999,43 @@ test.describe('kompass 0.85.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+/* ---------- From build 217 (0.85.1): from the phone check of 0.85.0 ----------
+   The Kompass tab from Innstillinger opens the last compass mode (Back already did); the help text names the three
+   brightest stars; the stars highlight is stronger (other stars 1.35×, the three brightest 1.8×). */
+test.describe('kompass 0.85.1', () => {
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  test('the Kompass tab from Innstillinger opens the mode you left', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await p.locator('#main .c-nav .fwd').click(); await settled(p);
+    await expect(title(p)).toHaveText('Stjerner og planeter');
+    await p.locator('#hdrSet').click();
+    await expect(title(p)).not.toHaveText('Stjerner og planeter');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(title(p)).toHaveText('Stjerner og planeter');
+    // on the compass itself the tab still leads to Kompass
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await expect(title(p)).toHaveText('Kompass');
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of LANGS) test(`the help names the three brightest stars, and the highlight is stronger (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L.lang);
+    await p.locator('#main .c-nav .fwd').click(); await settled(p);
+    await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+    await expect(p.locator('#main section.pg-sec:last-of-type')).toContainText(L.lang === 'no' ? 'de tre klareste stjernene blinker sakte' : 'the three brightest stars twinkle slowly');
+    await p.locator('#main [data-act="stHl"]').click(); await p.locator('#main [data-act="stHl"]').click();
+    const sc = sel => p.locator(sel).first().evaluate(e => getComputedStyle(e).transform);
+    expect(await sc('#main svg.rose.hl-stars #skyStars circle[fill="var(--ink)"]:not(.st-top)')).toMatch(/^matrix\(1\.35/);
+    expect(await sc('#main svg.rose.hl-stars #skyStars circle.st-top')).toMatch(/^matrix\(1\.8/);
+    await settle(p, err); await ctx.close();
+  });
+});
