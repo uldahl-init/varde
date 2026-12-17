@@ -74,6 +74,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
 ## `guides.md` – Guides, Bål, Nødmodus and health (16 KB)
+- Search finds more words (build 213, 0.83.2)
 - Friluftsord sorted per language (build 212, 0.83.1)
 - Friluftsord and Søk videre (build 211, 0.83.0)
 - Stabilt sideleie figure, Hoggorm and Regnlås texts (build 210, 0.82.1)

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4gtpBwwyYjtlA0Shte6d1UP/oDJb9XM0F4nGa7TeVoQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s9quMBse7A8W3ztdIuSTmT9eCyPBYgcCiXpoFLKD8Fc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1657,8 +1657,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.83.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 212;         // raised on every commit, together with CACHE ('varde-b212') in sw.js
+const APP_VERSION = '0.83.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 213;         // raised on every commit, together with CACHE ('varde-b213') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3854,7 +3854,8 @@ function guideIndex(lang){
   gsCache[lang] = items;
   return items;
 }
-function gsLow(s){ return String(s).toLocaleLowerCase('nb'); }
+// build 213 (0.83.2): a hyphen counts as a space, so «lag på lag» finds «Lag-på-lag» (same length, so marks stay in place)
+function gsLow(s){ return String(s).toLocaleLowerCase('nb').replace(/-/g, ' '); }
 // a short piece of text round the first match, with every match in it marked
 function gsSnip(text, q){
   const low = gsLow(text), i = low.indexOf(q);
@@ -3883,7 +3884,7 @@ const GS_WORDS = [
   {no:['huggorm'], en:['viper'], k:'animals', s:2, to:{no:'hoggorm', en:'adder'}},
   {no:['borrelia'], en:['borrelia'], k:'animals', s:3, to:{no:'flått', en:'ticks'}},
   {no:['deklinasjon'], en:[], k:'mapcompass', s:3, to:{no:'misvisning', en:'declination'}},
-  {no:['vannrensing', 'rense vann', 'koke vann', 'vannfilter'], en:['purify', 'purification', 'water treatment'], k:'drinkwater', s:null, to:{no:'vann på tur', en:'water on the trip'}},
+  {no:['vannrensing', 'rense vann', 'koke vann', 'vannfilter', 'drikkevann'], en:['purify', 'purification', 'water treatment', 'drinking water'], k:'drinkwater', s:null, to:{no:'vann på tur', en:'water on the trip'}},
   {no:['primus'], en:['primus'], k:'stove', s:null, to:{no:'brenner', en:'stove'}},
   {no:['gått meg bort', 'gikk meg bort', 'rotet meg bort'], en:['got lost'], k:'lost', s:null, to:{no:'gått deg bort', en:'lost'}},
   // build 209: before the forest fire line, so «lyn» finds Førstehjelp › Lyn before «lyngbrann»
@@ -3897,9 +3898,22 @@ const GS_WORDS = [
   {no:['brent seg', 'skoldet', 'skolding'], en:['scald', 'scalded'], k:'firstaid', s:4, to:{no:'brannskader', en:'burns'}},
   {no:['vannblemme'], en:[], k:'firstaid', s:5, to:{no:'gnagsår', en:'blisters'}},
   {no:['anafylaksi', 'allergisk sjokk'], en:['anaphylaxis', 'anaphylactic'], k:'firstaid', s:6, to:{no:'alvorlig allergisk reaksjon', en:'severe allergic reaction'}},
-  {no:['solstikk', 'dehydrering', 'dehydrert', 'væsketap', 'overoppheting'], en:['heatstroke', 'dehydration', 'dehydrated', 'overheating'], k:'firstaid', s:8, to:{no:'varme og væske', en:'heat and fluids'}},
+  {no:['solstikk', 'dehydrering', 'dehydrert', 'væsketap', 'overoppheting', 'hetebølge'], en:['heatstroke', 'dehydration', 'dehydrated', 'overheating', 'heatwave'], k:'firstaid', s:8, to:{no:'varme og væske', en:'heat and fluids'}},
   {no:['drukning', 'druknet', 'gjennom isen', 'falt i vannet'], en:['drowning', 'drowned', 'through the ice', 'fell in the water'], k:'firstaid', s:9, to:{no:'kaldt vann', en:'cold water'}},
-  {no:['hypotermi', 'nedkjøling'], en:[], k:'firstaid', s:10, to:{no:'nedkjølt', en:'hypothermia'}}
+  {no:['hypotermi', 'nedkjøling'], en:[], k:'firstaid', s:10, to:{no:'nedkjølt', en:'hypothermia'}},
+  // build 213 (0.83.2): from the search-gap sweep of 17 Dec, each word checked against the guide text in its language
+  {no:['klortablett'], en:['chlorine tablet'], k:'drinkwater', s:5, to:{no:'kjemisk rensing', en:'chemical treatment'}},
+  {no:[], en:['water filter'], k:'drinkwater', s:4, to:{no:'filter', en:'filter'}},
+  {no:['skismøring'], en:['ski wax'], k:'ski', s:null, to:{no:'smøring', en:'wax'}},
+  {no:['ryggsekk'], en:[], k:'pack', s:null, to:{no:'sekk', en:'pack'}},
+  {no:[], en:['base layer'], k:'winter', s:0, to:{no:'lag', en:'layers'}},
+  {no:['snøskuffe'], en:[], k:'kantgrop', s:null, to:{no:'spade', en:'shovel'}},
+  {no:[], en:['treeline'], k:'tarp', s:0, to:{no:'tregrense', en:'tree line'}},
+  // Friluftsord, by its stored place (the screen sorts by language, search does not)
+  {no:['peiling'], en:[], k:'ord', s:14, to:{no:'kompasskurs', en:'bearing'}},
+  {no:['turplan'], en:['trip plan'], k:'ord', s:5, to:{no:'fjellvettreglene', en:'mountain code'}},
+  {no:['turisthytte'], en:[], k:'ord', s:2, to:{no:'hytte', en:'cabin'}},
+  {no:['bivuaksekk'], en:[], k:'ord', s:3, to:{no:'bivuak', en:'bivouac'}}
 ];
 const GS_SAFETY = {
   no:['skred', 'nedkjøling', 'kuldeskade', 'frostskade', 'snøblind', 'hoggorm', 'flått', 'tåke', 'gått deg bort', 'gått meg bort', 'nød', '112', '113', 'førstehjelp', 'hjertestans', 'hlr', 'bevisstløs', 'blødning', 'anafylaksi', 'drukning', 'heteslag', 'lynnedslag'],
@@ -3907,7 +3921,7 @@ const GS_SAFETY = {
 };
 const GS_SAFE_G = ['health', 'safety'], GS_SAFE_K = ['lost', 'fog'];
 // a list word matches when the query is it, starts with it, or (from three letters) is the start of it
-const gsWordHit = (w, q) => q === w || q.startsWith(w) || (q.length >= 3 && w.startsWith(q));
+const gsWordHit = (w, q) => (w = gsLow(w), q === w || q.startsWith(w) || (q.length >= 3 && w.startsWith(q)));
 // does a word in the text start with the query?
 function gsStarts(text, q){
   const low = gsLow(text);
@@ -3915,9 +3929,21 @@ function gsStarts(text, q){
   while (i >= 0){ if (i === 0 || !/[\p{L}\p{N}]/u.test(low[i - 1])) return true; i = low.indexOf(q, i + 1); }
   return false;
 }
-function guideSearch(raw){
+// build 213 (0.83.2): endings tried, longest first, when a search finds nothing (another form of the word)
+const GS_ENDS = ['ene', 'ane', 'er', 'en', 'et', 'es', 'e', 'r', 's'];
+function guideSearch(raw, again){
   const q = gsLow(raw.trim().replace(/\s+/g, ' ')), hits = [];
   if (q.length < GS_MIN) return hits;
+  if (!again){
+    const found = guideSearch(raw, true);
+    if (found.length) return found;
+    for (const e of GS_ENDS){
+      if (!q.endsWith(e) || q.length - e.length < 4) continue;
+      const stem = q.slice(0, -e.length), more = guideSearch(stem, true);
+      if (more.length){ more.q = stem; return more; }
+    }
+    return found;
+  }
   const lang = state.lang, other = lang === 'no' ? 'en' : 'no';
   const cur = guideIndex(), alt = guideIndex(other);
   const has = x => gsLow(x).includes(q);
@@ -3973,7 +3999,7 @@ function gsShow(){
   if (!body) return;
   const T = t(), q = gSearch.q.trim();
   if (q.length < GS_MIN){ body.innerHTML = gsGroupsHtml; return; }
-  const hits = guideSearch(q), ql = gsLow(q.replace(/\s+/g, ' '));
+  const hits = guideSearch(q), ql = hits.q || gsLow(q.replace(/\s+/g, ' '));
   if (!hits.length){ body.innerHTML = `<p class="gs-count" role="status">${T.gsNone}</p>` + gsOnward(q); return; }
   body.innerHTML = `<p class="gs-count" role="status">${T.gsCount(hits.length)}</p><div class="gs-res">` + hits.slice(0, GS_MAX).map(h =>
     `<button class="gs-hit g-${h.g.grp}" data-nav data-act="gsHit" data-guide="${h.g.k}"${h.sec ? ` data-sec="${esc(h.sec)}"` : ''}>${h.word ? `<span class="gs-w">${esc(T.gsWord(h.word.w, h.word.to))}</span>` : ''}<span class="gs-t">${gsMark(h.g.title, ql)}</span>${h.sec ? `<span class="gs-s">${gsMark(h.sec, ql)}</span>` : ''}<span class="gs-n">${h.lang ? `<span class="gs-lang" lang="${h.lang === 'no' ? 'nb' : 'en'}">${h.lang === 'no' ? 'NO' : 'EN'}</span>` : ''}${h.snip}</span></button>`).join('') +
