@@ -10928,7 +10928,7 @@ test.describe('møte med dyr 0.69.10', () => {
         'Kua kan ha kalv i nærheten selv om du ikke ser den.',
         'En elg som angriper, slår med frambeina.',
         'Gifttennene er korte, så den biter ikke gjennom skotøy',
-        'Ikke klem, skjær eller sug på bittstedet. Bær barn som er bitt.',
+        'Ikke klem, skjær eller sug på bittstedet.', 'Bær barn som er bitt.',
         'som vokser og blir større enn 5 cm, kontakt lege',
         'hvis du ofte blir bitt av flått i områder med TBE',
         'og ikke før den viser tegn til å angripe',
@@ -10941,7 +10941,7 @@ test.describe('møte med dyr 0.69.10', () => {
         'The cow may have a calf nearby even if you cannot see it.',
         'A moose that attacks strikes with its front legs.',
         'Its fangs are short, so it cannot bite through footwear',
-        'Do not squeeze, cut or suck the bite. Carry a child who has been bitten.',
+        'Do not squeeze, cut or suck the bite.', 'Carry a child who has been bitten.',
         'grows larger than 5 cm, contact a doctor',
         'if you are often bitten by ticks in areas with TBE',
         'and not before it shows signs of attacking',
@@ -12591,6 +12591,44 @@ test.describe('fargeraden svever 0.77.1', () => {
     const {ctx, p, err} = await open(browser, notes, {field:true});
     await expect(p.locator('#main .nc-filter')).toHaveCount(0);
     await expect(p.locator('body.nc-float')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('sideleie 0.82.1', () => {
+  // build 210: the stabilt sideleie figure with three steps in Førstehjelp › Svarer ikke; Hoggorm gains rings/watch off,
+  // no ice, heat, tight bandage or tourniquet, and the pen line from Giftinformasjonen; Regnlås help mentions gloves
+  const open = async (browser, lang) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang}]);
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const T = {
+    no:{cap:'Stabilt sideleie', step:'rull personen mot deg', adder:['Ta av ringer, klokke og trange klær', 'stram bandasje eller årepresse', 'merk kanten av hevelsen med penn'], gloves:'men også med hansker'},
+    en:{cap:'Recovery position', step:'roll the person towards you', adder:['Remove rings, a watch and tight clothing', 'a tight bandage or a tourniquet', 'mark the edge of the swelling with a pen'], gloves:'but also with gloves'}
+  };
+  test('the figure file is listed for offline use', () => {
+    expect(SW).toContain("'./guides/sideleie.svg'");
+    expect(fs.existsSync(path.join(ROOT, 'guides/sideleie.svg'))).toBe(true);
+    for (const L of ['no', 'en']) expect(HTML).toContain(T[L].gloves);
+  });
+  for (const L of ['no', 'en']) test(`the recovery position figure and the adder lines show (${L})`, async ({browser}) => {
+    const X = T[L], {ctx, p, err} = await open(browser, L);
+    await goTab(p, 'guide'); await openRow(p, 'firstaid');
+    const d = p.locator('#main details[data-sec="unresp"]');
+    await d.locator('summary').click();
+    const fig = d.locator('figure.sb-fig');
+    await expect(fig.locator('figcaption')).toHaveText(X.cap);
+    await expect(fig.locator('svg')).toHaveCount(1);
+    await expect(d.locator('figure + ol > li')).toHaveCount(3);
+    await expect(d.locator('figure + ol')).toContainText(X.step);
+    await goTab(p, 'guide'); await openRow(p, 'animals');
+    const a = p.locator('#main details[data-sec="adder"]');
+    await a.locator('summary').click();
+    for (const t of X.adder) await expect(a).toContainText(t);
     await settle(p, err); await ctx.close();
   });
 });

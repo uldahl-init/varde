@@ -74,6 +74,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
 ## `guides.md` – Guides, Bål, Nødmodus and health (16 KB)
+- Stabilt sideleie figure, Hoggorm and Regnlås texts (build 210, 0.82.1)
 - Førstehjelp, a guide in Helse og nød (build 209, 0.82.0)
 - Bål: Skogbrann, dryness and putting the fire out properly (build 207, 0.80.0)
 - Søk i Guider ranks its hits, with search words (build 206, 0.79.0)
