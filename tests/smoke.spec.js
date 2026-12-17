@@ -12145,14 +12145,14 @@ test.describe('førstehjelp 0.82.0', () => {
     no:{title:'Førstehjelp', group:'Helse og nød', back:'Nødsituasjon', btn:'Førstehjelp ›', label:'Søkeord',
       secs:['Først', 'Svarer ikke', 'Kraftig blødning', 'Forstuing og brudd', 'Brannskader', 'Gnagsår', 'Alvorlig allergisk reaksjon', 'Lyn', 'Varme og væske', 'Kaldt vann', 'Nedkjølt', 'Når du trenger hjelp'],
       has:{'Svarer ikke':'stabilt sideleie', 'Brannskader':'kjøl bare det brente stedet', 'Lyn':'ikke strømførende', 'Kaldt vann':'flyt først', 'Nedkjølt':'opptil ett minutt'},
-      words:[['hjertestans', 'Svarer ikke', 'svarer ikke'], ['beinbrudd', 'Forstuing og brudd', 'brudd'], ['overtråkk', 'Forstuing og brudd', 'forstuing'],
+      words:[['hjertestans', 'Svarer ikke', 'svarer ikke'], ['hjerte-lunge-redning', 'Svarer ikke', 'svarer ikke'], ['beinbrudd', 'Forstuing og brudd', 'brudd'], ['overtråkk', 'Forstuing og brudd', 'forstuing'],
         ['skoldet', 'Brannskader', 'brannskader'], ['vannblemme', 'Gnagsår', 'gnagsår'], ['anafylaksi', 'Alvorlig allergisk reaksjon', 'alvorlig allergisk reaksjon'],
         ['lynnedslag', 'Lyn', 'lyn'], ['solstikk', 'Varme og væske', 'varme og væske'], ['drukning', 'Kaldt vann', 'kaldt vann'], ['hypotermi', 'Nedkjølt', 'nedkjølt'], ['kutt', 'Kraftig blødning', 'blødning']],
       meds:'Medisiner på tur'},
     en:{title:'First aid', group:'Health and emergency', back:'Emergency', btn:'First aid ›', label:'Search word',
       secs:['First', 'Not responding', 'Heavy bleeding', 'Sprains and fractures', 'Burns', 'Blisters', 'Severe allergic reaction', 'Lightning', 'Heat and fluids', 'Cold water', 'Hypothermia', 'When you need help'],
       has:{'Not responding':'recovery position', 'Burns':'cool only the burned area', 'Lightning':'no electric charge', 'Cold water':'float first', 'Hypothermia':'up to a minute'},
-      words:[['cardiac arrest', 'Not responding', 'not responding'], ['broken leg', 'Sprains and fractures', 'fracture'], ['scald', 'Burns', 'burns'],
+      words:[['cardiac arrest', 'Not responding', 'not responding'], ['cpr', 'Not responding', 'not responding'], ['broken leg', 'Sprains and fractures', 'fracture'], ['scald', 'Burns', 'burns'],
         ['anaphylaxis', 'Severe allergic reaction', 'severe allergic reaction'], ['heatstroke', 'Heat and fluids', 'heat and fluids'], ['drowning', 'Cold water', 'cold water']],
       meds:'Medicines on the trip'}
   };
