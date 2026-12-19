@@ -9075,6 +9075,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // build 158: Velg (Rediger only)
     'shareApp', 'appQr',   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
     'noteToList',   // build 200: a note into a list (Utemodus off only)
+    'mwDso', 'mwPat',   // build 220: Melkeveien nå's galaxies and radiants, and the band's patterns (show or hide, like the highlight)
     'stHl', 'moonRS'];   // build 216: Stjerner og planeter's highlight and the moon's rise and set (show or hide, like the sun and moon chips)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -12959,9 +12960,8 @@ test.describe('kompass 0.85.0', () => {
     await expect(p.locator('#moonRs .mn-rs')).toHaveCount(0);
     expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).moonRS, KEY)).toBe(false);
     await expect(p.locator('#main .mwseg, #main .mwtri')).toHaveCount(0);
-    // the same three places on all modes: Melkeveien nå keeps only the position button visible
+    // the same three places on all modes (build 220: Melkeveien nå fills its two with its own buttons, see «kompass 0.87.0»)
     await p.locator('#main .c-nav .fwd').click(); await settled(p);
-    await expect(p.locator('#main .c-sky .chip.ico:not(.c-off)')).toHaveCount(1);
     await expect(p.locator('#main .c-sky .chip.ico')).toHaveCount(3);
     await settle(p, err); await ctx.close();
   });
@@ -13195,6 +13195,167 @@ test.describe('kompass 0.86.0', () => {
     expect(c[0]).not.toBe(c[1]); expect(c[0]).not.toBe(c[2]);
     await p.locator('#main .c-nav .fwd').click(); await settled(p);
     await expect(p.locator('#main details').last()).toContainText('speilvendt');
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- From build 220 (0.87.0): two sky buttons in Melkeveien nå ----------
+   The two empty places hold galaxies and meteor radiants (left) and the band's patterns and names (right): both off whenever the
+   mode opens, never stored; marks and names only above the horizon, at their real place (Deneb within 1° of an independent
+   calculation, east to the right as the picture); the button row where it is on the other modes; Kompass and Stjerner og planeter
+   unchanged; Nattlys's colour, no fade with Spar batteri; the help links to the guides; the guide map shows the two new patterns. */
+test.describe('kompass 0.87.0', () => {
+  const STAV = {lat:58.97, lon:5.73}, SYD = {lat:-33.87, lon:151.2};
+  const open = async (browser, o) => {
+    o = o || {};
+    const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z', at = o.at || STAV;
+    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, o.opts || {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date(when));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang, pos:{lat:at.lat, lon:at.lon, t:new Date(when).getTime()}}, o.extra || {})]);
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  const fwd = async p => { await p.locator('#main .c-nav .fwd').click(); await settled(p); };
+  const toSky = async p => { await fwd(p); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await fwd(p); await expect(p.locator('#main .mwsky')).toBeVisible(); };
+  const both = async p => { await p.locator('#main [data-act="mwDso"]').click(); await p.locator('#main [data-act="mwPat"]').click(); };
+  const LBL = {no:{dso:'Galakser og radianter for stjerneskudd', pat:'Mønstre og navn langs båndet', hex:'Vintersekskanten', ptr:'Pekerne'},
+    en:{dso:'Galaxies and meteor radiants', pat:'Patterns and names along the band', hex:'Winter Hexagon', ptr:'The Pointers'}};
+  for (const L of LANGS) test(`both buttons start off, toggle, and are off again when the mode opens (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang});
+    await toSky(p);
+    const X = LBL[L.lang];
+    for (const [act, lbl] of [['mwDso', X.dso], ['mwPat', X.pat]]){
+      const b = p.locator(`#main [data-act="${act}"]`);
+      await expect(b).toBeVisible();
+      await expect(b).toHaveAttribute('aria-label', lbl);
+      await expect(b).toHaveAttribute('aria-pressed', 'false');
+    }
+    await expect(p.locator('#mwMarks > *')).toHaveCount(0);
+    await p.locator('#main [data-act="mwDso"]').click();
+    await expect(p.locator('#main [data-act="mwDso"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#mwMarks .mk-gal[data-k="m31"]')).toHaveCount(1);
+    await expect(p.locator('#mwMarks .mk-met[data-k="m_gem"]')).toHaveCount(1);   // the Geminids are on (peak 14 Dec)
+    await expect(p.locator('#mwMarks .mk-lm')).toHaveCount(0);
+    await p.locator('#main [data-act="mwPat"]').click();
+    await expect(p.locator('#main [data-act="mwPat"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('#mwMarks .mk-lm[data-k="cas"]')).toHaveCount(1);
+    await expect(p.locator('#mwMarks .mk-lm[data-k="hex"] path.mk-dash')).toHaveCount(1);
+    await expect(p.locator('#mwMarks .mk-lab[data-k="hex"] text')).toHaveText(X.hex);
+    await p.locator('#main [data-act="mwDso"]').click();
+    await expect(p.locator('#mwMarks .mk-gal, #mwMarks .mk-met')).toHaveCount(0);
+    await expect(p.locator('#mwMarks .mk-lm[data-k="cas"]')).toHaveCount(1);
+    expect(await p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); return [s.mwDso, s.mwPat]; }, KEY)).toEqual([undefined, undefined]);
+    // a step back to Stjerner og planeter and on again: off
+    await p.locator('#main .c-nav .back').click(); await settled(p);
+    await expect(p.locator('#main [data-act="stHl"]')).toBeVisible();
+    await fwd(p);
+    await expect(p.locator('#main [data-act="mwPat"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(p.locator('#mwMarks > *')).toHaveCount(0);
+    // another tab and back (the compass opens in its last mode): off
+    await both(p);
+    await goTab(p, 'guide'); await goTab(p, 'compass');
+    await expect(p.locator('#main .mwsky')).toBeVisible();
+    for (const act of ['mwDso', 'mwPat']) await expect(p.locator(`#main [data-act="${act}"]`)).toHaveAttribute('aria-pressed', 'false');
+    await settle(p, err); await ctx.close();
+  });
+  test('marks and names only above the horizon, north and south', async ({browser}) => {
+    for (const at of [STAV, SYD]){
+      const {ctx, p, err} = await open(browser, {at});
+      await toSky(p); await both(p);
+      await expect(p.locator('#mwMarks .mk-lab').first()).toBeAttached();
+      const alts = await p.evaluate(() => [...document.querySelectorAll('#mwMarks [data-alt]')].map(e => +e.dataset.alt));
+      expect(alts.length).toBeGreaterThan(5);
+      expect(alts.filter(a => !(a > 0))).toEqual([]);
+      // every name that shows: its mark is up, it stands inside the sky's circle, and no two names overlap
+      const labs = await p.evaluate(() => { const c = document.querySelector('#main .mwsky svg.rose').getBoundingClientRect(), R = c.width / 2;
+        return [...document.querySelectorAll('#mwMarks .mk-lab')].filter(g => g.getAttribute('visibility') !== 'hidden').map(g => { const r = g.querySelector('text').getBoundingClientRect();
+          return {k:g.dataset.k, alt:+g.dataset.alt, out:Math.max(...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(q => Math.hypot(q[0] - c.left - R, q[1] - c.top - R))) / R, r:[r.left, r.top, r.right, r.bottom]}; }); });
+      expect(labs.length).toBeGreaterThan(3);
+      for (const l of labs){ expect(l.alt, l.k).toBeGreaterThan(0); expect(l.out, l.k).toBeLessThan(150 / 154); }
+      const over = [];
+      labs.forEach((a, i) => labs.slice(i + 1).forEach(b => { if (a.r[0] < b.r[2] - 1 && a.r[2] > b.r[0] + 1 && a.r[1] < b.r[3] - 1 && a.r[3] > b.r[1] + 1) over.push(a.k + '/' + b.k); }));
+      expect(over).toEqual([]);
+      if (at === STAV){
+        for (const k of ['cru', 'ptr', 'coal', 'lmc', 'smc']) await expect(p.locator(`#mwMarks [data-k="${k}"]`), k).toHaveCount(0);   // they never rise at 59° N
+        await expect(p.locator('#mwMarks .mk-gal[data-k="m31"]')).toHaveCount(1);
+      } else {
+        for (const k of ['lmc', 'smc']) await expect(p.locator(`#mwMarks .mk-gal[data-k="${k}"]`), k).toHaveCount(1);
+        await expect(p.locator('#mwMarks .mk-gal[data-k="m31"]')).toHaveCount(0);   // below the horizon from Sydney at 23:00 in December
+        await expect(p.locator('#mwMarks .mk-lm[data-k="cru"]')).toHaveCount(1);
+      }
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('a star sits at its real place: Deneb within 1°, east to the right as in the picture', async ({browser}) => {
+    const when = '2026-12-14T21:00:00Z', {ctx, p, err} = await open(browser, {when});
+    await toSky(p); await p.locator('#main [data-act="mwPat"]').click();
+    const dot = p.locator('#mwMarks circle.mk-st[data-ra="20.6905"]').first();
+    await expect(dot).toBeAttached();
+    const [cx, cy] = [+(await dot.getAttribute('cx')), +(await dot.getAttribute('cy'))];
+    const R = Math.PI / 180, r = Math.hypot(cx - 160, cy - 160), alt = 90 - r * 90 / 150, az = (Math.atan2(cx - 160, -(cy - 160)) / R + 360) % 360;
+    // Meeus (13.5, 13.6): the hour angle from Greenwich sidereal time, the azimuth from the south, westward
+    const d = new Date(when).getTime() / 864e5 + 2440587.5 - 2451545, gmst = 280.46061837 + 360.98564736629 * d;
+    const H = (gmst + STAV.lon - 20.6905 * 15) * R, la = STAV.lat * R, de = 45.280 * R;
+    const alt0 = Math.asin(Math.sin(la) * Math.sin(de) + Math.cos(la) * Math.cos(de) * Math.cos(H)) / R;
+    const az0 = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la) - Math.tan(de) * Math.cos(la)) / R + 180 + 360) % 360;
+    const sep = Math.acos(Math.min(1, Math.sin(alt * R) * Math.sin(alt0 * R) + Math.cos(alt * R) * Math.cos(alt0 * R) * Math.cos((az - az0) * R))) / R;
+    expect(alt0).toBeGreaterThan(0);
+    expect(sep).toBeLessThan(1);
+    expect(az0 > 180 && az0 < 360 ? cx < 160 : cx > 160).toBe(true);   // west on the left, as the picture is drawn from above
+    await settle(p, err); await ctx.close();
+  });
+  test('the button row stands in the same place in all three modes; Kompass and Stjerner og planeter keep their buttons', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const row = () => p.evaluate(() => [...document.querySelectorAll('#main .c-sky .chip.ico')].map(e => { const q = e.getBoundingClientRect(); return [q.x, q.y + scrollY, q.width, q.height].map(v => Math.round(v * 2) / 2); }));
+    const acts = () => p.evaluate(() => [...document.querySelectorAll('#main .c-sky .chip.ico')].map(e => e.dataset.act));
+    const r0 = await row();
+    expect(await acts()).toEqual(['cSkyNow', 'getPos', 'cRiseSet']);
+    await expect(p.locator('#mwMarks')).toHaveCount(0);
+    await fwd(p);
+    expect(await row()).toEqual(r0);
+    expect(await acts()).toEqual(['stHl', 'getPos', 'moonRS']);
+    await expect(p.locator('#mwMarks')).toHaveCount(0);
+    await expect(p.locator('#skyStars ellipse')).toHaveCount(1);   // the galaxy on the ring as before
+    await fwd(p);
+    expect(await row()).toEqual(r0);
+    expect(await acts()).toEqual(['mwDso', 'getPos', 'mwPat']);
+    await expect(p.locator('#main .c-sky .chip.ico:visible')).toHaveCount(3);
+    await settle(p, err); await ctx.close();
+  });
+  test('Nattlys: the page\'s own colour; a fade when switched on, none with Spar batteri', async ({browser}) => {
+    {
+      const {ctx, p, err} = await open(browser, {extra:{field:true, night:true, nightHue:'red'}});
+      await toSky(p); await both(p);
+      const c = await p.evaluate(() => { const g = id => getComputedStyle(document.querySelector(id)); const ink = getComputedStyle(document.body).getPropertyValue('--ink').trim();
+        const probe = document.createElement('div'); probe.style.color = ink; document.body.appendChild(probe); const want = getComputedStyle(probe).color; probe.remove();
+        return {want, dso:g('#mwMarks .mk-lab text.dso').fill, lab:g('#mwMarks .mk-lab:not(:has(.dso)) text').fill, ln:g('#mwMarks .mk-ln').stroke, st:g('#mwMarks .mk-st').fill}; });
+      for (const k of ['dso', 'lab', 'ln', 'st']) expect(c[k], k).toBe(c.want);
+      await expect(p.locator('#mwMarks .mk-gal path')).toHaveCount(1);   // the shapes stay: M31's ellipse
+      await settle(p, err); await ctx.close();
+    }
+    for (const [extra, want] of [[null, 'mk-fade'], [{saver:true}, 'none']]){
+      const {ctx, p, err} = await open(browser, {extra});
+      await toSky(p);
+      await p.locator('#main [data-act="mwPat"]').click();
+      expect(await p.locator('#mwMarks .mk-pat').evaluate(e => getComputedStyle(e).animationName)).toBe(want);
+      await settle(p, err); await ctx.close();
+    }
+  });
+  for (const L of LANGS) test(`the help names both buttons with links to the guides; the guide map has the two new patterns (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang});
+    await toSky(p);
+    const help = p.locator('#main details').last();
+    await help.locator('summary').click();
+    await expect(help).toContainText(L.lang === 'no' ? 'Vintersekskanten' : 'Winter Hexagon');
+    for (const sel of ['[data-guide="nightsky"][data-sec="meteors"]', '[data-guide="milkyway"]:not([data-sec])', '[data-guide="nightsky"]:not([data-sec])']) await expect(help.locator(`.wlink${sel}`), sel).toHaveCount(1);
+    await goTab(p, 'guide');
+    await openRow(p, 'milkyway');
+    await p.locator('#main details[data-sec="map"] > summary').click();
+    for (const k of ['hex', 'ptr']) await expect(p.locator(`#main .mwm-lm[data-k="${k}"] text`).first()).toHaveText(LBL[L.lang][k]);
+    await expect(p.locator('#main .mwm-lm[data-k="hex"] polyline.mwm-tri').first()).toBeAttached();
     await settle(p, err); await ctx.close();
   });
 });
