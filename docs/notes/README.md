@@ -50,7 +50,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Notes save themselves (build 81, 0.22.1)
 - Long notes while editing (build 110, 0.36.1)
 
-## `sky-compass.md` – Kompass, Himmelen and the sky guides (74 KB)
+## `sky-compass.md` – Kompass, Himmelen and the sky guides (81 KB)
+- Equinoxes and solstices, one UID date rule, the app name in the calendar file (build 222, 0.89.0)
 - Compass follow-ups from the build 220 phone check (build 221, 0.88.0)
 - Two sky buttons in Melkeveien nå (build 220, 0.87.0)
 - The compass build from the review of 19 Dec (build 219, 0.86.0)
