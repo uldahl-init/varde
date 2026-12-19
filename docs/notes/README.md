@@ -50,7 +50,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Notes save themselves (build 81, 0.22.1)
 - Long notes while editing (build 110, 0.36.1)
 
-## `sky-compass.md` – Kompass, Himmelen and the sky guides (68 KB)
+## `sky-compass.md` – Kompass, Himmelen and the sky guides (74 KB)
+- Two sky buttons in Melkeveien nå (build 220, 0.87.0)
 - The compass build from the review of 19 Dec (build 219, 0.86.0)
 - The compass keeps running for 30 s, planets as the stars, a clearer twinkle (build 218, 0.85.2)
 - From the phone check of 0.85.0 (build 217, 0.85.1)
