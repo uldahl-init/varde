@@ -13496,27 +13496,27 @@ test.describe('kompass 0.88.0', () => {
 });
 
 /* ---------- Build 222 (0.89.0): equinoxes and solstices as main events, one UID date rule, the app name in the calendar file ----------
-   The times against a reference table 2027–2040 (UT, to the minute; within 2 minutes). USNO (aa.usno.navy.mil) could not be
-   reached from the build machine, so the table is from PyEphem (VSOP87), with ΔT 69 s; it may be swapped for the USNO table.
+   The times against the USNO table 2027–2040 (UT, to the minute, https://aa.usno.navy.mil/data/Earth_Seasons; fetched
+   19 Dec 2026 by the owner and checked against PyEphem, VSOP87: all within 1 minute); the app within 2 minutes.
    The names by hemisphere, the month names without a position, the line the day before and on the day, all-day events
    with no reminder, UIDs on the UTC date of the moment, no doubles from a file made in a far time zone, APP_NAME. */
 test.describe('jevndøgn-solverv 0.89.0', () => {
   const SEA = new Function(HTML.slice(HTML.indexOf('const SEA_Y0'), HTML.indexOf('// the name (capitalised)')) + '\nreturn {seasonAt};')();
-  const REF = {
+  const REF = {   // USNO, Earth's seasons (https://aa.usno.navy.mil/api/seasons?year=YYYY), fetched 19 Dec 2026; UT
     2027: ['03-20 20:25', '06-21 14:11', '09-23 06:02', '12-22 02:42'],
-    2028: ['03-20 02:17', '06-20 20:02', '09-22 11:45', '12-21 08:20'],
+    2028: ['03-20 02:17', '06-20 20:02', '09-22 11:45', '12-21 08:19'],
     2029: ['03-20 08:02', '06-21 01:48', '09-22 17:38', '12-21 14:14'],
     2030: ['03-20 13:52', '06-21 07:31', '09-22 23:27', '12-21 20:09'],
     2031: ['03-20 19:41', '06-21 13:17', '09-23 05:15', '12-22 01:55'],
     2032: ['03-20 01:22', '06-20 19:09', '09-22 11:11', '12-21 07:56'],
-    2033: ['03-20 07:23', '06-21 01:01', '09-22 16:52', '12-21 13:46'],
+    2033: ['03-20 07:22', '06-21 01:01', '09-22 16:51', '12-21 13:46'],
     2034: ['03-20 13:17', '06-21 06:44', '09-22 22:39', '12-21 19:34'],
-    2035: ['03-20 19:03', '06-21 12:33', '09-23 04:39', '12-22 01:31'],
+    2035: ['03-20 19:02', '06-21 12:33', '09-23 04:39', '12-22 01:31'],
     2036: ['03-20 01:03', '06-20 18:32', '09-22 10:23', '12-21 07:13'],
-    2037: ['03-20 06:50', '06-21 00:23', '09-22 16:13', '12-21 13:08'],
-    2038: ['03-20 12:41', '06-21 06:10', '09-22 22:02', '12-21 19:02'],
-    2039: ['03-20 18:32', '06-21 11:58', '09-23 03:50', '12-22 00:40'],
-    2040: ['03-20 00:12', '06-20 17:47', '09-22 09:45', '12-21 06:33'],
+    2037: ['03-20 06:50', '06-21 00:22', '09-22 16:13', '12-21 13:07'],
+    2038: ['03-20 12:40', '06-21 06:09', '09-22 22:02', '12-21 19:02'],
+    2039: ['03-20 18:32', '06-21 11:57', '09-23 03:49', '12-22 00:40'],
+    2040: ['03-20 00:11', '06-20 17:46', '09-22 09:45', '12-21 06:33'],
   };
   const OSLO = {lat:59.91, lon:10.75}, SYD = {lat:-33.87, lon:151.2};
   const open = async (browser, o) => {
@@ -13539,7 +13539,7 @@ test.describe('jevndøgn-solverv 0.89.0', () => {
   const uids = unf => [...unf.matchAll(/UID:([^\r]+)/g)].map(m => m[1]);
   const seaLine = p => p.locator('#main .sky-note-txt').filter({hasText:/jevndøgn|solverv|equinox|solstice/i});
 
-  test('the times 2027–2040 are within 2 minutes of the reference table', () => {
+  test('the times 2027–2040 are within 2 minutes of the USNO table', () => {
     for (const y of Object.keys(REF)) REF[y].forEach((s, q) => {
       const ref = Date.parse(`${y}-${s.replace(' ', 'T')}:00Z`), got = SEA.seasonAt(+y, q);
       expect(Math.abs(got - ref), `${y} ${q}`).toBeLessThanOrEqual(120000);
