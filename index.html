@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D+qVbsbkqv+JrrRYN1qtFRK1iWpZJBsReA1qN2+ezkk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OsDRZVLjiXcwbyq6C75V3F8sWV2wP9bzs+fpMZjISpo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1095,6 +1095,7 @@ body.night :is(.mwsky svg:not(.c-was), svg.was-mwsky) .dial line{stroke:var(--in
 body.night .mwsky #mwMarks{--dso:var(--ink)}
 #mwMarks .mk-ln{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:1;stroke-linecap:round}
 #mwMarks .mk-dash{stroke-dasharray:3 3}
+#mwMarks .mk-big{stroke-opacity:.35;stroke-width:.7;stroke-dasharray:2.5 2.5}   /* build 221: the big outlines, faint behind the figures */
 #mwMarks .mk-st{fill:#fff}
 #mwMarks .mk-ring{fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.2}
 #mwMarks line{stroke:var(--dso);stroke-opacity:1}
@@ -1655,7 +1656,7 @@ body.night .c-sky .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--
 .rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:pl-hint 2.2s ease-in-out .5s 1}
 @keyframes pl-hint{0%,100%{filter:none}45%{filter:drop-shadow(0 0 3px var(--sun)) drop-shadow(0 0 8px var(--sun)) brightness(1.25)}}
 /* build 219: about 0.2 s after the planets, the three brightest stars glint once, shorter and cooler (--st-gl); the delay beats the twinkle's own */
-.rose.hl-hint #skyStars circle.st-top{animation:st-hint 1.4s ease-in-out 1;animation-delay:.7s!important}
+.rose.hl-hint #skyStars circle.st-top{animation:st-hint 1.4s ease-in-out 1;animation-delay:1.9s!important}   /* build 221: starts as the planets fade (peak about 2.7 s, after theirs at about 1.5 s) */
 @keyframes st-hint{0%,100%{filter:none}60%{filter:drop-shadow(0 0 2px var(--st-gl)) drop-shadow(0 0 6px var(--st-gl)) brightness(1.3)}}
 @media (prefers-reduced-motion: reduce){.rose.hl-hint #skyStars circle,.rose.hl-stars #skyStars circle.st-top,.rose.hl-hint #skyStars circle.st-top,.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:none}}   /* build 219: the planets' rule named too, it outweighed the plain one */
 body.saver .rose.hl-hint #skyStars circle,body.saver .rose.hl-stars #skyStars circle.st-top,body.saver .rose.hl-hint #skyStars circle.st-top,body.saver .rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:none}
@@ -1707,8 +1708,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.87.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 220;         // raised on every commit, together with CACHE ('varde-b220') in sw.js
+const APP_VERSION = '0.88.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 221;         // raised on every commit, together with CACHE ('varde-b221') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1829,7 +1830,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     starN:{m_qua:'Quadrantids', m_lyr:'Lyrids', m_eta:'Eta Aquariids', m_per:'Perseids', m_ori:'Orionids', m_leo:'Leonids', m_gem:'Geminids', m_urs:'Ursids', m31:'Andromeda Galaxy', gc:'Centre', sirius:'Sirius', canopus:'Canopus', acen:'Alpha Centauri', arcturus:'Arcturus', vega:'Vega', capella:'Capella', rigel:'Rigel', procyon:'Procyon', achernar:'Achernar', betelgeuse:'Betelgeuse', altair:'Altair', acrux:'Acrux', aldebaran:'Aldebaran', antares:'Antares', spica:'Spica', pollux:'Pollux', fomalhaut:'Fomalhaut', deneb:'Deneb', regulus:'Regulus', castor:'Castor', polaris:'Polaris', venus:'Venus', mars:'Mars', jupiter:'Jupiter', saturn:'Saturn', moon:'The moon'},
     mwg:{show:'Show labels', cap:'The Milky Way from Hjerkinn, Dovre, 26 September 2025, facing south', photoAlt:'The Milky Way as a band straight up from the horizon in the south, split by a dark lane, with three bright stars around it.',
       ph:{deneb:'Deneb (Cygnus)', cyg:'Cygnus Star Cloud', vega:'Vega (Lyra)', tri:'Summer Triangle', rift:'The Great Rift', altair:'Altair (Aquila)', tarazed:'Tarazed', sct:'Scutum Star Cloud, low and reddened near the horizon', m11:'M11'},
-      m:{cas:'Cassiopeia (W)', cyg:'Northern Cross', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Summer Triangle', rift:'The Great Rift', sct:'Scutum Star Cloud', gc:'Centre (Sagittarius)', cru:'Southern Cross', coal:'Coalsack', lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', m31:'Andromeda Galaxy', aur:'Auriga (Capella)', per:'Perseus', gem:'Gemini', ori:'Orion', hex:'Winter Hexagon', ptr:'The Pointers'},
+      m:{cas:'Cassiopeia (W)', cyg:'Northern Cross', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Summer Triangle', rift:'The Great Rift', sct:'Scutum Star Cloud', gc:'Centre (Sagittarius)', cru:'Southern Cross', coal:'Coalsack', lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', m31:'Andromeda Galaxy', aur:'Auriga (Capella)', per:'Perseus', gem:'Gemini', ori:'Orion', hex:'Winter Hexagon', ptr:'The Pointers', uma:'Big Dipper', umi:'Ursa Minor', pol:'Polaris', tau:'Taurus', ple:'Pleiades', cma:'Canis Major', sir:'Sirius', sco:'Scorpius', peg:'Great Square of Pegasus'},
       places:{sval:['Svalbard', '78° N'], nn:['Northern Norway', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Southern Norway', 'Stavanger, Oslo · 59–60° N'], se:['Southern Europe', 'about 40° N'], jp:['Japan', 'about 35° N'], can:['Canary Islands, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'about 14° N'], eq:['Equator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · about 23° S'], au:['Australia', 'about 31° S'], nz:['New Zealand', 'about 44° S'], pos:['My position']}, posGet:'My position: fetch', posBusy:'Finding your position …', posIn:'your position', esoCr:'Image: ESO/S. Brunier (CC BY 4.0)', esoChg:'Cropped, with labels added', skyChg:'Laid onto the sky over you', skyTitle:'The Milky Way now', skyAbout:'About the Milky Way now', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `The [[g:milkyway|Milky Way]] as it stands ${w}, seen from ${p}.`, skyHow:'The middle is straight overhead, and the edge is the horizon. North is up; start the compass and the picture turns with the phone. The sky is drawn like a map seen from above, with east to the right as on the compass, so it looks mirrored compared with a star chart held overhead. The picture does not show light from the sun, the moon or towns: look for the Milky Way when it is fully dark. The rows under the picture say where the band and its centre stand now; the centre is also a mark on the ring in [[g:@stars|Stars and planets]] when it is above the horizon. The left button shows the Andromeda Galaxy, the Magellanic Clouds and the radiant of each shower of [[g:nightsky#meteors|shooting stars]] that is on now, clearer near its peak. The right button draws the patterns and names along the band from the map in the [[g:milkyway|Milky Way]] guide, among them the Summer Triangle and the Winter Hexagon from [[g:nightsky|the night sky]]. Both are off each time you open the page, and show only what is above the horizon.', skyNoPos:'Fetch your position to see the [[g:milkyway|Milky Way]] as it stands over you right now.', esoSet:'The panorama of the whole Milky Way in the Milky Way guide is not ours: ', esoSet2:'. It is cropped, the labels are added in the app, and in «The Milky Way now» it is laid onto the sky over you.',
       mapAria:'A panorama of the whole Milky Way with the names of well-known stars, constellations and dark clouds. Drag sideways or use the arrows to move along the band.', drag:'Drag sideways · pinch or double-tap to zoom', panL:'Move left along the band', panR:'Move right along the band', placeL:'Seen from',
       legend:(p, lat) => `Hatched: never rises above the horizon from ${p} (${lat}). Dashed line: its edge.`, legendNone:(p, lat) => `From ${p} (${lat}) the whole band rises above the horizon in the course of a day.`, dirS:'in the south', dirN:'in the north',
@@ -2101,7 +2102,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     starN:{m_qua:'Kvadrantidene', m_lyr:'Lyridene', m_eta:'Eta-akvaridene', m_per:'Perseidene', m_ori:'Orionidene', m_leo:'Leonidene', m_gem:'Geminidene', m_urs:'Ursidene', m31:'Andromedagalaksen', gc:'Sentrum', sirius:'Sirius', canopus:'Canopus', acen:'Alfa Centauri', arcturus:'Arcturus', vega:'Vega', capella:'Capella', rigel:'Rigel', procyon:'Procyon', achernar:'Achernar', betelgeuse:'Betelgeuse', altair:'Altair', acrux:'Acrux', aldebaran:'Aldebaran', antares:'Antares', spica:'Spica', pollux:'Pollux', fomalhaut:'Fomalhaut', deneb:'Deneb', regulus:'Regulus', castor:'Castor', polaris:'Polarstjernen', venus:'Venus', mars:'Mars', jupiter:'Jupiter', saturn:'Saturn', moon:'Månen'},
     mwg:{show:'Vis navn', cap:'Melkeveien fra Hjerkinn, Dovre, 26. september 2025, mot sør', photoAlt:'Melkeveien som et bånd rett opp fra horisonten mot sør, delt av en mørk stripe, med tre klare stjerner rundt.',
       ph:{deneb:'Deneb (Svanen)', cyg:'Svanens stjernesky', vega:'Vega (Lyren)', tri:'Sommertrekanten', rift:'Den store riften', altair:'Altair (Ørnen)', tarazed:'Tarazed', sct:'Skjoldets stjernesky, lavt og rødlig nær horisonten', m11:'M11'},
-      m:{cas:'Kassiopeia (W)', cyg:'Nordkorset', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Sommertrekanten', rift:'Den store riften', sct:'Skjoldets stjernesky', gc:'Sentrum (Skytten)', cru:'Sørkorset', coal:'Kullsekken', lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', m31:'Andromedagalaksen', aur:'Kusken (Capella)', per:'Perseus', gem:'Tvillingene', ori:'Orion', hex:'Vintersekskanten', ptr:'Pekerne'},
+      m:{cas:'Kassiopeia (W)', cyg:'Nordkorset', deneb:'Deneb', vega:'Vega', altair:'Altair', tri:'Sommertrekanten', rift:'Den store riften', sct:'Skjoldets stjernesky', gc:'Sentrum (Skytten)', cru:'Sørkorset', coal:'Kullsekken', lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', m31:'Andromedagalaksen', aur:'Kusken (Capella)', per:'Perseus', gem:'Tvillingene', ori:'Orion', hex:'Vintersekskanten', ptr:'Pekerne', uma:'Karlsvogna', umi:'Lille bjørn', pol:'Polarstjernen', tau:'Tyren', ple:'Pleiadene', cma:'Store Hund', sir:'Sirius', sco:'Skorpionen', peg:"Pegasus' store firkant"},
       places:{sval:['Svalbard', '78° N'], nn:['Nord-Norge', 'Alta, Tromsø · 70° N'], dovre:['Dovre', '62° N'], sn:['Sør-Norge', 'Stavanger, Oslo · 59–60° N'], se:['Sør-Europa', 'ca. 40° N'], jp:['Japan', 'ca. 35° N'], can:['Kanariøyene, Nepal', 'Himalaya · 28° N'], th:['Thailand', 'ca. 14° N'], eq:['Ekvator', 'Kenya, Ecuador, Indonesia · 0°'], nam:['Namibia, Chile', 'Atacama · ca. 23° S'], au:['Australia', 'ca. 31° S'], nz:['New Zealand', 'ca. 44° S'], pos:['Min posisjon']}, posGet:'Min posisjon: hent', posBusy:'Henter posisjon …', posIn:'posisjonen din', esoCr:'Bilde: ESO/S. Brunier (CC BY 4.0)', esoChg:'Beskåret, med navn lagt til', skyChg:'Lagt på himmelen over deg', skyTitle:'Melkeveien nå', skyAbout:'Om Melkeveien nå', skyWhere:(la, lo) => `${la}, ${lo}`, skyWhen:(w, p) => `Slik står [[g:milkyway|Melkeveien]] ${w}, sett fra ${p}.`, skyHow:'Midten er rett over deg, og kanten er horisonten. Nord er opp; start kompasset, så dreier bildet med mobilen. Himmelen er tegnet som et kart sett ovenfra, med øst til høyre som på kompasset, så den ser speilvendt ut sammenlignet med et stjernekart du holder over hodet. Bildet viser ikke lys fra sola, månen eller byer: se etter Melkeveien når det er helt mørkt. Linjene under bildet sier hvor båndet og sentrum står nå; sentrum står også som et merke på ringen i [[g:@stars|Stjerner og planeter]] når det er over horisonten. Knappen til venstre viser Andromedagalaksen, de magellanske skyene og radianten for hver sverm av [[g:nightsky#meteors|stjerneskudd]] som er i gang nå, tydeligere nær toppen. Knappen til høyre tegner mønstrene og navnene langs båndet fra kartet i guiden [[g:milkyway|Melkeveien]], blant dem Sommertrekanten og Vintersekskanten fra [[g:nightsky|stjernehimmelen]]. Begge er av hver gang du åpner siden, og viser bare det som er over horisonten.', skyNoPos:'Hent posisjonen din for å se [[g:milkyway|Melkeveien]] slik den står over deg akkurat nå.', esoSet:'Panoramaet av hele Melkeveien i guiden Melkeveien er ikke vårt: ', esoSet2:'. Det er beskåret, navnene er lagt til i appen, og i «Melkeveien nå» er det lagt på himmelen over deg.',
       mapAria:'Panoramabilde av hele Melkeveien med navn på kjente stjerner, stjernebilder og mørke skyer. Dra sidelengs eller bruk pilene for å flytte langs båndet.', drag:'Dra sidelengs · knip eller dobbelttrykk for å zoome', panL:'Flytt mot venstre langs båndet', panR:'Flytt mot høyre langs båndet', placeL:'Sett fra',
       legend:(p, lat) => `Skravert: kommer aldri over horisonten fra ${p} (${lat}). Stiplet linje: kanten.`, legendNone:(p, lat) => `Fra ${p} (${lat}) kommer hele båndet over horisonten i løpet av døgnet.`, dirS:'i sør', dirN:'i nord',
@@ -4271,7 +4272,7 @@ const GUIDE_TXT = {
       ["Fortellinger", "<p>De gamle tradisjonene varierer mellom folk og ble ofte skrevet ned sent.</p><ul><li>I samisk tradisjon er himmelen en bolle som holdes oppe av en støtte ved Polarstjernen: Boahji eller Boahjenaste, «himmelstøtten». Brister støtten, går verden under.</li><li>Jegeren Fávdna (stjerna Arcturus) har Karlsvogna som bue og pil. Han må sikte godt: treffer han Boahjenaste, går verden under.</li><li>Karlsvogna har et gammelt norrønt navn, Karlavagn, «mannsvogna», og et liknende, mindre mønster i Lille bjørn het Kvennavagn, «kvinnevogna». På nordsamisk heter Karlsvogna Dávggát.</li><li>Polarstjernen har ikke alltid stått ved polen: jordaksen endrer langsomt retning, og for rundt 1500 år siden sto polen rundt 8 grader unna. Fortellingene kan ha forandret seg med himmelen.</li><li>I svensk tradisjon heter Orions belte Friggerocken, «Friggs rokk», etter spinneredskapet til gudinnen Frigg. I middelalderske islandske tekster om tidsregning heter beltet Fiskikarlar, «fiskerne».</li></ul><p>Mer om [[g:nightsky|stjernene]] og [[g:milkyway|Melkeveien]].</p>", "stories"]]},
     nightsky:{title:"Nattehimmelen", short:"Stjerner, planeter og Melkeveien", sub:"Stjernebilder, klare stjerner, planeter og Melkeveien på nordlige og sørlige halvkule, med gamle fortellinger om dem.", secs:[
       ["Før du ser opp", "<ul><li><b>Gi øynene tid:</b> det tar 20–30 minutter i mørket før øynene ser svake ting som Melkeveien. Hvitt lys ødelegger det på sekunder. Bruk svakt rødt lys, som Rødt nattlys i appen eller rødt lys på hodelykta.</li><li><b>Se litt ved siden av:</b> svake ting ses bedre når du ser litt til siden for dem enn rett på.</li><li><b>Månen:</b> en lys måne vasker bort Melkeveien og svake stjerner. De beste nettene er rundt nymåne, eller før månen står opp og etter at den har gått ned.</li><li><b>Lyse netter:</b> fra omtrent mai til juli blir det ikke mørkt nok til å se stjerner i store deler av Norge, og lenger nord er det midnattssol.</li></ul><p>[[g:nightdir|Retning etter stjernene]]</p>", "before"],
-      ["Nordlige himmel", "<ul><li><b>Hele året</b> (i Norden går de aldri ned): Karlsvogna, del av Store bjørn; Lille bjørn med Polarstjernen; Kassiopeia. Lenger sør står Karlsvogna lavt eller under horisonten deler av året.</li><li><b>Høstkvelder:</b> Sommertrekanten, tre klare stjerner: Vega (Lyren), Deneb (Svanen) og Altair (Ørnen).</li><li><b>Vinter:</b> Orion, Pleiadene, Tyren med Aldebaran, Tvillingene med Castor og Pollux, og Kusken med Capella.</li><li><b>Vintersekskanten:</b> seks klare stjerner i en stor ring rundt Betelgeuse: Sirius, Procyon, Pollux, Capella, Aldebaran og Rigel. Melkeveien går gjennom den, og den er lett å finne selv med bylys.</li><li><b>Andromedagalaksen:</b> det fjerneste du kan se med det blotte øye, omtrent 2,5 millioner lysår unna, og den eneste spiralgalaksen som er tydelig synlig uten kikkert. Den ser ut som en svak, tåkete flekk på mørk himmel uten måne; i en vanlig kikkert ses en liten oval sky. Finn den omtrent halvannen knyttneve nedenfor W-en i Kassiopeia. I Norge står den over horisonten hele året, best på høstkvelder. Lyset du ser, dro derfra for 2,5 millioner år siden.</li></ul><figure class=\"sb-fig\"><div data-svgsrc=\"guides/sky-north.svg\"></div></figure>", "north"],
+      ["Nordlige himmel", "<ul><li><b>Hele året</b> (i Norden går de aldri ned): Karlsvogna, del av Store bjørn; Lille bjørn med Polarstjernen; Kassiopeia. Lenger sør står Karlsvogna lavt eller under horisonten deler av året.</li><li><b>Høstkvelder:</b> Sommertrekanten, tre klare stjerner: Vega (Lyren), Deneb (Svanen) og Altair (Ørnen).</li><li><b>Vinter:</b> Orion, Pleiadene, Tyren med Aldebaran, Tvillingene med Castor og Pollux, og Kusken med Capella.</li><li><b>Vintersekskanten:</b> seks klare stjerner i en stor ring rundt Betelgeuse: Sirius, Procyon, Pollux, Capella, Aldebaran og Rigel. Melkeveien går gjennom den, og den er lett å finne selv med bylys.</li><li><b>Andromedagalaksen:</b> det fjerneste du kan se med det blotte øye, omtrent 2,5 millioner lysår unna, og den eneste spiralgalaksen som er tydelig synlig uten kikkert. Den ser ut som en svak, tåkete flekk på mørk himmel uten måne; i en vanlig kikkert ses en liten oval sky. Finn den omtrent halvannen knyttneve nedenfor W-en i Kassiopeia. I Norge står den over horisonten hele året, best på høstkvelder. Lyset du ser, dro derfra for 2,5 millioner år siden. Den er lettest å finne fra Pegasus' store firkant: fra hjørnestjernen Alpheratz går to stjernerekker ut, og en linje fra Mirach gjennom My Andromedae peker mot galaksen.</li></ul><figure class=\"sb-fig\"><div data-svgsrc=\"guides/sky-north.svg\"></div></figure>", "north"],
       ["Fortellinger: nordhimmelen", "<ul><li><b>Den samiske jakta på himmelen:</b> reinoksen eller elgen Sarvvis kommer først fram, fulgt av jegeren Fávdna. Jakta fortsetter natt etter natt i balanse, så verden ikke går under.</li><li>I noen samiske fortellinger er Pleiadene en flokk reinkalver, og Melkeveien kalles Fuglestigen. Det finnes ingen felles samisk stjernehimmel: fortellingene varierer mellom de samiske folkene, og mye ble skrevet ned sent.</li><li><b>«Stjernen»:</b> på norrønt betydde stjarna, «stjernen», uten mer Pleiadene, og de ble brukt til å holde rede på tida om natta om vinteren. I middelalderen het de også sjǫstjarna, «sjustjerna».</li><li><b>Slik virker det:</b> sent på høsten står Pleiadene opp i øst om kvelden, og i november og desember er de oppe hele natta. Gjennom natta vandrer de fra øst, høyest i sør, til vest. Den som visste hvor de sto ved en bestemt tid, kunne lese tida av dem. De når samme sted omtrent fire minutter tidligere hver natt, rundt to timer tidligere for hver måned. Hvordan nordboerne gjorde det i detalj, er ikke kjent.</li><li>Samiske reindriftsutøvere brukte også Pleiadene til å vite hva tida var gjennom den lange vinternatta. Langt nord står Polarstjernen så høyt at den er lite til hjelp for retning, så man orienterte seg etter andre stjerner, alt etter årstida.</li><li>Den persiske astronomen al-Sufi skrev om Andromedagalaksen som en «liten sky» i sin bok om fiksstjernene i år 964, lenge før kikkerten. Hvem som så den først, vet ingen. I gresk myte er Andromeda datter av Kassiopeia, og stjernebildene står ved siden av hverandre.</li></ul>", "northst"],
       ["Sørlige himmel", "<ul><li>Sørkorset med pekerne Alfa og Beta Centauri.</li><li>Skorpionen står høyt på den sørlige vinterhimmelen.</li><li>De magellanske skyene: to tåkeflekker, synlige på mørk himmel. De er galakser, små følgegalakser til Melkeveien, og de tydeligste galaksene å se med det blotte øye. Fra Europa ses de aldri.</li><li>Orion ses også herfra, men opp ned. Årstidene er snudd: den nordlige vinterhimmelen er den sørlige sommerhimmelen.</li></ul>", "south"],
       ["Fortellinger: sørhimmelen", "<ul><li><b>Māori i New Zealand:</b> Tainui-stammene så et anker i Sørkorset, mens folk fra Wairarapa så en plugg som stormvindene blåste gjennom. Navnene varierer mellom stammene.</li><li>Matariki (Pleiadene) stiger opp ved midtvinter og markerer for mange māorier starten på et nytt år.</li><li><b>Aboriginsk Australia:</b> «Emuen på himmelen» er tegnet av mørke skyer i Melkeveien, ikke av stjerner. Hodet er Kullsekken, den mørke flekken ved Sørkorset. Hvordan emuen står gjennom året, har fortalt når det er tid for å jakte emu og samle egg.</li></ul>", "southst"],
@@ -4472,7 +4473,7 @@ const GUIDE_TXT = {
       ["Stories", "<p>The old traditions vary between peoples and were often written down late.</p><ul><li>In Sámi tradition the sky is a bowl held up by a support at the North Star: Boahji or Boahjenaste, «the sky support». If the support breaks, the world ends.</li><li>The hunter Fávdna (the star Arcturus) has the Big Dipper as his bow and arrow. He must aim well: if he hits Boahjenaste, the world ends.</li><li>The Norwegian name Karlsvogna goes back to Old Norse Karlavagn, «the men's wagon», and a similar, smaller pattern in Ursa Minor was called Kvennavagn, «the women's wagon». In North Sámi the Big Dipper is Dávggát.</li><li>Polaris has not always stood at the pole: Earth's axis slowly changes direction, and about 1500 years ago the pole was about 8 degrees away. The stories may have changed with the sky.</li><li>In Swedish tradition Orion's Belt is Friggerocken, «Frigg's distaff», after the spinning tool of the goddess Frigg. In medieval Icelandic time-reckoning texts the Belt is called Fiskikarlar, «the fishermen».</li></ul><p>More about [[g:nightsky|the stars]] and [[g:milkyway|the Milky Way]].</p>", "stories"]]},
     nightsky:{title:"The night sky", short:"Stars, planets and the Milky Way", sub:"Constellations, bright stars, planets and the Milky Way in the northern and southern hemispheres, with old stories about them.", secs:[
       ["Before you look up", "<ul><li><b>Give your eyes time:</b> it takes 20–30 minutes in the dark before your eyes see faint things like the Milky Way. White light ruins that in seconds. Use dim red light, like Red night light in the app or the red light on a headlamp.</li><li><b>Look slightly to the side:</b> faint things show better when you look a little beside them rather than straight at them.</li><li><b>The Moon:</b> a bright Moon washes out the Milky Way and faint stars. The best nights are around new moon, or before moonrise and after moonset.</li><li><b>Light nights:</b> from about May to July it never gets dark enough to see stars in much of Norway, and further north there is midnight sun.</li></ul><p>[[g:nightdir|Directions by the stars]]</p>", "before"],
-      ["Northern sky", "<ul><li><b>All year</b> (they never set in the Nordic countries): the Big Dipper, part of Ursa Major; Ursa Minor with Polaris; Cassiopeia. Further south, the Big Dipper sits low or below the horizon part of the year.</li><li><b>Autumn evenings:</b> the Summer Triangle, three bright stars: Vega (Lyra), Deneb (Cygnus) and Altair (Aquila).</li><li><b>Winter:</b> Orion, the Pleiades, Taurus with Aldebaran, Gemini with Castor and Pollux, and Auriga with Capella.</li><li><b>The Winter Hexagon:</b> six bright stars in a big ring around Betelgeuse: Sirius, Procyon, Pollux, Capella, Aldebaran and Rigel. The Milky Way runs through it, and it is easy to find even with city lights.</li><li><b>The Andromeda Galaxy:</b> the most distant thing you can see with the naked eye, about 2.5 million light-years away, and the only spiral galaxy clearly visible without binoculars. It looks like a faint, misty patch under a dark, moonless sky; ordinary binoculars show a small oval cloud. Find it about a fist and a half below the W of Cassiopeia. In Norway it is above the horizon all year, best on autumn evenings. The light you see left it 2.5 million years ago.</li></ul><figure class=\"sb-fig\"><div data-svgsrc=\"guides/sky-north.svg\"></div></figure>", "north"],
+      ["Northern sky", "<ul><li><b>All year</b> (they never set in the Nordic countries): the Big Dipper, part of Ursa Major; Ursa Minor with Polaris; Cassiopeia. Further south, the Big Dipper sits low or below the horizon part of the year.</li><li><b>Autumn evenings:</b> the Summer Triangle, three bright stars: Vega (Lyra), Deneb (Cygnus) and Altair (Aquila).</li><li><b>Winter:</b> Orion, the Pleiades, Taurus with Aldebaran, Gemini with Castor and Pollux, and Auriga with Capella.</li><li><b>The Winter Hexagon:</b> six bright stars in a big ring around Betelgeuse: Sirius, Procyon, Pollux, Capella, Aldebaran and Rigel. The Milky Way runs through it, and it is easy to find even with city lights.</li><li><b>The Andromeda Galaxy:</b> the most distant thing you can see with the naked eye, about 2.5 million light-years away, and the only spiral galaxy clearly visible without binoculars. It looks like a faint, misty patch under a dark, moonless sky; ordinary binoculars show a small oval cloud. Find it about a fist and a half below the W of Cassiopeia. In Norway it is above the horizon all year, best on autumn evenings. The light you see left it 2.5 million years ago. It is easiest to find from the Great Square of Pegasus: two chains of stars run out from the corner star Alpheratz, and a line from Mirach through Mu Andromedae points to the galaxy.</li></ul><figure class=\"sb-fig\"><div data-svgsrc=\"guides/sky-north.svg\"></div></figure>", "north"],
       ["Stories: the northern sky", "<ul><li><b>The Sámi hunt in the sky:</b> the reindeer bull or elk Sarvvis appears first, followed by the hunter Fávdna. The hunt goes on night after night in balance, so the world does not end.</li><li>In some Sámi stories the Pleiades are a flock of reindeer calves, and the Milky Way is called the Birds' Ladder. There is no single Sámi sky: the stories vary between the Sámi peoples, and much was written down late.</li><li><b>«The Star»:</b> in Old Norse, stjarna, «the star», on its own meant the Pleiades, used to keep track of time at night in winter. In the Middle Ages they were also called sjǫstjarna, «the seven-star».</li><li><b>How it works:</b> in late autumn the Pleiades rise in the east in the evening, and in November and December they are up all night. Through the night they travel from east, highest in the south, to west. Someone who knew where they stood at a given time could read the time from them. They reach the same place about four minutes earlier each night, around two hours earlier each month. Exactly how the Norse did it is not known.</li><li>Sámi reindeer herders also used the Pleiades to know the time through the long winter night. Far north, Polaris stands so high that it is of little help for direction, so people oriented themselves by other stars depending on the season.</li><li>The Persian astronomer al-Sufi described the Andromeda Galaxy as a «little cloud» in his Book of Fixed Stars in 964, long before the telescope. Who saw it first is unknown. In Greek myth Andromeda is the daughter of Cassiopeia, and the two constellations sit side by side.</li></ul>", "northst"],
       ["Southern sky", "<ul><li>The Southern Cross with the Pointers, Alpha and Beta Centauri.</li><li>Scorpius is high in the southern winter sky.</li><li>The Magellanic Clouds: two hazy patches, visible under a dark sky. They are galaxies, small companion galaxies of the Milky Way, and the most prominent galaxies to see with the naked eye. They are never seen from Europe.</li><li>Orion is visible here too, but upside down. Seasons are reversed: the northern winter sky is the southern summer sky.</li></ul>", "south"],
       ["Stories: the southern sky", "<ul><li><b>Māori of New Zealand:</b> the Tainui tribes saw an anchor in the Southern Cross, while people from the Wairarapa saw a plug that the storm winds blew through. The names vary between tribes.</li><li>Matariki (the Pleiades) rises in midwinter and for many Māori marks the start of a new year.</li><li><b>Aboriginal Australia:</b> the «Emu in the Sky» is drawn by dark clouds in the Milky Way, not by stars. Its head is the Coalsack, the dark patch next to the Southern Cross. How the Emu sits through the year told people when to hunt emus and collect their eggs.</li></ul>", "southst"],
@@ -6273,7 +6274,8 @@ const ICO_HL = m => m === 'planets' ? '<svg viewBox="0 0 24 24" aria-hidden="tru
   : m === 'stars' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14 10l7.5 2-7.5 2-2 7.5-2-7.5-7.5-2 7.5-2z" fill="currentColor"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true" opacity=".55"><circle cx="8" cy="14" r="4" fill="var(--sun)"/><path d="M17 3.5 18.2 7.8 22.5 9l-4.3 1.2L17 14.5l-1.2-4.3L11.5 9l4.3-1.2z" fill="currentColor"/></svg>';
 // build 220: Melkeveien nå's two buttons: a galaxy with a radiant's burst, and a pattern of stars (Cassiopeia's W)
-const ICO_MWDSO = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="15" rx="7.5" ry="3.2" transform="rotate(-30 9 15)" fill="var(--dso)" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="15" r="1.6" fill="currentColor"/><path d="M18 2.6v2.2M18 9.2v2.2M13.6 7h2.2M20.2 7h2.2M14.9 3.9l1.3 1.3M19.8 8.8l1.3 1.3M14.9 10.1l1.3-1.3M19.8 5.2l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="7" r="1.3" fill="currentColor"/></svg>';
+// build 221: the galaxy tilted down to the right (was −30°, its tip touched the burst); a clear gap of about 2 units now
+const ICO_MWDSO = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="15" rx="7.5" ry="3.2" transform="rotate(15 9 15)" fill="var(--dso)" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="15" r="1.6" fill="currentColor"/><path d="M18 2.6v2.2M18 9.2v2.2M13.6 7h2.2M20.2 7h2.2M14.9 3.9l1.3 1.3M19.8 8.8l1.3 1.3M14.9 10.1l1.3-1.3M19.8 5.2l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="7" r="1.3" fill="currentColor"/></svg>';
 const ICO_MWPAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 10L12 9l4.5 8L21 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity=".7"/><g fill="currentColor"><circle cx="3" cy="7" r="2"/><circle cx="7.5" cy="17" r="2"/><circle cx="12" cy="9" r="2.3"/><circle cx="16.5" cy="17" r="2"/><circle cx="21" cy="7" r="2"/></g></svg>';
 let stHlNow = 'off';            // the highlight is never stored: Av every time Stjerner og planeter is opened
 let cViewSeen = null;           // the compass mode last drawn, so the planets' reminder glow runs only on arrival
@@ -6932,7 +6934,7 @@ const MW_LM = [
   {k: 'deneb', st: [[20.6905, 45.280, 9]], ln: [], lab: [89.5, 6]},
   {k: 'vega', st: [[18.6156, 38.784, 0.03]], ln: [], lab: [67.4, 23]},
   {k: 'altair', st: [[19.8464, 8.868, 0.77], [19.7710, 10.613, 2.7]], ln: [], lab: [50, -13.5]},
-  {k: 'tri', st: [[20.6905, 45.280, 9], [18.6156, 38.784, 9], [19.8464, 8.868, 9]], ln: [[0, 1, 2, 0]], dash: true, lab: [57, 13.5]},
+  {k: 'tri', st: [[20.6905, 45.280, 9], [18.6156, 38.784, 9], [19.8464, 8.868, 9]], ln: [[0, 1, 2, 0]], dash: true, big: true, lab: [57, 13.5]},
   {k: 'rift', at: [13, 4.4], lab: [13, 12.5]},
   {k: 'sct', at: [27, -2.5], lab: [25, -18.5]},
   {k: 'gc', at: [0, 0], ring: 1.6, lab: [0, -9]},
@@ -6949,7 +6951,7 @@ const MW_LM = [
   // build 220: the Winter Hexagon (Sirius, Procyon, Pollux, Capella, Aldebaran, Rigel; dashed like the Summer Triangle; magnitude 9 =
   // drawn by another landmark already) and the Pointers, Alpha Centauri and Hadar (Hipparcos J2000 14h 03m 49.4s, −60° 22′ 23″,
   // magnitude 0.61), with a line on towards the Southern Cross (an end point, not a star)
-  {k: 'hex', st: [[6.7525, -16.716, -1.46], [7.6550, 5.225, 0.34], [7.7553, 28.026, 9], [5.2782, 45.998, 9], [4.5987, 16.509, 0.86], [5.2423, -8.202, 9]], ln: [[0, 1, 2, 3, 4, 5, 0]], dash: true, lab: [199, 3]},
+  {k: 'hex', st: [[6.7525, -16.716, -1.46], [7.6550, 5.225, 0.34], [7.7553, 28.026, 9], [5.2782, 45.998, 9], [4.5987, 16.509, 0.86], [5.2423, -8.202, 9]], ln: [[0, 1, 2, 3, 4, 5, 0]], dash: true, big: true, lab: [199, 3]},
   {k: 'ptr', st: [[14.6600, -60.834, -0.27], [14.0637, -60.373, 0.61], [13.2, -59.95, 9]], ln: [[0, 1, 2]], lab: [318.5, -6.5]}];
 /* ---------- end of the Melkeveien maths */
 /* ---------- Melkeveien guide (0.26.0): the photo with names, the whole band, and the dark-night line ----------
@@ -7294,6 +7296,34 @@ const MW_GAL = [
   {k: 'lmc', ra: 80.894, dec: -69.756, a: 10.75, b: 9.17, pa: 170},
   {k: 'smc', ra: 13.187, dec: -72.829, a: 5.33, b: 3.42, pa: 45}];
 const MW_SKY_LM = ['lmc', 'smc', 'm31'];   // the galaxies belong to the left button
+/* build 221: more patterns, on the right button only (not the guide map). Stars [RA hours, Dec degrees, magnitude], J2000, from the
+   Yale Bright Star Catalogue (5th ed.); magnitude 9 = drawn by another pattern, or an end point (M31). ln: lines, dl: thin dashed
+   pointer lines, big: a big outline (faint, behind the figures), cen: the stars that make the centre and carry the name, cl: a
+   cluster mark (the Pleiades, about 1° across, would be one dot on the dial). */
+const MW_PAT = [
+  {k: 'uma', st: [[11.0621, 61.751, 1.79], [11.0307, 56.383, 2.37], [11.8972, 53.695, 2.44], [12.2571, 57.033, 3.31], [12.9005, 55.960, 1.77],
+    [13.3988, 54.925, 2.27], [13.7923, 49.313, 1.86], [2.5303, 89.264, 9]], ln: [[6, 5, 4, 3, 2, 1, 0, 3]], dl: [[1, 0, 7]], cen: [0, 1, 2, 3, 4, 5, 6]},   // Dubhe, Merak, Phecda, Megrez, Alioth, Mizar, Alkaid; Merak → Dubhe → Polaris
+  {k: 'umi', st: [[2.5303, 89.264, 1.98], [17.5369, 86.586, 4.36], [16.7662, 82.037, 4.23], [15.7343, 77.794, 4.32], [16.2918, 75.755, 4.95],
+    [15.3455, 71.834, 3.05], [14.8451, 74.156, 2.08]], ln: [[0, 1, 2, 3, 6, 5, 4, 3]]},   // Polaris, Yildun, ε, ζ, η, Pherkad, Kochab
+  {k: 'pol', st: [[2.5303, 89.264, 9]]},
+  {k: 'tau', st: [[4.5987, 16.509, 0.85], [4.4777, 15.871, 3.40], [4.3299, 15.628, 3.65], [4.3823, 17.543, 3.76], [4.4769, 19.181, 3.53],
+    [5.4382, 28.608, 1.65], [5.6274, 21.143, 3.00], [4.0113, 12.490, 3.47]], ln: [[6, 0, 1, 2, 3, 4, 5], [2, 7]]},   // Aldebaran, θ², γ, δ¹, ε, Elnath, ζ, λ
+  {k: 'ple', st: [[3.7914, 24.105, 9]], cl: true},   // Alcyone
+  {k: 'cma', st: [[6.7525, -16.716, -1.46], [6.3783, -17.956, 1.98], [7.1399, -26.393, 1.84], [7.4016, -29.303, 2.45], [6.9771, -28.972, 1.50],
+    [6.3386, -30.063, 3.02]], ln: [[1, 0, 2, 3], [2, 4, 5]]},   // Sirius, Mirzam, Wezen, Aludra, Adhara, Furud
+  {k: 'sir', st: [[6.7525, -16.716, 9]]},
+  {k: 'sco', st: [[16.4901, -26.432, 0.96], [16.0906, -19.805, 2.62], [16.0056, -22.622, 2.32], [15.9809, -26.114, 2.89], [16.3531, -25.593, 2.89],
+    [16.5981, -28.216, 2.82], [16.8361, -34.293, 2.29], [16.8645, -38.048, 3.08], [16.9097, -42.361, 3.62], [17.2026, -43.239, 3.33],
+    [17.6220, -42.998, 1.87], [17.7931, -40.127, 2.99], [17.7081, -39.030, 2.41], [17.5601, -37.104, 1.63]],
+    ln: [[1, 2, 3], [2, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13]]},   // Antares, Acrab, Dschubba, π, σ, τ, ε, μ¹, ζ², η, Sargas, ι¹, κ, Shaula
+  {k: 'peg', st: [[23.0794, 15.205, 2.49], [23.0629, 28.083, 2.42], [0.1398, 29.091, 2.06], [0.2206, 15.184, 2.83], [1.1622, 35.621, 2.06],
+    [0.9459, 38.499, 3.87], [0.7123, 41.269, 9]], ln: [[0, 1, 2, 3, 0]], big: true, dl: [[4, 5, 6]], cen: [0, 1, 2, 3]}];   // Markab, Scheat, Alpheratz, Algenib; Mirach → μ And → M31
+// build 221: the small dial stays uncrowded: no name of its own for a star a pattern names (Polaris and Sirius keep theirs), nothing
+// whose centre is below MW_PAT_MIN, at most MW_NAMES_MAX names from this button, in this order (the band names last)
+const MW_NO_NAME = ['deneb', 'vega', 'altair', 'aur'];
+const MW_PAT_MIN = 10;
+const MW_NAMES_MAX = 8;
+const MW_NAME_PR = ['uma', 'ori', 'cas', 'tri', 'cru', 'ple', 'hex', 'sco', 'pol', 'sir', 'cyg', 'umi', 'tau', 'cma', 'peg', 'gem', 'per', 'ptr', 'rift', 'sct', 'coal', 'gc'];
 const mkVec = (raD, dec) => { const a = raD * RAD, d = dec * RAD; return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]; };
 const mkNorm = v => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
 // a point of the sky (unit vector, equatorial) on the dial: azimuth, altitude, and x, y as the picture has it
@@ -7322,7 +7352,7 @@ function mwMarksDraw(){
     if (!n) return;
     const c = o.c || {x: up.reduce((s, q) => s + q.x, 0) / n, y: up.reduce((s, q) => s + q.y, 0) / n, alt: Math.max(...up.map(q => q.alt))};
     if (c.alt <= 0) return;
-    labs += `<g class="upr mk-lab${mwMkFade === layer ? ' mk-fade' : ''}" data-k="${k}" data-alt="${c.alt.toFixed(2)}" data-x="${mkF(c.x)}" data-y="${mkF(c.y)}" transform="translate(${mkF(c.x)} ${mkF(c.y)})" data-p="${up.map(q => mkF(q.x) + ',' + mkF(q.y)).join(' ')}"${o.area ? ' data-area="1"' : ''}>`
+    labs += `<g class="upr mk-lab${mwMkFade === layer ? ' mk-fade' : ''}" data-k="${k}"${o.pr != null ? ` data-pr="${o.pr}"` : ''} data-alt="${c.alt.toFixed(2)}" data-x="${mkF(c.x)}" data-y="${mkF(c.y)}" transform="translate(${mkF(c.x)} ${mkF(c.y)})" data-p="${up.map(q => mkF(q.x) + ',' + mkF(q.y)).join(' ')}"${o.area ? ' data-area="1"' : ''}>`
       + `<text class="${layer === 'mwDso' ? 'dso' : ''}" font-size="9" font-weight="600" text-anchor="middle" dy=".35em">${esc(name)}</text></g>`;
   };
   if (mwDsoNow){
@@ -7346,11 +7376,17 @@ function mwMarksDraw(){
     });
   }
   if (mwPatNow){
-    MW_LM.forEach(a => {
-      if (MW_SKY_LM.includes(a.k)) return;
+    let back = '';
+    MW_LM.filter(a => !MW_SKY_LM.includes(a.k)).concat(MW_PAT).forEach(a => {
       const st = (a.st || []).map(q => Object.assign(at(mkVec(q[0] * 15, q[1])), {m: q[2], ra: q[0], dec: q[1]}));
-      let o = '';
-      (a.ln || []).forEach(line => {
+      // the centre: the area's spot, or the stars that carry the name; nothing at all when it is below MW_PAT_MIN
+      const ci = a.cen || (a.k === 'ptr' ? [0, 1] : (a.st || []).map((q, i) => i).filter(i => a.st[i][2] < 9 || a.st.length === 1 || a.dash));
+      let cv;
+      if (a.at){ const e = mwGalToEq(a.at[0], a.at[1]); cv = mkVec(e.ra, e.dec); }
+      else cv = ci.reduce((v, i) => { const w = mkVec(a.st[i][0] * 15, a.st[i][1]); return [v[0] + w[0], v[1] + w[1], v[2] + w[2]]; }, [0, 0, 0]);
+      const cen = at(cv);
+      if (cen.alt < MW_PAT_MIN) return;
+      const arc = (line, cls) => {
         let dd = '', pen = false;   // one unbroken path while it stays up, so a dash runs on across the steps
         for (let i = 1; i < line.length; i++){
           const v0 = mkVec(a.st[line[i - 1]][0] * 15, a.st[line[i - 1]][1]), v1 = mkVec(a.st[line[i]][0] * 15, a.st[line[i]][1]);
@@ -7364,22 +7400,30 @@ function mwMarksDraw(){
             prev = q;
           }
         }
-        if (dd) o += `<path class="mk-ln${a.dash ? ' mk-dash' : ''}" d="${dd}"/>`;
-      });
+        return dd ? `<path class="${cls}" d="${dd}"/>` : '';
+      };
+      let o = '', b = '';
+      (a.ln || []).forEach(line => { if (a.big) b += arc(line, 'mk-ln mk-dash mk-big'); else o += arc(line, `mk-ln${a.dash ? ' mk-dash' : ''}`); });
+      (a.dl || []).forEach(line => { o += arc(line, 'mk-ln mk-dash'); });
       st.forEach(q => { if (q.m < 6 && q.alt > 0) o += `<circle class="mk-st" data-ra="${q.ra}" data-dec="${q.dec}" data-alt="${q.alt.toFixed(2)}" cx="${mkF(q.x)}" cy="${mkF(q.y)}" r="${Math.max(1.2, Math.min(3, 2.5 - 0.6 * q.m)).toFixed(1)}"/>`; });
-      let pts = st.filter(q => q.m < 9 || a.st.length === 1 || a.dash);
-      if (a.k === 'ptr') pts = st.slice(0, 2);
-      let area = !!a.dash;
+      let pts = ci.map(i => st[i]);
+      let area = !!(a.dash || a.big);
+      if (a.cl && cen.alt > 0){   // the cluster: six small dots round its centre
+        o += `<g class="mk-cl" data-alt="${cen.alt.toFixed(2)}">${[[0, 0], [2.6, -.6], [-2.4, -.4], [-1.1, -2.3], [1.1, 2], [-.7, 2.5]].map(d => `<circle class="mk-st" cx="${mkF(cen.x + d[0])}" cy="${mkF(cen.y + d[1])}" r=".9"/>`).join('')}</g>`;
+        pts = [{x: cen.x - 4, y: cen.y - 4, alt: cen.alt}, {x: cen.x + 4, y: cen.y + 4, alt: cen.alt}];
+      }
       if (a.at){
-        const e = mwGalToEq(a.at[0], a.at[1]), c = at(mkVec(e.ra, e.dec));
-        if (c.alt > 0 && a.ring) o += `<circle class="mk-ring" data-alt="${c.alt.toFixed(2)}" cx="${mkF(c.x)}" cy="${mkF(c.y)}" r="${Math.max(4, a.ring * 150 / 90).toFixed(1)}"/>`;
-        pts = a.ring ? [{x: c.x - 5, y: c.y - 5, alt: c.alt}, {x: c.x + 5, y: c.y + 5, alt: c.alt}] : [c];
+        if (a.ring) o += `<circle class="mk-ring" data-alt="${cen.alt.toFixed(2)}" cx="${mkF(cen.x)}" cy="${mkF(cen.y)}" r="${Math.max(4, a.ring * 150 / 90).toFixed(1)}"/>`;
+        pts = a.ring ? [{x: cen.x - 5, y: cen.y - 5, alt: cen.alt}, {x: cen.x + 5, y: cen.y + 5, alt: cen.alt}] : [cen];
         area = !a.ring;
       }
-      if (!pts.some(q => q.alt > 0) && !o) return;
-      if (o) pat += `<g class="mk-lm" data-k="${a.k}">${o}</g>`;
-      lab(a.k, T.mwg.m[a.k], pts, 'mwPat', {area});   // a dashed shape's name stands inside it, at the middle of its corners that are up
+      if (b) back += `<g class="mk-lm mk-bigs" data-k="${a.k}" data-calt="${cen.alt.toFixed(2)}">${b}</g>`;
+      if (o) pat += `<g class="mk-lm" data-k="${a.k}" data-calt="${cen.alt.toFixed(2)}">${o}</g>`;
+      if (MW_NO_NAME.includes(a.k)) return;
+      const pr = MW_NAME_PR.indexOf(a.k);
+      lab(a.k, T.mwg.m[a.k], pts, 'mwPat', {area, pr: pr < 0 ? MW_NAME_PR.length : pr});   // a dashed shape's name stands inside it, at the middle of its corners that are up
     });
+    pat = back + pat;   // the big outlines behind the figures
   }
   g.innerHTML = (dso ? `<g class="mk-dso${mwMkFade === 'mwDso' ? ' mk-fade' : ''}">${dso}</g>` : '') + (pat ? `<g class="mk-pat${mwMkFade === 'mwPat' ? ' mk-fade' : ''}">${pat}</g>` : '') + `<g class="mk-labs">${labs}</g>`;
   g.querySelectorAll('.mk-lab').forEach(e => { let bb; try { bb = e.querySelector('text').getBBox(); } catch(err){ bb = null; } e.dataset.w = bb ? bb.width.toFixed(1) : '0'; e.dataset.h = bb ? bb.height.toFixed(1) : '0'; });
@@ -7390,7 +7434,10 @@ function mwMarksDraw(){
 // or on them for an area; never over another name, the compass letters or past the ticks; another mark costs 1, except under an area's name on its spot
 function placeMwLabels(){
   const gs0 = [...document.querySelectorAll('#mwMarks .mk-lab')]; if (!gs0.length) return;
-  const gs = gs0.filter(g => g.dataset.area).concat(gs0.filter(g => !g.dataset.area));   // a name that belongs on its spot goes first
+  // the left button's names first (an area's before the rest), then the right button's by priority (build 221)
+  const dso = gs0.filter(g => g.dataset.pr == null), pr = gs0.filter(g => g.dataset.pr != null).sort((x, y) => x.dataset.pr - y.dataset.pr);
+  const gs = dso.filter(g => g.dataset.area).concat(dso.filter(g => !g.dataset.area), pr);
+  let nPat = 0;
   const h = cHeading || 0, ch = Math.cos(h * RAD), sh = Math.sin(h * RAD);
   const toScr = (x, y) => { const dx = x - 160, dy = y - 160; return [dx * ch + dy * sh, -dx * sh + dy * ch]; };
   const ptsOf = e => (e.dataset.p || '').split(' ').filter(Boolean).map(s => s.split(',').map(Number)).map(q => toScr(q[0], q[1]));
@@ -7412,8 +7459,10 @@ function placeMwLabels(){
       if (!best || cost < best.cost) best = {x, y, anc, bx, cost};
       if (!cost) break;
     }
+    if (best && g.dataset.pr != null && nPat >= MW_NAMES_MAX) best = null;   // at most MW_NAMES_MAX names from the right button
     g.setAttribute('visibility', best ? 'visible' : 'hidden');
     if (!best) return;
+    if (g.dataset.pr != null) nPat++;
     tx.setAttribute('x', mkF(best.x)); tx.setAttribute('y', mkF(best.y)); tx.setAttribute('text-anchor', best.anc);
     boxes.push(best.bx);
   });
@@ -7819,7 +7868,7 @@ function renderStars(){
     <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, now) : ''}</div></section>
     <section class="pg-sec"><h2 class="sec-lbl">${T.stAbout}</h2><div class="manual guide"><details><summary>${T.howRead}</summary>${gLinks(T.stNote)}</details></div></section>`;   // build 123: the help folds as on Kompass   // build 122: Om kompasset's «Stjerner og planeter» is not repeated here: this text already says it (two facts added)
   paintCompass(); placeStarLabels();   // build 219: the dial is turned before the names are measured (getBBox), so a rebuilt dial never spins in from north
-  if (hint) setTimeout(() => { const r = document.querySelector('#main svg.rose.hl-hint'); if (r) r.classList.remove('hl-hint'); }, 3000);   // once only, not on the minute redraws
+  if (hint) setTimeout(() => { const r = document.querySelector('#main svg.rose.hl-hint'); if (r) r.classList.remove('hl-hint'); }, 3800);   // build 221: 3.8 s (was 3.0), so the stars' later glint is not cut off; once only, not on the minute redraws
   clearInterval(skyTimer);
   skyTimer = setInterval(() => {
     const g = $('skyStars');

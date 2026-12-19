@@ -13170,7 +13170,7 @@ test.describe('kompass 0.86.0', () => {
   test('on arrival the three brightest stars glint after the planets, shorter and cooler', async ({browser}) => {
     const {a, pl, col} = await glint(browser);
     expect(pl).toBe('pl-hint');
-    expect(a).toEqual({name:'st-hint', delay:'0.7s', dur:'1.4s'});   // 0.2 s after the planets (0.5 s), shorter than their 2.2 s
+    expect(a).toEqual({name:'st-hint', delay:'1.9s', dur:'1.4s'});   // build 221: as the planets fade (their peak about 1.5 s), shorter than their 2.2 s
     expect(col.gl).not.toBe(col.ink); expect(col.gl).not.toBe(col.sun);
   });
   test('the glint also in Utemodus; Nattlys keeps to its own colour', async ({browser}) => {
@@ -13356,6 +13356,137 @@ test.describe('kompass 0.87.0', () => {
     await p.locator('#main details[data-sec="map"] > summary').click();
     for (const k of ['hex', 'ptr']) await expect(p.locator(`#main .mwm-lm[data-k="${k}"] text`).first()).toHaveText(LBL[L.lang][k]);
     await expect(p.locator('#main .mwm-lm[data-k="hex"] polyline.mwm-tri').first()).toBeAttached();
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- From build 221 (0.88.0): compass follow-ups from the build 220 phone check ----------
+   The left button's galaxy no longer touches the burst; the right button's new patterns (Karlsvogna with the line to Polaris, Lille
+   bjørn, Tyren, Pleiadene, Store Hund, Skorpionen, Pegasus' store firkant with the line to M31) draw above the horizon only and
+   nothing whose centre is below 10°; at most 8 names from that button, none for a star a pattern names; Polaris and Dubhe at their
+   computed places; the stars glint after the planets, and hl-hint stays 3.8 s; the Pegasus line in Nattehimmelen. */
+test.describe('kompass 0.88.0', () => {
+  const STAV = {lat:58.97, lon:5.73}, SYD = {lat:-33.87, lon:151.2};
+  const open = async (browser, o) => {
+    o = o || {};
+    const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z', at = o.at || STAV;
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    if (o.clock) await p.clock.install({time:new Date(when)}); else await p.clock.setFixedTime(new Date(when));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang, pos:{lat:at.lat, lon:at.lon, t:new Date(when).getTime()}}]);
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  const fwd = async p => { await p.locator('#main .c-nav .fwd').click(); await settled(p); };
+  const toSky = async p => { await fwd(p); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await fwd(p); await expect(p.locator('#main .mwsky')).toBeVisible(); };
+  // Meeus (13.5, 13.6), as in 0.87.0: altitude and azimuth (from north, eastward) of a J2000 place
+  const sky = (when, at, raH, dec) => {
+    const R = Math.PI / 180, d = new Date(when).getTime() / 864e5 + 2440587.5 - 2451545, gmst = 280.46061837 + 360.98564736629 * d;
+    const H = (gmst + at.lon - raH * 15) * R, la = at.lat * R, de = dec * R;
+    return {alt:Math.asin(Math.sin(la) * Math.sin(de) + Math.cos(la) * Math.cos(de) * Math.cos(H)) / R,
+      az:(Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la) - Math.tan(de) * Math.cos(la)) / R + 180 + 360) % 360};
+  };
+  test('the galaxy and the burst on the left button do not touch', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await toSky(p);
+    const gap = await p.locator('#main [data-act="mwDso"] svg').evaluate(svg => {
+      const el = svg.querySelector('ellipse'), ray = svg.querySelector('path'), dot = svg.querySelectorAll('circle')[1];
+      const m = el.getCTM(), s = svg.getCTM().inverse().multiply(m), pts = [];
+      const L = el.getTotalLength(); for (let i = 0; i < 360; i++){ const q = el.getPointAtLength(L * i / 360); pts.push([s.a * q.x + s.c * q.y + s.e, s.b * q.x + s.d * q.y + s.f]); }
+      const burst = []; const L2 = ray.getTotalLength(); for (let i = 0; i <= 400; i++){ const q = ray.getPointAtLength(L2 * i / 400); burst.push([q.x, q.y, +ray.getAttribute('stroke-width') / 2]); }
+      const r = +dot.getAttribute('r'); for (let i = 0; i < 36; i++) burst.push([+dot.getAttribute('cx') + r * Math.cos(i / 36 * 2 * Math.PI), +dot.getAttribute('cy') + r * Math.sin(i / 36 * 2 * Math.PI), 0]);
+      const half = +el.getAttribute('stroke-width') / 2;
+      return Math.min(...pts.map(a => Math.min(...burst.map(b => Math.hypot(a[0] - b[0], a[1] - b[1]) - b[2] - half))));
+    });
+    expect(gap).toBeGreaterThan(1);
+    await settle(p, err); await ctx.close();
+  });
+  test('the patterns: above the horizon only, no centre below 10°, at most 8 names, none for a star a pattern names', async ({browser}) => {
+    for (const [at, when] of [[STAV, '2026-12-14T21:00:00Z'], [STAV, '2026-09-20T22:00:00Z'], [SYD, '2026-06-14T12:00:00Z'], [SYD, '2026-12-14T13:00:00Z']]){
+      const {ctx, p, err} = await open(browser, {at, when});
+      await toSky(p); await p.locator('#main [data-act="mwPat"]').click();
+      await expect(p.locator('#mwMarks .mk-lm').first()).toBeAttached();
+      const r = await p.evaluate(() => ({
+        alts:[...document.querySelectorAll('#mwMarks [data-alt]')].map(e => +e.dataset.alt),
+        calt:[...document.querySelectorAll('#mwMarks .mk-lm')].map(e => [e.dataset.k, +e.dataset.calt]),
+        shown:[...document.querySelectorAll('#mwMarks .mk-lab')].filter(g => g.getAttribute('visibility') !== 'hidden').map(g => g.dataset.k),
+        all:[...document.querySelectorAll('#mwMarks .mk-lab')].map(g => g.dataset.k)}));
+      const tag = `${at.lat} ${when}`;
+      expect(r.alts.filter(a => !(a > 0)), tag).toEqual([]);
+      expect(r.calt.filter(c => !(c[1] >= 10)), tag).toEqual([]);
+      expect(r.shown.length, tag).toBeGreaterThan(2);
+      expect(r.shown.length, tag).toBeLessThanOrEqual(8);
+      for (const k of ['deneb', 'vega', 'altair', 'aur']) expect(r.all, tag).not.toContain(k);
+      if (at === STAV){
+        expect(r.calt.map(c => c[0]), tag).not.toContain('sco');   // never 10° up at 59° N
+        expect(r.calt.map(c => c[0]), tag).toContain('uma');
+        expect(r.shown, tag).toContain('uma');                     // first in priority
+      } else expect(r.calt.map(c => c[0]), tag).not.toContain('uma');
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('the new patterns and their lines: Karlsvogna to Polaris, Pegasus to M31, the big outlines faint behind', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await toSky(p); await p.locator('#main [data-act="mwPat"]').click();
+    for (const k of ['uma', 'umi', 'tau', 'ple', 'peg']) await expect(p.locator(`#mwMarks .mk-lm[data-k="${k}"]`).first(), k).toBeAttached();
+    await expect(p.locator('#mwMarks .mk-lm[data-k="uma"] path.mk-dash:not(.mk-big)')).toHaveCount(1);   // Merak → Dubhe → Polaris
+    await expect(p.locator('#mwMarks .mk-lm[data-k="peg"] path.mk-dash:not(.mk-big)')).toHaveCount(1);   // Mirach → μ And → M31
+    await expect(p.locator('#mwMarks .mk-bigs[data-k="peg"] path.mk-big')).toHaveCount(1);
+    await expect(p.locator('#mwMarks .mk-bigs[data-k="hex"] path.mk-big')).toHaveCount(1);
+    await expect(p.locator('#mwMarks .mk-lm[data-k="ple"] .mk-cl circle')).toHaveCount(6);
+    // the big outlines come first (behind), thinner and fainter than a figure's line
+    const o = await p.evaluate(() => { const all = [...document.querySelectorAll('#mwMarks .mk-pat > g')], big = document.querySelector('#mwMarks .mk-big'), ln = document.querySelector('#mwMarks .mk-lm[data-k="uma"] .mk-ln');
+      const a = getComputedStyle(big), b = getComputedStyle(ln);
+      return {last:Math.max(...all.map((g, i) => g.classList.contains('mk-bigs') ? i : -1)), first:all.findIndex(g => !g.classList.contains('mk-bigs')), w:[parseFloat(a.strokeWidth), parseFloat(b.strokeWidth)], op:[+a.strokeOpacity, +b.strokeOpacity]}; });
+    expect(o.last).toBeLessThan(o.first);
+    expect(o.w[0]).toBeLessThan(o.w[1]); expect(o.op[0]).toBeLessThan(o.op[1]);
+    await expect(p.locator('#mwMarks .mk-lab[data-k="uma"] text')).toHaveText('Karlsvogna');
+    await expect(p.locator('#mwMarks .mk-lab[data-k="pol"] text')).toHaveText('Polarstjernen');
+    await settle(p, err); await ctx.close();
+  });
+  test('Polaris and Dubhe sit at their computed places within 1°', async ({browser}) => {
+    const when = '2026-12-14T21:00:00Z', {ctx, p, err} = await open(browser, {when});
+    await toSky(p); await p.locator('#main [data-act="mwPat"]').click();
+    for (const [ra, dec] of [[2.5303, 89.264], [11.0621, 61.751]]){
+      const dot = p.locator(`#mwMarks circle.mk-st[data-ra="${ra}"]`).first();
+      await expect(dot).toBeAttached();
+      const [cx, cy] = [+(await dot.getAttribute('cx')), +(await dot.getAttribute('cy'))];
+      const R = Math.PI / 180, r = Math.hypot(cx - 160, cy - 160), alt = 90 - r * 90 / 150, az = (Math.atan2(cx - 160, -(cy - 160)) / R + 360) % 360;
+      const w = sky(when, STAV, ra, dec);
+      const sep = Math.acos(Math.min(1, Math.sin(alt * R) * Math.sin(w.alt * R) + Math.cos(alt * R) * Math.cos(w.alt * R) * Math.cos((az - w.az) * R))) / R;
+      expect(sep, String(ra)).toBeLessThan(1);
+    }
+    await settle(p, err); await ctx.close();
+  });
+  test('the stars glint after the planets; hl-hint stays 3.8 s', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {clock:true});
+    await p.locator('#main .c-nav .fwd').click();
+    const rose = p.locator('#main svg.rose.hl-hint');
+    await expect(rose.locator('#skyStars circle.st-top')).toHaveCount(3);
+    const peak = await p.evaluate(() => {
+      const kf = name => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r.type === CSSRule.KEYFRAMES_RULE && r.name === name)
+        for (const f of r.cssRules) if (!/none/.test(f.style.filter)) return parseFloat(f.keyText.split(',')[0]) / 100; };
+      const at = (sel, name) => { const c = getComputedStyle(document.querySelector(sel)); return parseFloat(c.animationDelay) + kf(name) * parseFloat(c.animationDuration); };
+      return {pl:at('#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]', 'pl-hint'), st:at('#main svg.rose.hl-hint #skyStars circle.st-top', 'st-hint')};
+    });
+    expect(peak.pl).toBeGreaterThan(1.2); expect(peak.pl).toBeLessThan(1.8);
+    expect(peak.st).toBeGreaterThan(peak.pl + 0.8);
+    expect(peak.st).toBeLessThan(3);
+    await p.clock.runFor(3500);
+    await expect(p.locator('#main svg.rose')).toHaveClass(/hl-hint/);
+    await p.clock.runFor(500);
+    await expect(p.locator('#main svg.rose')).not.toHaveClass(/hl-hint/);
+    await settle(p, err); await ctx.close();
+  });
+  for (const L of LANGS) test(`Nattehimmelen tells how to find the Andromeda Galaxy from Pegasus; the names (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang});
+    await toSky(p); await p.locator('#main [data-act="mwPat"]').click();
+    await expect(p.locator('#mwMarks .mk-lab[data-k="uma"] text')).toHaveText(L.lang === 'no' ? 'Karlsvogna' : 'Big Dipper');
+    await goTab(p, 'guide');
+    await openRow(p, 'nightsky');
+    await expect(p.locator('#main')).toContainText(L.lang === 'no' ? 'en linje fra Mirach gjennom My Andromedae peker mot galaksen' : 'a line from Mirach through Mu Andromedae points to the galaxy');
     await settle(p, err); await ctx.close();
   });
 });
