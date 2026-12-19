@@ -13088,3 +13088,113 @@ test.describe('kompass 0.85.2', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+/* ---------- From build 219 (0.86.0): the compass build from the review of 19 Dec ----------
+   A rebuilt dial in Stjerner og planeter keeps the heading in every frame (it spun in from north after Fremhev and the moon
+   button); switching mode by the dial or the arrows lands at the top, while Back to a page left by an in-page link returns to
+   that link; on arrival the three brightest stars glint after the planets (also in Utemodus; not with Spar batteri or reduced
+   motion; Nattlys's colour in Nattlys); the Andromeda Galaxy in its own colour; Melkeveien nå's help says the sky is drawn
+   from above. Stavanger, 27 Dec 2026 22:00. */
+test.describe('kompass 0.86.0', () => {
+  const open = async (browser, extra, opts) => {
+    const ctx = await browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
+      try { DeviceOrientationEvent.requestPermission = async () => 'granted'; } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:new Date('2026-12-27T21:00:00Z').getTime()}}, extra || {})]);
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  const toStars = async p => { await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await settled(p); };
+  const turn = p => p.evaluate(() => { const e = new Event('deviceorientationabsolute');
+    Object.defineProperties(e, {alpha:{value:300}, beta:{value:10}, gamma:{value:0}, absolute:{value:true}}); dispatchEvent(e); });
+  // the dial's computed rotation right after a tap and in each of the next eight frames
+  const frames = (p, act) => p.evaluate(async act => {
+    const out = [], rot = () => getComputedStyle(document.getElementById('dial')).transform;
+    document.querySelector(`#main [data-act="${act}"]`).click(); out.push(rot());
+    for (let i = 0; i < 8; i++){ await new Promise(r => requestAnimationFrame(r)); out.push(rot()); }
+    return out;
+  }, act);
+  test('with the compass running, a rebuilt dial keeps its heading in every frame', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    await turn(p); await expect(p.locator('#cDeg')).not.toHaveText('–'); await p.waitForTimeout(300);
+    const want = await p.evaluate(() => getComputedStyle(document.getElementById('dial')).transform);
+    expect(want).not.toBe('none'); expect(want).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+    for (const f of await frames(p, 'cSkyNow')) expect(f, 'Kompass').toBe(want);
+    await toStars(p); await p.waitForTimeout(200);
+    for (const act of ['stHl', 'moonRS']) for (const f of await frames(p, act)) expect(f, act).toBe(want);
+    await p.locator('#main .c-nav .fwd').click(); await settled(p); await p.waitForTimeout(200);
+    expect(await p.evaluate(() => getComputedStyle(document.getElementById('dial')).transform), 'Melkeveien nå').toBe(want);
+    await settle(p, err); await ctx.close();
+  });
+  test('switching mode by the dial or the arrows lands at the top; Back after an in-page link returns to it', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const y = () => p.evaluate(() => Math.round(scrollY));
+    const dial = async () => { const r = await p.locator('#main svg.rose:not(.c-was)').boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height * 0.7); await settled(p); await p.waitForTimeout(150); };
+    await toStars(p);
+    await p.evaluate(() => scrollTo(0, 150)); await dial();
+    await expect(p.locator('#main .mwsky')).toBeVisible(); expect(await y(), 'stars → Melkeveien nå').toBe(0);
+    await p.evaluate(() => scrollTo(0, 150)); await dial();
+    await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); expect(await y(), 'Melkeveien nå → stars (a step back)').toBe(0);
+    // leave by the help's link, come back by the dial: the top, not the link
+    const help = () => p.evaluate(() => { const d = [...document.querySelectorAll('#main details')].pop(); if (!d.open) d.querySelector('summary').click(); });
+    await help();
+    const link = p.locator('#main details [data-act="mwSkyGo"]');
+    await link.scrollIntoViewIfNeeded(); await link.click(); await settled(p);
+    await expect(p.locator('#main .mwsky')).toBeVisible();
+    await p.evaluate(() => scrollTo(0, 150)); await dial();
+    await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); expect(await y(), 'dial after the link').toBe(0);
+    // leave by the link, come back by the phone's back: at the link
+    await help();
+    await link.scrollIntoViewIfNeeded(); await link.click(); await settled(p);
+    await p.goBack(); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await p.waitForTimeout(300);
+    expect(await y(), 'Back after the link').toBeGreaterThan(0);
+    await expect(p.locator('#main details [data-act="mwSkyGo"]')).toBeInViewport();
+    await settle(p, err); await ctx.close();
+  });
+  const glint = async (browser, extra, opts) => {
+    const {ctx, p, err} = await open(browser, extra, opts);
+    await p.locator('#main .c-nav .fwd').click();
+    const st = p.locator('#main svg.rose.hl-hint #skyStars circle.st-top');
+    await expect(st).toHaveCount(3);
+    const a = await st.first().evaluate(e => { const c = getComputedStyle(e); return {name:c.animationName, delay:c.animationDelay, dur:c.animationDuration}; });
+    const pl = await p.locator('#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]').first().evaluate(e => getComputedStyle(e).animationName);
+    const col = await p.evaluate(() => { const c = getComputedStyle(document.body); return {gl:c.getPropertyValue('--st-gl').trim(), ink:c.getPropertyValue('--ink').trim(), sun:c.getPropertyValue('--sun').trim()}; });
+    await settle(p, err); await ctx.close();
+    return {a, pl, col};
+  };
+  test('on arrival the three brightest stars glint after the planets, shorter and cooler', async ({browser}) => {
+    const {a, pl, col} = await glint(browser);
+    expect(pl).toBe('pl-hint');
+    expect(a).toEqual({name:'st-hint', delay:'0.7s', dur:'1.4s'});   // 0.2 s after the planets (0.5 s), shorter than their 2.2 s
+    expect(col.gl).not.toBe(col.ink); expect(col.gl).not.toBe(col.sun);
+  });
+  test('the glint also in Utemodus; Nattlys keeps to its own colour', async ({browser}) => {
+    const {a, pl, col} = await glint(browser, {field:true, night:true, nightHue:'red'});
+    expect(pl).toBe('pl-hint'); expect(a.name).toBe('st-hint');
+    expect(col.gl).toBe(col.ink);
+  });
+  test('no glint with Spar batteri or reduced motion', async ({browser}) => {
+    for (const [extra, opts] of [[{saver:true}, null], [null, {reducedMotion:'reduce'}]]){
+      const {a, pl} = await glint(browser, extra, opts);
+      expect(a.name).toBe('none'); expect(pl).toBe('none');
+    }
+  });
+  test('the Andromeda Galaxy in its own colour and shape; the help on Melkeveien nå says it is drawn from above', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await toStars(p);
+    const gal = p.locator('#skyStars ellipse');
+    await expect(gal).toHaveCount(1);
+    await expect(gal).toHaveAttribute('fill', 'var(--dso)');
+    expect(await p.locator('#skyStars circle.st-top[fill="var(--dso)"]').count()).toBe(0);   // never among the three brightest
+    const c = await p.evaluate(() => { const s = getComputedStyle(document.body); return [s.getPropertyValue('--dso').trim(), s.getPropertyValue('--ink').trim(), s.getPropertyValue('--sun').trim()]; });
+    expect(c[0]).not.toBe(c[1]); expect(c[0]).not.toBe(c[2]);
+    await p.locator('#main .c-nav .fwd').click(); await settled(p);
+    await expect(p.locator('#main details').last()).toContainText('speilvendt');
+    await settle(p, err); await ctx.close();
+  });
+});
