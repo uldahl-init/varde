@@ -1479,7 +1479,8 @@ test.describe('kompass', () => {
   const turn = (p, alpha) => p.evaluate(a => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:a, beta:0, gamma:0, absolute:true})), alpha);
 
   // build 114, moved in build 116: «Holdt flatt …» stands right under Hold retningen, before the round buttons
-  test('Kompass: the true-north line under the reading, Hold retningen, then the held-flat line, then the round buttons', async ({browser}) => {
+  // build 223: no Hold button; the reading itself holds (data-act cHold), so the order is reading, true north, held flat, buttons
+  test('Kompass: the true-north line under the reading, then the held-flat line, then the round buttons', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.locator('#tabbar [data-tab="compass"]').click();
@@ -1489,8 +1490,8 @@ test.describe('kompass', () => {
     await turn(p, 20);
     await expect(p.locator('#cMode')).toHaveText('Holdt flatt: viser retningen til toppen av mobilen');
     const y = async sel => (await p.locator(sel).boundingBox()).y;
-    expect(await y('#cNorth')).toBeLessThan(await y('#main [data-act="cHold"]'));
-    expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cMode'));
+    expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cNorth'));
+    expect(await y('#cNorth')).toBeLessThan(await y('#cMode'));
     expect(await y('#cMode')).toBeLessThan(await y('#main .c-sky .c-pos'));
     expect(await y('#main .c-sky .c-pos')).toBeLessThan(await y('#cPosLine'));
     // build 115: the degrees and the direction letter on one line, the degrees at the smaller size
@@ -1498,7 +1499,7 @@ test.describe('kompass', () => {
     expect(dr.x).toBeGreaterThan(dg.x + dg.width - 1);
     expect(Math.abs((dg.y + dg.height) - (dr.y + dr.height))).toBeLessThan(12);
     expect(parseFloat(await p.locator('#cDeg').evaluate(el => getComputedStyle(el).fontSize))).toBeLessThan(45);
-    // Hold retningen is on the first screen at 390 × 780
+    // the reading (Hold retningen) is on the first screen at 390 × 780
     const hb = await p.locator('#main [data-act="cHold"]').boundingBox(), tb = await p.locator('#tabbar').boundingBox();
     expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y);
     expect(err).toEqual([]);
@@ -1518,7 +1519,7 @@ test.describe('kompass', () => {
     const frame = () => p.evaluate(() => {
       const top = sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return Math.round((b.top + scrollY) * 2) / 2; };
       const svg = document.querySelector('#main svg.rose'), b = svg.getBoundingClientRect();
-      return {box:top('#main svg.rose'), size:Math.round(b.width), read:top('#main .c-read'), hold:top('#main .c-btns .chip'), mode:top('#cMode'), pos:top('#main .c-sky .c-pos')};
+      return {box:top('#main svg.rose'), size:Math.round(b.width), read:top('#main .c-read'), north:top('#cNorth'), mode:top('#cMode'), pos:top('#main .c-sky .c-pos')};   // build 223: no Hold row
     });
     const close = (a, b, what) => { for (const k of Object.keys(a)) expect(Math.abs(a[k] - b[k]), what + ': ' + k).toBeLessThanOrEqual(1); };
     const modes = async () => {
@@ -1541,7 +1542,7 @@ test.describe('kompass', () => {
     await expect(p.locator('#main .c-read .c-go')).toBeVisible();
     expect(await p.locator('#main .c-read .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('c-run');
     const before = await modes();
-    // after Start: the same frame, Hold retningen on all three
+    // after Start: the same frame, the reading (Hold retningen) on all three
     await p.locator('#main [data-act="cStart"]').click();
     await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
     await turn(p, 20);
@@ -1556,14 +1557,15 @@ test.describe('kompass', () => {
     await p.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable:true, get:() => true}); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
     await p.locator('#tabbar [data-tab="compass"]').click();
     await expect(p.locator('#main .c-read .c-go')).toBeVisible();
-    await expect(p.locator('#cDeg')).toHaveText(''); await expect(p.locator('#cDir')).toHaveText('');
+    await expect(p.locator('#cDeg')).toHaveCount(0); await expect(p.locator('#cDir')).toHaveCount(0);   // build 223: Start alone in the box
+    await expect(p.locator('#cBox .c-val, #cBox .c-line')).toHaveCount(0);
     close(before, await frame(), 'after coming back');
     await p.locator('#main [data-act="cStart"]').click(); await turn(p, 20);
-    // the degrees stand centred under the dial whatever the letter (N, NØ, V)
+    // build 223: the degrees and the letter stand centred under the dial as one group whatever the letter (N, NØ, V)
     for (const a of [17, 315, 90]){
       await turn(p, a);
-      const off = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('cDeg')); const d = r.getBoundingClientRect(), s = document.querySelector('#main svg.rose').getBoundingClientRect(); return (d.left + d.right) / 2 - (s.left + s.right) / 2; });
-      expect(Math.abs(off), 'degrees centred at alpha ' + a).toBeLessThanOrEqual(1);
+      const off = await p.evaluate(() => { const r = document.createRange(); r.setStartBefore(document.getElementById('cDeg')); r.setEndAfter(document.getElementById('cDir')); const d = r.getBoundingClientRect(), s = document.querySelector('#main svg.rose').getBoundingClientRect(); return (d.left + d.right) / 2 - (s.left + s.right) / 2; });
+      expect(Math.abs(off), 'reading centred at alpha ' + a).toBeLessThanOrEqual(1);
     }
     expect(err).toEqual([]);
     await ctx.close();
@@ -1682,7 +1684,8 @@ test.describe('kompass', () => {
     await expect(p.locator('#listName')).toHaveText(T.title);
     const rows = p.locator('#stList .st-row');
     expect(await rows.count()).toBeGreaterThan(5);
-    for (const k of ['saturn', 'moon', 'polaris', 'vega', 'capella']) await expect(p.locator('#stList .st-name', {hasText: new RegExp('^' + T.n[k] + '$')})).toHaveCount(1);
+    for (const k of ['saturn', 'moon', 'vega', 'capella']) await expect(p.locator('#stList .st-name', {hasText: new RegExp('^' + T.n[k] + '$')})).toHaveCount(1);
+    await expect(p.locator('#stPol .st-name', {hasText: new RegExp('^' + T.n.polaris + '$')})).toHaveCount(1);   // build 223: Polaris in its box above the list
     for (const k of ['venus', 'sirius']) await expect(p.locator('#stList .st-name', {hasText: new RegExp('^' + T.n[k] + '$')})).toHaveCount(0); // below the horizon
     await expect(p.locator('#skyStars text', {hasText: T.n.polaris})).toHaveCount(1);
     await expect(p.locator('#stSay')).toHaveText('');
@@ -1768,7 +1771,7 @@ test.describe('stjerner 0.19', () => {
   };
   const TX = {no:{mp:'Månen og planetene', met:'Stjerneskudd', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
       help:'Merket «Sentrum» på ringen er sentrum i Melkeveien', guide:'Hvorfor den går rundt hele himmelen:', comp:'Månen i midten viser fasen akkurat nå'},
-    en:{mp:'The moon and planets', met:'Meteor showers', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
+    en:{mp:'The moon and planets', met:'Shooting stars', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
       help:'The «Centre» mark on the ring is the centre of the Milky Way', guide:'Why it runs all round the sky:', comp:'The moon in the middle shows its phase right now'}};
   const dotOf = (p, name) => p.evaluate(n => {
     const g = [...document.querySelectorAll('#skyStars .stl')].find(e => e.querySelector('text').textContent === n);
@@ -1819,7 +1822,7 @@ test.describe('stjerner 0.19', () => {
     // the names sit under the dots: each name group comes before the dots in #skyStars
     expect(await p.evaluate(() => { const k = [...document.getElementById('skyStars').children]; const last = k.map(e => e.classList.contains('stl')).lastIndexOf(true); return k.slice(0, last + 1).every(e => e.classList.contains('stl')); })).toBe(true);
     // the groups in order (0.42.0: the Leonids are on in November), and Rigel low
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st]);   // build 216: the Milky Way group is on Melkeveien nå
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);   // build 216: the Milky Way group is on Melkeveien nå; build 223: the showers too
     const stars = p.locator('#stList ul[data-g="st"] .st-name');
     await expect(p.locator('#stList ul[data-g="st"] .st-row', {hasText: 'Rigel'}).locator('small')).toHaveText(X.low);
     const order = async () => (await stars.allTextContents());
@@ -1835,7 +1838,7 @@ test.describe('stjerner 0.19', () => {
     const alts = await p.locator('#stList ul[data-g="st"] .st-row .st-pos small').allTextContents();
     const num = alts.map(a => /^(\d+)°/.test(a) ? +a.match(/^(\d+)/)[1] : (a === X.low ? 0 : 90));
     expect(num).toEqual(num.slice().sort((a, b) => b - a));
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.met, X.st]);   // build 216: the Milky Way group is on Melkeveien nå
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);   // build 216: the Milky Way group is on Melkeveien nå; build 223: the showers too
     // the choice is kept after a reload
     await p.reload();
     await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');
@@ -1871,18 +1874,19 @@ test.describe('stjerner 0.25.2', () => {
   });
   const TX = {no:{nav:'Navigasjonsstjerne · står alltid øverst', pol:'Polarstjernen', low:'lavt over horisonten', sb:'Sortert etter lysstyrke', sh:'Sortert etter høyde'},
     en:{nav:'Navigation star · always on top', pol:'Polaris', low:'low on the horizon', sb:'Sorted by brightness', sh:'Sorted by height'}};
-  // the pinned block: Stjerner heading, then .st-pin holding only Polaris (with a pin icon), then the sort heading with a
-  // divider and extra space above it, then the sorted list; the block has its own outline and no row line under Polaris
+  // the pinned block: .st-pin holding only Polaris (with a pin icon) in #stPol right after the compass and its round buttons,
+  // above the heading «Over horisonten nå» (build 223); in the list the Stjerner heading, then the sort heading, then the sorted
+  // list; the block has its own outline and no row line under Polaris
   const layout = p => p.evaluate(() => {
-    const h = document.querySelector('#stList h3.st-grp[data-g="st"]'), pin = document.querySelector('#stList .st-pin');
-    const sub = document.querySelector('#stList h4.st-sorted'), ul = document.querySelector('#stList ul[data-g="st"]');
-    if (!h || !pin || !sub || !ul) return null;
-    const cs = e => getComputedStyle(e), pr = pin.getBoundingClientRect(), sr = sub.getBoundingClientRect(), row = pin.querySelector('.st-row');
-    return {order: h.nextElementSibling === pin && pin.nextElementSibling === sub && sub.nextElementSibling === ul,
+    const h = document.querySelector('#stList h3.st-grp[data-g="st"]'), pin = document.querySelector('#stPol .st-pin');
+    const sub = document.querySelector('#stList h4.st-sorted'), ul = document.querySelector('#stList ul[data-g="st"]'), up = document.querySelector('#stList').closest('section').querySelector('h2');
+    if (!h || !pin || !sub || !ul || !up) return null;
+    const cs = e => getComputedStyle(e), pr = pin.getBoundingClientRect(), row = pin.querySelector('.st-row');
+    return {order: h.nextElementSibling === sub && sub.nextElementSibling === ul && pr.bottom <= up.getBoundingClientRect().top
+        && document.querySelector('#main .compass').nextElementSibling === document.getElementById('stPol') && !document.querySelector('#stList .st-pin'),
       onlyNav: pin.querySelectorAll('ul[data-g="nav"] .st-row').length === 1 && !pin.querySelector('ul[data-g="st"]'),
       pinIcon: !!pin.querySelector('.st-name svg.pin-ic'), border: parseFloat(cs(pin).borderTopWidth), radius: parseFloat(cs(pin).borderTopLeftRadius),
-      rowLine: parseFloat(cs(row).borderBottomWidth), divider: parseFloat(cs(sub).borderTopWidth), gap: sr.top - pr.bottom,
-      subText: sub.textContent};
+      rowLine: parseFloat(cs(row).borderBottomWidth), subText: sub.textContent};
   });
   for (const L of LANGS) test(`Polaris on its own line, the stars below in true order (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
@@ -1894,8 +1898,8 @@ test.describe('stjerner 0.25.2', () => {
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
-    // Polaris: one row, on its own line under the Stjerner heading, labelled, and not in the sorted list
-    const nav = p.locator('#stList ul[data-g="nav"]');
+    // Polaris: one row, in its own box above «Over horisonten nå» (build 223), labelled, and not in the sorted list
+    const nav = p.locator('#stPol ul[data-g="nav"]');
     await expect(nav.locator('.st-row')).toHaveCount(1);
     await expect(nav.locator('.st-name')).toHaveText(X.pol);
     await expect(nav.locator('.st-tag')).toHaveText(X.nav);
@@ -1905,8 +1909,6 @@ test.describe('stjerner 0.25.2', () => {
     expect(lay.border).toBeGreaterThanOrEqual(1);
     expect(lay.radius).toBeGreaterThan(0);
     expect(lay.rowLine).toBe(0);
-    expect(lay.divider).toBeGreaterThanOrEqual(1);
-    expect(lay.gap).toBeGreaterThanOrEqual(12);
     expect(lay.subText).toBe(X.sb);
     const names = p.locator('#stList ul[data-g="st"] .st-name');
     await expect(names.filter({hasText: X.pol})).toHaveCount(0);
@@ -1930,7 +1932,6 @@ test.describe('stjerner 0.25.2', () => {
     await expect(nav.locator('.st-tag')).toHaveText(X.nav);
     lay = await layout(p);
     expect(lay.order && lay.onlyNav && lay.pinIcon).toBe(true);
-    expect(lay.divider).toBeGreaterThanOrEqual(1);
     await p.locator('#main [data-act="stSort"][data-v="bright"]').click();
     await expect(p.locator('#stList h4.st-sorted')).toHaveText(X.sb);
     await p.locator('#main [data-act="stSort"][data-v="high"]').click();
@@ -2339,14 +2340,16 @@ test.describe('stjerneskudd 0.42', () => {
     return {ctx, p, err};
   };
   const stars = async p => { await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#stList')).toBeVisible(); };
+  // build 223: the shower rows stand under Stjerneskudd on Melkeveien nå (#metBox); the radiants stay on the ring
+  const sky = async p => { await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#metBox')).toBeVisible(); };
   test('the peaks land on the IMO 2026 dates', async ({browser}) => {
     for (const [at, name, peak] of [['2026-01-02T20:00:00Z', 'Kvadrantidene', 'topp 3. jan.'], ['2026-04-21T20:00:00Z', 'Lyridene', 'topp 22. apr.'],
         ['2026-05-05T20:00:00Z', 'Eta-akvaridene', 'topp 6. mai'], ['2026-08-12T20:00:00Z', 'Perseidene', 'topp 13. aug.'],
         ['2026-10-20T20:00:00Z', 'Orionidene', 'topp 21. okt.'], ['2026-11-16T20:00:00Z', 'Leonidene', 'topp 18. nov.'],
         ['2026-12-13T20:00:00Z', 'Geminidene', 'topp 14. des.'], ['2026-12-21T20:00:00Z', 'Ursidene', 'topp 22. des.']]){
       const {ctx, p, err} = await open(browser, 'no', at);
-      await stars(p);
-      const row = p.locator('#stList .st-met', {hasText: name});
+      await stars(p); await sky(p);
+      const row = p.locator('#metBox .st-met', {hasText: name});
       await expect(row, name).toHaveCount(1);
       await expect(row.locator('.st-met-sub'), name).toContainText(peak);
       expect(err).toEqual([]); await ctx.close();
@@ -2354,29 +2357,32 @@ test.describe('stjerneskudd 0.42', () => {
   });
   for (const lang of ['no', 'en']) test(`the Geminids on the ring and in the list, and the Andromeda Galaxy (${lang})`, async ({browser}) => {
     const X = lang === 'no' ? {gem:'Geminidene', m31:'Andromedagalaksen', ring:'Andromeda', grp:'Stjerneskudd', sub:/^topp 14\. des\. rundt kl\. 15:00 · opptil 150 i timen under helt mørk himmel · månen 2\d % opplyst ved toppen$/, e:'Ø', up:'opp', gal:'Galakse · 2,5 millioner lysår'}
-      : {gem:'Geminids', m31:'Andromeda Galaxy', ring:'Andromeda', grp:'Meteor showers', sub:/^peak 14 Dec around 15:00 · up to 150 an hour under a fully dark sky · Moon 2\d % lit at the peak$/, e:'E', up:'up', gal:'Galaxy · 2.5 million light-years'};
+      : {gem:'Geminids', m31:'Andromeda Galaxy', ring:'Andromeda', grp:'Shooting stars', sub:/^peak 14 Dec around 15:00 · up to 150 an hour under a fully dark sky · Moon 2\d % lit at the peak$/, e:'E', up:'up', gal:'Galaxy · 2.5 million light-years'};
     const {ctx, p, err} = await open(browser, lang, '2026-12-14T21:00:00Z');
     await stars(p);
     await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.gem + '$')})).toHaveCount(1);
     await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.ring + '$')})).toHaveCount(1);
-    await expect(p.locator('#stList h3[data-g="mt"]')).toHaveText(X.grp);
-    const row = p.locator('#stList .st-met');
+    await expect(p.locator('#stList h3[data-g="mt"], #stList .st-met')).toHaveCount(0);   // build 223: on Melkeveien nå
+    const m31 = p.locator('#stList .st-row', {hasText: X.m31});
+    await expect(m31).toHaveCount(1);
+    await expect(m31).toContainText(X.gal);
+    await expect(m31.locator('.st-pos')).toContainText(/(244|245|246)°/);
+    await sky(p);
+    await expect(p.locator('#metBox').locator('xpath=..').locator('h2')).toHaveText(X.grp);
+    const row = p.locator('#metBox .st-met');
     await expect(row).toHaveCount(1);
     await expect(row.locator('.st-name')).toHaveText(X.gem);
     await expect(row.locator('.st-met-sub')).toHaveText(X.sub);
     await expect(row.locator('.st-pos')).toContainText(new RegExp(X.e + ' · (88|89|90)°'));
     await expect(row.locator('.st-pos small')).toContainText(new RegExp('^(38|39|40)° ' + X.up));
-    const m31 = p.locator('#stList .st-row', {hasText: X.m31});
-    await expect(m31).toHaveCount(1);
-    await expect(m31).toContainText(X.gal);
-    await expect(m31.locator('.st-pos')).toContainText(/(244|245|246)°/);
     expect(err).toEqual([]); await ctx.close();
   });
-  test('no showers in September: no group, nothing on the ring', async ({browser}) => {
+  test('no showers in September: no rows, nothing on the ring', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'no', '2026-09-15T21:00:00Z');
     await stars(p);
-    await expect(p.locator('#stList h3[data-g="mt"]')).toHaveCount(0);
-    await expect(p.locator('#stList .st-met')).toHaveCount(0);
+    await expect(p.locator('#skyStars .st-met, #stList .st-met')).toHaveCount(0);
+    await sky(p);
+    await expect(p.locator('#metBox .st-met')).toHaveCount(0);   // build 223: the «Neste» line instead
     expect(err).toEqual([]); await ctx.close();
   });
   for (const lang of ['no', 'en']) test(`the line the day before and on the night of the peak (${lang})`, async ({browser}) => {
@@ -7368,9 +7374,11 @@ test.describe('kalender-blyant-morf 0.54', () => {
     await expect(met).toHaveAttribute('open', '');
     await expect(met.locator('[data-act="skyIcs"]')).toHaveText(X.ics);
     await expect(met).toContainText(lang === 'no' ? 'de største meteorsvermene' : 'the biggest meteor showers');
-    // Stjerner og planeter: the button under the Stjerneskudd group
+    // build 223: the button under Stjerneskudd on Melkeveien nå (no longer on Stjerner og planeter)
     await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click();
-    await expect(p.locator('#stList .st-ics [data-act="skyIcs"]')).toHaveText(X.ics);
+    await expect(p.locator('#main [data-act="skyIcs"]')).toHaveCount(0);
+    await p.locator('#main .c-nav .fwd').click();
+    await expect(p.locator('#metBox .st-ics [data-act="skyIcs"]')).toHaveText(X.ics);
     // Innstillinger
     await p.locator('#tabbar [data-tab="list"]').click();
     await p.locator('#hdrSet').click();
@@ -8541,14 +8549,14 @@ test.describe('kompass 0.58.6', () => {
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({lists:[], introDone:true, lang:'no', field:true})); } catch(e){} }, KEY);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
-    const go = p.locator('#main .c-read > .c-go').first();
+    // build 223: the button fills the reading's box; its label is centred by the ink (checked in «kompass 0.90.0»)
+    const go = p.locator('#main .c-box > .c-go').first();
     await expect(go).toBeVisible();
-    const m = await go.evaluate(el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-      const rg = document.createRange(); rg.selectNodeContents(el); const tr = rg.getBoundingClientRect();
-      return {pt:parseFloat(cs.paddingTop), pb:parseFloat(cs.paddingBottom), lh:parseFloat(cs.lineHeight), h:r.height, off:Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2)}; });
+    const m = await go.evaluate(el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect(), t = el.querySelector('.c-go-t').getBoundingClientRect();
+      return {pt:parseFloat(cs.paddingTop), pb:parseFloat(cs.paddingBottom), h:r.height, inside:t.top >= r.top && t.bottom <= r.bottom}; });
     expect(m.pt).toBe(0); expect(m.pb).toBe(0);
-    expect(m.lh, 'the text line fits inside the box').toBeLessThanOrEqual(m.h);
-    expect(m.off, 'the text is centred in the box').toBeLessThanOrEqual(1.5);
+    expect(m.h).toBeGreaterThanOrEqual(56);
+    expect(m.inside, 'the text line fits inside the box').toBe(true);
     expect(err).toEqual([]); await ctx.close();
   });
 });
@@ -13635,5 +13643,255 @@ test.describe('jevndøgn-solverv 0.89.0', () => {
     expect(HTML).toContain("'PRODID:-//' + APP_NAME + '//Himmelen//'");
     expect(HTML).toMatch(/a\.download = APP_NAME\.toLowerCase\(\)/);
     expect(HTML).toContain("'UID:' + ev.id + '@varde'");
+  });
+});
+
+/* ---------- From build 223 (0.90.0): the reading holds itself, and Stjerner og planeter rearranged ----------
+   Start kompasset morphs into the reading, and the reading is the Hold button (aria-pressed, «Hold retningen» / «Slipp»); one box
+   of fixed size for Start, live and held; the box, the true-north line and the round buttons centred on the dial's axis; the
+   reading centred as one group across, and up and down by its ink (the same space above the digits' top as below the baseline);
+   Start's label the same way. Polaris above «Over horisonten nå»; the showers under Stjerneskudd on Melkeveien nå, with the
+   «Neste» line when none is on and the calendar button always there. */
+test.describe('kompass 0.90.0', () => {
+  const STAV = {lat:58.97, lon:5.73};
+  const open = async (browser, o) => {
+    o = o || {};
+    const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z';
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:o.rm ? 'reduce' : 'no-preference'});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date(when));
+    const st = Object.assign({lists:[], introDone:true, lang}, o.st || {});
+    const at = o.at || STAV;
+    if (o.pos !== false) st.pos = {lat:at.lat, lon:at.lon, t:new Date(when).getTime()};
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
+    await p.goto('./');
+    if (!o.noTab) await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  const turn = (p, alpha) => p.evaluate(a => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:a, beta:0, gamma:0, absolute:true})), alpha);
+  const fwd = async p => { await p.locator('#main .c-nav .fwd').click(); await settled(p); };
+  // every measure of the box: its size, the axis of the dial, the line and the buttons, and the ink of what stands in it
+  const measure = p => p.evaluate(() => {
+    const r = e => e.getBoundingClientRect(), box = document.getElementById('cBox'), B = r(box), svg = r(document.querySelector('#main svg.rose'));
+    const mid = e => { const b = r(e); return (b.left + b.right) / 2; };
+    const c = document.createElement('canvas').getContext('2d'), ink = (el, txt) => { const s = getComputedStyle(el); c.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; return c.measureText(txt).actualBoundingBoxAscent; };
+    // the baseline from a zero-size inline mark after the text
+    const base = ln => { const i = document.createElement('i'); i.style.cssText = 'display:inline-block;width:0;height:0'; ln.appendChild(i); const y = r(i).bottom; i.remove(); return y; };
+    const val = box.querySelector('.c-val'), go = box.querySelector('.c-go');
+    const out = {w:B.width, h:B.height, box:mid(box), dial:(svg.left + svg.right) / 2, north:mid(document.getElementById('cNorth')),
+      pos:mid(document.querySelector('#main .c-sky .c-pos')), row:mid(document.querySelector('#main .c-sky'))};
+    const sky = [...document.querySelectorAll('#main .c-sky > .chip')].map(mid); out.l = sky[0]; out.r = sky[2];
+    if (val){
+      const deg = document.getElementById('cDeg'), dir = document.getElementById('cDir'), ln = deg.parentNode, y = base(ln), A = ink(deg, '0123456789');
+      out.group = (r(deg).left + r(dir).right) / 2; out.gw = r(dir).right - r(deg).left;
+      out.above = y - A - B.top; out.below = B.bottom - y;
+    } else if (go){
+      const t = go.querySelector('.c-go-t'), y = base(t), A = ink(t, t.textContent);
+      const g = document.createRange(); g.selectNodeContents(t); out.group = mid(g);
+      out.above = y - A - B.top; out.below = B.bottom - y;
+    }
+    return out;
+  });
+  const sym = (m, what) => {
+    expect(Math.abs(m.box - m.dial), what + ': box on the dial axis').toBeLessThanOrEqual(1);
+    expect(Math.abs(m.north - m.dial), what + ': true-north line on the axis').toBeLessThanOrEqual(1);
+    expect(Math.abs(m.pos - m.dial), what + ': middle round button on the axis').toBeLessThanOrEqual(1);
+    expect(Math.abs((m.l + m.r) / 2 - m.dial), what + ': round buttons symmetric').toBeLessThanOrEqual(1);
+    expect(Math.abs(m.group - m.box), what + ': centred across').toBeLessThanOrEqual(1);
+    expect(Math.abs(m.above - m.below), what + `: centred up and down by the ink (${m.above.toFixed(2)} / ${m.below.toFixed(2)})`).toBeLessThanOrEqual(1);
+  };
+  for (const [lang, field] of [['no', false], ['en', false], ['no', true], ['en', true]]) test(`one box for Start, live and held, centred by measurement (${lang}${field ? ', Utemodus' : ''})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang, st:field ? {field:true} : {}});
+    const modes = ['compass', 'stars', 'mwsky'];
+    // before Start, on all three modes: the same box, Start centred in it
+    let size = null;
+    for (const [i, mode] of modes.entries()){
+      if (i) await fwd(p);
+      await expect(p.locator('#main .c-box > .c-go[data-act="cStart"]')).toBeVisible();
+      const m = await measure(p); sym(m, mode + ' Start');
+      if (!size) size = {w:m.w, h:m.h}; else { expect(Math.abs(m.w - size.w), mode).toBeLessThanOrEqual(0.5); expect(m.h).toBe(size.h); }
+    }
+    expect(size.h).toBe(field ? 64 : 56);
+    // the box's width comes from the widest reading (359° and every direction) or the Start label, each with its side space,
+    // whichever is wider (in Barlow the label is), so it is fixed and never follows the number
+    const wd = await p.evaluate(() => { const w = e => e.getBoundingClientRect().width, sz = document.querySelector('#cBox .c-sz'), cs = getComputedStyle(sz);
+      return {row:Math.max(...[...sz.querySelectorAll('.c-szr')].map(w)), go:w(sz.querySelector('.c-sz-go')), pad:parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)}; });
+    expect(Math.abs(size.w - (Math.max(wd.row, wd.go) + wd.pad))).toBeLessThanOrEqual(0.5);
+    expect(wd.row + wd.pad).toBeLessThanOrEqual(size.w);
+    await p.locator('#main [data-act="back"]').first().click(); await settled(p); await p.locator('#main [data-act="back"]').first().click(); await settled(p);
+    await expect(p.locator('#listName')).toHaveText(lang === 'no' ? 'Kompass' : 'Compass');
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-in/);   // the morph has run
+    // live: the reading in the same box whatever the number; its group never wider than the box
+    for (const [i, mode] of modes.entries()){
+      if (i) await fwd(p);
+      for (const a of [1, 314, 359, 10, 180, 225, 47]){   // headings with one, two and three digits and one- and two-letter directions
+        await turn(p, a);
+        const m = await measure(p); sym(m, `${mode} at ${a}`);
+        expect(Math.abs(m.w - size.w), mode + ' width at ' + a).toBeLessThanOrEqual(0.5); expect(m.h).toBe(size.h);
+        expect(m.gw).toBeLessThanOrEqual(m.w);
+      }
+      // held: the same size, the frame drawn, and the reading stays as it was when turned
+      const val = p.locator('#main .c-val');
+      await val.click();
+      await expect(val).toHaveAttribute('aria-pressed', 'true');
+      const held = await p.locator('#cDeg').textContent();
+      await turn(p, 90); await p.waitForTimeout(700);
+      await expect(p.locator('#cDeg')).toHaveText(held);
+      const m = await measure(p); sym(m, mode + ' held');
+      expect(Math.abs(m.w - size.w)).toBeLessThanOrEqual(0.5); expect(m.h).toBe(size.h);
+      expect(await p.locator('#main .c-trace rect').evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset))).toBeLessThanOrEqual(0.5);
+      await val.click();
+      await expect(val).toHaveAttribute('aria-pressed', 'false');
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`the reading is the Hold button; no Hold button in any mode (${lang})`, async ({browser}) => {
+    const X = lang === 'no' ? {hold:'Hold retningen', rel:'Slipp'} : {hold:'Hold reading', rel:'Release'};
+    const {ctx, p, err} = await open(browser, {lang});
+    await p.locator('#main [data-act="cStart"]').click();
+    const val = p.locator('#main .c-val');
+    await expect(val).toHaveAttribute('data-act', 'cHold');
+    await expect(val).toHaveAttribute('aria-pressed', 'false');
+    await expect(val).toHaveAttribute('aria-label', X.hold);
+    expect(await val.evaluate(e => e.tagName)).toBe('BUTTON');
+    await turn(p, 100);
+    await expect(p.locator('#cDeg')).toHaveText(/^\d+°$/);
+    await val.click();
+    await expect(val).toHaveAttribute('aria-pressed', 'true');
+    await expect(val).toHaveAttribute('aria-label', X.rel);
+    const held = await p.locator('#cDeg').textContent();
+    await turn(p, 200); await turn(p, 200); await turn(p, 200);
+    await expect(p.locator('#cDeg')).toHaveText(held);
+    await val.click();
+    await expect(val).toHaveAttribute('aria-pressed', 'false');
+    await expect(val).toHaveAttribute('aria-label', X.hold);
+    for (let k = 0; k < 8; k++) await turn(p, 200);
+    await expect.poll(() => p.locator('#cDeg').textContent()).not.toBe(held);   // follows the phone again
+    // no Hold button and no row for it, on any mode; the round buttons right under the reading's lines
+    for (let i = 0; i < 3; i++){
+      if (i) await fwd(p);
+      await expect(p.locator('#main .c-btns, #main .c-hold-ph')).toHaveCount(0);
+      await expect(p.locator('#main [data-act="cHold"]')).toHaveCount(1);
+      await expect(p.locator('#main [data-act="cHold"]')).toHaveClass(/c-val/);
+      await expect(p.locator('#main button', {hasText: new RegExp('^(' + X.hold + '|' + X.rel + ')$')})).toHaveCount(0);
+      const gap = await p.evaluate(() => document.querySelector('#main .c-sky').getBoundingClientRect().top - document.getElementById('cMode').getBoundingClientRect().bottom);
+      expect(gap).toBeLessThan(30);
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Start morphs into the reading and back; none with reduced motion', async ({browser}) => {
+    let {ctx, p, err} = await open(browser);
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#cBox')).toHaveClass(/c-in/);
+    await expect(p.locator('#cBox .c-ghost')).toHaveCount(1);
+    await expect(p.locator('#cBox .c-ghost')).toHaveAttribute('aria-hidden', 'true');
+    await expect(p.locator('#cBox .c-ghost[data-act]')).toHaveCount(0);
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-in/, {timeout:3000});
+    await expect(p.locator('#cBox .c-ghost')).toHaveCount(0);
+    // the compass stops (leave, then the app to the background): back on the page the reading morphs into Start
+    await goTab(p, 'list');
+    await p.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable:true, get:() => true}); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
+    await goTab(p, 'compass');
+    await expect(p.locator('#cBox')).toHaveClass(/c-out/);
+    await expect(p.locator('#main [data-act="cStart"]')).toBeVisible();
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-out/, {timeout:3000});
+    expect(await p.locator('#main .c-box > .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('c-run');
+    expect(err).toEqual([]); await ctx.close();
+    // reduced motion: the same states, no morph and no running frame
+    ({ctx, p, err} = await open(browser, {rm:true}));
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main .c-val')).toBeVisible();
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-in/);
+    await expect(p.locator('#cBox .c-ghost')).toHaveCount(0);
+    await p.locator('#main .c-val').click();
+    expect(await p.locator('#main .c-trace rect').evaluate(e => getComputedStyle(e).transitionDuration.split(',').every(d => parseFloat(d) === 0))).toBe(true);
+    expect(await p.locator('#main .c-trace rect').evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset))).toBe(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Regnlås locks the reading as it locked Hold: only in the navigation window', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {st:{field:true, rainLocked:true}, noTab:true});
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    const hold = async sel => { const b = await p.locator(sel).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up(); };
+    const tapAt = async sel => { await p.locator(sel).first().evaluate(el => el.scrollIntoView({block:'center'})); const b = await p.locator(sel).first().boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+    await hold('#navBtn');
+    await goTab(p, 'compass');
+    await tapAt('#main [data-act="cStart"]');
+    await expect(p.locator('#main .c-val')).toBeVisible();
+    // the window closed: a tap on the reading does not hold
+    await expect(p.locator('#rainlock')).not.toHaveClass(/open/, {timeout:6000});
+    await tapAt('#main .c-val');
+    await p.waitForTimeout(300);
+    await expect(p.locator('#main .c-val')).toHaveAttribute('aria-pressed', 'false');
+    // with Naviger held: the reading holds, and releases
+    await hold('#navBtn');
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await tapAt('#main .c-val');
+    await expect(p.locator('#main .c-val')).toHaveAttribute('aria-pressed', 'true');
+    await tapAt('#main .c-val');
+    await expect(p.locator('#main .c-val')).toHaveAttribute('aria-pressed', 'false');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`Stjerner og planeter: Polaris above «Over horisonten nå», no showers, radiants and Andromeda on the ring (${lang})`, async ({browser}) => {
+    const X = lang === 'no' ? {up:'Over horisonten nå', pol:'Polarstjernen', gem:'Geminidene', m31:'Andromedagalaksen', ring:'Andromeda', mp:'Månen og planetene', st:'Stjerner'}
+      : {up:'Above the horizon now', pol:'Polaris', gem:'Geminids', m31:'Andromeda Galaxy', ring:'Andromeda', mp:'The moon and planets', st:'Stars'};
+    const {ctx, p, err} = await open(browser, {lang});
+    await fwd(p);
+    await expect(p.locator('#stPol .st-pin .st-name')).toHaveText(X.pol);
+    const order = await p.evaluate(up => {
+      const pin = document.querySelector('#stPol .st-pin'), h = [...document.querySelectorAll('#main h2.sec-lbl')].find(e => e.textContent === up);
+      return {after: document.querySelector('#main .compass').nextElementSibling.id, above: pin.getBoundingClientRect().bottom <= h.getBoundingClientRect().top,
+        follows: !!(pin.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)};
+    }, X.up);
+    expect(order).toEqual({after:'stPol', above:true, follows:true});
+    await expect(p.locator('#stList .st-pin, #stList [data-g="nav"]')).toHaveCount(0);
+    // no shower list; the two groups right after each other
+    await expect(p.locator('#stList .st-met, #stList [data-g="mt"], #main .st-ics, #main [data-act="skyIcs"]')).toHaveCount(0);
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);
+    expect(await p.evaluate(() => { const h = document.querySelectorAll('#stList h3.st-grp'); let e = h[0].nextElementSibling; while (e && e.tagName !== 'H3') e = e.nextElementSibling; return e === h[1]; })).toBe(true);
+    // the Geminids' radiant and the Andromeda Galaxy stay on the ring; Andromeda keeps its row
+    await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.gem + '$')})).toHaveCount(1);
+    await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.ring + '$')})).toHaveCount(1);
+    await expect(p.locator('#stList .st-row', {hasText: X.m31})).toHaveCount(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Polaris box only while Polaris is above the horizon', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {at:{lat:-33.87, lon:151.2}});   // Sydney: Polaris never rises
+    await fwd(p);
+    await expect(p.locator('#stList .st-row').first()).toBeVisible();
+    await expect(p.locator('#stPol .st-pin')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`Melkeveien nå: Stjerneskudd with the calendar button, and «Neste» when no shower is on (${lang})`, async ({browser}) => {
+    const X = lang === 'no' ? {sec:'Stjerneskudd', gem:'Geminidene', ics:'Legg i kalenderen', next:'Neste: Perseidene, natt til 13. august', qua:'Neste: Kvadrantidene, natt til 4. januar', anyw:'Neste: Eta-akvaridene, natt til 7. mai'}
+      : {sec:'Shooting stars', gem:'Geminids', ics:'Add to calendar', next:'Next: Perseids, the night of 12–13 August', qua:'Next: Quadrantids, the night of 3–4 January', anyw:'Next: Eta Aquariids, the night of 6–7 May'};
+    const sec = p => p.locator('#main section.met-sec');
+    const check = async (o, rows, line) => {
+      const {ctx, p, err} = await open(browser, Object.assign({lang}, o));
+      await fwd(p); await fwd(p);
+      await expect(sec(p).locator('h2.sec-lbl')).toHaveText(X.sec);
+      // below the sky map, before the help
+      expect(await p.evaluate(() => { const s = document.querySelector('#main section.met-sec'), m = document.getElementById('mwRows') || document.querySelector('#main .mwsky-nopos');
+        return !!(m.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(s.compareDocumentPosition(document.querySelector('#main .mwsky')) & Node.DOCUMENT_POSITION_PRECEDING); })).toBe(true);
+      await expect(sec(p).locator('.st-met')).toHaveCount(rows.length);
+      for (const n of rows) await expect(sec(p).locator('.st-met .st-name', {hasText:n})).toHaveCount(1);
+      if (line) await expect(sec(p).locator('.met-next')).toHaveText(line); else await expect(sec(p).locator('.met-next')).toHaveCount(0);
+      await expect(sec(p).locator('.st-ics [data-act="skyIcs"]')).toHaveText(X.ics);
+      // the button is last in the section
+      expect(await sec(p).evaluate(s => s.querySelector('#metBox').lastElementChild.classList.contains('st-ics'))).toBe(true);
+      expect(err).toEqual([]); await ctx.close();
+    };
+    await check({when:'2026-12-14T21:00:00Z'}, [X.gem], null);                      // the Geminids on (and the Ursids not yet)
+    await check({when:'2027-02-10T21:00:00Z'}, [], X.next);                         // none on: the next strong one seen from Stavanger
+    await check({when:'2026-12-27T12:00:00Z'}, [], X.qua);                          // between the Ursids and the Quadrantids
+    await check({when:'2027-02-10T21:00:00Z', pos:false}, [], X.anyw);             // no position: the next strong one anywhere
   });
 });
