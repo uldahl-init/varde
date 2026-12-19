@@ -13221,8 +13221,8 @@ test.describe('kompass 0.87.0', () => {
   const fwd = async p => { await p.locator('#main .c-nav .fwd').click(); await settled(p); };
   const toSky = async p => { await fwd(p); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await fwd(p); await expect(p.locator('#main .mwsky')).toBeVisible(); };
   const both = async p => { await p.locator('#main [data-act="mwDso"]').click(); await p.locator('#main [data-act="mwPat"]').click(); };
-  const LBL = {no:{dso:'Galakser og radianter for stjerneskudd', pat:'Mønstre og navn langs båndet', hex:'Vintersekskanten', ptr:'Pekerne'},
-    en:{dso:'Galaxies and meteor radiants', pat:'Patterns and names along the band', hex:'Winter Hexagon', ptr:'The Pointers'}};
+  const LBL = {no:{dso:'Galakser og radianter for stjerneskudd', pat:'Stjernebilder og navn på himmelen', hex:'Vintersekskanten', ptr:'Pekerne'},
+    en:{dso:'Galaxies and meteor radiants', pat:'Constellations and names in the sky', hex:'Winter Hexagon', ptr:'The Pointers'}};
   for (const L of LANGS) test(`both buttons start off, toggle, and are off again when the mode opens (${L.lang})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, {lang:L.lang});
     await toSky(p);
@@ -13349,7 +13349,8 @@ test.describe('kompass 0.87.0', () => {
     await toSky(p);
     const help = p.locator('#main details').last();
     await help.locator('summary').click();
-    await expect(help).toContainText(L.lang === 'no' ? 'Vintersekskanten' : 'Winter Hexagon');
+    await expect(help).toContainText(L.lang === 'no' ? 'Karlsvogna, Orion og Sommertrekanten' : 'the Big Dipper, Orion and the Summer Triangle');   // build 221: the new help sentence
+    await expect(help).toContainText(L.lang === 'no' ? 'omtrent 10° over horisonten' : 'about 10° above the horizon');
     for (const sel of ['[data-guide="nightsky"][data-sec="meteors"]', '[data-guide="milkyway"]:not([data-sec])', '[data-guide="nightsky"]:not([data-sec])']) await expect(help.locator(`.wlink${sel}`), sel).toHaveCount(1);
     await goTab(p, 'guide');
     await openRow(p, 'milkyway');
