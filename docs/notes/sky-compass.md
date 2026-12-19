@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Equinoxes and solstices, one UID date rule, the app name in the calendar file (build 222, 0.89.0)
+Spec «Build 222 spec» in the project notes Doc.
+- **Equinoxes and solstices** (`seasonAt(y, q)`, q 0 March … 3 December): Meeus, Astronomical Algorithms, ch. 27 (the mean moment for 2000–3000 and the 24 periodic terms), TT to UT with ΔT ≈ 69 s, rounded to the minute. Against PyEphem (VSOP87) the TT moment is within 52 s for 2027–2040; in UT with ΔT 69 s every moment is within 1 minute of the reference table in the test, and 2 minutes is the limit. USNO (aa.usno.navy.mil) could not be reached from the build machine, so the test table is PyEphem's, with ΔT 69 s; it can be swapped for the USNO table without other changes.
+- In `skyEvents()` as `kind:'season'`, everywhere (no place filter), anchored to the local date of the moment, `part:'day'`. Names by the saved position's hemisphere (`seaN`, south shifted by two), by month without a position (`seaM`); the factual line from `seaFact()` (`seaTxt`: `eq`, `win`, `sum`, and `jun` / `dec` for both hemispheres without a position). In the line: «I morgen: vintersolverv.» the day before, «I dag: vintersolverv kl. 03:42.» on the day (`seaToday`, `hm()`); English keeps the month name's capital («Tomorrow: December solstice.»). The line opens Retning om dagen (`skyGuideAttr`).
+- **Calendar file:** an all-day event (`DTSTART;VALUE=DATE`, `DTEND` the next day) on the local date, no VALARM, `SUMMARY` the name, `DESCRIPTION` «Nøyaktig tid: kl. …» (`seaAt`), the factual line and the place line. «Himmelen i kalenderen» in Innstillinger now also says that equinoxes and solstices come as all-day events (not asked in the spec; the text was otherwise wrong about reminders). A calendar file still needs a position, so the month names only show in the line.
+- **One date rule for every UID:** `utcDay(ms)`, the UTC date of the event's moment: the full moon (`super-`), the shower's peak (`met-<k>-`), the eclipse's greatest moment (`sol-`, `mane-`), the equinox or solstice (`vjd-`, `ssv-`, `hjd-`, `vsv-`, by the northern names whatever the hemisphere). The `@varde` ending stays fixed. Supermoons and meteor showers used the local date before, so an earlier file's events double once (testers delete the old events first).
+- **APP_NAME** in `icsCal`, `icsRemind`, `icsSoon`, `PRODID` and the file name (lower case, anything but a–z and 0–9 as «-»).
+- Sources for the texts: SNL jevndøgn (https://snl.no/jevnd%C3%B8gn), SNL solverv (https://snl.no/solverv), UiO soldeklinasjon (https://www.mn.uio.no/ibv/tjenester/kunnskap/plantefys/leksikon/s/soldeklinasjon.html), as given in the spec.
+- Smoke test `jevndøgn-solverv 0.89.0`; the 0.32 calendar test allows the all-day events (no VALARM, `DTSTART;VALUE=DATE`).
+
 ## Compass follow-ups from the build 220 phone check (build 221, 0.88.0)
 Spec «Build 221 spec» in the project notes Doc.
 - **The left button's icon** (`ICO_MWDSO`): the galaxy's ellipse is tilted down to the right (`rotate(15 9 15)`, was −30°, when its tip touched the burst); both symbols keep their size, with a gap of about 2 units (stroke edges) between them.

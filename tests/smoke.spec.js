@@ -2484,6 +2484,9 @@ test.describe('himmelvarsel 0.32', () => {
     const events = unf.split('BEGIN:VEVENT').slice(1);
     expect(events.length).toBeGreaterThan(60);
     for (const e of events){
+      if (/UID:(vjd|ssv|hjd|vsv)-/.test(e)){   // build 222: equinoxes and solstices are all-day events with no reminder
+        expect(e).not.toContain('BEGIN:VALARM'); expect(e).toMatch(/DTSTART;VALUE=DATE:\d{8}\r\n/); continue;
+      }
       expect((e.match(/BEGIN:VALARM/g) || []).length).toBe(2);
       expect(e).toMatch(/UID:(super|sol|mane|met-[a-z]+)-\d{4}-\d\d-\d\d@varde/);
       expect(e).toMatch(/DTSTART:\d{8}T\d{6}Z/);
@@ -13489,5 +13492,148 @@ test.describe('kompass 0.88.0', () => {
     await openRow(p, 'nightsky');
     await expect(p.locator('#main')).toContainText(L.lang === 'no' ? 'en linje fra Mirach gjennom My Andromedae peker mot galaksen' : 'a line from Mirach through Mu Andromedae points to the galaxy');
     await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- Build 222 (0.89.0): equinoxes and solstices as main events, one UID date rule, the app name in the calendar file ----------
+   The times against a reference table 2027–2040 (UT, to the minute; within 2 minutes). USNO (aa.usno.navy.mil) could not be
+   reached from the build machine, so the table is from PyEphem (VSOP87), with ΔT 69 s; it may be swapped for the USNO table.
+   The names by hemisphere, the month names without a position, the line the day before and on the day, all-day events
+   with no reminder, UIDs on the UTC date of the moment, no doubles from a file made in a far time zone, APP_NAME. */
+test.describe('jevndøgn-solverv 0.89.0', () => {
+  const SEA = new Function(HTML.slice(HTML.indexOf('const SEA_Y0'), HTML.indexOf('// the name (capitalised)')) + '\nreturn {seasonAt};')();
+  const REF = {
+    2027: ['03-20 20:25', '06-21 14:11', '09-23 06:02', '12-22 02:42'],
+    2028: ['03-20 02:17', '06-20 20:02', '09-22 11:45', '12-21 08:20'],
+    2029: ['03-20 08:02', '06-21 01:48', '09-22 17:38', '12-21 14:14'],
+    2030: ['03-20 13:52', '06-21 07:31', '09-22 23:27', '12-21 20:09'],
+    2031: ['03-20 19:41', '06-21 13:17', '09-23 05:15', '12-22 01:55'],
+    2032: ['03-20 01:22', '06-20 19:09', '09-22 11:11', '12-21 07:56'],
+    2033: ['03-20 07:23', '06-21 01:01', '09-22 16:52', '12-21 13:46'],
+    2034: ['03-20 13:17', '06-21 06:44', '09-22 22:39', '12-21 19:34'],
+    2035: ['03-20 19:03', '06-21 12:33', '09-23 04:39', '12-22 01:31'],
+    2036: ['03-20 01:03', '06-20 18:32', '09-22 10:23', '12-21 07:13'],
+    2037: ['03-20 06:50', '06-21 00:23', '09-22 16:13', '12-21 13:08'],
+    2038: ['03-20 12:41', '06-21 06:10', '09-22 22:02', '12-21 19:02'],
+    2039: ['03-20 18:32', '06-21 11:58', '09-23 03:50', '12-22 00:40'],
+    2040: ['03-20 00:12', '06-20 17:47', '09-22 09:45', '12-21 06:33'],
+  };
+  const OSLO = {lat:59.91, lon:10.75}, SYD = {lat:-33.87, lon:151.2};
+  const open = async (browser, o) => {
+    const ctx = await browser.newContext({locale:o.lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:o.tz || 'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date(o.at));
+    const st = {lists:[], introDone:true, lang:o.lang || 'no', bkLast:Date.parse(o.at)};
+    if (o.pos) st.pos = Object.assign({t:Date.parse(o.at)}, o.pos);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const file = async p => {
+    await p.locator('#hdrSet').click();
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#main .ics-set [data-act="skyIcs"]').click()]);
+    return {name:dl.suggestedFilename(), unf:fs.readFileSync(await dl.path(), 'utf8').replace(/\r\n /g, '')};
+  };
+  const events = unf => unf.split('BEGIN:VEVENT').slice(1);
+  const uids = unf => [...unf.matchAll(/UID:([^\r]+)/g)].map(m => m[1]);
+  const seaLine = p => p.locator('#main .sky-note-txt').filter({hasText:/jevndøgn|solverv|equinox|solstice/i});
+
+  test('the times 2027–2040 are within 2 minutes of the reference table', () => {
+    for (const y of Object.keys(REF)) REF[y].forEach((s, q) => {
+      const ref = Date.parse(`${y}-${s.replace(' ', 'T')}:00Z`), got = SEA.seasonAt(+y, q);
+      expect(Math.abs(got - ref), `${y} ${q}`).toBeLessThanOrEqual(120000);
+      expect(got % 60000).toBe(0);
+    });
+  });
+
+  for (const lang of ['no', 'en']) test(`the line the day before and on the day; north, south and no position (${lang})`, async ({browser}) => {
+    // the December solstice 2027: 22 Dec 02:42 UT, 03:42 in Oslo
+    const X = lang === 'no' ? {pre:'I morgen: vintersolverv. ›', day:'I dag: vintersolverv kl. 03:42. ›', south:'I morgen: sommersolverv. ›', none:'I morgen: solverv i desember. ›', mar:'I morgen: jevndøgn i mars. ›', spring:'I morgen: vårjevndøgn. ›'}
+      : {pre:'Tomorrow: winter solstice. ›', day:'Today: winter solstice at 03:42. ›', south:'Tomorrow: summer solstice. ›', none:'Tomorrow: December solstice. ›', mar:'Tomorrow: March equinox. ›', spring:'Tomorrow: spring equinox. ›'};
+    for (const [o, txt] of [[{at:'2027-12-21T10:00:00Z', pos:OSLO}, X.pre], [{at:'2027-12-22T10:00:00Z', pos:OSLO}, X.day], [{at:'2027-12-21T10:00:00Z', pos:SYD}, X.south],
+        [{at:'2027-12-21T10:00:00Z'}, X.none], [{at:'2027-03-19T10:00:00Z'}, X.mar], [{at:'2027-03-19T10:00:00Z', pos:OSLO}, X.spring]]){
+      const {ctx, p, err} = await open(browser, Object.assign({lang}, o));
+      await expect(seaLine(p)).toHaveText(txt);
+      expect(err).toEqual([]); await ctx.close();
+    }
+    // nothing the day after; the line opens Retning om dagen
+    let {ctx, p, err} = await open(browser, {lang, at:'2027-12-23T10:00:00Z', pos:OSLO});
+    await expect(seaLine(p)).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open(browser, {lang, at:'2027-12-22T10:00:00Z', pos:OSLO}));
+    await seaLine(p).click();
+    await expect(p.locator('#main')).toContainText(lang === 'no' ? 'Sola er det enkleste kompasset om dagen' : 'The sun is the easiest compass by day');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the calendar file: all-day events with no reminder, names by hemisphere, UTC dates in every UID, APP_NAME', async ({browser}) => {
+    let {ctx, p, err} = await open(browser, {at:'2026-12-23T10:00:00Z', pos:OSLO});
+    const f = await file(p), unf = f.unf;
+    expect(f.name).toBe('varde-himmel.ics');
+    expect(unf).toContain('PRODID:-//Varde//Himmelen//NO\r\n');
+    expect(unf).toContain('X-WR-CALNAME:Varde – himmelen\r\n');
+    expect(unf).toContain('DESCRIPTION:Varde: himmelen i morgen: ');
+    expect(unf).toContain('DESCRIPTION:Varde: om en time: ');
+    const sea = events(unf).filter(e => /UID:(vjd|ssv|hjd|vsv)-/.test(e));
+    expect(sea.length).toBe(56);   // four a year, 2027–2040
+    for (const e of sea){
+      expect(e).not.toContain('VALARM');
+      expect(e).toMatch(/DTSTART;VALUE=DATE:\d{8}\r\nDTEND;VALUE=DATE:\d{8}\r\n/);
+      expect(e).toMatch(/DESCRIPTION:Nøyaktig tid: kl\. \d\d:\d\d\.\\n[^\r]+\\nGjelder der du var da filen ble laget\.\r\n/);
+    }
+    const ev = (u, id) => events(u).find(e => e.includes('UID:' + id + '@varde'));
+    expect(ev(unf, 'vsv-2027-12-22')).toContain('DTSTART;VALUE=DATE:20271222\r\nDTEND;VALUE=DATE:20271223\r\nSUMMARY:Vintersolverv\r\n');
+    expect(ev(unf, 'vsv-2027-12-22')).toContain('DESCRIPTION:Nøyaktig tid: kl. 03:42.\\nSola står lavest på himmelen\\, og dagen er årets korteste. Herfra blir dagene lengre.');
+    expect(ev(unf, 'vjd-2027-03-20')).toContain('SUMMARY:Vårjevndøgn');
+    expect(ev(unf, 'vjd-2027-03-20')).toContain('Sola står opp rett i øst og går ned rett i vest overalt på jorda\\, og dag og natt er omtrent like lange.');
+    expect(ev(unf, 'ssv-2027-06-21')).toContain('Sola står høyest på himmelen\\, og dagen er årets lengste. Herfra blir dagene kortere.');
+    expect(ev(unf, 'hjd-2027-09-23')).toContain('SUMMARY:Høstjevndøgn');
+    // every UID once, on the UTC date; the supermoon of 24 Dec 2026 (01:28 UT)
+    const ids = uids(unf);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^(super|sol|mane|met-[a-z]+|vjd|ssv|hjd|vsv)-\d{4}-\d\d-\d\d@varde$/);
+    expect(unf).toContain('UID:super-2026-12-24@varde');
+    expect(err).toEqual([]); await ctx.close();
+    // south: the same UIDs, the southern names and texts
+    ({ctx, p, err} = await open(browser, {at:'2026-12-23T10:00:00Z', pos:SYD}));
+    const south = (await file(p)).unf;
+    expect(ev(south, 'vsv-2027-12-22')).toContain('SUMMARY:Sommersolverv');
+    expect(ev(south, 'vsv-2027-12-22')).toContain('og dagen er årets lengste');
+    expect(ev(south, 'vjd-2027-03-20')).toContain('SUMMARY:Høstjevndøgn');
+    expect(ev(south, 'ssv-2027-06-21')).toContain('SUMMARY:Vintersolverv');
+    expect(err).toEqual([]); await ctx.close();
+    // English
+    ({ctx, p, err} = await open(browser, {lang:'en', at:'2026-12-23T10:00:00Z', pos:OSLO}));
+    const en = (await file(p)).unf;
+    expect(en).toContain('X-WR-CALNAME:Varde – the sky\r\n');
+    expect(en).toContain('PRODID:-//Varde//Himmelen//EN\r\n');
+    expect(en).toContain('DESCRIPTION:Varde: the sky tomorrow: ');
+    expect(ev(en, 'vsv-2027-12-22')).toContain('SUMMARY:Winter solstice\r\n');
+    expect(en).toContain('DESCRIPTION:Exact time: 03:42.\\nThe sun stands at its lowest in the sky');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a file made in a far time zone has the same UIDs: no doubles on import', async ({browser}) => {
+    const sets = [];
+    for (const tz of ['Europe/Oslo', 'America/Los_Angeles', 'Pacific/Auckland']){
+      const {ctx, p, err} = await open(browser, {at:'2027-01-10T12:00:00Z', pos:OSLO, tz});
+      const ids = uids((await file(p)).unf);
+      expect(new Set(ids).size, tz).toBe(ids.length);
+      sets.push(ids.slice().sort());
+      expect(err).toEqual([]); await ctx.close();
+    }
+    expect(sets[1]).toEqual(sets[0]);
+    expect(sets[2]).toEqual(sets[0]);
+  });
+
+  test('APP_NAME, not the name itself, in the calendar texts, PRODID and the file name; @varde stays fixed', () => {
+    for (const k of ['icsCal', 'icsRemind', 'icsSoon']) for (const m of HTML.matchAll(new RegExp(k + ':([`\'])([^`\']*)\\1', 'g'))) {
+      expect(m[2], k).toContain('${APP_NAME}');
+      expect(m[2], k).not.toMatch(/Varde/);
+    }
+    expect(HTML).toContain("'PRODID:-//' + APP_NAME + '//Himmelen//'");
+    expect(HTML).toMatch(/a\.download = APP_NAME\.toLowerCase\(\)/);
+    expect(HTML).toContain("'UID:' + ev.id + '@varde'");
   });
 });
