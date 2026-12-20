@@ -2,6 +2,17 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The sun arc on the Utemodus front page (build 225, 0.92.0)
+Spec «Build 225 spec» in the project notes Doc (approved 20 Dec, mockup version A).
+- **Where:** only with Utemodus on, on Pakkliste's main view, right under the light row and its hint (`T.lampHint`), above the list box, which stays last. Drawn by `fieldSunHtml()` inside the Utemodus branch of the front page; nothing without a position (`state.pos`). Off with Utemodus off.
+- **What:** Kompass's own figure, `sunArc(sd, true)` with `sd = sunDay(today(), lat, lon)`: always today, never the date chosen on Kompass (`sunDate`). Straight on the background, no heading, frame or card: `a.field-sun`, max-width 300 px, centred, 14 px above; the arc's own SVG keeps the sunrise and sunset times under its ends. Under it, centred, the line (`.fs-line`, `--head` 600, 1.05rem, `--muted`) from `sunLine(sd, isToday)`, the helper `sunHtml()` now shares: «Soloppgang om …» / «Solnedgang om …» / «Sola har gått ned», or midnight sun / polar night. Colours are the theme variables of the arc (`--red`, `--line-strong`, `--muted`), so it follows the skins, dark mode and Rødt / Grønt nattlys.
+- **Tap:** the arc and its line are one link (`<a href="#">`, not a button) with `data-nav data-act="fieldSun"`; the handler calls `preventDefault()`, `glowMark(b)` and `go('compass', null)`: Kompass in its main mode whatever `state.cLast` says. It is in `GLOW_SEL`; `glowKey()` leaves its text out, since the line follows the clock. In Regnlås it opens only while Naviger is open (`regnlås-kart` lists it as navigation). aria-label `fieldSunLbl`: «Sol i dag: <line>. Åpner Kompass.» / «Sun today: <line>. Opens Compass.» (a full stop at the end of the line is dropped).
+- **The clock:** `fieldSunArm()` sets one `setTimeout(fieldSunTick, …)` for just after the next whole minute; `fieldSunTick()` replaces only the link's inner HTML and aria-label (no page redraw) and arms the next one. It stops (`fieldSunStop()`) when `render()` draws anything but the Utemodus front page with a position, or when the tick finds the link gone; coming back from the background (`visibilitychange`) ticks at once.
+- **The morph:** `.field-sun` joins `FIELD_BLOCK`, so it fades in and out with the rest of the Utemodus block while the list box glides; the morph itself is unchanged.
+- **dur():** under one hour only the minutes: «59 min» (no and en) instead of «0 t 59 min» / «0 h 59 min»; an hour or more keeps «1 t 0 min». Everywhere `dur` is used (Kompass, the front page, the Dagslys row).
+- At 412×915 the Utemodus front page still fits without scrolling with the list closed, also with a sky line above Utemodus.
+- Smoke test `solbue 0.92.0`.
+
 ## Compass polish from the build 223 phone check (build 224, 0.91.0)
 Spec «Build 224 spec» in the project notes Doc.
 - **The left button's icon** (`ICO_MWDSO`) is symmetric: the galaxy at (8, 16) and the burst at (16, 8) (`g.ico-burst`, `translate(16 8)`, the rays unchanged relative to its centre) on the diagonal through the icon's centre, each 5.66 units from it; the galaxy turned 45° (`rotate(45 8 16)`), across that diagonal, so both tips point away from the burst. Sizes unchanged (rx 7.5, ry 3.2). The gap between the strokes along the diagonal is about 2.3 units.
