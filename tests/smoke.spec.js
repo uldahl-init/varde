@@ -1041,7 +1041,7 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#main [data-act="openSettings"]')).toHaveCount(0);
     await p.locator('#hdrSet').click();
     await expect(p.locator('#listName')).toHaveText('Innstillinger');
-    // Besøk is a setting: stored, and kept by Start på nytt
+    // Besøk is a setting: stored (build 228: Start på nytt puts it back)
     await p.locator('#main [data-act="fireGuests"][data-v="often"]').click();
     await expect(p.locator('#main [data-act="fireGuests"][data-v="often"]')).toHaveAttribute('aria-pressed', 'true');
     expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).fireGuests, KEY)).toBe('often');
@@ -9884,7 +9884,7 @@ test.describe('turtyper 0.65', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  test('with no trip types left the Turtype line leaves the list box; Start på nytt keeps the setting (0.65)', async ({browser}) => {
+  test('with no trip types left the Turtype line leaves the list box; the setting is stored (0.65)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     const L = lists(); L[0].modes = {}; L[1].tripType = false;
     await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
@@ -10115,7 +10115,7 @@ test.describe('innstillinger-linjer 0.66.2', () => {
 /* ---------- build 165 (0.67.0): Mørk modus with «Som telefonen» ----------
    By default the app follows the phone: the switch greyed and showing the phone's state, «Som telefonen» pressed. A tap on
    the switch fixes the other way (data-theme on <html>); «Som telefonen» follows the phone again. Helsvart works whenever the
-   app is dark. Spar batteri shows the switch on and locked. Stored as a setting, kept by Start på nytt, not in the backup. */
+   app is dark. Spar batteri shows the switch on and locked. Stored as a setting, not in the backup (build 228: Start på nytt puts it back). */
 test.describe('mørk modus 0.67', () => {
   const open = async (browser, scheme, extra, lang) => {
     const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:1100}});
@@ -14573,6 +14573,155 @@ test.describe('små fikser 0.93.0', () => {
     await p.locator('#overlay [data-s="ok"]').click();
     await expect(p.locator('#main .note-full h2')).toHaveText('A');
     expect((await stored(p)).bkDirtyT).toBeGreaterThan(Date.now() - 60000);
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- build 228 (0.94.0): Planlegg's calculators in your own order, and Start på nytt puts the settings back ---------- */
+test.describe('rekkefølge og start på nytt 0.94.0', () => {
+  const DEF = ['food', 'fuel', 'drinking', 'weight', 'water', 'wind'];
+  const PRIV = {v:2, kdf:'pbkdf2-sha256', iter:600000, salt:'AAAAAAAAAAAAAAAAAAAAAA', iv:'AAAAAAAAAAAAAAAA', wrap:'AAAA'};
+  const open = async (browser, extra, lang) => {
+    lang = lang || 'no';
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang}, extra || {})]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const cards = p => p.locator('#main .pc-list > button[data-open]');
+  const order = p => cards(p).evaluateAll(els => els.map(e => e.dataset.open));
+  // hold (longer than SORT_HOLD) and drag with the mouse, as the notes and Dine lister tests do with touch
+  const drag = async (p, k, dy) => {
+    const r = await p.locator(`#main .pc-list > button[data-open="${k}"]`).boundingBox();
+    await p.mouse.move(r.x + 40, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(550);
+    for (let n = 1; n <= 12; n++){ await p.mouse.move(r.x + 40, r.y + r.height / 2 + dy * n / 12); await p.waitForTimeout(16); }
+    await p.mouse.up(); await p.waitForTimeout(400);
+  };
+
+  test('hold and drag moves a calculator; the order survives a reload; Angre puts it back; a tap still opens one', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await goTab(p, 'plan');
+    expect(await order(p)).toEqual(DEF);
+    const h = (await cards(p).nth(1).boundingBox()).y - (await cards(p).first().boundingBox()).y;   // one step, with the gap
+    await drag(p, 'weight', -h * 5);
+    await expect.poll(() => order(p)).toEqual(['weight', 'food', 'fuel', 'drinking', 'water', 'wind']);
+    await expect(title(p)).toHaveText('Planlegg');   // the drag opened nothing
+    await expect(p.locator('#toast')).toContainText('Flyttet: Sekkvekt');
+    await expect(p.locator('#toast button')).toBeVisible();
+    expect((await stored(p)).planOrder).toEqual(['weight', 'food', 'fuel', 'drinking', 'water', 'wind']);
+    await p.reload();
+    await goTab(p, 'plan');
+    expect(await order(p)).toEqual(['weight', 'food', 'fuel', 'drinking', 'water', 'wind']);
+    // Angre puts it back
+    await drag(p, 'food', h * 1.4);
+    await expect.poll(() => order(p)).toEqual(['weight', 'fuel', 'food', 'drinking', 'water', 'wind']);
+    await p.locator('#toast button').click();
+    await expect.poll(() => order(p)).toEqual(['weight', 'food', 'fuel', 'drinking', 'water', 'wind']);
+    await p.waitForTimeout(400);
+    // a tap still opens the calculator
+    await p.locator('#main .pc-list > button[data-open="wind"]').click();
+    await expect(title(p)).not.toHaveText('Planlegg');
+    expect(err).toEqual([]); await ctx.close();
+    // English toast
+    const en = await open(browser, {}, 'en');
+    await goTab(en.p, 'plan');
+    await drag(en.p, 'weight', -h * 1.4);
+    await expect(en.p.locator('#toast')).toContainText('Moved: Pack weight');
+    expect(en.err).toEqual([]); await en.ctx.close();
+  });
+
+  test('no drag in Utemodus', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {field:true});
+    await goTab(p, 'plan');
+    const h = (await cards(p).nth(1).boundingBox()).y - (await cards(p).first().boundingBox()).y;   // one step, with the gap
+    await drag(p, 'weight', -h * 5);
+    expect(await order(p)).toEqual(DEF);
+    expect((await stored(p)).planOrder).toBeUndefined();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a stored order with an unknown or a missing key still shows all six', async ({browser}) => {
+    const a = await open(browser, {planOrder:['wind', 'nope', 'water', '<b>x</b>', 'wind', 'food']});
+    await goTab(a.p, 'plan');
+    expect(await order(a.p)).toEqual(['wind', 'water', 'food', 'fuel', 'drinking', 'weight']);
+    expect(a.err).toEqual([]); await a.ctx.close();
+    const b = await open(browser, {planOrder:'food'});
+    await goTab(b.p, 'plan');
+    expect(await order(b.p)).toEqual(DEF);
+    expect(b.err).toEqual([]); await b.ctx.close();
+  });
+
+  const SET = {skin:'sand', pattern:true, patMove:true, theme:'dark', black:true, skinSound:false, skyOff:true, skyHide:{x:'2026-12-20'},
+    autoRelock:true, fireGuests:'often', fgLast:'some', saver:true, nightHue:'green', sosHue:'red', stdTrips:false,
+    planOrder:['wind', 'water', 'weight', 'drinking', 'fuel', 'food'], gOpen:{tur:true}, stSort:'high', skyNow:false, skyRiseSet:false, moonRS:false, cLast:'stars'};
+  const KEPT = {lists:[{id:'L1', name:'Min liste', modes:{}, cats:[{id:'c1', name:'', lightOnly:false, items:[{id:'i1', text:'Ting', done:false}]}]}],   // ticks and trip types already as Start på nytt leaves them
+    notes:[{id:'n1', title:'Notat', text:'tekst', t:1}], noteColors:['a', 'b', 'c', 'd', 'e', 'f', 'g'], priv:PRIV,
+    links:[{n:'Vær', u:'https://www.yr.no'}], packW:{items:[{id:'w1', name:'Telt', g:1500, cat:'Annet'}]},
+    calc:{mode:'mix', target:40, volume:12, cold:8, hot:100, pot:1.5, hotL:2, coldL:8}, fuelCalc:{people:3}, foodCalc:{days:4}, wind:{t:-15, v:8}, drinkCalc:{people:2},
+    pos:{lat:58.97, lon:5.73, t:1}, bkLast:5, bkSig:'sig', bkDirtyT:6, bkSnooze:Date.now() + 30 * 86400000};   // snoozed, so no backup reminder covers the page
+  const startOver = async p => {
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main [data-la="startOver"]')).toBeVisible();
+    await p.locator('#main [data-la="startOver"]').click();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#toast button')).toBeVisible();
+  };
+
+  test('Start på nytt puts every setting back and keeps everything the user has made; Angre brings the settings back', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, Object.assign({}, SET, KEPT));
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'sand');
+    await expect(p.locator('body')).toHaveClass(/\bblack\b/);
+    // the texts
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .tool-tip', {hasText:'Setter appen tilbake'})).toHaveText('Setter appen tilbake slik den var da den var ny: avkrysninger, turtyper og innstillinger. Lister, notater og annet du har laget, blir værende.');
+    // a fresh start closes Guider's groups; open one, as a user would
+    await goTab(p, 'guide');
+    await p.locator('#main [data-gfold]').first().click();
+    // and the compass opens in its last mode (the fresh start cleared that too)
+    await goTab(p, 'compass');
+    await p.locator('#main [data-act="cStars"]').click();
+    await goTab(p, 'list');
+    const was = await stored(p);   // as the app keeps it (lists filled out with their defaults)
+    Object.keys(SET).forEach(k => expect(was[k], k + ' is set').not.toBeUndefined());
+    Object.keys(KEPT).forEach(k => expect(was[k], k + ' is there').toBeTruthy());
+    await startOver(p);
+    const s = await stored(p);
+    Object.keys(SET).forEach(k => expect(s[k], k + ' is back to the default').toBeUndefined());
+    Object.keys(KEPT).forEach(k => expect(s[k], k + ' is kept').toEqual(was[k]));
+    expect(s.lang).toBe('no'); expect(s.introDone).toBe(true);
+    // the defaults show at once
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjell');
+    await expect(p.locator('body')).not.toHaveClass(/\bblack\b/);
+    await expect(p.locator('body')).not.toHaveClass(/\bsaver\b/);
+    expect(await p.locator('html').getAttribute('data-theme')).toBeNull();
+    // Angre brings every setting back, and the skin shows at once
+    await p.locator('#toast button').click();
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'sand');
+    await expect(p.locator('body')).toHaveClass(/\bblack\b/);
+    await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark');
+    const u = await stored(p);
+    Object.keys(SET).forEach(k => expect(u[k], k + ' is back after Angre').toEqual(was[k]));
+    Object.keys(KEPT).forEach(k => expect(u[k], k + ' is still kept').toEqual(was[k]));
+    await goTab(p, 'plan');
+    expect(await order(p)).toEqual(SET.planOrder);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Start på nytt: the planner order goes back to the default; English texts', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {planOrder:['wind', 'food']}, 'en');
+    await goTab(p, 'plan');
+    expect((await order(p))[0]).toBe('wind');
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .tool-tip', {hasText:'Puts the app back'})).toHaveText('Puts the app back as it was when new: ticks, trip types and settings. Lists, notes and everything else you have made stay.');
+    await p.locator('#main [data-la="startOver"]').click();
+    await expect(p.locator('#panel')).toContainText('Nothing is deleted: lists, notes, private notes and the password, links, Pack weight, the figures in Plan, your position and the language stay.');
+    await p.locator('#panel [data-s="ok"]').click();
+    await goTab(p, 'plan');
+    expect(await order(p)).toEqual(DEF);
     expect(err).toEqual([]); await ctx.close();
   });
 });

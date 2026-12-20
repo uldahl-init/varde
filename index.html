@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nTZ4FYGKuemWD6EHaOTqyO7jpr6votuVgCEOnrs3tkc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7HnIEk9E3p+tNb+ar8dAQPxECSd+FHALvgD9rKMuoNY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1747,8 +1747,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.93.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 227;         // raised on every commit, together with CACHE ('varde-b227') in sw.js
+const APP_VERSION = '0.94.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 228;         // raised on every commit, together with CACHE ('varde-b228') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1907,7 +1907,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       warm:'Keep warm and wait', warmTxt:'Find shelter and insulate yourself from the ground. In shelter: change into dry clothes. Without shelter: put them on over the wet ones. If you have brought a reflective vest or a headlamp, use them.',
       bat:'Save battery', batLvl:p => `Battery: ${p} %`, batTxt:'Use the phone only for what is needed, keep it warm, and turn on low power mode. Follow the advice from the emergency centre.'},
     field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', skinSlide:'Slide to close', skinSound:'Sound', skinHint:'Hold a skin to see it in full screen.', skinHoldMsg:'Hold to see it in full screen', skinSaverMsg:'Turn off Battery saver to see this', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern, different for each look. Motion lets it move slowly.', patMove:'Motion', patMoveFirst:'Turn on the pattern first', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', saverLockMsg:'Turn off Battery saver to change this', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold until it\'s full', navHoldMsg:'Hold Navigate until the button is full',
-    startOver:'Start over', startOverHint:'Clears all ticks and trip types and makes the standard list the main list, as when the app was new. Lists, notes and settings stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks in all lists are cleared, trip types and Light day hike are switched off, the standard list becomes the main list and all categories are folded. Outdoor mode, Rain lock, Night light and Hide packed are turned off. Nothing is deleted: lists, notes, links, pack weight, planner figures, your position and settings stay.', startOverOk:'Start over', startOverDone:'The app has started over',
+    startOver:'Start over', startOverHint:'Puts the app back as it was when new: ticks, trip types and settings. Lists, notes and everything else you have made stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks are cleared, trip types are switched off, the standard list becomes the main list and all categories are folded. Appearance, The sky, Outdoor mode, the night light and emergency colours, Trip types, the order in Plan and the choices on Compass go back to how the app started. Nothing is deleted: lists, notes, private notes and the password, links, Pack weight, the figures in Plan, your position and the language stay.', startOverOk:'Start over', startOverDone:'The app has started over',
     resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Moved: ${x}`, listDeleted:'List deleted', undo:'Undo',
     phoneTool:'Your phone outdoors', phoneShort:'Rain, cold and gloves',
     phoneSub:'Make the phone work for you in bad weather, without depending on it for safety.',
@@ -2179,7 +2179,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       warm:'Hold varmen og vent', warmTxt:'Søk ly og isoler deg mot bakken. I ly: skift til tørre klær. Uten ly: ta dem utenpå de våte. Har du med refleksvest eller hodelykt, bruk dem.',
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, hold den varm, og slå på strømsparemodus. Følg rådene fra nødsentralen.'},
     field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', skinSlide:'Dra for å lukke', skinSound:'Lyd', skinHint:'Hold på et utseende for å se det i fullskjerm.', skinHoldMsg:'Hold for å se i fullskjerm', skinSaverMsg:'Slå av Spar batteri for å se', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.', patMove:'Bevegelse', patMoveFirst:'Slå på mønsteret først', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold til den er full', navHoldMsg:'Hold Naviger til knappen er full',
-    startOver:'Start på nytt', startOverHint:'Fjerner alle avkrysninger og turtyper og gjør standardlisten til hovedliste, som da appen var ny. Lister, notater og innstillinger blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger i alle lister fjernes, turtypene og Lett dagstur slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utemodus, Regnlås, nattlys og Skjul pakket slås av. Ingenting slettes: lister, notater, lenker, sekkvekt, tall i planleggerne, posisjonen din og innstillinger blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
+    startOver:'Start på nytt', startOverHint:'Setter appen tilbake slik den var da den var ny: avkrysninger, turtyper og innstillinger. Lister, notater og annet du har laget, blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger fjernes, turtypene slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utseende, Himmelen, Utemodus, nattlys- og nødfarger, Turtyper, rekkefølgen i Planlegg og valgene på Kompass går tilbake til det appen startet med. Ingenting slettes: lister, notater, private notater og passordet, lenker, Sekkvekt, tallene i Planlegg, posisjonen og språket blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
     resetDone:'Kryss fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
     phoneSub:'Få mobilen til å fungere i dårlig vær, uten å være avhengig av den for sikkerheten.',
@@ -2767,6 +2767,11 @@ document.addEventListener('visibilitychange', () => {
   state.hiddenAt = Date.now();
   persist();
 });
+/* build 228 (finding 7): Start på nytt resets everything that does not delete anything the user has added. These settings
+   are deleted, so the app's defaults apply. Kept: lists, notes, noteColors, priv/privFail, links, packW, every Planlegg figure
+   (calc, fuelCalc, foodCalc, wind, drinkCalc), pos, the backup record (bkLast, bkSig, bkDirtyT, bkSnooze), lang, introDone. */
+const START_OVER_KEYS = ['skin', 'pattern', 'patMove', 'theme', 'black', 'skinSound', 'skyOff', 'skyHide', 'autoRelock', 'fireGuests', 'fgLast',
+  'saver', 'nightHue', 'sosHue', 'stdTrips', 'planOrder', 'gOpen', 'stSort', 'skyNow', 'skyRiseSet', 'moonRS', 'cLast'];
 function foldStart(){
   state.std = state.std || {done:{}, modes:{}, light:{}, open:{}};
   state.std.open = {};
@@ -2810,7 +2815,7 @@ let extraFrom = new Map(), tripGrp = new Map(), tripMark = new Set();
 // A built-in trip type is one category (tripMark: the small «turtype» mark); an own list added as a trip type is
 // its own group (tripGrp: category id → list id), drawn under its name with its own count.
 const builtinModes = () => [...new Set(stdList().cats.filter(c => c.mode && own(MODES, c.mode)).map(c => c.mode))];
-// build 161: the Turtyper card's switch in Dine lister (a setting: not in the backup, kept by Start på nytt); on unless set to false
+// build 161: the Turtyper card's switch in Dine lister (a setting: not in the backup; build 228: Start på nytt switches it on again); on unless set to false
 const stdTripsOn = () => state.stdTrips !== false;
 function visibleCats(l){
   const m = l.modes || {};
@@ -3815,7 +3820,7 @@ function renderSettings(){
       `<span class="f-lbl">${T.icsLbl}</span><div class="ics-set"><p class="tool-tip">${T.icsSecTxt}</p>${far ? `<p class="tool-tip ics-far">${T.icsFar}</p>` : ''}<div class="row-btns"><button class="btn${lit && !skyLit ? ' runlight' : ''}" data-act="skyIcs">${T.icsBtn}</button></div><p class="calc-basis">${T.icsNote}</p></div>`);
   }
   // build 162: one «Utemodus» section: Regnlås (0.16.1: auto-relock, off by default), Bål (0.22.0: how often a guest comes by)
-  // and Batteri (Spar batteri, state.saver); all three are settings: not in the backup, kept by Start på nytt
+  // and Batteri (Spar batteri, state.saver); all three are settings: not in the backup, and Start på nytt puts them back (build 228)
   const fg = fireGuests();
   html += sec(T.fieldSec, `<span class="f-lbl ute-first" data-ute>${T.lockScreen}</span><div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
     <div><b>${T.relockOn}</b><span>${T.relockHint}</span></div></div>
@@ -3851,6 +3856,13 @@ const FG_MODES = ['off', 'rare', 'some', 'often'];
 const fireGuests = () => FG_MODES.indexOf(state.fireGuests) >= 0 ? state.fireGuests : 'rare';   // build 227: Sjelden by default
 // build 163: the step to come back to when «Besøk ved bålet» is switched on again (state.fgLast; Sjelden if none, build 227)
 const fgLast = () => ['rare', 'some', 'often'].indexOf(state.fgLast) >= 0 ? state.fgLast : 'rare';
+/* build 228 (finding 3): the calculators on Planlegg in the order the user dragged them to (state.planOrder, a setting:
+   not in the backup; Start på nytt deletes it). Unknown keys are dropped, missing ones follow in the default order. */
+const PLAN_ORDER = ['food', 'fuel', 'drinking', 'weight', 'water', 'wind'];
+function planOrder(){
+  const got = Array.isArray(state.planOrder) ? state.planOrder.filter((k, i, a) => PLAN_ORDER.indexOf(k) >= 0 && a.indexOf(k) === i) : [];
+  return got.concat(PLAN_ORDER.filter(k => got.indexOf(k) < 0));
+}
 function renderIndex(){
   const T = t();
   const isPlan = tab === 'plan';
@@ -3858,7 +3870,8 @@ function renderIndex(){
   document.title = (isPlan ? T.tabPlan : T.tabGuide) + ' · ' + T.app;
   const card = ([k, n, dsc], grp) => `<button data-open="${k}" data-nav${grp ? ` class="g-${grp}"` : ''}><span class="ix-txt"><span class="ix-t">${n}</span><span class="ix-d">${dsc}</span></span>${CHEV_R}</button>`;
   if (isPlan){
-    const items = [['food', T.foodTool, T.foodShort], ['fuel', T.fuelTool, T.fuelShort], ['drinking', T.drinkTool, T.drinkShort], ['weight', T.weightTool, T.weightShort], ['water', T.water, T.waterShort], ['wind', T.windTool, T.windShort]];
+    const all = {food:[T.foodTool, T.foodShort], fuel:[T.fuelTool, T.fuelShort], drinking:[T.drinkTool, T.drinkShort], weight:[T.weightTool, T.weightShort], water:[T.water, T.waterShort], wind:[T.windTool, T.windShort]};
+    const items = planOrder().map(k => [k, all[k][0], all[k][1]]);   // build 228: in the user's order (held and dragged)
     main.innerHTML = `<div class="index pc-list">` + items.map(([k, n, dsc]) =>
       `<button data-open="${k}" data-nav class="pc pc-${k}"><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${PLAN_ICONS[k]}</svg></span><span class="ix-txt"><span class="ix-t">${n}</span><span class="ix-d">${dsc}</span></span>${CHEV_R}</button>`).join('') + '</div>';
     return;
@@ -9031,10 +9044,11 @@ async function listAction(a, id){
         state.field = false; state.night = false; state.rainLocked = false; rainLocked = false;
         state.hidePacked = false; state.listLock = false; delete state.lockPrev; editing = false;
         delete state.icsAt;   // build 134
+        START_OVER_KEYS.forEach(k => { delete state[k]; });   // build 228: the settings go back to the app's defaults
         stdCache = null; tab = 'list'; view = null;
       });
       history.replaceState({tab:'list', view:null, depth:0}, '');
-      updateWake(); top();
+      bodyClasses(); updateWake(); top();   // build 228: skin, theme and pattern at once (render() also calls it, and so does Angre's)
     }
   } else if (a === 'reset'){
     // build 137: «Fjern avkrysninger»; on the main list it also clears the own lists switched on as its trip types
@@ -10685,6 +10699,27 @@ function listsSortStart(card, e){
     top: () => gTop - window.scrollY, bot: () => gBot - window.scrollY,
     commit: pos => listMoveTo(group.map(r => r.dataset.lid), card.dataset.lid, pos)}, e);
 }
+// build 228: the same engine puts Planlegg's calculators in order (not in Utemodus); a tap still opens one
+function planSortStart(card, e){
+  if (tab !== 'plan' || view || state.field) return;
+  const ix = card.parentNode, group = [...ix.querySelectorAll(':scope > button[data-open]')];
+  if (group.length < 2 || !group.includes(card)) return;
+  const units = group.filter(r => r !== card).map(r => [r]);
+  const sy = window.scrollY, rect = el => el.getBoundingClientRect();
+  const bTop = rect(card).top + sy, bBot = rect(card).bottom + sy;
+  const mids = units.map(u => (rect(u[0]).top + rect(u[0]).bottom) / 2 + sy);
+  const p0 = units.findIndex(u => rect(u[0]).top + sy > bTop);
+  const gTop = rect(group[0]).top + sy, gBot = rect(group[group.length - 1]).bottom + sy;
+  sortLift({ul:ix, rows:group, blockEls:[card], units, mids, sy, bTop, bBot, p0, min:0,
+    top: () => gTop - window.scrollY, bot: () => gBot - window.scrollY,
+    commit: pos => planMoveTo(card.dataset.open, pos)}, e);
+}
+function planMoveTo(k, pos){
+  const rest = planOrder().filter(x => x !== k);
+  if (PLAN_ORDER.indexOf(k) < 0 || pos < 0 || pos > rest.length) return;
+  rest.splice(pos, 0, k);
+  withUndo(t().movedOne(planName(k)), () => { state.planOrder = rest; });
+}
 function listMoveTo(ids, id, pos){
   const L = state.lists.find(x => x.id === id); if (!L) return;
   const rest = ids.filter(x => x !== id); if (pos < 0 || pos > rest.length) return;
@@ -10749,6 +10784,7 @@ document.addEventListener('pointerdown', e => {
   else if (editing){ li = e.target.closest('main .items li.item[data-item]'); if (li && !e.target.closest('.icon, input, textarea')) start = sortStart; else li = null; }
   else if (tab === 'notes' && !view && !state.field){ li = e.target.closest('main .notes-ix > button[data-id]'); if (li) start = notesSortStart; }
   else if (tab === 'list' && view === 'lists' && !state.field && e.target.closest('main .lcard[data-lid] .lc-top, main .lcard[data-lid] .lc-tail')){ li = e.target.closest('main .lcard[data-lid]'); if (li) start = listsSortStart; }   // build 139; build 140: the count too
+  else if (tab === 'plan' && !view && !state.field){ li = e.target.closest('main .pc-list > button[data-open]'); if (li) start = planSortStart; }   // build 228
   if (!li) return;
   const grip = !!e.target.closest('.grip');
   sortClearPending();
@@ -10766,7 +10802,7 @@ document.addEventListener('pointerup', e => { sortClearPending(); if (sortDrag) 
 document.addEventListener('pointercancel', e => { sortClearPending(); if (sortDrag) sortCancel(); }, true);
 // once a row is lifted, the page must not scroll under the finger, and the phone's long-press menu stays away
 document.addEventListener('touchmove', e => { if (sortDrag) e.preventDefault(); }, {passive:false});
-document.addEventListener('contextmenu', e => { if (sortDrag || (sortPending && !sortPending.grip) || (editing && e.target.closest('main .items li.item')) || (tab === 'notes' && e.target.closest('main .notes-ix > button')) || (view === 'lists' && e.target.closest('main .lc-top, main .lc-tail'))) e.preventDefault(); }, true);
+document.addEventListener('contextmenu', e => { if (sortDrag || (sortPending && !sortPending.grip) || (editing && e.target.closest('main .items li.item')) || (tab === 'notes' && e.target.closest('main .notes-ix > button')) || (view === 'lists' && e.target.closest('main .lc-top, main .lc-tail')) || (tab === 'plan' && !view && e.target.closest('main .pc-list > button'))) e.preventDefault(); }, true);
 // the tap that ends a drag must not tick the row
 document.addEventListener('click', e => { if (sortNoClick && Date.now() - sortNoClick < 350 && !e.target.closest('#toast')){ sortNoClick = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('keydown', e => {
