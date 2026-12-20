@@ -14725,3 +14725,29 @@ test.describe('rekkefølge og start på nytt 0.94.0', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- build 229 (0.94.1): a hold on a calculator's text lifts the card, never marks the text ---------- */
+test.describe('kalkulatorkort 0.94.1', () => {
+  test('the calculator cards on Planlegg are never selected, name and short line included', async ({browser}) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, {lists:[], introDone:true, lang:'no'}]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await goTab(p, 'plan');
+    const cards = p.locator('#main .pc-list > button[data-open]');
+    await expect(cards).toHaveCount(6);
+    // every card, and all text inside it (name and short line), has user-select none, as the notes and Dine lister cards do
+    const st = await cards.evaluateAll(els => els.map(e => [e, ...e.querySelectorAll('*')].map(x => getComputedStyle(x).userSelect)));
+    for (const card of st){ expect(card.length).toBeGreaterThan(1); for (const u of card) expect(u).toBe('none'); }
+    // the rule also keeps the phone's long-press callout away
+    expect(await p.evaluate(() => /\.pc-list > button\{[^}]*-webkit-touch-callout:none/.test([...document.querySelectorAll('style')].map(x => x.textContent).join('\n')))).toBe(true);   // Chromium leaves this property out of the CSSOM
+    // a hold on the name and a short sideways move marks no text
+    const r = await cards.first().boundingBox();
+    await p.mouse.move(r.x + 40, r.y + 16); await p.mouse.down(); await p.waitForTimeout(550);
+    await p.mouse.move(r.x + 140, r.y + 18, {steps:6}); await p.mouse.up(); await p.waitForTimeout(300);
+    expect(await p.evaluate(() => String(getSelection()))).toBe('');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

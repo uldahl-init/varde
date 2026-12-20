@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A hold on a calculator's text lifts the card (build 229, 0.94.1)
+Found in Svein Atle's phone check of 0.94.0 (20 Dec 2026): moving a calculator on Planlegg worked, but a hold on its name or short line marked the text instead of lifting the card, so only the empty part of the card could be held.
+- **Fix:** `.pc-list > button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}`, next to the rule for `.notes-ix > button`. The same fault was fixed earlier for notes (`.notes-ix > button`), list cards (`.lc-head`), things in Rediger (`main.editing .items .item`) and the skins (`.skin-btn`); build 228 left it out for the calculator cards. The `contextmenu` guard from build 228 stays.
+- **New standing rule in CLAUDE.md:** every element that starts a hold (dragging or a hold button) gets `user-select:none` and `-webkit-touch-callout:none`.
+- Smoke test `kalkulatorkort 0.94.1`.
+
 ## Planlegg's calculators in your own order, and Start på nytt puts the settings back (build 228, 0.94.0)
 Spec «Build 228 spec» in the project notes Doc (approved 20 Dec 2026): Phase 1 findings 3 and 7.
 - **Rearranging Planlegg (finding 3):** a hold (`SORT_HOLD`, 400 ms) on a calculator card lifts it, and it is dragged as notes and the Dine lister cards are: `planSortStart()` starts from the shared `pointerdown` handler beside `notesSortStart` and `listsSortStart` (`tab === 'plan'`, no `view`, not in Utemodus), with `sortLift()`. Letting go saves through `planMoveTo()` with `withUndo(movedOne(planName(k)))`: «Flyttet: Sekkvekt» / «Moved: Pack weight» with Angre. A tap still opens the calculator (`sortNoClick` after a drag); the phone's long-press menu is kept away as on notes. No new text on the page.
