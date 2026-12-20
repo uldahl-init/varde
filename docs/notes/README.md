@@ -2,7 +2,7 @@
 
 How each feature works and why, by build. The rules are in `CLAUDE.md`; open only the file a task needs, or find a section with `grep -rn "## <title>" docs/notes`. Text moved from `CLAUDE.md` on 5 Dec 2026 and split by topic the same day, word for word. A new build adds its section to the file for its topic (newest first where the file is ordered that way).
 
-## `testing.md` – Smoke test and test history (16 KB)
+## `testing.md` – Smoke test and test history (77 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
@@ -180,3 +180,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Publishing in full (build 59, 0.12.4)
 - Workflow before build 125
 - Lessons learned in full
+
+## `review-2026-12.md` – Full review, December 2026, and the clean-up builds after it (29 KB)
+- Full review, December 2026 (build 141, 0.58.1)
+- Clean-up (a): comments without build tags (build 232)

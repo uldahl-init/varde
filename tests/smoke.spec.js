@@ -8,9 +8,9 @@ const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const SW = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const KEY = 'outdoor-lists-v1';
-// build 118: wait until a morph between the compass modes is over (the copy of the old dial is gone)
+// wait until a morph between the compass modes is over (the copy of the old dial is gone)
 const settled = p => p.waitForFunction(() => !document.querySelector('#main svg.c-was'));
-// build 122: every fold starts closed; open «Sol og måne» and «Dato og posisjon» on Kompass
+// every fold starts closed; open «Sol og måne» and «Dato og posisjon» on Kompass
 const openSky = async p => { const c = p.locator('#main details.fold:not([open]) > summary'); for (let k = 0; k < 4 && await c.count(); k++) await c.first().click(); };
 const APP_VERSION = (HTML.match(/const APP_VERSION\s*=\s*'([^']+)'/) || [])[1];
 const APP_BUILD = (HTML.match(/const APP_BUILD\s*=\s*(\d+)/) || [])[1];
@@ -69,6 +69,15 @@ test.describe('static', () => {
     const missing = files.filter(f => f !== './' && !fs.existsSync(path.join(ROOT, f)));
     expect(missing).toEqual([]);
   });
+
+  test('no comment in index.html starts with a build or version tag', () => {
+    // Comments say what the code does and why; which build changed it goes in docs/notes.
+    // Caught: «// build 123:», «/* build 123», «// 0.74.0:», «/* ---------- build 134: …». A version inside a
+    // comment, as in the markers the tests cut code by («/* ---------- eclipses (0.31.0)»), is fine.
+    const tag = /(?:\/\/|\/\*)[ \t]*(?:-{3,}[ \t]*)?(?:from[ \t]+)?(?:builds?[ \t]+\d|\d+\.\d+\.\d+)/gi;
+    const found = HTML.split('\n').flatMap((l, i) => (l.match(tag) || []).map(m => `line ${i + 1}: ${l.trim().slice(0, 80)}`));
+    expect(found, 'comments that start with a build or version tag').toEqual([]);
+  });
 });
 
 /* ---------- in the browser ---------- */
@@ -108,7 +117,7 @@ async function goTab(page, k){
   await page.locator(`#tabbar [data-tab="${k}"]`).click();
   await expect(page.locator(`#tabbar [data-tab="${k}"]`)).toHaveAttribute('aria-current', 'page');
 }
-// 0.15.0: Guider groups fold; open the row's group first (Planlegg rows are never folded)
+// Guider groups fold; open the row's group first (Planlegg rows are never folded)
 async function openRow(page, k){
   await page.evaluate(k => { const r = document.querySelector(`#main [data-open="${k}"]`), ix = r && r.closest('.index.gf-closed'); if (ix) ix.previousElementSibling.click(); }, k);
   await page.locator(`#main [data-open="${k}"]`).click();
@@ -195,7 +204,7 @@ for (const L of LANGS){
         await expect(title(page)).toHaveText(guider);
         await expect(input).toHaveValue(sec);
       }
-      // × clears the text first (build 215), then closes; leaving Guider clears the search
+      // × clears the text first, then closes; leaving Guider clears the search
       await page.locator('#main .gs-x').click();
       await expect(input).toHaveValue('');
       await expect(input).toBeVisible();
@@ -226,7 +235,7 @@ for (const L of LANGS){
         return out;
       };
       const before = await readGuides();
-      // switch to the other language in Innstillinger (from build 80, the gear in the header)
+      // switch to the other language in Innstillinger (the gear in the header)
       const other = L.lang === 'no' ? 'en' : 'no';
       await goTab(page, 'list');
       await page.locator('#hdrSet').click();
@@ -241,7 +250,7 @@ for (const L of LANGS){
       for (const k of Object.keys(before)){
         await input.fill(before[k].first);
         tagged += await page.locator(`#main .gs-lang`).filter({hasText: L.lang === 'no' ? 'NO' : 'EN'}).count();
-        // build 212: Friluftsord sorts on screen by the reader's language, so its first heading differs between the
+        // Friluftsord sorts on screen by the reader's language, so its first heading differs between the
         // languages; there the result names its section, and that section opens
         const hit = k === 'ord'
           ? page.locator(`#main .gs-hit[data-guide="ord"]`).first()
@@ -277,7 +286,7 @@ for (const L of LANGS){
     test('standard list, trip types and guide links', async ({page}) => {
       const heads = page.locator('#main section.cat .cat-head h2');
       await expect(heads).toHaveText(L.main);
-      // switch on every trip type (build 127: from the list box under Utemodus)
+      // switch on every trip type (from the list box under Utemodus)
       await page.locator('#main .list-box .lb-main').click();
       const modes = await page.locator('#main [data-mode]').evaluateAll(els => els.map(e => e.dataset.mode));
       expect(modes.length).toBeGreaterThan(0);
@@ -292,7 +301,7 @@ for (const L of LANGS){
       if (await all.getAttribute('aria-expanded') !== 'true') await all.click();
       await expect(page.locator('#main section.cat.closed')).toHaveCount(0);
       const listName = await title(page).innerText();
-      // build 159: the list's own guide links; a sky line (on its days) is left out, since its guide section is also linked from inside the guide
+      // the list's own guide links; a sky line (on its days) is left out, since its guide section is also linked from inside the guide
       const links = await page.locator('#main section.cat [data-act="openGuide"]').evaluateAll(els => [...new Set(els.map(e => e.dataset.guide + '#' + (e.dataset.sec || '')))].map(x => x.split('#')));
       expect(links.length).toBeGreaterThan(0);
       const guider = await tabLabel(page, 'guide');
@@ -317,13 +326,13 @@ for (const L of LANGS){
       await settle(page, errors);
     });
 
-    // From build 41 (0.6.0): Notater edited in place, Fest øverst, Del with preview, and a received note.
+    // Notater edited in place, Fest øverst, Del with preview, and a received note.
     test('Notater: edit in place, pin, share and receive', async ({page, browser}) => {
       const sheetOk = page.locator('#overlay [data-s="ok"]');
       await goTab(page, 'notes');
       for (const [ti, tx] of [['Alpha', 'first text'], ['Beta', 'second text']]){
         await page.locator('#main [data-act="newNote"]').click();
-        await expect(page.locator('#noteTitle')).toBeFocused();   // the sheet focuses the title 30 ms after opening (build 82)
+        await expect(page.locator('#noteTitle')).toBeFocused();   // the sheet focuses the title 30 ms after opening
         await page.locator('#noteTitle').fill(ti);
         await page.locator('#noteText').fill(tx);
         await sheetOk.click();
@@ -348,7 +357,7 @@ for (const L of LANGS){
       // Del: preview first, then the link carries only title, text and the optional name
       await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url; }; });
       await page.locator('#main [data-act="noteShare"]').click();
-      await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+      await page.locator('#panel [data-how="link"]').click();   // Del asks how; the link
       await expect(page.locator('#overlay .sh-prev')).toContainText('changed text');
       await page.locator('#shName').fill('Kari');
       await sheetOk.click();
@@ -371,7 +380,7 @@ for (const L of LANGS){
       await settle(page, errors);
     });
 
-    // From build 42 (0.7.0): emergency numbers follow the saved position, and guide web links offer «Legg til i Dine lenker».
+    // emergency numbers follow the saved position, and guide web links offer «Legg til i Dine lenker».
     test('Medisiner på tur: emergency numbers by place, suggested links', async ({browser}) => {
       const places = [
         [null, '113', true], [{lat:59.91, lon:10.75}, '113', true],
@@ -399,7 +408,7 @@ for (const L of LANGS){
       }
     });
 
-    // From build 43 (0.8.0): Dyrespor loads all ten drawings, and they are sized by real size.
+    // Dyrespor loads all ten drawings, and they are sized by real size.
     test('Dyrespor: drawings load at proportional sizes', async ({page}) => {
       await goTab(page, 'guide');
       await openRow(page, 'tracks');
@@ -412,7 +421,7 @@ for (const L of LANGS){
       await settle(page, errors);
     });
 
-    // From build 44 (0.9.0): sorting in Rediger. Grip drag, long press, sub-items follow, Angre, keyboard, auto-scroll.
+    // sorting in Rediger. Grip drag, long press, sub-items follow, Angre, keyboard, auto-scroll.
     test('Rediger: sorting rows', async ({browser}) => {
       const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
       const p = await ctx.newPage();
@@ -430,7 +439,7 @@ for (const L of LANGS){
       const order = c => p.locator(`#main [data-cat="${c}"] li.item .txt`).allTextContents();
       const box = sel => p.locator('#main ' + sel).first().boundingBox();
       // grip drag: A moves with its sub-items below B
-      // build 157: the middle of the lifted block passes the middle of B (half of each height), not the next block
+      // the middle of the lifted block passes the middle of B (half of each height), not the next block
       let g = await box('li.item[data-item="a"] .grip'), b = await box('li.item[data-item="b"]');
       const ah = (await box('li.item[data-item="a"]')).height + (await box('li.item[data-item="a1"]')).height + (await box('li.item[data-item="a2"]')).height;
       await p.mouse.move(g.x + 20, g.y + 22); await p.mouse.down();
@@ -443,13 +452,13 @@ for (const L of LANGS){
       // keyboard: arrow up on B's grip swaps it with the A block
       await p.locator('#main li.item[data-item="b"] .grip').focus(); await p.keyboard.press('ArrowUp');
       await expect.poll(() => order('k1')).toEqual(['B', 'A', 'A1', 'A2', 'C', 'C1']);
-      // a sub-item dragged to the top lands first as an ordinary thing (build 157; before, it stayed a sub-item below the top)
+      // a sub-item dragged to the top lands first as an ordinary thing
       g = await box('li.item[data-item="c1"] .grip'); const top = await box('[data-cat="k1"] li.item');
       await p.mouse.move(g.x + 20, g.y + 22); await p.mouse.down();
       await p.mouse.move(g.x + 20, g.y + 12, {steps: 2});
       await p.mouse.move(g.x + 20, top.y - 40, {steps: 12}); await p.waitForTimeout(150);
       await p.mouse.up();
-      await expect.poll(() => order('k1')).toEqual(['C1', 'B', 'A', 'A1', 'A2', 'C']);   // build 157: first in a category it is an ordinary thing
+      await expect.poll(() => order('k1')).toEqual(['C1', 'B', 'A', 'A1', 'A2', 'C']);   // first in a category it is an ordinary thing
       await expect(p.locator('#main li.item[data-item="c1"]')).not.toHaveClass(/\bsub\b/);
       // touch: a swipe scrolls and moves nothing; a long press lifts the row, moves it and does not tick it
       const cdp = await ctx.newCDPSession(p);
@@ -479,9 +488,9 @@ for (const L of LANGS){
       await ctx.close();
     });
 
-    // From build 45 (0.9.1): Møte med dyr, reached from the tick lines in the list, with the emergency number in Hoggorm.
+    // Møte med dyr, reached from the tick lines in the list, with the emergency number in Hoggorm.
     test('Møte med dyr: list links and emergency number', async ({page}) => {
-      await page.locator('#main [data-act="foldAll"]').click(); // from build 48 the list starts folded
+      await page.locator('#main [data-act="foldAll"]').click(); // the list starts folded
       await page.locator('#main [data-bag="std:firstaid"]').click();
       await page.locator('#main li.item[data-item="std:firstaid:pinsett (flått, fliser)"] [data-act="openGuide"]').click();
       await expect(page.locator('#main details[data-sec="ticks"]')).toHaveAttribute('open', '');
@@ -491,7 +500,7 @@ for (const L of LANGS){
       await settle(page, errors);
     });
 
-    // From build 47 (0.9.3): notes keep your order, move by long press, and get a colour with a name. From build 121 pinned
+    // notes keep your order, move by long press, and get a colour with a name. Pinned
     // notes move too, among themselves; a pinned note alone (as here) does not lift.
     test('Notater: move by long press, colour and colour names', async ({browser}) => {
       const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
@@ -541,7 +550,7 @@ for (const L of LANGS){
       await ctx.close();
     });
 
-    // From build 48 (0.10.0): the start state. A fresh start opens Pakkliste folded; a reload (the update reload, or the app
+    // the start state. A fresh start opens Pakkliste folded; a reload (the update reload, or the app
     // coming back) keeps the page; Utemodus shows the list as one row and no Turtype; Start på nytt also resets Lett dagstur and Nattlys.
     test('start state: fresh start, reload, Utemodus page and Start på nytt', async ({browser}) => {
       const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
@@ -575,7 +584,7 @@ for (const L of LANGS){
       await expect(p.locator('#main [data-act="foldAll"]')).toBeVisible();
       await expect(p.locator('#main [data-act="modesToggle"]')).toHaveCount(0);
       // a new window is a fresh start: Utemodus stays on, the list row and categories are folded again
-      // (the app went to the background more than 15 minutes ago, so it is not a return; from build 49)
+      // (the app went to the background more than 15 minutes ago, so it is not a return)
       const p2 = await ctx.newPage();
       const err2 = watchErrors(p2);
       await p2.addInitScript(k => { try { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = Date.now() - 16 * 60000; localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, KEY);
@@ -598,7 +607,7 @@ for (const L of LANGS){
       await ctx.close();
     });
 
-    // From build 49 (0.10.1): Android may close the app in the background, which clears the session marker. Within
+    // Android may close the app in the background, which clears the session marker. Within
     // 15 minutes of going to the background the app returns to the page you were on; after that it is a fresh start.
     test('start state: return within 15 minutes', async ({browser}) => {
       for (const [ago, back] of [[5, true], [16, false]]){
@@ -615,7 +624,7 @@ for (const L of LANGS){
       }
     });
 
-    // From build 48 (0.10.0): Om rådene uses the same place rules as every other emergency number.
+    // Om rådene uses the same place rules as every other emergency number.
     test('Om rådene: emergency line by place', async ({browser}) => {
       const places = [[null, ['113', '112']], [{lat:59.91, lon:10.75}, ['113', '112']], [{lat:48.14, lon:11.58}, ['112']], [{lat:40.71, lon:-74.0}, []]];
       for (const [pos, nums] of places){
@@ -639,7 +648,7 @@ for (const L of LANGS){
       if (await all.getAttribute('aria-expanded') !== 'true') await all.click();
       for (const k of ['list', 'guide']){
         await goTab(page, k);
-        // 0.15.1: with every group folded Guider fits on one screen, so open them to get a page that scrolls
+        // with every group folded Guider fits on one screen, so open them to get a page that scrolls
         if (k === 'guide') for (const g of await page.locator('#main [data-gfold]').evaluateAll(els => els.map(e => e.dataset.gfold))){
           const h = page.locator(`#main [data-gfold="${g}"]`);
           if (await h.getAttribute('aria-expanded') !== 'true') await h.click();
@@ -654,12 +663,12 @@ for (const L of LANGS){
   });
 }
 
-/* ---------- From build 46 (0.9.2): Nattlys stays pure red or pure green ----------
+/* ---------- Nattlys stays pure red or pure green ----------
    Every skin, in light and dark mode, with red and green light: every visible colour on the main pages must be grey/black
    or a shade of the night light. Catches skins, dark-mode rules or new colours that override Nattlys. */
 const SKINS = (HTML.match(/data-skin="([a-z]+)"/g) || []).map(m => m.slice(11, -1)).filter((v, i, a) => a.indexOf(v) === i);
 test.describe('nattlys', () => {
-  // Build 84: one test per skin, so they run in parallel (all skins in one test took about 90 s)
+  // one test per skin, so they run in parallel (all skins in one test took about 90 s)
   test('the skins are found in index.html', () => { expect(SKINS.length, 'skins found in index.html').toBeGreaterThan(3); });
   for (const skin of SKINS) test(`every colour follows the night light: ${skin}, light and dark mode`, async ({browser}) => {
     const audit = hue => {
@@ -679,7 +688,7 @@ test.describe('nattlys', () => {
     };
     const notes = [{id:'a', title:'A', text:'x', t:1760000000000, rcv:{n:'Kari', t:1760000000000}, c:2}, {id:'b', title:'B', text:'y', t:1750000000000, pin:true, c:4},
       {id:'c', title:'C', text:'z', t:1740000000000, c:1}, {id:'d', title:'D', text:'w', t:1730000000000, c:3}, {id:'e', title:'E', text:'v', t:1720000000000, c:5},
-      {id:'f', title:'', text:'', t:1710000000000, priv:1, iv:'AAAAAAAAAAAAAAAA', ct:'AAAAAAAAAAAAAAAAAAAAAAAA'}];   // build 70: a locked private note
+      {id:'f', title:'', text:'', t:1710000000000, priv:1, iv:'AAAAAAAAAAAAAAAA', ct:'AAAAAAAAAAAAAAAAAAAAAAAA'}];   // a locked private note
     for (const scheme of ['light', 'dark']) for (const hue of ['red', 'green']){
       const ctx = await browser.newContext({colorScheme: scheme, serviceWorkers: 'block', viewport: {width: 390, height: 780}, locale: 'nb-NO'});
       const p = await ctx.newPage();
@@ -688,14 +697,14 @@ test.describe('nattlys', () => {
       await p.goto('./');
       const found = {};
       const check = async name => { const r = await p.evaluate(audit, hue); if (r.length) found[name] = r; };
-      // 0.10.0: in Utemodus the list is one row; open it and every category before checking
+      // in Utemodus the list is one row; open it and every category before checking
       await p.locator('#main [data-act="fieldList"]').click();
       await p.locator('#main [data-act="foldAll"]').click();
       await check('list');
       await p.locator('#tabbar [data-tab="notes"]').click(); await check('notes');
       await p.locator('#main [data-act="openNote"][data-id="a"]').click(); await check('note');
       await p.locator('#tabbar [data-tab="guide"]').click();
-      // 0.15.0: both the folded headings and the open groups
+      // both the folded headings and the open groups
       await check('guides folded');
       for (const h of await p.locator('#main [data-gfold]').all()) await h.click();
       await check('guides');
@@ -708,10 +717,10 @@ test.describe('nattlys', () => {
         await check(g);
       }
       await p.locator('#tabbar [data-tab="plan"]').click(); await check('plan');
-      // 0.16.0: Kompass and Stjerner og planeter (stars, planets and the moon on the ring)
+      // Kompass and Stjerner og planeter (stars, planets and the moon on the ring)
       await p.locator('#tabbar [data-tab="compass"]').click(); await check('compass');
       await p.locator('#main [data-act="cStars"]').click(); await check('stars');
-      // the list heading in Utemodus (the Dine lister row until build 82)
+      // the list heading in Utemodus
       await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#tabbar [data-tab="list"]').click(); await check('list rows');
       expect(found, `${skin}, ${scheme} mode, ${hue} light`).toEqual({});
       await ctx.close();
@@ -719,7 +728,7 @@ test.describe('nattlys', () => {
   });
 });
 
-/* ---------- From build 50 (0.11.0): Nødmodus ----------
+/* ---------- Nødmodus ----------
    Opened by holding a Nødmodus button 1 s (also in Regnlås); numbers by place; position and SMS; lights; guide links lead back;
    Avslutt and Back close it; a reload while it is open opens it again. */
 test.describe('nødmodus', () => {
@@ -765,7 +774,7 @@ test.describe('nødmodus', () => {
     await expect(p.locator('#main [data-act="sosReturn"]')).toHaveCount(1);
     await p.locator('#main [data-act="sosReturn"]').click();
     await expect(p.locator('#sos')).toBeVisible();
-    // from build 51: the phone's Back from such a guide also returns to Nødmodus
+    // the phone's Back from such a guide also returns to Nødmodus
     await p.locator('#sos [data-sg="emergency"]').first().click();
     await expect(p.locator('#sos')).toBeHidden();
     await p.goBack();
@@ -794,7 +803,7 @@ test.describe('nødmodus', () => {
     const err = watchErrors(p);
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true, rainLocked:true, night:true, nightHue:'green',
       pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
-    // the button sits right under the Utemodus button (from build 80; Utemodus keeps its place) and works in Regnlås
+    // the button sits right under the Utemodus button (Utemodus keeps its place) and works in Regnlås
     const order = await p.locator('#main > .sos-btn, #main > .field-btn').evaluateAll(els => els.map(e => e.className.split(' ')[0]));
     expect(order.slice(0, 2)).toEqual(['field-btn', 'sos-btn']);
     await hold(p, '#main [data-sos-hold]', 1200);
@@ -805,7 +814,7 @@ test.describe('nødmodus', () => {
     const href = await p.locator('#sos a[href^="sms:"]').getAttribute('href');
     expect(href, 'iOS reads the body only after &').toMatch(/^sms:\?&body=/);
     expect(decodeURIComponent(href)).toContain('59.91000° N, 10.75000° Ø');
-    // switch to red, and back to normal (from build 52: Vanlig, Rødt, Grønt)
+    // switch to red, and back to normal (Vanlig, Rødt, Grønt)
     await p.locator('#sos [data-sa="hue"][data-h="red"]').click();
     await expect(p.locator('#sos')).toHaveClass(/h-red/);
     await p.locator('#sos [data-sa="hue"][data-h=""]').click();
@@ -825,7 +834,7 @@ test.describe('nødmodus', () => {
     await p.mouse.click(10, 10); // the slide track shows again on a touch
     await slideOff(p);
     await expect(p.locator('#sos')).toBeVisible();
-    // from build 51: 6 a minute starts with a white flash and is dark after it
+    // 6 a minute starts with a white flash and is dark after it
     await p.locator('#sos [data-sa="six"]').click();
     expect(await p.locator('#slight').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)');
     await p.waitForTimeout(1300);
@@ -838,7 +847,7 @@ test.describe('nødmodus', () => {
     await ctx.close();
   });
 
-  // From build 51: the Notater overview has no Utemodus line (each note still says it)
+  // the Notater overview has no Utemodus line (each note still says it)
   test('Notater overview in Utemodus has no Utemodus line', async ({browser}) => {
     const ctx = await ctxFor(browser);
     const p = await ctx.newPage();
@@ -853,7 +862,7 @@ test.describe('nødmodus', () => {
     await ctx.close();
   });
 
-  // From build 53 (0.11.3): Nødmodus fetches a fresh position when it opens, and says plainly how fresh it is
+  // Nødmodus fetches a fresh position when it opens, and says plainly how fresh it is
   test('fresh position on open, old position marked, time in the SMS', async ({browser}) => {
     // with location allowed: an old saved position is replaced straight away
     let ctx = await ctxFor(browser, {permissions:['geolocation'], geolocation:{latitude:60.39, longitude:5.32, accuracy:9}});
@@ -918,7 +927,7 @@ test.describe('nødmodus', () => {
   });
 });
 
-/* ---------- From build 55 (0.12.0): Bål ----------
+/* ---------- Bål ----------
    Holding Bål in Utemodus lights the fire on a canvas with the wood hint; holding the screen adds wood without errors;
    every guest can be drawn; sliding the handle puts the fire out and hides the canvas. */
 test.describe('bål', () => {
@@ -958,11 +967,11 @@ test.describe('bål', () => {
   });
 });
 
-/* ---------- From build 79 (0.21.0): Bål guests in the firelight ----------
+/* ---------- Bål guests in the firelight ----------
    Every guest is brought in turn with Fire.show(kind) (reached through window.__vardeTest, set only by the test) and drawn through its visit with the firelight on, on the
    fire's canvas, with the page clock run forward; any script error fails it. Then Fire.show() goes back to chance. */
 test.describe('bål gjester', () => {
-  // Build 84: one test per guest, so they run in parallel (all eight in one test took about 90 s)
+  // one test per guest, so they run in parallel (all eight in one test took about 90 s)
   const openFire = async browser => {
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p = await ctx.newPage();
@@ -998,7 +1007,7 @@ test.describe('bål gjester', () => {
   });
 });
 
-/* ---------- From build 80 (0.22.0): Innstillinger og Om Varde, the Utemodus page and header, Bål visitors ----------
+/* ---------- Innstillinger og Om Varde, the Utemodus page and header, Bål visitors ----------
    The gear (only with Utemodus off) opens Innstillinger on any tab, Back returns; Dine lister keeps only the lists, the
    backup and a link row; Om Varde has the photo line and the version. In Utemodus the header says «Pakkliste», Regnlås is
    48 px and the sign sits at the right end; Utemodus keeps its place and size, Nødmodus comes under it in the same size,
@@ -1025,14 +1034,14 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#hdrSet')).toHaveAttribute('aria-current', 'page');
     await expect(p.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', /page|true/);
     const labels = (await p.locator('#main .sec-lbl').allTextContents()).map(x => x.trim());
-    expect(labels).toEqual(['Utseende', 'Språk', 'Sikkerhetskopi', 'Himmelen', 'Utemodus', 'Start på nytt', 'Hjelp', 'Personvern', 'Om rådene', 'Bildene']);   // build 101: Sikkerhetskopi after Språk; build 134: Himmelen i kalenderen after it
+    expect(labels).toEqual(['Utseende', 'Språk', 'Sikkerhetskopi', 'Himmelen', 'Utemodus', 'Start på nytt', 'Hjelp', 'Personvern', 'Om rådene', 'Bildene']);   // Sikkerhetskopi after Språk; Himmelen i kalenderen after it
     await expect(p.locator('#main .part-lbl')).toHaveText('Om Varde');
     await expect(p.locator('#main .app-ver')).toContainText('bygg');
     await expect(p.locator('#main')).toContainText('Bildene i appen er ekte foto');
-    await expect(p.locator('#main [data-act="fireGuests"][aria-pressed="true"]')).toHaveText('Sjelden');   // build 227: Sjelden by default
+    await expect(p.locator('#main [data-act="fireGuests"][aria-pressed="true"]')).toHaveText('Sjelden');   // Sjelden by default
     await p.locator('#main [data-act="back"]').click();
     await expect(p.locator('#listName')).toHaveText('Guider');
-    // Dine lister: the lists and the backup, no settings; from build 82 in sections, and no row to Innstillinger (the gear is it)
+    // Dine lister: the lists and the backup, no settings; in sections, and no row to Innstillinger (the gear is it)
     await p.locator('#tabbar [data-tab="list"]').click();
     await p.locator('#listBtn').click();
     expect((await p.locator('#main .sec-lbl').allTextContents()).map(x => x.trim())).toEqual(['Hovedliste', 'Dine egne lister', 'Delte lister', 'Sikkerhetskopi']);
@@ -1041,7 +1050,7 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#main [data-act="openSettings"]')).toHaveCount(0);
     await p.locator('#hdrSet').click();
     await expect(p.locator('#listName')).toHaveText('Innstillinger');
-    // Besøk is a setting: stored (build 228: Start på nytt puts it back)
+    // Besøk is a setting: stored (Start på nytt puts it back)
     await p.locator('#main [data-act="fireGuests"][data-v="often"]').click();
     await expect(p.locator('#main [data-act="fireGuests"][data-v="often"]')).toHaveAttribute('aria-pressed', 'true');
     expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).fireGuests, KEY)).toBe('often');
@@ -1053,7 +1062,7 @@ test.describe('innstillinger 0.22', () => {
     let ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     // the Utemodus button keeps its place and size (with a one-line list name; a long name may wrap the header with Utemodus off)
     await start(p, {lists:[], introDone:true, lang:'no'});
-    // build 159: a sky line (such as the Geminids on 13 Dec) sits above the button in one mode and not the other; hide it
+    // a sky line (such as the Geminids on 13 Dec) sits above the button in one mode and not the other; hide it
     // as a user would, so the test measures the button on any date
     if (await p.locator('#main .sky-note-x').count()){ await p.locator('#main .sky-note-x').first().click(); await expect(p.locator('#main .sky-note')).toHaveCount(0); }
     const fieldOff = await p.locator('#main .field-btn').boundingBox();
@@ -1067,18 +1076,18 @@ test.describe('innstillinger 0.22', () => {
     await ctx.close();
     ctx = await ctxFor(browser); p = await ctx.newPage(); err = watchErrors(p);
     await start(p, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, lists:[own], main:'L1', introDone:true, lang:'no'});
-    await expect(p.locator('#listName')).toHaveText('Dine lister');   // build 127: the header is the way to Dine lister
+    await expect(p.locator('#listName')).toHaveText('Dine lister');   // the header is the way to Dine lister
     await expect(p.locator('#main .list-box h2')).toHaveText(LONG);
     await p.locator('#main [data-act="fieldToggle"]').click();
     fieldOn = await p.locator('#main .field-btn').boundingBox();
     await expect(p.locator('#hdrSet')).toBeHidden();
     await expect(p.locator('#listName')).toHaveText('Pakkliste');
-    const order = (await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]))).filter(c => c !== 'sky-note');   // build 159: any date
-    expect(order.slice(0, 5)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'list-box']);   // build 136: the list folds from the box itself
+    const order = (await p.locator('#main > *').evaluateAll(els => els.map(e => e.classList[0]))).filter(c => c !== 'sky-note');   // any date
+    expect(order.slice(0, 5)).toEqual(['field-btn', 'sos-btn', 'field-tools', 'field-hint', 'list-box']);   // the list folds from the box itself
     await expect(p.locator('#main .list-toggle')).toHaveCount(0);
     const sos = await p.locator('#main .sos-btn').boundingBox();
     expect(Math.abs(sos.height - fieldOn.height)).toBeLessThan(2);
-    await expect(p.locator('#main .field-listhead h2')).toHaveText(LONG);   // build 82: a plain heading
+    await expect(p.locator('#main .field-listhead h2')).toHaveText(LONG);   // a plain heading
     const rain = await p.locator('#hdrLock').boundingBox(), sign = await p.locator('#hdrField').boundingBox();
     expect(rain.height).toBeGreaterThanOrEqual(47.5);
     expect(sign.x).toBeGreaterThan(rain.x + rain.width);
@@ -1147,7 +1156,7 @@ test.describe('innstillinger 0.22', () => {
   });
 });
 
-/* ---------- From build 56 (0.12.1): Bål sleeps when burned out ----------
+/* ---------- Bål sleeps when burned out ----------
    With the page clock fast-forwarded: after 45 min the fire is out and soft Z's rise; two minutes later it sleeps,
    the picture stands still and the screen is let go (wake lock released, even in Utemodus); holding the screen to add
    wood wakes it and takes the screen again. The wake lock and fillText are watched through small stand-ins. */
@@ -1200,7 +1209,7 @@ test.describe('bål sover', () => {
   });
 });
 
-/* ---------- From build 58 (0.12.3): backup restore gives fresh ids; the CSP blocks inline handlers ---------- */
+/* ---------- backup restore gives fresh ids; the CSP blocks inline handlers ---------- */
 test.describe('sikkerhet', () => {
   test.use({locale:'nb-NO'});
   test('a backup with hostile ids runs nothing and the items work', async ({page}) => {
@@ -1250,14 +1259,14 @@ test.describe('sikkerhet', () => {
   });
 });
 
-/* ---------- From build 63 (0.14.1): damaged data kept aside, save failure, share link in restore, large text ---------- */
+/* ---------- damaged data kept aside, save failure, share link in restore, large text ---------- */
 test.describe('datasikkerhet', () => {
   test.use({locale:'nb-NO'});
   test('damaged stored data is kept aside and shown in the backup sheet', async ({page}) => {
     const errors = watchErrors(page);
     await page.addInitScript(([key]) => { if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, '{"lists":[ ødelagt'); } }, [KEY]);
     await page.goto('./');
-    // build 142: the notice comes first, before the introduction; the copy has a key of its own with the time
+    // the notice comes first, before the introduction; the copy has a key of its own with the time
     await expect(page.locator('#panel h3')).toContainText('kunne ikke leses');
     await expect(page.locator('#intro')).toBeHidden();
     const rk = () => page.evaluate(k => Object.keys(localStorage).filter(x => x.indexOf(k + '-rescue-') === 0).map(x => localStorage.getItem(x)), KEY);
@@ -1317,7 +1326,7 @@ test.describe('datasikkerhet', () => {
     await openApp(page);
     await page.locator('#listBtn').click();
     await page.locator('[data-la="backup"]').click();
-    // build 73: Velg fil is the main restore button, pasting comes second
+    // Velg fil is the main restore button, pasting comes second
     await expect(page.locator('#bkFile')).toHaveClass(/primary/);
     await expect(page.locator('#bkRestore')).not.toHaveClass(/primary/);
     const full = await page.locator('#bkOut').inputValue();
@@ -1354,7 +1363,7 @@ test.describe('datasikkerhet', () => {
   });
 });
 
-/* ---------- From build 63: the service worker caches the app and opens it offline ---------- */
+/* ---------- the service worker caches the app and opens it offline ---------- */
 // The app registers its service worker on https or localhost only, so these tests use localhost.
 async function openSw(page){
   await page.addInitScript(([key]) => {
@@ -1392,7 +1401,7 @@ test.describe('service worker', () => {
   });
 });
 
-/* ---------- From build 64 (0.15.0): Guider groups fold ---------- */
+/* ---------- Guider groups fold ---------- */
 test.describe('guider folds', () => {
   test.use({locale:'nb-NO'});
   test('groups fold, remember and open with a guide', async ({page}) => {
@@ -1400,13 +1409,13 @@ test.describe('guider folds', () => {
     await openApp(page);
     await goTab(page, 'guide');
     const head = k => page.locator(`#main [data-gfold="${k}"]`);
-    // a fresh start: every group folded (0.15.1: Helse og nød too), Nødmodus still at the top
+    // a fresh start: every group folded (Helse og nød too), Nødmodus still at the top
     for (const k of ['field', 'nav', 'safety', 'sky', 'gear', 'health']) await expect(head(k)).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#main [data-open="knots"]')).toBeHidden();
     await expect(page.locator('#main [data-open="emergency"]')).toBeHidden();
     await expect(page.locator('#main [data-sos-hold]')).toBeVisible();
     await expect(head('field').locator('.gf-p')).toContainText('Knuter');
-    // 0.15.1: every group heading has its icon
+    // every group heading has its icon
     for (const k of ['field', 'nav', 'safety', 'sky', 'gear', 'health']) await expect(head(k).locator('svg.gh-ic')).toHaveCount(1);
     // open and close
     await head('sky').click();
@@ -1447,14 +1456,14 @@ test.describe('guider folds', () => {
   });
 });
 
-/* ---------- From build 67 (0.16.0): true north and Stjerner og planeter ----------
+/* ---------- true north and Stjerner og planeter ----------
    The phone gives magnetic north; with a saved position the app adds the WMM2025 declination. Reference values are
    from the WMM2025 coefficient file run through an independent implementation (pygeomag). The star view opens from
    Kompass, shows the sky on the outer ring and in the list (Saturn and the moon at a fixed evening), and Back returns. */
 // The sky code from index.html, run in Node (the app keeps everything inside one closure, so a page cannot reach it)
 const SKY = (() => {
   const a = HTML.indexOf('/* ---------- true north: declination'), b = HTML.indexOf('/* ---------- Stjerner og planeter (0.16.0)');
-  // build 224: skyObjects places the Magellanic Clouds at the centres in MW_GAL, which is defined with the Milky Way code
+  // skyObjects places the Magellanic Clouds at the centres in MW_GAL, which is defined with the Milky Way code
   const g = HTML.indexOf('const MW_GAL = ['), gal = HTML.slice(g, HTML.indexOf('];', g) + 2);
   return new Function('RAD', gal + '\n' + HTML.slice(a, b) + '\nreturn {magDecl, skyObjects};')(Math.PI / 180);
 })();
@@ -1480,9 +1489,9 @@ test.describe('kompass', () => {
   };
   const turn = (p, alpha) => p.evaluate(a => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:a, beta:0, gamma:0, absolute:true})), alpha);
 
-  // build 114, moved in build 116: «Holdt flatt …» stands right under Hold retningen, before the round buttons
-  // build 223: no Hold button; the reading itself holds (data-act cHold), so the order is reading, true north, held flat, buttons
-  // build 224: «Holdt flatt» moves below the position line: reading, true north, round buttons, position line, held flat
+  // «Holdt flatt …» stands right under Hold retningen, before the round buttons
+  // no Hold button; the reading itself holds (data-act cHold), so the order is reading, true north, held flat, buttons
+  // «Holdt flatt» below the position line: reading, true north, round buttons, position line, held flat
   test('Kompass: the true-north line under the reading, then the round buttons, the position line and the held-flat line', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
@@ -1497,7 +1506,7 @@ test.describe('kompass', () => {
     expect(await y('#cNorth')).toBeLessThan(await y('#main .c-sky .c-pos'));
     expect(await y('#main .c-sky .c-pos')).toBeLessThan(await y('#cPosLine'));
     expect(await y('#cPosLine')).toBeLessThan(await y('#cMode'));
-    // build 115: the degrees and the direction letter on one line, the degrees at the smaller size
+    // the degrees and the direction letter on one line, the degrees at the smaller size
     const dg = await p.locator('#cDeg').boundingBox(), dr = await p.locator('#cDir').boundingBox();
     expect(dr.x).toBeGreaterThan(dg.x + dg.width - 1);
     expect(Math.abs((dg.y + dg.height) - (dr.y + dr.height))).toBeLessThan(12);
@@ -1508,7 +1517,7 @@ test.describe('kompass', () => {
     expect(err).toEqual([]);
     await ctx.close();
   });
-  /* ---------- From build 116 (0.40.0): one frame for the three compass modes ----------
+  /* ---------- one frame for the three compass modes ----------
      At 390 × 780 the dial box, the reading, Hold retningen, Holdt flatt and the position button stand at the same height on
      Kompass, Stjerner og planeter and Melkeveien nå, before and after Start; the degrees stand centred under the dial; the arrows
      at the top lead on; no buttons under the dials; Start kompasset has its running light, and none when motion is reduced. */
@@ -1522,7 +1531,7 @@ test.describe('kompass', () => {
     const frame = () => p.evaluate(() => {
       const top = sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return Math.round((b.top + scrollY) * 2) / 2; };
       const svg = document.querySelector('#main svg.rose'), b = svg.getBoundingClientRect();
-      return {box:top('#main svg.rose'), size:Math.round(b.width), read:top('#main .c-read'), north:top('#cNorth'), mode:top('#cMode'), pos:top('#main .c-sky .c-pos')};   // build 223: no Hold row
+      return {box:top('#main svg.rose'), size:Math.round(b.width), read:top('#main .c-read'), north:top('#cNorth'), mode:top('#cMode'), pos:top('#main .c-sky .c-pos')};   // no Hold row
     });
     const close = (a, b, what) => { for (const k of Object.keys(a)) expect(Math.abs(a[k] - b[k]), what + ': ' + k).toBeLessThanOrEqual(1); };
     const modes = async () => {
@@ -1551,20 +1560,20 @@ test.describe('kompass', () => {
     await turn(p, 20);
     const after = await modes();
     close(before, after, 'before / after Start');
-    // build 218: leave Kompass and come back within 30 s: the compass still runs
+    // leave Kompass and come back within 30 s: the compass still runs
     await p.locator('#tabbar [data-tab="list"]').click();
     await p.locator('#tabbar [data-tab="compass"]').click();
     await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
-    // 0.40.1: once it has stopped (here: leaving, then the app to the background), Start stands alone, no degrees or letter from the last run
+    // once it has stopped (here: leaving, then the app to the background), Start stands alone, no degrees or letter from the last run
     await p.locator('#tabbar [data-tab="list"]').click();
     await p.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable:true, get:() => true}); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
     await p.locator('#tabbar [data-tab="compass"]').click();
     await expect(p.locator('#main .c-read .c-go')).toBeVisible();
-    await expect(p.locator('#cDeg')).toHaveCount(0); await expect(p.locator('#cDir')).toHaveCount(0);   // build 223: Start alone in the box
+    await expect(p.locator('#cDeg')).toHaveCount(0); await expect(p.locator('#cDir')).toHaveCount(0);   // Start alone in the box
     await expect(p.locator('#cBox .c-val, #cBox .c-line')).toHaveCount(0);
     close(before, await frame(), 'after coming back');
     await p.locator('#main [data-act="cStart"]').click(); await turn(p, 20);
-    // build 223: the degrees and the letter stand centred under the dial as one group whatever the letter (N, NØ, V)
+    // the degrees and the letter stand centred under the dial as one group whatever the letter (N, NØ, V)
     for (const a of [17, 315, 90]){
       await turn(p, a);
       const off = await p.evaluate(() => { const r = document.createRange(); r.setStartBefore(document.getElementById('cDeg')); r.setEndAfter(document.getElementById('cDir')); const d = r.getBoundingClientRect(), s = document.querySelector('#main svg.rose').getBoundingClientRect(); return (d.left + d.right) / 2 - (s.left + s.right) / 2; });
@@ -1579,7 +1588,7 @@ test.describe('kompass', () => {
     expect(await q.locator('#main .c-read .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
     await c2.close();
   });
-  /* ---------- From build 118 (0.41.0): the modes change into each other; the title keeps to one line on the compass pages ---------- */
+  /* ---------- the modes change into each other; the title keeps to one line on the compass pages ---------- */
   test('morf 0.41: the dial changes between the modes, ends at the right size, and leaves no copy behind', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
@@ -1590,7 +1599,7 @@ test.describe('kompass', () => {
     const box = () => p.evaluate(() => { const b = document.querySelector('#main svg.rose:not(.c-was)').getBoundingClientRect(), r = document.querySelector('#main .c-read').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(r.top)]; });
     const k = await box();
     const step = async (go, title, end) => {
-      // build 123: watch for the copy from before the click, so a slow, busy test machine cannot miss the half-second morph
+      // watch for the copy from before the click, so a slow, busy test machine cannot miss the half-second morph
       await p.evaluate(() => { window.__was = 0; const o = new MutationObserver(() => { if (document.querySelector('#main svg.c-was')){ window.__was = 1; o.disconnect(); } }); o.observe(document.getElementById('main'), {childList:true, subtree:true}); });
       await go();
       await expect(p.locator('#listName')).toHaveText(title);
@@ -1647,7 +1656,7 @@ test.describe('kompass', () => {
     expect(err).toEqual([]);
     await ctx.close();
   });
-  // build 119 (0.41.1): the review nits of 30 Nov, and the GPS point in Nordlys
+  // the review nits of 30 Nov, and the GPS point in Nordlys
   test(`0.41.1: the copy's url(#…) rewrite is global, gLinks() is marked for the app's own text only, and Nordlys warns about GPS`, () => {
     expect(HTML).toContain("replace(/url\\(#([^)]+)\\)/g,");
     expect(HTML).toContain('never run this on user text');
@@ -1688,7 +1697,7 @@ test.describe('kompass', () => {
     const rows = p.locator('#stList .st-row');
     expect(await rows.count()).toBeGreaterThan(5);
     for (const k of ['saturn', 'moon', 'vega', 'capella']) await expect(p.locator('#stList .st-name', {hasText: new RegExp('^' + T.n[k] + '$')})).toHaveCount(1);
-    await expect(p.locator('#stPol .st-name', {hasText: new RegExp('^' + T.n.polaris + '$')})).toHaveCount(1);   // build 223: Polaris in its box above the list
+    await expect(p.locator('#stPol .st-name', {hasText: new RegExp('^' + T.n.polaris + '$')})).toHaveCount(1);   // Polaris in its box above the list
     for (const k of ['venus', 'sirius']) await expect(p.locator('#stList .st-name', {hasText: new RegExp('^' + T.n[k] + '$')})).toHaveCount(0); // below the horizon
     await expect(p.locator('#skyStars text', {hasText: T.n.polaris})).toHaveCount(1);
     await expect(p.locator('#stSay')).toHaveText('');
@@ -1699,7 +1708,7 @@ test.describe('kompass', () => {
   });
 });
 
-/* ---------- From build 69 (0.17.0): the Milky Way band, its centre and the moon in the middle ----------
+/* ---------- the Milky Way band, its centre and the moon in the middle ----------
    Stavanger 17 Nov 22:00: the Milky Way runs from W to E nearly overhead, two horizon marks, its centre only just clears
    the horizon here (2°), the moon sits in the middle of the dial. Sydney 15 Jul 22:00: the centre is up and nearly
    overhead, with its mark on the ring. Tenerife 1 Mar 03:20: the Milky Way lies low along the horizon, so no band.
@@ -1718,7 +1727,7 @@ test.describe('melkeveien', () => {
       over:'nesten rett over deg', low:'Melkeveien ligger lavt langs horisonten nå, og er vanskelig å se.', mark:'Sentrum', whistle:'Bruk fløyta i sekken; den høres mye lenger enn mobilen.'},
     en:{mw:'Milky Way', gc:'Centre of the Milky Way (Sagittarius)', wE:'from W to E', high:'highest nearly overhead', barely:'only just clears the horizon here (highest 2°)',
       over:'nearly overhead', low:'The Milky Way lies low along the horizon now, and is hard to see.', mark:'Centre', whistle:'Use the whistle in your pack; it carries much further than the phone.'}};
-  // build 216: the Milky Way's rows stand on Melkeveien nå; Stjerner og planeter has no band, no triangles and no Milky Way group,
+  // the Milky Way's rows stand on Melkeveien nå; Stjerner og planeter has no band, no triangles and no Milky Way group,
   // but keeps the centre's mark on the ring
   const toSky = async p => { await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#mwRows')).toBeVisible(); };
   for (const L of LANGS) test(`Milky Way rows on Melkeveien nå, centre and moon (${L.lang})`, async ({browser}) => {
@@ -1727,8 +1736,8 @@ test.describe('melkeveien', () => {
     await open(p, L.lang, {lat:58.97, lon:5.73}, '2026-11-17T21:00:00Z');
     await expect(p.locator('#stList [data-g="mw"]')).toHaveCount(0);
     await expect(p.locator('#main .mwseg, #main .mwtri, #skyBand')).toHaveCount(0);
-    await expect(p.locator('#stMoon image.mn-big')).toHaveCount(1);  // 0.20.0: the Moon as it stands, as an image
-    await expect(p.locator('#stMoon image.mn-big')).toHaveAttribute('width', '124');   // build 216: larger
+    await expect(p.locator('#stMoon image.mn-big')).toHaveCount(1);  // the Moon as it stands, as an image
+    await expect(p.locator('#stMoon image.mn-big')).toHaveAttribute('width', '124');   // larger
     await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.mark + '$')})).toHaveCount(0);
     expect(await p.content()).toContain(X.whistle);
     await toSky(p);
@@ -1757,7 +1766,7 @@ test.describe('melkeveien', () => {
   });
 });
 
-/* ---------- From build 75 (0.19.0): names on the ring, the list in groups with a sort switch, the Milky Way in the dial ----------
+/* ---------- names on the ring, the list in groups with a sort switch, the Milky Way in the dial ----------
    Stavanger 19 Nov 2026 21:00 local (20:00 UTC): Rigel (3° up, 108°) and Aldebaran (104°) are a close pair at the east
    side; Rigel's name goes below its own dot and Aldebaran's above its own, each line starts at its own dot, and no two
    names overlap. The list has three groups in order; Høyest først puts Deneb (55°) before Rigel (3°) in Stjerner, and the
@@ -1824,8 +1833,8 @@ test.describe('stjerner 0.19', () => {
     expect(chk.overlap).toBe(0);
     // the names sit under the dots: each name group comes before the dots in #skyStars
     expect(await p.evaluate(() => { const k = [...document.getElementById('skyStars').children]; const last = k.map(e => e.classList.contains('stl')).lastIndexOf(true); return k.slice(0, last + 1).every(e => e.classList.contains('stl')); })).toBe(true);
-    // the groups in order (0.42.0: the Leonids are on in November), and Rigel low
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);   // build 216: the Milky Way group is on Melkeveien nå; build 223: the showers too
+    // the groups in order (the Leonids are on in November), and Rigel low
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);   // the Milky Way group is on Melkeveien nå; the showers too
     const stars = p.locator('#stList ul[data-g="st"] .st-name');
     await expect(p.locator('#stList ul[data-g="st"] .st-row', {hasText: 'Rigel'}).locator('small')).toHaveText(X.low);
     const order = async () => (await stars.allTextContents());
@@ -1841,15 +1850,15 @@ test.describe('stjerner 0.19', () => {
     const alts = await p.locator('#stList ul[data-g="st"] .st-row .st-pos small').allTextContents();
     const num = alts.map(a => /^(\d+)°/.test(a) ? +a.match(/^(\d+)/)[1] : (a === X.low ? 0 : 90));
     expect(num).toEqual(num.slice().sort((a, b) => b - a));
-    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);   // build 216: the Milky Way group is on Melkeveien nå; build 223: the showers too
+    await expect(p.locator('#stList h3.st-grp')).toHaveText([X.mp, X.st]);   // the Milky Way group is on Melkeveien nå; the showers too
     // the choice is kept after a reload
     await p.reload();
     await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');
     o = await order();
     expect(o.indexOf('Deneb')).toBeLessThan(o.indexOf('Rigel'));
     // help text, and the two guides
-    await expect(p.locator('#main .pg-sec:last-of-type details')).toContainText(X.help);   // build 123: the help is a closed fold
-    // build 123: the text under the list is one closed fold, «Slik leser du det»
+    await expect(p.locator('#main .pg-sec:last-of-type details')).toContainText(X.help);   // the help is a closed fold
+    // the text under the list is one closed fold, «Slik leser du det»
     await expect(p.locator('#main details')).toHaveCount(1);
     expect(await p.content()).toContain(X.guide);
     expect(await p.content()).toContain(X.comp);
@@ -1858,7 +1867,7 @@ test.describe('stjerner 0.19', () => {
   });
 });
 
-/* ---------- From build 93 (0.25.2): Polaris on its own line, the stars in true order ----------
+/* ---------- Polaris on its own line, the stars in true order ----------
    Polaris stays at the top of the star group on purpose (it gives north), but on its own line labelled
    Navigasjonsstjerne, so the list below it is honest: by magnitude (Lysest først) or by height (Høyest først).
    The magnitudes in STARS are checked against reference values (Yale Bright Star Catalogue / SIMBAD, V band;
@@ -1866,7 +1875,7 @@ test.describe('stjerner 0.19', () => {
 const STAR_MAG = {sirius:-1.46, canopus:-0.74, acen:-0.27, arcturus:-0.05, vega:0.03, capella:0.08, rigel:0.13, procyon:0.34,
   achernar:0.46, betelgeuse:0.50, altair:0.77, acrux:0.77, aldebaran:0.86, antares:0.96, spica:0.97, pollux:1.14, fomalhaut:1.16,
   deneb:1.25, regulus:1.35, castor:1.58, polaris:1.98};
-/* 0.25.3: Polaris sits in its own soft block (`.st-pin`) with a pin and «· står alltid øverst», then a divider and a
+/* Polaris sits in its own soft block (`.st-pin`) with a pin and «· står alltid øverst», then a divider and a
    small heading naming the sort (`h4.st-sorted`) above the sorted stars; the heading follows the sort switch. */
 test.describe('stjerner 0.25.2', () => {
   test('the magnitudes in STARS match the reference values', () => {
@@ -1878,12 +1887,12 @@ test.describe('stjerner 0.25.2', () => {
   const TX = {no:{nav:'Navigasjonsstjerne · står alltid øverst', pol:'Polarstjernen', low:'lavt over horisonten', sb:'Sortert etter lysstyrke', sh:'Sortert etter høyde'},
     en:{nav:'Navigation star · always on top', pol:'Polaris', low:'low on the horizon', sb:'Sorted by brightness', sh:'Sorted by height'}};
   // the pinned block: .st-pin holding only Polaris (with a pin icon) in #stPol right after the compass and its round buttons,
-  // above the heading «Over horisonten nå» (build 223); in the list the Stjerner heading, then the sort heading, then the sorted
+  // above the heading «Over horisonten nå»; in the list the Stjerner heading, then the sort heading, then the sorted
   // list; the block has its own outline and no row line under Polaris
   const layout = p => p.evaluate(() => {
     const h = document.querySelector('#stList h3.st-grp[data-g="st"]'), pin = document.querySelector('#stPol .st-pin');
     const ul = document.querySelector('#stList ul[data-g="st"]'), up = document.querySelector('#stList').closest('section').querySelector('h2');
-    if (!h || !pin || !ul || !up) return null;   // build 224: no sort heading; the group heading is followed by the list
+    if (!h || !pin || !ul || !up) return null;   // no sort heading; the group heading is followed by the list
     const cs = e => getComputedStyle(e), pr = pin.getBoundingClientRect(), row = pin.querySelector('.st-row');
     return {order: h.nextElementSibling === ul && !document.querySelector('#stList h4.st-sorted') && pr.bottom <= up.getBoundingClientRect().top
         && document.querySelector('#main .compass').nextElementSibling === document.getElementById('stPol') && !document.querySelector('#stList .st-pin'),
@@ -1901,7 +1910,7 @@ test.describe('stjerner 0.25.2', () => {
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
-    // Polaris: one row, in its own box above «Over horisonten nå» (build 223), labelled, and not in the sorted list
+    // Polaris: one row, in its own box above «Over horisonten nå», labelled, and not in the sorted list
     const nav = p.locator('#stPol ul[data-g="nav"]');
     await expect(nav.locator('.st-row')).toHaveCount(1);
     await expect(nav.locator('.st-name')).toHaveText(X.pol);
@@ -1924,12 +1933,12 @@ test.describe('stjerner 0.25.2', () => {
     for (const s of ['vega', 'capella', 'deneb']) expect(k).toContain(s);
     expect(k.indexOf('vega')).toBeLessThan(k.indexOf('capella'));
     expect(k.indexOf('capella')).toBeLessThan(k.indexOf('deneb'));
-    const mags = k.map(x => x === 'm31' ? 3.4 : STAR_MAG[x]);   // 0.42.0: the Andromeda Galaxy among the stars
+    const mags = k.map(x => x === 'm31' ? 3.4 : STAR_MAG[x]);   // the Andromeda Galaxy among the stars
     expect(mags.every(m => typeof m === 'number')).toBe(true);
     expect(mags).toEqual(mags.slice().sort((a, b) => a - b));
     // Høyest først: the sorted list by height, Polaris still on its own line above it
     await p.locator('#main [data-act="stSort"][data-v="high"]').click();
-    await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');   // build 224: the pressed button shows the order
+    await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');   // the pressed button shows the order
     await expect(nav.locator('.st-name')).toHaveText(X.pol);
     await expect(nav.locator('.st-tag')).toHaveText(X.nav);
     lay = await layout(p);
@@ -1947,7 +1956,7 @@ test.describe('stjerner 0.25.2', () => {
   });
 });
 
-/* ---------- From build 76 (0.20.0): the Moon as it stands ----------
+/* ---------- the Moon as it stands ----------
    Reference values from PyEphem with Meeus ch. 14, 48 and 53 (19 Nov 2026). The orientation also matches the owner's
    photo of 27 Dec 2023 05:42 (+01), Stavanger. Tycho from straight down when the full moon stands highest in Stavanger:
    −28° on 25 Oct 2026, +8° on 21 Mar 2027. In Sydney the Moon stands upside down (Tycho above the middle). The large
@@ -2003,7 +2012,7 @@ test.describe('månen 0.20', () => {
     await expect(sec).toHaveAttribute('open', '');
     await expect(sec.locator('.ma-title').first()).toHaveText(X.full);
     await expect(sec.locator('.ma-cv')).toHaveCount(6);
-    // 0.20.2: the pictures in a row line up, whatever the text above them
+    // the pictures in a row line up, whatever the text above them
     for (const fig of ['full', 'cres']){
       const tops = await sec.locator(`.moon-anim[data-anim="${fig}"] .ma-cv`).evaluateAll(cs => cs.map(c => c.getBoundingClientRect().top));
       expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
@@ -2013,8 +2022,8 @@ test.describe('månen 0.20', () => {
     const cl = await sec.locator('.moon-anim[data-anim="cres"] .ma-cv').evaluateAll(cs => cs.map(c => ((+c.dataset.limb % 360) + 540) % 360 - 180));
     expect(cl[0]).toBeLessThan(-30); expect(cl[2]).toBeGreaterThan(30);
     await expect(sec.locator('.ma-n').first()).toHaveText(X.nn);
-    await expect(sec.locator('.ma-credit')).toHaveCount(0);   // from build 80: one line for all the photos, in Om Varde
-    // 0.20.1: the equator shows the full moon as it rises in the east, lying on its side; every moon says where it stands
+    await expect(sec.locator('.ma-credit')).toHaveCount(0);   // one line for all the photos, in Om Varde
+    // the equator shows the full moon as it rises in the east, lying on its side; every moon says where it stands
     const eqc = sec.locator('.moon-anim[data-anim="full"] .ma-cell').nth(1);
     await expect(eqc.locator('.ma-w')).toHaveText(X.rise);
     const rot = Math.abs(+(await eqc.locator('canvas').getAttribute('data-rot')));
@@ -2046,20 +2055,20 @@ test.describe('månen 0.20', () => {
     await p.locator('#main .gs-hit[data-guide="nightsky"]').first().click();
     await expect(p.locator('#main details[data-sec="moon"] .ma-cv')).toHaveCount(24);
     await expect(p.locator('#main details[data-sec="moon"] .ma-btn')).toHaveCount(0);
-    // 0.20.1: Norway is Sør-Norge, where the full moon is above the horizon at its highest all year
+    // Norway is Sør-Norge, where the full moon is above the horizon at its highest all year
     const no = await p.locator('#main .moon-anim[data-anim="full"] .ma-row .ma-cell:first-child canvas').evaluateAll(cs => cs.map(c => +c.dataset.alt));
     expect(no.length).toBe(4); for (const a of no) expect(a).toBeGreaterThan(0);
     expect(err).toEqual([]);
     await ctx.close();
   });
   test('Retning om natta links to Månen', async () => {
-    // build 111: a word link, «Sigden» / «crescent»
+    // a word link, «Sigden» / «crescent»
     expect(HTML).toContain('[[g:nightsky#moon|Sigden]] ligger ulikt');
     expect(HTML).toContain('The [[g:nightsky#moon|crescent]] lies differently');
   });
 });
 
-/* ---------- From build 102 (0.29.0): supermoon, micromoon and full moon names ----------
+/* ---------- supermoon, micromoon and full moon names ----------
    The Moon's distance from the twelve largest terms of the standard series, against published values (Space.com, from
    Fred Espenak's tables: 360,768 km on 24 Nov 2026 14:53 UTC, 356,740 km on 24 Dec 2026 01:28 UTC). Supermoon at 0.9 or
    more of the way from the nearest apogee to the nearest perigee, micromoon at 0.1 or less (Espenak's way): checked
@@ -2105,14 +2114,14 @@ test.describe('månen 0.29', () => {
       [KEY, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     const row = p.locator('#main section.sky .moon-row b');
     await expect(row).toContainText(X.tag);
     // a week later the full moon is gone, and so is the tag
     await p.locator('#main input[data-sundate]').fill('2026-12-01');
     await p.locator('#main input[data-sundate]').dispatchEvent('change');
     await expect(p.locator('#main section.sky .moon-row b')).not.toContainText(X.tag);
-    // build 111: the moon line is the link; it opens Nattehimmelen at Månen, where the caption names the full moon
+    // the moon line is the link; it opens Nattehimmelen at Månen, where the caption names the full moon
     const btn = p.locator('#main section.sky .moon-row [data-act="openGuide"][data-sec="moon"]');
     await expect(btn).toBeVisible();
     await btn.click();
@@ -2132,7 +2141,7 @@ test.describe('månen 0.29', () => {
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     const btn = p.locator('#main section.sky .moon-row [data-act="openGuide"][data-sec="moon"]');
-    await expect(btn).toContainText('opplyst');   // build 111: the moon line itself, also without a position
+    await expect(btn).toContainText('opplyst');   // the moon line itself, also without a position
     await btn.click();
     // with reduce motion the first of four still rows is the next full moon, 24 Nov 2026
     const cap = p.locator('#main .moon-anim[data-anim="full"] .ma-cap').first();
@@ -2147,7 +2156,7 @@ test.describe('månen 0.29', () => {
   });
 });
 
-/* ---------- From build 103 (0.30.0): Retning om dagen, and when the sun stands highest ----------
+/* ---------- Retning om dagen, and when the sun stands highest ----------
    Sola høyest / Sola lavest on Kompass: the sun's upper and lower transit, against PyEphem (no refraction), within a
    minute and 0.3°. Stavanger 24 Nov 2026 11:23:45 UTC, 10.4°; Oslo 11 Feb 2026 11:31:11 UTC, 16.2°; Tromsø 21 Dec 2026
    10:42:12 UTC, −3.1° (below the horizon); Alta 21 Jun 2026 10:28:43 UTC, 43.5°, lowest 22:28 UTC on 20 Jun, 3.4° (the
@@ -2186,7 +2195,7 @@ test.describe('retning om dagen 0.30', () => {
     const X = TX[L.lang];
     // Stavanger today: the sun highest at 12:23 in the south, 10° up; no lowest row
     let {ctx, p, err} = await open(browser, L.lang, L.locale, '2026-11-24T20:00:00Z', {lat:58.97, lon:5.73});
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(row(p, X.hi)).toContainText('12:23');
     await expect(row(p, X.hi)).toContainText('· S · 10°');
     await expect(row(p, X.lo)).toHaveCount(0);
@@ -2200,29 +2209,29 @@ test.describe('retning om dagen 0.30', () => {
     expect(err).toEqual([]); await ctx.close();
     // Alta at midsummer: the midnight sun, lowest in the north at 00:28 the night before, 3° up
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-06-21T10:00:00Z', {lat:69.97, lon:23.27}));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(row(p, X.lo)).toContainText('00:28 · N · 3°');
     await expect(row(p, X.hi)).toContainText('12:28 · S · 43°');
     expect(err).toEqual([]); await ctx.close();
     // Tromsø at midwinter: highest still in the south, but below the horizon
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-12-21T11:00:00Z', {lat:69.65, lon:18.96}));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(row(p, X.hi)).toContainText(`11:42 · S · ${X.below}`);
     expect(err).toEqual([]); await ctx.close();
     // Sydney: the sun highest is in the north
     ({ctx, p, err} = await open(browser, L.lang, L.locale, '2026-11-24T00:30:00Z', {lat:-33.87, lon:151.21}));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(row(p, X.hi)).toContainText('· N · 77°');
     expect(err).toEqual([]); await ctx.close();
   });
   test('Retning om natta links to Retning om dagen, first in Himmelen', async () => {
     expect(HTML).toContain('<p>[[g:daydir|Retning om dagen]]</p>');
     expect(HTML).toContain('<p>[[g:daydir|Directions by day]]</p>');
-    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");   // build 191, 192: Retning om dagen right before Retning om natta, in Navigasjon
+    expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");   // Retning om dagen right before Retning om natta, in Navigasjon
   });
 });
 
-/* ---------- From build 104 (0.31.0): eclipses ----------
+/* ---------- eclipses ----------
    The tables (tools/eclipses.js, from Astronomy Engine) run 2027–2040: 32 solar eclipses and 20 partial or total lunar
    ones. The app's local circumstances against Astronomy Engine's own (a devDependency, never in the app) for eight
    places and every solar eclipse there with the Sun at least 2° up at the maximum: the times of the start, maximum and
@@ -2293,7 +2302,7 @@ test.describe('formørkelser 0.31', () => {
     const X = TX[L.lang], OSLO = {lat:59.91, lon:10.75};
     const row = (p, lbl) => p.locator('#main section.sky details[data-fold="sky"] li', {hasText: lbl});
     let {ctx, p, err} = await open(browser, L, '2027-07-01T10:00:00Z', OSLO);
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(row(p, X.sun)).toContainText(X.sunRow);
     await expect(row(p, X.moon)).toContainText(X.moonRow);
     await expect(p.locator('#main .ecl-day')).toHaveCount(0);
@@ -2305,28 +2314,28 @@ test.describe('formørkelser 0.31', () => {
     expect(err).toEqual([]); await ctx.close();
     // the day of the solar eclipse, and the evening of the total lunar eclipse
     ({ctx, p, err} = await open(browser, L, '2027-08-02T06:00:00Z', OSLO));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(p.locator('#main .ecl-day')).toHaveText(X.today);
     await expect(p.locator('#main section.sky .calc-warn').first()).toContainText(X.safe);
     expect(err).toEqual([]); await ctx.close();
     ({ctx, p, err} = await open(browser, L, '2028-12-31T12:00:00Z', OSLO));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(p.locator('#main .ecl-day')).toHaveText(X.tonight);
     expect(err).toEqual([]); await ctx.close();
-    // no position: the guide asks for one (build 111: the link lives on the eclipse row, which needs a position, so go through Guider)
+    // no position: the guide asks for one (the link lives on the eclipse row, which needs a position, so go through Guider)
     ({ctx, p, err} = await open(browser, L, '2027-07-01T10:00:00Z', null));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await expect(p.locator('#main section.sky [data-guide="eclipses"]')).toHaveCount(0);
     await goTab(p, 'guide'); await openRow(p, 'eclipses');
     await expect(p.locator('#main [data-ecl]')).toContainText(X.nopos);
     expect(err).toEqual([]); await ctx.close();
   });
   test('Formørkelser sits after Nattehimmelen in Himmelen', () => {
-    expect(HTML).toContain("items:['nightsky', 'eclipses', 'milkyway', 'aurora']");   // build 191: the direction guides moved to Navigasjon
+    expect(HTML).toContain("items:['nightsky', 'eclipses', 'milkyway', 'aurora']");   // the direction guides are in Navigasjon
   });
 });
 
-/* ---------- From build 120 (0.42.0): meteor showers, the Andromeda Galaxy ----------
+/* ---------- meteor showers, the Andromeda Galaxy ----------
    Peaks worked out from λ⊙ land on the IMO Meteor Shower Calendar 2026 dates (Oslo time); the Geminid radiant at Stavanger
    on 14 Dec 2026 22:00 stands at 89° and 39° (Astronomy Engine: 88.7°, 38.7°) and the Andromeda Galaxy at 245°, 63°
    (244.7°, 62.6°); the Moon at the Geminid peak is about 25 % lit. The line the day before and on the night of the peak,
@@ -2342,7 +2351,7 @@ test.describe('stjerneskudd 0.42', () => {
     return {ctx, p, err};
   };
   const stars = async p => { await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#stList')).toBeVisible(); };
-  // build 223: the shower rows stand under Stjerneskudd on Melkeveien nå (#metBox); the radiants stay on the ring
+  // the shower rows stand under Stjerneskudd on Melkeveien nå (#metBox); the radiants stay on the ring
   const sky = async p => { await p.locator('#main .c-nav .fwd').click(); await expect(p.locator('#metBox')).toBeVisible(); };
   test('the peaks land on the IMO 2026 dates', async ({browser}) => {
     for (const [at, name, peak] of [['2026-01-02T20:00:00Z', 'Kvadrantidene', 'topp 3. jan.'], ['2026-04-21T20:00:00Z', 'Lyridene', 'topp 22. apr.'],
@@ -2364,7 +2373,7 @@ test.describe('stjerneskudd 0.42', () => {
     await stars(p);
     await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.gem + '$')})).toHaveCount(1);
     await expect(p.locator('#skyStars text', {hasText: new RegExp('^' + X.ring + '$')})).toHaveCount(1);
-    await expect(p.locator('#stList h3[data-g="mt"], #stList .st-met')).toHaveCount(0);   // build 223: on Melkeveien nå
+    await expect(p.locator('#stList h3[data-g="mt"], #stList .st-met')).toHaveCount(0);   // on Melkeveien nå
     const m31 = p.locator('#stList .st-row', {hasText: X.m31});
     await expect(m31).toHaveCount(1);
     await expect(m31).toContainText(X.gal);
@@ -2384,7 +2393,7 @@ test.describe('stjerneskudd 0.42', () => {
     await stars(p);
     await expect(p.locator('#skyStars .st-met, #stList .st-met')).toHaveCount(0);
     await sky(p);
-    await expect(p.locator('#metBox .st-met')).toHaveCount(0);   // build 223: the «Neste» line instead
+    await expect(p.locator('#metBox .st-met')).toHaveCount(0);   // the «Neste» line instead
     expect(err).toEqual([]); await ctx.close();
   });
   for (const lang of ['no', 'en']) test(`the line the day before and on the night of the peak (${lang})`, async ({browser}) => {
@@ -2408,7 +2417,7 @@ test.describe('stjerneskudd 0.42', () => {
   });
 });
 
-/* ---------- From build 105 (0.32.0): sky events ahead, in a line and in the calendar ----------
+/* ---------- sky events ahead, in a line and in the calendar ----------
    The line at the top of the first page, the day before and on the day: the supermoon of 24 Dec 2026 in Oslo (moonrise
    14:50 in the north-northeast by the app's Moon; Astronomy Engine has 14:56 and 28°), the partial solar eclipse of
    2 Aug 2027, the total lunar eclipse of 26 Jun 2029 in the small hours (anchored to the evening before: «Natt til
@@ -2477,9 +2486,9 @@ test.describe('himmelvarsel 0.32', () => {
   test('the calendar file', async ({browser}) => {
     const L = LANGS[0];
     let {ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z');
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await p.locator('#tabbar [data-tab="compass"]').click();
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#main section.sky [data-act="skyIcs"]').click()]);
     expect(dl.suggestedFilename()).toBe('varde-himmel.ics');
     const txt = fs.readFileSync(await dl.path(), 'utf8');
@@ -2492,7 +2501,7 @@ test.describe('himmelvarsel 0.32', () => {
     const events = unf.split('BEGIN:VEVENT').slice(1);
     expect(events.length).toBeGreaterThan(60);
     for (const e of events){
-      if (/UID:(vjd|ssv|hjd|vsv)-/.test(e)){   // build 222: equinoxes and solstices are all-day events with no reminder
+      if (/UID:(vjd|ssv|hjd|vsv)-/.test(e)){   // equinoxes and solstices are all-day events with no reminder
         expect(e).not.toContain('BEGIN:VALARM'); expect(e).toMatch(/DTSTART;VALUE=DATE:\d{8}\r\n/); continue;
       }
       expect((e.match(/BEGIN:VALARM/g) || []).length).toBe(2);
@@ -2506,24 +2515,24 @@ test.describe('himmelvarsel 0.32', () => {
     expect(unf).toContain('TRIGGER;VALUE=DATE-TIME:20261223T170000Z');
     expect(unf).toContain('UID:mane-2028-12-31@varde');
     expect(unf.match(/UID:sol-/g).length).toBeGreaterThanOrEqual(7);
-    expect(unf).toMatch(/UID:met-gem-2027-12-1[45]@varde/);   // 0.42.0: the strong meteor showers
+    expect(unf).toMatch(/UID:met-gem-2027-12-1[45]@varde/);   // the strong meteor showers
     expect(unf).toContain('SUMMARY:Geminidene: stjerneskudd');
     expect(unf.lastIndexOf('DTSTART:2040')).toBeGreaterThan(0);
     expect(unf.indexOf('DTSTART:2041')).toBe(-1);
     expect(err).toEqual([]); await ctx.close();
     // the eclipse guide has the button under its list
     ({ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z'));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await p.locator('#tabbar [data-tab="compass"]').click();
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await p.locator('#main section.sky [data-act="openGuide"][data-guide="eclipses"]').click();
     await expect(p.locator('#main [data-ecl] [data-act="skyIcs"]')).toHaveText(TX.no.ics);
     expect(err).toEqual([]); await ctx.close();
     // without a position (the Månen guide's button): no file, only the message
     ({ctx, p, err} = await open(browser, L, '2026-12-23T10:00:00Z', {pos:null}));
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await p.locator('#tabbar [data-tab="compass"]').click();
-    await openSky(p);   // build 122: the Kompass folds start closed
+    await openSky(p);   // the Kompass folds start closed
     await p.locator('#main section.sky [data-act="openGuide"][data-sec="moon"]').click();
     let downloaded = false; p.on('download', () => { downloaded = true; });
     await p.locator('#main details[data-sec="moon"] [data-act="skyIcs"]').click();
@@ -2537,13 +2546,13 @@ test.describe('himmelvarsel 0.32', () => {
   });
 });
 
-/* (build 78, 0.20.2: Australia in the evening crescent too, mirrored; the pictures in a row line up) */
-/* (build 77, 0.20.1: the equator column shows the full moon as it rises, lying on its side; direction under every moon) */
-/* ---------- From build 68 (0.16.1): Regnlås extras and accessibility ----------
+/* (Australia in the evening crescent too, mirrored; the pictures in a row line up) */
+/* (the equator column shows the full moon as it rises, lying on its side; direction under every moon) */
+/* ---------- Regnlås extras and accessibility ----------
    A blocked tap flashes the lock bar with a hint and changes nothing; auto-relock (off by default) locks again after
    30 s without a touch, and a touch starts the wait again; the list button is named by what it shows; Nødmodus is a
    dialog; the planners' headings sit right under the page title; and all text meets the contrast minimum in every skin. */
-// the contrast audit run in the page (build 68), shared from build 107 with the true-black test
+// the contrast audit run in the page, shared with the true-black test
 const CONTRAST_AUDIT = () => {
     const parse = s => { const m = s && s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const q = m[1].split(',').map(parseFloat); return {r:q[0], g:q[1], b:q[2], a:q.length > 3 ? q[3] : 1}; };
     const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
@@ -2578,11 +2587,11 @@ test.describe('regnlås og tilgjengelighet', () => {
     await start(p, {lists:[], introDone:true, lang:'no', field:true, rainLocked:true, fieldList:true});
     await expect(p.locator('body')).toHaveClass(/locked/);
     const before = await p.evaluate(k => localStorage.getItem(k), KEY);
-    // build 152: empty space is silent, so the tap goes to the list box (a control)
+    // empty space is silent, so the tap goes to the list box (a control)
     const lb = await p.locator('#main [data-act="fieldList"], #main .list-box, #main .lbox').first().boundingBox();
     await p.mouse.click(lb.x + lb.width / 2, lb.y + lb.height / 2);
     await expect(p.locator('#rainlock')).toHaveClass(/nudge/);
-    // build 151: the hint is the Lås message under the header
+    // the hint is the Lås message under the header
     await expect(p.locator('#toast')).toBeVisible();
     await expect(p.locator('#toast')).toHaveText(/Låst · hold Naviger for å bytte side/);
     await expect(p.locator('#toast .lock-ic')).toHaveCount(1);
@@ -2601,7 +2610,7 @@ test.describe('regnlås og tilgjengelighet', () => {
     await expect(p.locator('body')).not.toHaveClass(/locked/);
     await p.clock.runFor(40000);
     await expect(p.locator('body')).not.toHaveClass(/locked/);
-    // the setting is in Innstillinger, made with Utemodus off (from build 80): the gear is gone in Utemodus
+    // the setting is in Innstillinger, made with Utemodus off: the gear is gone in Utemodus
     await expect(p.locator('#hdrSet')).toBeHidden();
     await p.locator('#main [data-act="fieldToggle"]').click();
     await p.locator('#hdrSet').click();
@@ -2670,7 +2679,7 @@ test.describe('regnlås og tilgjengelighet', () => {
       await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#hdrSet').click(); await check('innstillinger');
       await p.locator('#main [data-act="back"]').click();
       await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#main [data-act="fieldToggle"]').click();
-      await expect(p.locator('body')).not.toHaveClass(/\bhm-on\b/);   // build 132: the colours once the morph has ended
+      await expect(p.locator('body')).not.toHaveClass(/\bhm-on\b/);   // the colours once the morph has ended
       await check('utemodus');
       await ctx.close();
     }
@@ -2678,7 +2687,7 @@ test.describe('regnlås og tilgjengelighet', () => {
   });
 });
 
-/* ---------- From build 70 (0.18.0): private notes, password links and password backups ---------- */
+/* ---------- private notes, password links and password backups ---------- */
 test.describe('privat', () => {
   test.use({locale:'nb-NO'});
   const PW = 'blåbær-hytte-7';
@@ -2698,7 +2707,7 @@ test.describe('privat', () => {
     await p.locator('#overlay [data-s="ok"]').click();
     await expect(p.locator('#main .note-full h2')).toHaveText(ti);   // the whole title, not just its start
   }
-  // after build 80: on GitHub's runner the second field was sometimes empty right after filling (the sheet still settling),
+  // on GitHub's runner the second field was sometimes empty right after filling (the sheet still settling),
   // so both fields are filled again until they hold the password; what follows still checks the result
   async function fill2(p, a, b){
     await expect(async () => {
@@ -2729,8 +2738,8 @@ test.describe('privat', () => {
     await newNote(page, 'Hemmelig hytte', 'nøkkelen ligger under steinen');
     // too short, and two passwords that differ
     await page.locator('#main [data-act="notePriv"]').click();
-    // build 155: every fill here goes through fill2(), which fills both fields again until they hold what was typed
-    // (the same settling sheet as pwOk(); this part failed on the first run in builds 149 and 151–153)
+    // every fill here goes through fill2(), which fills both fields again until they hold what was typed
+    // (the same settling sheet as pwOk())
     await fill2(page, 'kort', 'kort');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#pwSt')).toHaveText('Minst 8 tegn.');
@@ -2753,7 +2762,7 @@ test.describe('privat', () => {
     await page.locator('#main [data-act="back"]').click();
     await expect(page.locator('#main .notes-ix')).toContainText('Hemmelig hytte');
     await expect(page.locator('#main .notes-ix .lock-open')).toHaveCount(1);
-    // build 72: Lås nå next to Nytt notat locks all; then it says Lås opp and opens them again
+    // Lås nå next to Nytt notat locks all; then it says Lås opp and opens them again
     await page.locator('#main .row-btns [data-act="privLockNow"]').click();
     await expect(page.locator('#main .notes-ix .priv-locked')).toContainText('Privat notat');
     await page.locator('#main .row-btns [data-act="privOpen"]').click();
@@ -2796,7 +2805,7 @@ test.describe('privat', () => {
     await expect(page.locator('#toast')).toContainText('Passordet er byttet');
     const after = await stored(page);
     expect(after.priv.salt).not.toBe(before.priv.salt);
-    expect(after.notes.find(n => n.priv).ct).not.toBe(before.notes.find(n => n.priv).ct);   // build 71: a new data key
+    expect(after.notes.find(n => n.priv).ct).not.toBe(before.notes.find(n => n.priv).ct);   // a new data key
     await page.locator('#main [data-act="privLockNow"]').click();
     await goTab(page, 'notes');
     await page.locator('#main .notes-ix .priv-locked').click();
@@ -2809,7 +2818,7 @@ test.describe('privat', () => {
     await page.locator('#main [data-act="notePubl"]').click();
     expect(JSON.stringify(await stored(page))).toContain('flyttet til sekken');
     await makePrivate(page, null, false);
-    // build 72: deleting a private note asks first; Avbryt keeps it, Slett deletes with Angre
+    // deleting a private note asks first; Avbryt keeps it, Slett deletes with Angre
     await page.locator('#main [data-act="delNote"]').click();
     await expect(page.locator('#overlay h3')).toHaveText('Slette det private notatet?');
     await page.locator('#overlay [data-s="cancel"]').click();
@@ -2866,7 +2875,7 @@ test.describe('privat', () => {
     await settle(page, errors);
   });
 
-  // 0.24.3, from the security review of 22 Nov: Angre puts back the copy taken before a change, but never a milder
+  // from the security review of 22 Nov: Angre puts back the copy taken before a change, but never a milder
   // wrong-password counter. The clock is paused so the 7 s Angre stays on screen through five slow password checks.
   test('Angre never resets the wrong-password wait (0.24.3)', async ({page}) => {
     const errors = watchErrors(page);
@@ -2897,7 +2906,7 @@ test.describe('privat', () => {
       expect(f.until).toBeGreaterThan(new Date('2026-11-22T11:00:00').getTime());
     };
     // 1. a list deleted (Angre from a copy of the state), then five wrong passwords, then Angre: still waiting
-    // (build 125: a save by ✕ no longer has Angre, so the deleted list carries the copy now)
+    // (a save by ✕ has no Angre, so the deleted list carries the copy)
     await goTab(page, 'list');
     await page.locator('#listBtn').click(); await tick();
     if (!(await page.locator('#main [data-la="delete"][data-id="L1"]').isVisible())) await page.locator('#main [data-sel="L1"]').click();
@@ -2936,7 +2945,7 @@ test.describe('privat', () => {
     await settle(page, errors);
   });
 
-  // 0.25.0: the three crypto items from 17 Nov. Old-format data is made here in Node with Web Crypto, exactly as builds
+  // the three crypto items from 17 Nov. Old-format data is made here in Node with Web Crypto, exactly as builds
   // 70–90 made it, so the test shows that old notes, links and backups still open.
   const wc = globalThis.crypto.subtle, enc8 = x => new TextEncoder().encode(x), b64 = u => Buffer.from(u).toString('base64url');
   const rand = n => globalThis.crypto.getRandomValues(new Uint8Array(n));
@@ -2951,20 +2960,20 @@ test.describe('privat', () => {
     // making the private password: from 8 characters, weak, fair, strong; a weak one is still accepted
     await page.locator('#main [data-act="notePriv"]').click();
     const m = page.locator('#pw1M');
-    // 0.25.1: always on screen: the tip before typing, then a count up to 8 characters
+    // always on screen: the tip before typing, then a count up to 8 characters
     await expect(m).toHaveText('Tips: tre eller fire vanlige ord som ikke hører sammen, er sterke og lette å huske.');
     await page.locator('#pw1').fill('abc'); await expect(m).toHaveText('For kort: 3 av 8 tegn.'); await expect(m).toHaveAttribute('data-l', '0');
     await page.locator('#pw1').fill('passord1'); await expect(m).toContainText('Svakt'); await expect(m).toHaveAttribute('data-l', '1');
     await page.locator('#pw1').fill('Kx7#mQ2vLp'); await expect(m).toContainText('Middels');
     await page.locator('#pw1').fill('blåbær hytte sekk regn'); await expect(m).toHaveText('Sterkt.'); await expect(m).toHaveAttribute('data-l', '3');
-    // 0.25.1 (security review): a long pasted text is judged at once (it took seconds before)
+    // a long pasted text is judged at once
     const ms = await page.evaluate(() => { let x = ''; for (let i = 0; i < 3000; i++) x += String.fromCharCode(97 + (i * 7) % 26); const el = document.getElementById('pw1'); const t0 = performance.now(); el.value = x; el.dispatchEvent(new Event('input')); return performance.now() - t0; });
     expect(ms).toBeLessThan(500);
     await pwOk(page, 'passord1', true);
     await expect(page.locator('#toast')).toContainText('privat og kryptert');
     // the share link's password
     await page.locator('#main [data-act="noteShare"]').click();
-    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+    await page.locator('#panel [data-how="link"]').click();   // Del asks how; the link
     await page.locator('#shPw').fill('sommer2024!');
     await expect(page.locator('#shPwM')).toContainText('Svakt');
     await page.locator('#overlay [data-sheet-close]').click();
@@ -2988,7 +2997,7 @@ test.describe('privat', () => {
     await openApp(p2);
     await newNote(p2, 'Strength', 'text');
     await p2.locator('#main [data-act="noteShare"]').click();
-    await p2.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+    await p2.locator('#panel [data-how="link"]').click();   // Del asks how; the link
     await expect(p2.locator('#shPwM')).toContainText('Tip: three or four ordinary words');
     await p2.locator('#shPw').fill('pass'); await expect(p2.locator('#shPwM')).toHaveText('Too short: 4 of 8 characters.');
     await p2.locator('#shPw').fill('password1');
@@ -3049,7 +3058,7 @@ test.describe('privat', () => {
     await settle(page, errors);
   });
 
-  // 0.25.1, from the security review of build 91: Angre after an unlock must not put back the v 1 wrap, untagged notes or a
+  // from a security review: Angre after an unlock must not put back the v 1 wrap, untagged notes or a
   // plain sender's name. The clock is paused so the 7 s Angre stays through the slow unlock.
   test('an unlock while Angre shows keeps the upgrade and the encrypted sender (0.25.1, 0.58.2)', async ({page}) => {
     const errors = watchErrors(page);
@@ -3067,7 +3076,7 @@ test.describe('privat', () => {
     await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
     await page.clock.pauseAt(new Date('2026-11-22T11:00:00'));
     const tick = ms => page.clock.runFor(ms || 150);
-    // a list deleted, with Angre from a copy of the state (build 125: the ✕ save has no Angre any more)
+    // a list deleted, with Angre from a copy of the state (the ✕ save has no Angre)
     await page.locator('#listBtn').click(); await tick();
     if (!(await page.locator('#main [data-la="delete"][data-id="L1"]').isVisible())) await page.locator('#main [data-sel="L1"]').click();
     await page.locator('#main [data-la="delete"][data-id="L1"]').click(); await tick();
@@ -3079,7 +3088,7 @@ test.describe('privat', () => {
     await page.locator('#main .row-btns [data-act="privOpen"]').click(); await tick();
     await pwOk(page, PW); await tick(300);
     await expect(page.locator('#main .notes-ix')).toContainText('Gammel A');
-    // build 142 (review A1): the unlock is a save of its own, so Angre has closed and cannot roll it back; the list stays deleted
+    // the unlock is a save of its own, so Angre has closed and cannot roll it back; the list stays deleted
     await expect(page.locator('#toast')).toBeHidden();
     await expect.poll(async () => (await stored(page)).lists.length).toBe(0);
     const st = await stored(page), rawText = await page.evaluate(k => localStorage.getItem(k), KEY);
@@ -3105,7 +3114,7 @@ test.describe('privat', () => {
     await newNote(page, 'Ny lenke', 'kartet ligger i sekken');
     await page.evaluate(() => { navigator.share = async d => { window.__shared = d.url; }; });
     await page.locator('#main [data-act="noteShare"]').click();
-    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+    await page.locator('#panel [data-how="link"]').click();   // Del asks how; the link
     await page.locator('#shPw').fill('lenke-passord-2');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect.poll(() => page.evaluate(() => String(window.__shared))).toContain('#note=e');
@@ -3201,7 +3210,7 @@ test.describe('privat', () => {
     await newNote(page, 'Til Kari', 'møt meg ved varden');
     await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url; window.__shareText = d.title + ' ' + d.text; }; });
     await page.locator('#main [data-act="noteShare"]').click();
-    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+    await page.locator('#panel [data-how="link"]').click();   // Del asks how; the link
     await expect(page.locator('#shPw')).toHaveAttribute('type', 'password');
     await page.locator('#shPw').fill('kort');
     await page.locator('#overlay [data-s="ok"]').click();
@@ -3211,14 +3220,14 @@ test.describe('privat', () => {
     await expect.poll(() => page.evaluate(() => window.__shared)).toContain('#note=e');
     const url = await page.evaluate(() => window.__shared);
     expect(url).not.toContain(Buffer.from('varden').toString('base64url').slice(0, 6));
-    // build 71: the message beside a password link names nothing from the note
+    // the message beside a password link names nothing from the note
     const shText = await page.evaluate(() => window.__shareText);
     expect(shText).toContain('Et låst notat');
     expect(shText).not.toContain('Til Kari');
     // a private note: the password is required
     await makePrivate(page, PW, true);
     await page.locator('#main [data-act="noteShare"]').click();
-    await page.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+    await page.locator('#panel [data-how="link"]').click();   // Del asks how; the link
     await expect(page.locator('#overlay label[for="shPw"]')).toHaveText('Passord for lenken');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#shPwSt')).toHaveText('Minst 8 tegn.');
@@ -3236,7 +3245,7 @@ test.describe('privat', () => {
     await expect(p2.locator('#overlay .sh-prev')).toContainText('møt meg ved varden');
     await p2.locator('#overlay [data-s="ok"]').click();
     await expect(p2.locator('#main .note-full h2')).toHaveText('Til Kari');
-    // build 71: the same link again, added as a private note (a password is created on this phone)
+    // the same link again, added as a private note (a password is created on this phone)
     await p2.goto('about:blank'); await p2.goto(url);
     await pwOk(p2, 'fjelltur-2026');
     await p2.locator('#overlay [data-s="priv"]').click();
@@ -3272,7 +3281,7 @@ test.describe('privat', () => {
     await page.locator('#bkPwLock').click();
     await expect(page.locator('#bkStatus')).toContainText('låst med passord');
     const locked = await page.locator('#bkOut').inputValue();
-    expect(JSON.parse(locked).enc).toBe(2);   // 0.25.0: enc 2 checks its plain fields
+    expect(JSON.parse(locked).enc).toBe(2);   // enc 2 checks its plain fields
     expect(locked).not.toContain('innhold B');
     // a new phone: the locked backup needs its password; private notes come with the old private password
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -3288,11 +3297,11 @@ test.describe('privat', () => {
     await expect(p2.locator('#bkRPwSt')).toHaveText('Feil passord.');
     await p2.locator('#bkRPw').fill('kopi-passord'); await p2.locator('#bkRPwOk').click();
     await expect(p2.locator('#bkRStatus')).toContainText('1 notat');
-    // build 71: the private notes wait for their password; the file's key is never taken over
+    // the private notes wait for their password; the file's key is never taken over
     await expect(p2.locator('#bkRPwMsg')).toHaveText('Kopien har private notater. Skriv passordet deres for å ta dem med.');
     expect((await stored(p2)).priv).toBeUndefined();
     await p2.locator('#bkRPw').fill(PW); await p2.locator('#bkRPwOk').click();
-    // build 231 (security scan F4): the file's password only opens its notes; this phone's own password is asked for next
+    // the file's password only opens its notes; this phone's own password is asked for next
     await expect(p2.locator('#overlay h3')).toHaveText('Lag passord for private notater');
     await expect(p2.locator('#overlay')).toContainText('ikke passordet fra kopien');
     expect((await stored(p2)).priv).toBeUndefined();
@@ -3323,7 +3332,7 @@ test.describe('privat', () => {
     await makePrivate(p3, 'annet-passord', true);
     await goTab(p3, 'list'); await p3.locator('#hdrSet').click();
     await p3.locator('#main [data-act="privLockNow"]').click();
-    await p3.locator('#main [data-act="back"]').click(); await p3.locator('#listBtn').click();   // from build 80: the backup stays on Dine lister
+    await p3.locator('#main [data-act="back"]').click(); await p3.locator('#listBtn').click();   // the backup stays on Dine lister
     await p3.locator('[data-la="backup"]').click();
     await p3.locator('#bkIn').fill(plainCopy);
     await p3.locator('#bkRestore').click();
@@ -3372,7 +3381,7 @@ test.describe('privat', () => {
   });
 });
 
-/* ---------- 0.22.1 (build 81): notes save themselves ---------- */
+/* ---------- notes save themselves ---------- */
 test.describe('notater lagrer 0.22.1', () => {
   test.use({locale:'nb-NO'});
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
@@ -3405,7 +3414,7 @@ test.describe('notater lagrer 0.22.1', () => {
     await newNote(page, 'Alpha', 'første');
     await page.locator('#overlay [data-s="ok"]').click();
     await expect(page.locator('#main .note-body')).toHaveText('første');
-    // the phone's back button saves, with «Lagret ✓» and no Angre (build 125)
+    // the phone's back button saves, with «Lagret ✓» and no Angre
     await editText(page, 'endret tekst');
     await page.goBack();
     await expect(page.locator('#main .notes-ix')).toBeVisible();
@@ -3452,7 +3461,7 @@ test.describe('notater lagrer 0.22.1', () => {
     const errors = watchErrors(page);
     await openApp(page);
     await goTab(page, 'notes');
-    // back saves and stays on the overview, with «Lagret ✓» and no Angre (build 125)
+    // back saves and stays on the overview, with «Lagret ✓» and no Angre
     await newNote(page, 'Beta', 'ny');
     await page.goBack();
     await expect(page.locator('#overlay')).toBeHidden();
@@ -3460,7 +3469,7 @@ test.describe('notater lagrer 0.22.1', () => {
     await expect(undo(page)).toHaveCount(0);
     await expect(page.locator('#main .notes-ix')).toContainText('Beta');
     await expect.poll(() => noteBy(page, 'Beta').then(a => a.length)).toBe(1);
-    // no ✕ in the sheet (build 125); Escape and a tap outside save
+    // no ✕ in the sheet; Escape and a tap outside save
     await newNote(page, 'Gamma', 'kryss');
     await expect(page.locator('#overlay .sheet-x')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -3535,7 +3544,7 @@ test.describe('notater lagrer 0.22.1', () => {
   });
 });
 
-/* ---------- 0.23.0 (build 82): from testing ----------
+/* ---------- from testing ----------
    The Utemodus sign grows into «Avslutt utemodus» over Regnlås (ends Utemodus on any page, not on a double tap, shrinks
    after 3 s, locked in Regnlås); in Utemodus the list name is a plain heading with a share button for own lists; the note
    overview has cards of one height with date, colour name and «Delt n×» / «Mottatt»; Dine lister in sections with the main
@@ -3618,7 +3627,7 @@ test.describe('fra testing 0.23', () => {
     expect(box.width).toBeGreaterThanOrEqual(48); expect(box.height).toBeGreaterThanOrEqual(48);
     await p.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url || d.text; }; });
     await sh.click();
-    await p.locator('#panel [data-how="link"]').click();   // build 200: Del asks how
+    await p.locator('#panel [data-how="link"]').click();   // Del asks how
     await expect.poll(() => p.evaluate(() => window.__shared)).toContain('#share=');
     expect(err).toEqual([]);
     await ctx.close();
@@ -3657,7 +3666,7 @@ test.describe('fra testing 0.23', () => {
     await p.evaluate(() => { navigator.share = async () => {}; });
     await cards.nth(1).click();
     await p.locator('#main [data-act="noteShare"]').click();
-    await p.locator('#panel [data-how="link"]').click();   // build 200: Del asks how; the link as before
+    await p.locator('#panel [data-how="link"]').click();   // Del asks how; the link
     await p.locator('#overlay [data-s="ok"]').click();
     await expect.poll(async () => (await stored(p)).notes.find(n => n.id === 'n2').shN).toBe(4);
     await p.locator('#main [data-act="back"]').click();
@@ -3682,7 +3691,7 @@ test.describe('fra testing 0.23', () => {
 
   test('the list name breathes each time Pakkliste comes on screen and when the mode changes, not on redraws (0.23.1, 0.23.2)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
-    // build 127: the header says Dine lister; the name in the list box breathes, in both modes
+    // the header says Dine lister; the name in the list box breathes, in both modes
     const on = () => expect(p.locator('#main .list-box h2.breathe')).toHaveCount(1);
     const off = () => expect(p.locator('#main .list-box h2.breathe')).toHaveCount(0, {timeout:4500});
     await start(p, Object.assign({}, BASE, {lists:[own('L1', 'Påsketur')]}));
@@ -3709,14 +3718,14 @@ test.describe('fra testing 0.23', () => {
     await p.locator('#main [data-act="fieldToggle"]').click();
     await p.waitForTimeout(100);
     await expect(p.locator('#listName.breathe')).toHaveCount(0);
-    await expect(p.locator('#main .field-listhead h2.breathe')).toHaveCount(1);   // 0.23.2: switching mode shows the name anew, so it breathes
+    await expect(p.locator('#main .field-listhead h2.breathe')).toHaveCount(1);   // switching mode shows the name anew, so it breathes
     await expect(p.locator('#main .field-listhead h2.breathe')).toHaveCount(0, {timeout:4500});
     await p.locator('#tabbar [data-tab="notes"]').click();
     await p.locator('#tabbar [data-tab="list"]').click();
     await expect(p.locator('#main .field-listhead h2.breathe')).toHaveCount(1);
     await expect(p.locator('#listName.breathe')).toHaveCount(0);
     await expect(p.locator('#main .field-listhead h2.breathe')).toHaveCount(0, {timeout:4500});
-    // Utemodus off again: the header breathes (0.23.2); then the app back from the background: no breath
+    // Utemodus off again: the header breathes; then the app back from the background: no breath
     await p.locator('#main [data-act="fieldToggle"]').click();
     await on(); await off();
     await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
@@ -3727,7 +3736,7 @@ test.describe('fra testing 0.23', () => {
   });
 });
 
-/* ---------- 0.23.2 (build 84): every note asks before it is deleted ---------- */
+/* ---------- every note asks before it is deleted ---------- */
 test.describe('notater slettes 0.23.2', () => {
   test.use({locale:'nb-NO'});
   test('an ordinary note asks before it is deleted; Avbryt keeps it, Slett deletes with Angre', async ({page}) => {
@@ -3752,7 +3761,7 @@ test.describe('notater slettes 0.23.2', () => {
   });
 });
 
-/* ---------- 0.23.3 (build 85): the app icon ----------
+/* ---------- the app icon ----------
    The icons are built by tools/make-icons.js from a landscape in design/icons; this checks the files are in place. */
 test.describe('appikon 0.23.3', () => {
   const ROOT = require('path').join(__dirname, '..');
@@ -3781,7 +3790,7 @@ test.describe('appikon 0.23.3', () => {
   });
 });
 
-/* ---------- 0.24.0 (build 87): from testing, 22 Nov ----------
+/* ---------- from testing, 22 Nov ----------
    Typing saves itself everywhere (Rediger sheets, «Legg til en ting», Sekkvekt, links), the note's icon buttons,
    «Lagret» at the top with a fading box, and the position button and its age line on Kompass. */
 test.describe('fra testing 0.24', () => {
@@ -3810,12 +3819,12 @@ test.describe('fra testing 0.24', () => {
     await start(p, LIST());
     await rediger(p);
     const rename = async (id, v) => { await p.locator(`#main li.item[data-item="${id}"] [data-act="renameItem"]`).click(); await expect(p.locator('#askInput')).toBeFocused(); await p.locator('#askInput').fill(v); };
-    // Escape saves, with «Lagret» and the check mark; no Angre (build 125)
+    // Escape saves, with «Lagret» and the check mark; no Angre
     await rename('a', 'Alfa'); await p.keyboard.press('Escape');
     await expect.poll(() => items(p)).toEqual(['Alfa', 'B']);
     await expect(toast(p)).toContainText('Lagret'); await expect(toast(p).locator('.ok-ic')).toHaveCount(1);
     await expect(toast(p).locator('button')).toHaveCount(0);
-    // the sheet has no ✕ (build 125); Lagre saves and shows «Lagret» too
+    // the sheet has no ✕; Lagre saves and shows «Lagret» too
     await rename('a', 'Alf');
     await expect(p.locator('#overlay [data-sheet-close]')).toHaveCount(0);
     await p.evaluate(() => { document.getElementById('toast').hidden = true; });
@@ -3839,7 +3848,7 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#main [data-act="addCat"]').click(); await p.locator('#askInput').fill('Kjøkken'); await p.keyboard.press('Escape');
     await expect.poll(async () => (await stored(p)).lists[0].cats.map(c => c.name)).toEqual(['K1', 'Kjøkken']);
     // the background saves an open sheet as if it were closed
-    await p.locator('#main [data-act="editCat"]').first().click(); await p.locator('#askInput').fill('Klær');   // build 124: the category's pencil
+    await p.locator('#main [data-act="editCat"]').first().click(); await p.locator('#askInput').fill('Klær');   // the category's pencil
     await hidden(p, true);
     await expect.poll(async () => (await stored(p)).lists[0].cats[0].name).toBe('Klær');
     await expect(p.locator('#overlay')).toBeHidden();
@@ -3847,7 +3856,7 @@ test.describe('fra testing 0.24', () => {
     await settle(p, err); await ctx.close();
   });
 
-  // build 101: after Legg til (button or Enter) the field is empty, and Ferdig adds nothing a second time
+  // after Legg til (button or Enter) the field is empty, and Ferdig adds nothing a second time
   test('Rediger: Legg til empties the field and adds the thing once (0.28.1)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, LIST());
@@ -3877,7 +3886,7 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#main li.item[data-item="b"] [data-act="toggleItem"]').click();
     await expect(add).toHaveValue('Kniv');
     expect(await items(p)).toEqual(['A', 'B']);
-    // Ferdig adds it, with «Lagret ✓» and no Angre (build 125)
+    // Ferdig adds it, with «Lagret ✓» and no Angre
     await p.locator('#main .edit-bar [data-act="back"]').click();
     await expect.poll(() => items(p)).toEqual(['A', 'B', 'Kniv']);
     await expect(toast(p)).toContainText('Lagret');
@@ -3914,7 +3923,7 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#main [data-act="wAddOwn"]').click(); await expect(p.locator('#wName')).toBeFocused(); await p.locator('#wG').fill('50'); await p.keyboard.press('Escape');
     await p.waitForTimeout(200);
     expect((await stored(p)).packW.items).toHaveLength(1);
-    // links (build 142: one sheet): closed with only «https://» saves nothing and says so; with an address it saves
+    // links (one sheet): closed with only «https://» saves nothing and says so; with an address it saves
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="addLink"]').click(); await expect(p.locator('#lkName')).toBeFocused(); await p.locator('#lkName').fill('Vær');
     await expect(p.locator('#lkUrl')).toHaveValue('https://'); await p.keyboard.press('Escape');
@@ -3932,7 +3941,7 @@ test.describe('fra testing 0.24', () => {
     await p.locator('#tabbar [data-tab="notes"]').click();
     await p.locator('#main .notes-ix [data-act="openNote"]', {hasText:'Fiske'}).click();
     const acts = p.locator('#main .note-acts button');
-    await expect(acts).toHaveCount(5);   // build 200: Til liste after Del
+    await expect(acts).toHaveCount(5);   // Til liste after Del
     await expect(acts.locator('span')).toHaveText(['Fest', 'Del', 'Til liste', 'Privat', 'Slett']);
     await expect(p.locator('#main .note-acts [data-act="editNote"], #main .row-btns [data-act="editNote"]')).toHaveCount(0);
     // one row, equal widths, each at least 48 px high
@@ -3940,7 +3949,7 @@ test.describe('fra testing 0.24', () => {
     expect(new Set(boxes.map(b => Math.round(b.y))).size).toBe(1);
     expect(Math.max(...boxes.map(b => b.width)) - Math.min(...boxes.map(b => b.width))).toBeLessThan(2);
     boxes.forEach(b => expect(b.height).toBeGreaterThanOrEqual(48));
-    await expect(acts.nth(3)).toHaveAttribute('aria-label', 'Gjør privat');   // build 200: Til liste is third
+    await expect(acts.nth(3)).toHaveAttribute('aria-label', 'Gjør privat');   // Til liste is third
     // Fest: pressed and «Løsne»
     await acts.nth(0).click();
     await expect(acts.nth(0)).toHaveAttribute('aria-pressed', 'true');
@@ -3958,7 +3967,7 @@ test.describe('fra testing 0.24', () => {
     await settle(p, err); await ctx.close();
   });
 
-  /* build 125 (0.46.0): «Lagret ✓» is a pill whose edge lights and fades, no box and no Angre; a message with Angre is
+  /* «Lagret ✓» is a pill whose edge lights and fades, no box and no Angre; a message with Angre is
      the pill and Angre with the running light round Angre: a fast run, a faint still edge, the edge lit in the last second */
   test('meldinger 0.46: «Lagret» is a glowing pill under the header, no box, no Angre, and taps reach the page', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -4004,7 +4013,7 @@ test.describe('fra testing 0.24', () => {
     await expect(toast(p)).toHaveClass(/lt-run/);
     expect(await p.evaluate(() => document.body.classList.contains('undo-lit'))).toBe(true);
     const ring = () => btn.evaluate(b => { const c = getComputedStyle(b, '::before'); return {anim:c.animationName, op:+c.opacity, bg:c.backgroundImage}; });
-    // build 126: the light runs like Start kompasset the whole time and fades slowly (one round in 2.8 s)
+    // the light runs like Start kompasset the whole time and fades slowly (one round in 2.8 s)
     let r = await ring();
     expect(r.anim).toBe('c-run, ud-fade'); expect(r.bg).toContain('conic-gradient');
     expect(await toast(p).evaluate(el => el.style.getPropertyValue('--ud-fade'))).toBe('4500ms');
@@ -4055,7 +4064,7 @@ test.describe('fra testing 0.24', () => {
     const btn = toast(p).locator('button');
     await expect(btn).toBeVisible();
     const still = await btn.evaluate(b => getComputedStyle(b, '::before').animationName);
-    expect(still).toBe('ud-fade');   // fades, but does not run (build 126)
+    expect(still).toBe('ud-fade');   // fades, but does not run
     // a running light elsewhere is hidden while Angre shows: try it on a stand-in in the page
     const other = await p.evaluate(() => { const d = document.createElement('button'); d.className = 'runlight'; d.textContent = 'x'; document.getElementById('main').appendChild(d); const v = getComputedStyle(d, '::before').visibility; d.remove(); return v; });
     expect(other).toBe('hidden');
@@ -4136,7 +4145,7 @@ test.describe('fra testing 0.24', () => {
   });
 });
 
-/* ---------- 0.24.1 (build 88): the landscape that closes Innstillinger ---------- */
+/* ---------- the landscape that closes Innstillinger ---------- */
 test.describe('landskap 0.24.1', () => {
   for (const L of [{lang:'no', locale:'nb-NO', txt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.'}, {lang:'en', locale:'en-GB', txt:'The landscape at the bottom shows Rondeslottet seen from Tron.'}]){
     test(`Innstillinger ends with the ridges, under the version line, with no text over them (${L.locale})`, async ({browser}) => {
@@ -4166,7 +4175,7 @@ test.describe('landskap 0.24.1', () => {
   }
 });
 
-/* ---------- 0.24.2 (build 89): the ridges in the right order, rising one by one, and the landscape under a note ---------- */
+/* ---------- the ridges in the right order, rising one by one, and the landscape under a note ---------- */
 test.describe('landskap 0.24.2', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const start = async (p, st) => {
@@ -4236,7 +4245,7 @@ test.describe('landskap 0.24.2', () => {
   });
 });
 
-/* ---------- From build 95 (0.26.0): the Melkeveien guide ----------
+/* ---------- the Melkeveien guide ----------
    The maths in Node (galactic coordinates, the never-rising limit, the period with no astronomical darkness, checked
    against the owner's own calculations for 2026 within ±3 days); in the page, in both languages: the guide opens from
    Guider and from its links, the photo and its labels with the «Vis navn» switch, the whole band moves with a drag
@@ -4269,7 +4278,7 @@ test.describe('melkeveien guide 0.26', () => {
     expect(MWG.mwNoDark(28.3, 2026).none).toBe(true);   // Tenerife: fully dark every night
     const s = MWG.mwNoDark(-60, 2026); expect(s.from.getUTCMonth()).toBeGreaterThan(8); expect(s.to.getUTCMonth()).toBeLessThan(3);   // over New Year
   });
-  // 0.26.1: the ESO panorama (eso0932a) is equirectangular in galactic coordinates: x = W·(0.5 − l/360), y = H·(0.5 − b/180)
+  // the ESO panorama (eso0932a) is equirectangular in galactic coordinates: x = W·(0.5 − l/360), y = H·(0.5 − b/180)
   // in the 1280 × 640 original, centre in the middle, l growing to the left. The owner's check values:
   test('the panorama projection (0.26.1)', () => {
     const near = (p, x, y) => { expect(Math.abs(p.x - x)).toBeLessThan(2); expect(Math.abs(p.y - y)).toBeLessThan(2); };
@@ -4280,11 +4289,11 @@ test.describe('melkeveien guide 0.26', () => {
     // the file is cropped to rows y0–y1 and still holds both Magellanic Clouds
     const P = MWG.MW_PANO; expect(P.y1 - P.y0).toBe(296);   // the band window shown at zoom 1
     expect(MWG.mwPanoXY(302.8, -44.3).y).toBeLessThan(P.y1); expect(MWG.mwPanoXY(0, 30).y).toBeGreaterThan(P.y0);
-    // 0.27.1: the band file is twice as wide and cut to the same window; its offset is the same share of the width
+    // the band file is twice as wide and cut to the same window; its offset is the same share of the width
     const B = MWG.MW_BAND; expect(B.w).toBe(2560); expect(B.h).toBe(1280);
     expect(B.y0 / B.h).toBe(P.y0 / P.h); expect(B.y1 / B.h).toBe(P.y1 / P.h); expect(B.dx / B.w).toBe(P.dx / P.w);
   });
-  // 0.27.1: both files, the 1280 px one (sky view) and the 2560 px band (Hele båndet); the band has rows y0–y1 only.
+  // both files, the 1280 px one (sky view) and the 2560 px band (Hele båndet); the band has rows y0–y1 only.
   // Tolerances scale with the width (4 px in the 1280 file). Each star must be the brightest point near its place,
   // and in the sharper band Deneb is checked too: it now stands out from the Cygnus star cloud round it
   for (const F of ['MW_PANO', 'MW_BAND']) test(`the stars in the panorama sit where the projection puts them (${F})`, async ({page}) => {
@@ -4339,7 +4348,7 @@ test.describe('melkeveien guide 0.26', () => {
     await expect(p.locator('#main .mwp-l[data-k="rift"]')).toHaveText(X.rift);
     await expect(p.locator('#main .mwp-l[data-k="sct"]')).toContainText(X.sct);
     await expect(p.locator('#main .mw-photo figcaption')).toContainText(X.cap);
-    await expect(p.locator('#main .mw-photo figcaption')).not.toContainText('Svein Atle Uldahl');   // 0.27.0: the owner's photos are covered by Bildene in Innstillinger
+    await expect(p.locator('#main .mw-photo figcaption')).not.toContainText('Svein Atle Uldahl');   // the owner's photos are covered by Bildene in Innstillinger
     const tog = p.locator('#main [data-act="mwLabels"]');
     await expect(tog).toHaveText(X.show); await expect(tog).toHaveAttribute('aria-pressed', 'true');
     await tog.click();
@@ -4410,7 +4419,7 @@ test.describe('melkeveien guide 0.26', () => {
     await expect(dk).toContainText(X.all);
     await place('se');
     await expect(dk).toContainText(X.all);   // at 40° N the sun gets 18° down every night
-    // 0.26.1: the panorama, its credit and link right under it, the extra names, the name switch, and the wrap
+    // the panorama, its credit and link right under it, the extra names, the name switch, and the wrap
     const cr = p.locator('#main .mwm-cr');
     await expect(cr).toBeVisible();
     await expect(cr.locator('a')).toHaveText(X.eso);
@@ -4419,7 +4428,7 @@ test.describe('melkeveien guide 0.26', () => {
     const crBox = await cr.boundingBox(), mapBox = await box.boundingBox();
     expect(crBox.y - (mapBox.y + mapBox.height)).toBeLessThan(16);
     await expect(p.locator('#main .mwm-box image')).toHaveCount(3);
-    await expect.poll(() => p.evaluate(() => { const i = new Image(); i.src = document.querySelector('.mwm-box image').getAttribute('href'); return i.decode().then(() => i.naturalWidth); })).toBe(2560);   // 0.27.1: the sharper band file
+    await expect.poll(() => p.evaluate(() => { const i = new Image(); i.src = document.querySelector('.mwm-box image').getAttribute('href'); return i.decode().then(() => i.naturalWidth); })).toBe(2560);   // the sharper band file
     for (const k of ['lmc', 'smc', 'm31']) await expect(p.locator(`#main .mwm-lm[data-k="${k}"] text`).first()).toHaveText(X.m[k]);
     const mtog = p.locator('#main [data-act="mwMapLabels"]');
     await expect(mtog).toHaveText(X.show);
@@ -4443,7 +4452,7 @@ test.describe('melkeveien guide 0.26', () => {
     expect(err).toEqual([]);
     await ctx.close();
   });
-  // 0.27.0: zoom with two fingers or a double tap, up to MW_ZMAX; drag, wrap, names and hatching keep working
+  // zoom with two fingers or a double tap, up to MW_ZMAX; drag, wrap, names and hatching keep working
   test('the panorama zooms, and keeps dragging, wrapping and its names (0.27.0)', async ({browser}) => {
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p = await ctx.newPage(), err = watchErrors(p);
@@ -4459,14 +4468,14 @@ test.describe('melkeveien guide 0.26', () => {
     const fs = () => p.evaluate(() => getComputedStyle(document.querySelectorAll('.mwm-lm[data-k="vega"] text')[1]).fontSize);
     const fs1 = await fs();
     const H1 = (await box.boundingBox()).height;
-    // 0.27.1: a double tap doubles the zoom up to the limit (4×), the next one goes back out
+    // a double tap doubles the zoom up to the limit (4×), the next one goes back out
     let b = await box.boundingBox();
     await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await expect(box).toHaveAttribute('data-z', '2.00');
     await p.waitForTimeout(400);
     await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await expect(box).toHaveAttribute('data-z', '4.00');
-    // the 2560 px band (0.27.1) is the picture drawn
+    // the 2560 px band is the picture drawn
     expect(await p.locator('#main .mwm-box image').first().getAttribute('href')).toBe('guides/milkyway-eso-band.webp');
     expect(await fs()).toBe(fs1);   // names keep their size
     expect(Math.abs((await box.boundingBox()).height - H1)).toBeLessThan(1);   // the box keeps its size
@@ -4546,12 +4555,12 @@ test.describe('melkeveien guide 0.26', () => {
     // links: Stjerner og planeter (with a position), Nattehimmelen and Retning om natta lead here
     await goTab(p, 'compass');
     await p.locator('#main [data-act="cStars"]').click();
-    await p.locator('#main .pg-sec:last-of-type details > summary').click();   // build 123: the note is a closed fold
-    await p.locator('#main .wlink[data-guide="milkyway"]').click();   // build 111: a word link in the note under the list
+    await p.locator('#main .pg-sec:last-of-type details > summary').click();   // the note is a closed fold
+    await p.locator('#main .wlink[data-guide="milkyway"]').click();   // a word link in the note under the list
     await expect(p.locator('#listName')).toHaveText(X.title);
     for (const [g, s] of [['nightsky', 'milky'], ['nightdir', 'stories']]){
       await goTab(p, 'guide');
-      // build 215: × clears first, then closes
+      // × clears first, then closes
       while (await p.locator('#main .gs-x').count()) await p.locator('#main .gs-x').click();
       await openRow(p, g);
       await sec(p, s).locator('> summary').click();
@@ -4565,7 +4574,7 @@ test.describe('melkeveien guide 0.26', () => {
     await p.locator('#main [data-act="back"]').first().click();
     await expect(p.locator('#listName')).toHaveText(X.title);
     // and back again, to Nattehimmelen
-    await openSec(p, 'stories');   // 0.28.0: the links to the other sky guides end the guide, under Fortellinger
+    await openSec(p, 'stories');   // the links to the other sky guides end the guide, under Fortellinger
     await sec(p, 'stories').locator('[data-guide="nightsky"]').click();
     await expect(p.locator('#listName')).not.toHaveText(X.title);
     expect(err).toEqual([]);
@@ -4573,7 +4582,7 @@ test.describe('melkeveien guide 0.26', () => {
   });
 });
 
-/* ---------- From build 97 (0.27.0): the Milky Way now, from a tap on the compass ----------
+/* ---------- the Milky Way now, from a tap on the compass ----------
    The panorama is laid onto the sky (zenith in the middle, horizon at the edge, as the band inside the compass dial).
    Reference: Hjerkinn (62.2° N, 9.6° E), 26 Sep 2025 21:30 CEST. The bright stars must land on the canvas where the
    app's own sky code (cut out and run in Node) puts them, and the compass ring shows them in the same directions. */
@@ -4638,7 +4647,7 @@ test.describe('melkeveien nå 0.27', () => {
     await expect(p.locator('#mwSkyWhen')).toContainText('62');
     await expect(p.locator('#main .mwm-cr a')).toHaveText(X.eso);
     await expect(p.locator('#main .mwm-cr a')).toHaveAttribute('href', 'https://www.eso.org/public/images/eso0932a/');
-    // build 123: the word «Melkeveien» in the line about what you see is the link (the Om Melkeveien box is gone)
+    // the word «Melkeveien» in the line about what you see is the link
     await expect(p.locator('#main .row-btns [data-guide="milkyway"]')).toHaveCount(0);
     await p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]').click();
     await expect(p.locator('#listName')).toHaveText(X.gtitle);
@@ -4664,7 +4673,7 @@ test.describe('melkeveien nå 0.27', () => {
   });
 });
 
-/* ---------- From build 99 (0.27.2): the sky view toggles, and every back button names where it goes ----------
+/* ---------- the sky view toggles, and every back button names where it goes ----------
    The rule: the label on a back button is the name (the header title) of the page that both the button and the phone's
    back lead to. Each way into a guide (and a few other pages) is checked: the label equals the title of the page it was
    opened from, the button goes there, and the phone's back goes there too. */
@@ -4681,16 +4690,16 @@ test.describe('tilbake 0.27.2', () => {
     return {ctx, p, err};
   };
   const title = p => p.locator('#listName');
-  // build 127: Pakkliste's header says «Dine lister», so the page's name is the list's name in its box
+  // Pakkliste's header says «Dine lister», so the page's name is the list's name in its box
   const pageName = async p => { const t = (await title(p).innerText()).trim(); const box = p.locator('#main .list-box h2'); return (await box.count()) && /^(Dine lister|Your lists)$/.test(t) ? (await box.first().innerText()).trim() : t; };
   const toStars = async p => { await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); };
-  // build 113: the dial goes there and back, Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass
+  // the dial goes there and back, Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass
   for (const L of LANGS) test(`a tap on the dial goes out to Melkeveien nå and back to Kompass, and the phone's back walks the same way (${L.lang})`, async ({browser}) => {
     const X = L.lang === 'no' ? {stars:'Stjerner og planeter', sky:'Melkeveien nå', compass:'Kompass'}
       : {stars:'Stars and planets', sky:'The Milky Way now', compass:'Compass'};
     const {ctx, p, err} = await open(browser, L.lang);
     await goTab(p, 'compass');
-    const btn = p.locator('#main .c-nav .fwd'), backBtn = p.locator('#main button.back:not(.fwd)').first();   // build 116: the arrows at the top
+    const btn = p.locator('#main .c-nav .fwd'), backBtn = p.locator('#main button.back:not(.fwd)').first();   // the arrows at the top
     const tap = async () => { const r = p.locator('#main svg.rose').first(); await r.scrollIntoViewIfNeeded(); const b = await r.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 30); };
     const depth = () => p.evaluate(() => (history.state || {}).depth || 0);
     const d0 = await depth();
@@ -4764,7 +4773,7 @@ test.describe('tilbake 0.27.2', () => {
       if (!(await p.locator('#gsInput').count())){ await p.locator('#main [data-act="gsOpen"]').click(); await p.locator('#gsInput').fill(no ? 'Melkeveien' : 'Milky Way'); }
       await p.locator('#main .gs-hit').first().click();
     });
-    // build 111: word links (Kart og kompass in Om kompasset → Nøyaktighet; Melkeveien and stjernene in the note under the star list)
+    // word links (Kart og kompass in Om kompasset → Nøyaktighet; Melkeveien and stjernene in the note under the star list)
     await check('Kompass → Kart og kompass', () => goTab(p, 'compass'), () => unfold('#main [data-guide="mapcompass"]'));
     await check('Stjerner og planeter → Om Melkeveien', () => toStars(p), () => unfold('#main .wlink[data-guide="milkyway"]'));
     await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => unfold('#main .wlink[data-guide="nightsky"]'));
@@ -4772,7 +4781,7 @@ test.describe('tilbake 0.27.2', () => {
     await check('Nattehimmelen → Melkeveien', inGuide('nightsky'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Retning om natta → Melkeveien', inGuide('nightdir'), () => unfold('#main details [data-guide="milkyway"]'));
     await check('Melkeveien → Stjerner og planeter', inGuide('milkyway'), () => unfold('#main details [data-act="cStars"]'));
-    await check('Vinterråd → Mat', inGuide('winter'), () => unfold('#main details .wlink[data-tool="food"]'));   // build 112: a word link
+    await check('Vinterråd → Mat', inGuide('winter'), () => unfold('#main details .wlink[data-tool="food"]'));   // a word link
     await check('guide → Innstillinger', inGuide('milkyway'), () => p.locator('#hdrSet').click());
     await check('Pakkliste → guide', async () => { await goTab(p, 'list'); }, async () => {
       const vis = p.locator('#main .link-btn[data-act="openGuide"]:visible');
@@ -4813,7 +4822,7 @@ test.describe('tilbake 0.27.2', () => {
   });
 });
 
-/* ---------- From build 100 (0.28.0): the Melkeveien guide is the one home for the Milky Way ----------
+/* ---------- the Melkeveien guide is the one home for the Milky Way ----------
    A contents list at the top, the sections in their new order, the parts moved in from Nattehimmelen (why it circles
    the sky, the arms, the stories) found by search in their new sections, the centre's heights worked out (not written in),
    one label for every link to the guide, and a short Nattehimmelen section. */
@@ -4887,14 +4896,14 @@ test.describe('melkeveien 0.28', () => {
     await ms.locator('> summary').click();
     expect(await ms.locator('p').count()).toBeLessThanOrEqual(2);
     await expect(ms).not.toContainText(X.gone[2]);
-    // build 111: the section starts with the word link, and its button paragraph is gone
+    // the section starts with the word link, with no button paragraph
     await expect(ms.locator('.wlink[data-guide="milkyway"]')).toHaveCount(1);
     expect(await ms.locator('p').count()).toBe(1);
     // on Kompass: a word link in the note under the star list, and the button on the sky view
     await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click();
     await expect(p.locator('#main .wlink[data-guide="milkyway"]')).toHaveCount(1);
     await p.locator('#main .c-nav .fwd').click();
-    await expect(p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]')).toHaveCount(1);   // build 123: the word, not a box
+    await expect(p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]')).toHaveCount(1);   // the word, not a box
     // search: each moved part opens its new section
     await goTab(p, 'guide');
     await p.locator('#main .gs-btn').click();
@@ -4914,7 +4923,7 @@ test.describe('melkeveien 0.28', () => {
   });
 });
 
-/* ---------- build 101 (0.28.1): the landscape down at the tab bar under a short note, the Notater buttons,
+/* ---------- the landscape down at the tab bar under a short note, the Notater buttons,
    Sikkerhetskopi in Innstillinger and the backup reminder as a pop-up ---------- */
 test.describe('fra testing 0.28.1', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
@@ -4986,7 +4995,7 @@ test.describe('fra testing 0.28.1', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign({}, BASE, {notes:[NOTE]}));
     await p.locator('#hdrSet').click();
-    const first = p.locator('#main .pg-sec:not(.app-share)').nth(2);   // build 199: «Del Varde» comes first, in a section of its own
+    const first = p.locator('#main .pg-sec:not(.app-share)').nth(2);   // «Del Varde» comes first, in a section of its own
     await expect(first.locator('.sec-lbl')).toHaveText('Sikkerhetskopi');
     await expect(first.locator('.bk-status')).toContainText('Sist sikkerhetskopi: aldri');
     await first.locator('[data-la="backup"]').click();
@@ -5033,7 +5042,7 @@ test.describe('fra testing 0.28.1', () => {
 
   test('no backup pop-up when not due, in Utemodus, or while snoozed', async ({browser}) => {
     const cases = [
-      Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 1 * DAY}),   // build 227: 3 days is due before a first backup
+      Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 1 * DAY}),   // 3 days is due before a first backup
       Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 20 * DAY, field:true}),
       Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 20 * DAY, bkSnooze:Date.now() + 2 * DAY}),
       Object.assign({}, BASE, {bkDirtyT:Date.now() - 20 * DAY})
@@ -5048,10 +5057,10 @@ test.describe('fra testing 0.28.1', () => {
   });
 });
 
-/* ---------- From build 106 (0.33.0): signs in nature ----------
+/* ---------- signs in nature ----------
    The guide «Tegn i naturen» in Ferdigheter i felt right after Kart og kompass, seven sections that each open with a
    verdict in bold, the buttons to Kart og kompass and Retning om dagen and back from Retning om dagen (under
-   Skyggestokken). And the calendar file's text escape: a semicolon becomes \; as RFC 5545 asks (review of build 105). */
+   Skyggestokken). And the calendar file's text escape: a semicolon becomes \; as RFC 5545 asks. */
 test.describe('tegn i naturen 0.33', () => {
   const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen ›',
       secs:['Snøen som smelter', 'Gamle kirker', 'Maurtua', 'Mose på trærne', 'Ring rundt sola eller månen', 'Fra fortellingene'],
@@ -5074,13 +5083,13 @@ test.describe('tegn i naturen 0.33', () => {
     await openRow(p, 'signs');
     await expect(p.locator('#listName')).toHaveText(X.title);
     const sums = p.locator('#main details > summary');
-    await expect(sums).toHaveCount(6);   // build 186: the satellite dish section is gone
+    await expect(sums).toHaveCount(6);   // no satellite dish section
     for (let i = 0; i < 6; i++) await expect(sums.nth(i)).toContainText(X.secs[i]);
     const bolds = await p.locator('#main details > summary + p > b:first-child').allTextContents();
     expect(bolds).toEqual(X.verdicts);
     // to Retning om dagen, and back from Skyggestokken
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
-    await expect(p.locator('#main [data-act="openGuide"][data-guide="mapcompass"]')).toHaveText(X.map + '›');   // build 111: a word link
+    await expect(p.locator('#main [data-act="openGuide"][data-guide="mapcompass"]')).toHaveText(X.map + '›');   // a word link
     await p.locator('#main [data-act="openGuide"][data-guide="daydir"]').click();
     await expect(p.locator('#listName')).toHaveText(X.day);
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
@@ -5106,7 +5115,7 @@ test.describe('tegn i naturen 0.33', () => {
   });
 });
 
-/* ---------- From build 107 (0.34.0): Snø and true black ----------
+/* ---------- Snø and true black ----------
    Snø is a skin like the others, so the night-light and contrast tests above take it by themselves. The switch
    «Helsvart i mørk modus» under the skins: off by default, kept after a reload, black page and header only when the
    phone is in dark mode, the top bar black too, and every skin still meets the contrast minimum with it on. */
@@ -5121,7 +5130,7 @@ test.describe('utseende 0.34', () => {
   };
   const bg = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const top = p => p.evaluate(() => document.querySelector('meta[name="theme-color"]').getAttribute('content'));
-  test('Snø comes after Lett bris and can be chosen', async ({browser}) => {   // 0.35.0: Sand came after it
+  test('Snø comes after Lett bris and can be chosen', async ({browser}) => {   // Sand comes after it
     expect(SKINS).toContain('sno');
     const {ctx, p, err} = await open(browser, 'light');
     await p.locator('#hdrSet').click();
@@ -5150,7 +5159,7 @@ test.describe('utseende 0.34', () => {
     ({ctx, p, err} = await open(browser, 'light', {skin:'fjell', black:true}));
     expect(await bg(p)).toBe('rgb(233, 236, 234)');
     expect(err).toEqual([]); await ctx.close();
-    // Berg: no stone grain on black (0.36.0: with the pattern switch on); Nattlys still wins
+    // Berg: no stone grain on black (with the pattern switch on); Nattlys still wins
     ({ctx, p, err} = await open(browser, 'dark', {skin:'berg', black:true, pattern:true}));
     expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
     expect(err).toEqual([]); await ctx.close();
@@ -5176,7 +5185,7 @@ test.describe('utseende 0.34', () => {
   });
 });
 
-/* ---------- From build 108 (0.35.0): Sand ----------
+/* ---------- Sand ----------
    The eighth skin fills the last row of the skin grid next to Snø. A fine warm grain on the page and header, gone in
    Nattlys and with true black. The night-light and contrast tests take Sand by themselves. */
 test.describe('sand 0.35', () => {
@@ -5203,7 +5212,7 @@ test.describe('sand 0.35', () => {
     expect(await p.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(243, 236, 223)');
     expect(err).toEqual([]); await ctx.close();
   });
-  // 0.36.0: the grain is one of the background patterns, shown only with the switch on
+  // the grain is one of the background patterns, shown only with the switch on
   test('the grain: on in light and dark, off in Nattlys and with true black', async ({browser}) => {
     let {ctx, p, err} = await open(browser, 'light', {pattern:true});
     for (const v of await img(p)) expect(v).toContain('url(');
@@ -5220,7 +5229,7 @@ test.describe('sand 0.35', () => {
   });
 });
 
-/* ---------- From build 109 (0.36.0): background patterns ----------
+/* ---------- background patterns ----------
    One faint pattern per skin on the page and in the header (Fjell: the Rondeslottet ridge lines; Sommereng: dandelions
    and grass; Snø: snow crystals; Mose, Fjord, Lett bris, Berg and Sand: soft noise). The switch «Mønster i bakgrunnen»
    is off by default; no pattern in Nattlys or with true black. The block is written by tools/textures.js. */
@@ -5278,7 +5287,7 @@ test.describe('mønster 0.36', () => {
   });
 });
 
-// build 110 (0.36.1): a long note stays readable while it is edited (the text used to go under the keyboard)
+// a long note stays readable while it is edited (the text never goes under the keyboard)
 test.describe('lange notater 0.36.1', () => {
   test.use({locale:'nb-NO'});
   const LONG = Array.from({length:70}, (_, i) => `Linje ${i + 1} med litt tekst om turen`).join('\n');
@@ -5366,7 +5375,7 @@ test.describe('lange notater 0.36.1', () => {
   });
 });
 
-// build 111 (0.37.0): the word in the text is the link (wordLink), with an afterglow on the way back
+// the word in the text is the link (wordLink), with an afterglow on the way back
 test.describe('ordlenker 0.37', () => {
   const fs = require('fs'), path = require('path');
   const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -5394,8 +5403,8 @@ test.describe('ordlenker 0.37', () => {
     // the old in-text guide buttons are gone from the guides (Nødsituasjon and its links keep their buttons)
     const guides = SRC.slice(SRC.indexOf('const GUIDE_TXT'), SRC.indexOf('const GUIDE_GROUPS'));
     const left = [...guides.matchAll(/data-act=\\?"openGuide\\?" data-guide=\\?"(\w+)/g)].map(m => m[1]);
-    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency', 'pos', 'firstaid'].includes(g)), left.join(',')).toBe(true);   // build 194: Nødsituasjon › Hva du sier → Posisjon og koordinater; build 209: Nødsituasjon › Førstehjelp → Førstehjelp
-    // build 112: links to other places in the app (Kompass, Stjerner og planeter, Melkeveien nå, the calculators) too
+    expect(left.every(g => ['signs', 'phone', 'kantgrop', 'winter', 'emergency', 'pos', 'firstaid'].includes(g)), left.join(',')).toBe(true);   // Nødsituasjon › Hva du sier → Posisjon og koordinater; Nødsituasjon › Førstehjelp → Førstehjelp
+    // links to other places in the app (Kompass, Stjerner og planeter, Melkeveien nå, the calculators) too
     expect(guides).not.toMatch(/data-act=\\?"(mwCompass|cStars|mwSkyGo|openPlan)\\?"/);
     expect(SRC).not.toContain('[[plan:');
     for (const [, k] of SRC.matchAll(/\[\[p:(\w+)\|/g)) expect(SRC, `calculator ${k}`).toContain(`  ${k}:'<`);
@@ -5465,7 +5474,7 @@ test.describe('ordlenker 0.37', () => {
   });
 });
 
-// build 112 (0.38.0): word links to the calculators and Kompass pages, and the even sort switch
+// word links to the calculators and Kompass pages, and the even sort switch
 test.describe('ordlenker 0.38', () => {
   const start = async (p, st) => {
     await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
@@ -5520,7 +5529,7 @@ test.describe('ordlenker 0.38', () => {
   });
 });
 
-/* ---------- build 121 (0.43.0): pinned notes move, the long-note scroll, one light colour, the title breath, running lights ---------- */
+/* ---------- pinned notes move, the long-note scroll, one light colour, the title breath, running lights ---------- */
 test.describe('lys 0.43', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, extra || {}));
   const start = async (p, st) => {
@@ -5718,8 +5727,8 @@ test.describe('lange notater 0.43', () => {
     await openApp(page);
     await goTab(page, 'notes');
     await page.locator('#main [data-act="newNote"]').click();
-    // build 155: fill again until the sheet holds the text (on GitHub the sheet sometimes took the fill before it settled,
-    // so the note could come out empty, «Trykk for å skrive»; failed on the first run in builds 149 and 151–153)
+    // fill again until the sheet holds the text (on GitHub the sheet sometimes took the fill before it settled,
+    // so the note could come out empty, «Trykk for å skrive»)
     await expect(async () => {
       await page.locator('#noteTitle').fill('Lang'); await page.locator('#noteText').fill(LONG);
       await expect(page.locator('#noteTitle')).toHaveValue('Lang', {timeout:1000});
@@ -5744,7 +5753,7 @@ test.describe('lange notater 0.43', () => {
     expect(errors).toEqual([]);
   });
   // the cause on Android: the page got shorter for a moment while the box was measured, so the phone clamped the scroll.
-  // A desktop browser puts it back, so this checks the page length at the moment of measuring (fails on build 120).
+  // A desktop browser puts it back, so this checks the page length at the moment of measuring.
   test('the page never gets shorter while the text box is measured', async ({page}) => {
     const errors = watchErrors(page);
     await openApp(page);
@@ -5770,7 +5779,7 @@ test.describe('lange notater 0.43', () => {
   });
 });
 
-/* ---------- build 122 (0.44.0): one fold rule, «Om kompasset» in two, three heading levels, «sola» ---------- */
+/* ---------- one fold rule, «Om kompasset» in two, three heading levels, «sola» ---------- */
 test.describe('fold 0.44', () => {
   const POS = {lat:58.97, lon:5.73, t:Date.now()};
   const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -5809,7 +5818,7 @@ test.describe('fold 0.44', () => {
     await p.locator('#main .pg-sec:last-of-type details > summary').first().click();   // Om kompasset: Slik bruker du kompasset
     await openGuide(p, 'Tarp');
     await p.locator('#main details > summary').nth(1).click();
-    await openGuide(p, 'Brenner og drivstoff');   // build 147: the fuel manual moved from Drivstoff to this guide
+    await openGuide(p, 'Brenner og drivstoff');   // the fuel manual is in this guide
     await p.locator('#main section.manual details > summary').first().click();
     await tabGo(p, 'notes');
     const check = async () => {
@@ -5881,7 +5890,7 @@ test.describe('fold 0.44', () => {
     await expect(p.locator('#main .pg-sec:last-of-type .wlink[data-guide="mapcompass"]')).toHaveCount(1);
     await expect(p.locator('#main .pg-sec:last-of-type .wlink[data-guide="milkyway"]')).toHaveCount(0);
     await p.locator('#main [data-act="cStars"]').click(); await settled(p);
-    // build 123: the help under the list folds as on Kompass
+    // the help under the list folds as on Kompass
     await expect(p.locator('#main .pg-sec:last-of-type h2.sec-lbl')).toHaveText('Om Stjerner og planeter');
     await expect(p.locator('#main .pg-sec:last-of-type details > summary')).toHaveText(['Slik leser du det']);
     await expect(p.locator('#main .pg-sec:last-of-type details')).toContainText('Månen i midten viser fasen akkurat nå');
@@ -5893,7 +5902,7 @@ test.describe('fold 0.44', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  // build 147: Om drivstofftypene and Pakking av mat moved to guides; Fiske's rules are the page section inside .manual now
+  // Om drivstofftypene and Pakking av mat are guides; Fiske's rules are the page section inside .manual
   test('page sections look the same everywhere, also inside .manual', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p, {introDone:true, lang:'no', lists:[], pos:POS});
@@ -5913,7 +5922,7 @@ test.describe('fold 0.44', () => {
   });
 });
 
-/* ---------- build 123 (0.44.1): one chevron turn, the help on the sky pages folded ---------- */
+/* ---------- one chevron turn, the help on the sky pages folded ---------- */
 test.describe('fold 0.44.1', () => {
   test('Pakkliste categories turn their chevron like a Guider group: down closed, up open', async ({page}) => {
     const errors = watchErrors(page);
@@ -5954,7 +5963,7 @@ test.describe('fold 0.44.1', () => {
   });
 });
 
-/* ---------- build 124 (0.45.0): the lists update ---------- */
+/* ---------- the lists update ---------- */
 test.describe('lister 0.45', () => {
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
   const L1 = () => ({id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[
@@ -6074,7 +6083,7 @@ test.describe('lister 0.45', () => {
     await expect.poll(async () => (await list(p, 'L1')).cats[1]).toMatchObject({name:'Klær', note:'Ull er best'});
     // a list of the category: a plain copy, the category stays
     await p.locator('#main section[data-cat="k1"] [data-act="editCat"]').click();
-    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // build 158: «+ Ny liste» in the sheet
+    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // «+ Ny liste» in the sheet
     await expect(toast(p)).toContainText('Ny liste: Kjøkken');
     const st = await stored(p), nl = st.lists.find(l => l.name === 'Kjøkken');
     expect(nl.cats.length).toBe(1); expect(nl.cats[0].name).toBe('');
@@ -6141,7 +6150,7 @@ test.describe('lister 0.45', () => {
     await p.locator('#main [data-la="copyInto"][data-id="std"]').click();
     await p.locator('#panel [data-tid="L3"]').click();
     const b = await list(p, 'L3');
-    expect(b.cats[0].name).toBe('');   // build 131: the target's loose things stay first, with no name
+    expect(b.cats[0].name).toBe('');   // the target's loose things stay first, with no name
     expect(b.cats.length).toBeGreaterThan(5);
     expect(b.cats.slice(1).every(c => c.items.every(i => !i.done))).toBe(true);   // the copied ones; the loose things keep their own tick
     expect(b.cats[0].items.map(i => i.text + (i.done ? '✓' : ''))).toEqual(['Melk✓']);
@@ -6160,11 +6169,11 @@ test.describe('lister 0.45', () => {
   });
 });
 
-/* ---------- 0.47.0 (build 127): the top of Pakkliste and trip types as groups ----------
+/* ---------- the top of Pakkliste and trip types as groups ----------
    The header says «Dine lister» with Utemodus off; the list box under Utemodus has the name, the count and
-   «Turtype (n)», opens the trip types, and its pencil opens Rediger (from build 153 straight from Pakkliste). Trip types come
+   «Turtype (n)», opens the trip types, and its pencil opens Rediger straight from Pakkliste. Trip types come
    after the list's own categories: a built-in one is a category with a «turtype» mark, an own list a group. */
-/* ---------- build 131 (0.51.0): loose things, the trip-type count, Lagret after the background ---------- */
+/* ---------- loose things, the trip-type count, Lagret after the background ---------- */
 test.describe('løse ting 0.51', () => {
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
   const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
@@ -6184,7 +6193,7 @@ test.describe('løse ting 0.51', () => {
   const loose = (p, id) => p.locator(`#main [data-add="loose:${id}"]`);
   const toast = p => p.locator('#toast');
 
-  // build 156 (0.61.0): every list has a category; beside others the unnamed one is «Ting», a category like the rest
+  // every list has a category; beside others the unnamed one is «Ting», a category like the rest
   test('Rediger: «Ting» beside other categories has a heading, a grip and a pencil, is in Rekkefølge and can move (0.61)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     const A = L1(); A.cats.unshift(cat('lo', '', [it('m', 'Kart')]));
@@ -6268,7 +6277,7 @@ test.describe('løse ting 0.51', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  // build 139: beside categories the loose things are first under «Ting» and fold (see testpunkter 0.57.0)
+  // beside categories the loose things are first under «Ting» and fold (see testpunkter 0.57.0)
   test('Pakkliste: loose things first, under «Ting» beside categories; empty loose things are not drawn; Åpne alle counts folds only', async ({browser}) => {
     const err = [], ctxs = [];
     const open = async cats => { const ctx = await ctxFor(browser), p = await ctx.newPage(); ctxs.push(ctx); err.push(watchErrors(p)); const A = L1(); A.cats = cats(A.cats); await boot(p, [A], {main:'L1'}); return p; };
@@ -6397,9 +6406,9 @@ test.describe('poser 0.49', () => {
     return s; };
   const lists = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lists, KEY);
   const edit = async p => { await p.locator('#main .lb-pen').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
-  // build 130: «Flytt eller kopier …» from a pencil; mode 'copy' or 'move'; ci null = the list's name
+  // «Flytt eller kopier …» from a pencil; mode 'copy' or 'move'; ci null = the list's name
   const place = (p, li, ci) => p.locator(ci == null ? `#mcPlaces .mc-list[data-li="${li}"]` : `#mcPlaces [data-li="${li}"][data-ci="${ci}"]`);
-  // build 133: in Rediger a category inside another is a row with ›; reach() opens it (and the ones above it) the way a
+  // in Rediger a category inside another is a row with ›; reach() opens it (and the ones above it) the way a
   // person does, from the list's Rediger, one › per level. Nothing to open when the category is a section on the page.
   const reach = async (p, catId) => {
     if (await p.locator(`#main section[data-cat="${catId}"]`).count()) return;
@@ -6435,7 +6444,7 @@ test.describe('poser 0.49', () => {
     // a thing has no «Gjør til pose», only Flytt eller kopier and Slett
     await reachItem(p, 'p3');
     await p.locator('#main li[data-item="p3"] [data-act="renameItem"]').click();
-    await expect(p.locator('#panel .ei-more button')).toHaveText(['+ Legg til underpunkt', 'Flytt eller kopier …', 'Slett']);   // build 137: + Legg til underpunkt
+    await expect(p.locator('#panel .ei-more button')).toHaveText(['+ Legg til underpunkt', 'Flytt eller kopier …', 'Slett']);   // + Legg til underpunkt
     await expect(p.locator('#panel [data-s="bag"]')).toHaveCount(0);
     await p.locator('#panel [data-s="cancel"]').click();
     // and out again: the list's name makes it one of the list's own, the row in Hovedrom goes
@@ -6490,7 +6499,7 @@ test.describe('poser 0.49', () => {
     await expect(place(p, 0, 1)).toBeDisabled();                    // Hovedrom: where it is
     await expect(place(p, 0, 2)).toBeDisabled();                    // Pakkpose: the bag itself
     await expect(place(p, 0, 3)).toBeDisabled();                    // the case: inside it
-    await expect(p.locator('#mcPlaces .mc-lo[data-li="0"]')).toBeEnabled();   // build 156: a thing can go to a list's «Ting»
+    await expect(p.locator('#mcPlaces .mc-lo[data-li="0"]')).toBeEnabled();   // a thing can go to a list's «Ting»
     await expect(p.locator('#mcPlaces .mc-lo[data-li="1"]')).toBeEnabled();
     await place(p, 0, 0).click();
     await expect(p.locator('#toast')).toContainText(/Flyttet til .*: Pakkpose/);
@@ -6568,7 +6577,7 @@ test.describe('poser 0.49', () => {
     // «+ Ny liste» (was «Lag egen liste av denne») on the bag itself
     await reach(p, 'c3');
     await p.locator('#main section[data-cat="c3"] [data-act="editCat"]').click();
-    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // build 158: «+ Ny liste» in the sheet
+    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // «+ Ny liste» in the sheet
     const all = await lists(p);
     expect(all).toHaveLength(3);
     expect(all[2].cats.filter(c => c.bag)).toHaveLength(1);   // only the case
@@ -6595,7 +6604,7 @@ test.describe('poser 0.49', () => {
     const t0 = Date.now();
     await reach(p, 'c2');
     await p.locator('#main section[data-cat="c2"] [data-act="editCat"]').click();
-    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // build 158: «+ Ny liste» in the sheet
+    await p.locator('#panel [data-s="mc"]').click(); await p.locator('#panel [data-mc="copy"]').click(); await p.locator('#panel .mc-newlist').click();   // «+ Ny liste» in the sheet
     await expect(p.locator('#toast')).toContainText('Hovedrom');
     expect(Date.now() - t0).toBeLessThan(5000);
     const all = await lists(p), C = all[all.length - 1];
@@ -6673,7 +6682,7 @@ test.describe('poser 0.49', () => {
     expect(bag.bag).toBe(true);
     const inner = B.cats.find(c => c.id === bag.items[2].link);
     expect(inner.bag).toBe(true);
-    expect(bag.items.concat(inner.items).map(i => !!i.done)).toEqual(before);        // build 143: a move keeps the ticks
+    expect(bag.items.concat(inner.items).map(i => !!i.done)).toEqual(before);        // a move keeps the ticks
     await p.locator('#toast button').click();
     await expect.poll(async () => (await lists(p))[0].cats.map(c => c.id).join()).toBe('c1,c2,c3,c4');
     expect((await lists(p))[1].cats).toHaveLength(1);
@@ -6785,8 +6794,8 @@ test.describe('lister 0.47', () => {
     await box(p).locator('.lb-main').click();
     await expect(box(p)).toHaveClass(/\bopen\b/);
     await expect(box(p).locator('.lb-main')).toHaveAttribute('aria-expanded', 'true');
-    // build 158: an own list also offers the built-in trip types it has no copy of, after its own and before own lists
-    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', 'Vinter', 'Pulktur', 'Skredterreng', 'Topptur / Randonee', 'Camping og biltur', 'Fiske', 'Hyttetur (DNT)', 'Fjelltur']);   // build 156: no «+ » (review B14)
+    // an own list also offers the built-in trip types it has no copy of, after its own and before own lists
+    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', 'Vinter', 'Pulktur', 'Skredterreng', 'Topptur / Randonee', 'Camping og biltur', 'Fiske', 'Hyttetur (DNT)', 'Fjelltur']);   // no «+ » (review B14)
     await box(p).locator('[data-mode="hund"]').click();
     await box(p).locator('[data-mode="L:F1"]').click();
     await expect(box(p).locator('.lb-tt')).toHaveText('Turtype (2)');
@@ -6813,7 +6822,7 @@ test.describe('lister 0.47', () => {
     await expect(grp.locator('section.cat')).toHaveCount(2);
     await expect(grp.locator('.from')).toHaveCount(0);
     expect(await grp.evaluate(g => parseFloat(getComputedStyle(g).borderLeftWidth))).toBeGreaterThan(0);
-    // build 128: the heading stands at the same level as the list's own categories, outside the line, with the same size;
+    // the heading stands at the same level as the list's own categories, outside the line, with the same size;
     // trip types have the accent colour (the group's name, its line, and a built-in trip type's name), the list's own do not
     const L = sel => p.locator(sel).evaluate(e => e.getBoundingClientRect().left);
     expect(Math.abs(await L('#main .tg-head[data-grp-head="F1"] h3') - await L('#main section[data-cat="a1"] .cat-head h2'))).toBeLessThan(4);
@@ -6824,7 +6833,7 @@ test.describe('lister 0.47', () => {
     expect(acc).not.toBe(await css('#main section[data-cat="a1"] .cat-head h2', 'color'));
     expect(await css('#main section[data-cat="m1"] .cat-head h2', 'color')).toBe(acc);
     expect(await grp.evaluate(g => getComputedStyle(g).borderLeftColor)).toBe(acc);
-    // build 132: the group starts closed under its heading; Åpne alle opens it and the categories in it
+    // the group starts closed under its heading; Åpne alle opens it and the categories in it
     await expect(gh).toHaveAttribute('aria-expanded', 'false');
     await expect(grp).toBeHidden();
     await p.locator('#main [data-act="foldAll"]').click();
@@ -6839,7 +6848,7 @@ test.describe('lister 0.47', () => {
     await box(p).locator('.lb-pen').click();
     await expect(p.locator('#main .edit-bar')).toBeVisible();
     await expect(p.locator('#listName')).toHaveText('Hyttetur');
-    // build 153 (review B12): Back names the page below, Pakkliste with this list (its name), and Ferdig returns there
+    // Back names the page below, Pakkliste with this list (its name), and Ferdig returns there
     // (it went via Dine lister before)
     await expect(p.locator('#main button.back').first()).toHaveText('Hyttetur');
     await p.locator('#main .edit-bar [data-act="back"]').click();
@@ -6856,9 +6865,9 @@ test.describe('lister 0.47', () => {
     await expect(box(p).locator('h2')).toHaveText('Hyttetur');
     await expect(box(p).locator('.lb-pen')).toHaveCount(0);
     await expect(box(p).locator('.share-btn')).toHaveCount(1);
-    await expect(box(p).locator('.lb-tt')).not.toContainText('Turtype');   // build 136: .lb-tt holds only the fold chevron
+    await expect(box(p).locator('.lb-tt')).not.toContainText('Turtype');   // .lb-tt holds only the fold chevron
     await settle(p, err); await ctx.close();
-    // build 156: the standard list's pencil explains that it can't be changed and offers its own copy (no share)
+    // the standard list's pencil explains that it can't be changed and offers its own copy (no share)
     const ctx2 = await ctxFor(browser), q = await ctx2.newPage(), err2 = watchErrors(q);
     await start(q, ST({main:'std'}));
     await expect(box(q).locator('.lb-tt')).toContainText('Turtype');
@@ -6875,7 +6884,7 @@ test.describe('lister 0.47', () => {
     await settle(q, err2); await ctx2.close();
   });
 
-  // build 158: every own list now has trip types to choose (the built-in ones), so a plain list has the Turtype line too
+  // every own list has trip types to choose (the built-in ones), so a plain list has the Turtype line too
   test('a plain own list offers the built-in trip types; English texts', async ({browser}) => {
     const ctx = await ctxFor(browser, {locale:'en-GB'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST({lang:'en', lists:[{id:'H1', name:'Day hike', notes:'', modes:{}, cats:[{id:'a1', name:'Food', open:true, items:[{id:'x1', text:'Bread', done:false}]}]}]}));
@@ -6910,7 +6919,7 @@ test.describe('lister 0.47', () => {
     await expect(p.locator('#main section[data-cat="a2"]')).toHaveClass(/lifted/);
     await p.mouse.up();
     await expect.poll(order).toBe('a2,a1,m1');
-    await expect(p.locator('#toast')).toContainText('Flyttet: Mat');   // build 157: was «Flyttet til undefined: Mat»
+    await expect(p.locator('#toast')).toContainText('Flyttet: Mat');   // never «Flyttet til undefined: Mat»
     // nothing was ticked or renamed on the way
     await expect(p.locator('#main section[data-cat="a1"] li.item.done')).toHaveCount(1);
     // Angre puts it back
@@ -6941,7 +6950,7 @@ test.describe('lister 0.47', () => {
   });
 });
 
-// Build 132 (0.52.0): a list added as a trip type folds as one group under its heading, and the Utemodus button and the
+// a list added as a trip type folds as one group under its heading, and the Utemodus button and the
 // header morph between the modes, keeping their size.
 test.describe('turtype-fold 0.52', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
@@ -7099,7 +7108,7 @@ test.describe('utemodus-morf 0.52', () => {
   });
 });
 
-// Build 133 (0.53.0): main things you tick, the «Overskrift» switch, and inner categories as one row in Rediger.
+// main things you tick, the «Overskrift» switch, and inner categories as one row in Rediger.
 test.describe('lister 0.53', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const start = async (p, st) => {
@@ -7128,7 +7137,7 @@ test.describe('lister 0.53', () => {
     await expect(row(p, 'Pappa')).not.toHaveClass(/\bsub\b/);
     const L = t => row(p, t).locator('.mark').evaluate(e => e.getBoundingClientRect().left);
     expect(await L('Osteklokke') - await L('Pappa')).toBeGreaterThan(20);
-    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/7');   // the heading does not count; the bag row counts with what lies inside (0.58.3)
+    await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/7');   // the heading does not count; the bag row counts with what lies inside
     await settle(p, err); await ctx.close();
   });
 
@@ -7149,7 +7158,7 @@ test.describe('lister 0.53', () => {
     await p.locator('#panel [data-s="ok"]').click();
     await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveCount(0);
     expect((await stored(p)).lists[0].cats[0].items[1].head).toBeUndefined();
-    await p.locator('#tabbar [data-tab="list"]').click();   // the tab goes to Pakkliste (so does Ferdig from build 153)
+    await p.locator('#tabbar [data-tab="list"]').click();   // the tab goes to Pakkliste (so does Ferdig)
     if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
     await expect(gaver(p).locator('li.subhead')).toHaveCount(0);
     await expect(gaver(p).locator('.cat-head .count')).toHaveText('2/8');
@@ -7164,7 +7173,7 @@ test.describe('lister 0.53', () => {
     await row(p, 'Osteklokke').locator('.check').click();
     await row(p, 'Osteklokke').locator('.check').click();
     await expect(row(p, 'Mamma')).toHaveClass(/\bdone\b/);
-    // Skjul pakket (build 160, B2): ticked by hand, the main thing closes its group, which hides whole
+    // Skjul pakket (B2): ticked by hand, the main thing closes its group, which hides whole
     await p.locator('#main [data-act="hideToggle"]').click();
     await expect(row(p, 'Mamma')).toHaveCount(0);
     await expect(row(p, 'Osteklokke')).toHaveCount(0);
@@ -7190,7 +7199,7 @@ test.describe('lister 0.53', () => {
     await p.locator('#eiSub').click();
     await p.locator('#panel [data-s="ok"]').click();
     await expect(row(p, 'Mamma').locator('.tt-tag')).toHaveCount(0);
-    await p.locator('#tabbar [data-tab="list"]').click();   // the tab goes to Pakkliste (so does Ferdig from build 153)
+    await p.locator('#tabbar [data-tab="list"]').click();   // the tab goes to Pakkliste (so does Ferdig)
     if (await gaver(p).evaluate(e => e.classList.contains('closed'))) await gaver(p).locator('.cat-head').click();
     await expect(row(p, 'Mamma').locator('.check')).toBeVisible();
     await expect(row(p, 'Osteklokke')).toHaveClass(/\bsub\b/);
@@ -7258,11 +7267,11 @@ test.describe('lister 0.53', () => {
     expect(!!all.find(x => x.name === 'Ny kopi').cats[0].items[0].head).toBe(false);
     // and a list shared from here is version 2 with the heading bit (the share button in Utemodus)
     const ctx2 = await ctxFor(browser), p2 = await ctx2.newPage(), err2 = watchErrors(p2);
-    const sh = JUL({field:true, listLock:true});   // stored before 0.53.0: «Mamma» is marked a heading
+    const sh = JUL({field:true, listLock:true});   // stored before «Mamma» is marked a heading
     await start(p2, sh);
     await p2.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.url || d.text; }; });
     await p2.locator('#main .field-listhead .share-btn').click();
-    await p2.locator('#panel [data-how="link"]').click();   // build 200: Del asks how
+    await p2.locator('#panel [data-how="link"]').click();   // Del asks how
     await expect.poll(() => p2.evaluate(() => window.__shared)).toContain('#share=');
     const code = (await p2.evaluate(() => window.__shared)).split('#share=')[1];
     const zlib = require('zlib');
@@ -7310,7 +7319,7 @@ test.describe('lister 0.53', () => {
   });
 });
 
-// Build 134 (0.54.0): the sky in the calendar (only meteor showers seen where you are, the place line, buttons by the
+// the sky in the calendar (only meteor showers seen where you are, the place line, buttons by the
 // showers and in Innstillinger, the far-away notice), the pencil on a trip-type heading, and the morphs (A: the sort
 // switch on Stjerner og planeter, B: Skjul pakket, C: a main thing that ticks itself).
 test.describe('kalender-blyant-morf 0.54', () => {
@@ -7343,7 +7352,7 @@ test.describe('kalender-blyant-morf 0.54', () => {
     await p.locator('#hdrSet').click();
     const sec = p.locator('#main .ics-set');
     await expect(sec).toContainText('Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040');
-    await expect(p.locator('#main .pg-sec', {has:p.locator('.ics-set')}).locator('h2.sec-lbl')).toHaveText('Himmelen');   // build 162
+    await expect(p.locator('#main .pg-sec', {has:p.locator('.ics-set')}).locator('h2.sec-lbl')).toHaveText('Himmelen');
     await expect(p.locator('#main .ics-far')).toHaveCount(0);   // nothing before the first download
     const [dl] = await Promise.all([p.waitForEvent('download'), sec.locator('[data-act="skyIcs"]').click()]);
     const unf = fs.readFileSync(await dl.path(), 'utf8').replace(/\r\n /g, '');
@@ -7388,7 +7397,7 @@ test.describe('kalender-blyant-morf 0.54', () => {
     await expect(met).toHaveAttribute('open', '');
     await expect(met.locator('[data-act="skyIcs"]')).toHaveText(X.ics);
     await expect(met).toContainText(lang === 'no' ? 'de største meteorsvermene' : 'the biggest meteor showers');
-    // build 223: the button under Stjerneskudd on Melkeveien nå (no longer on Stjerner og planeter)
+    // the button under Stjerneskudd on Melkeveien nå (not on Stjerner og planeter)
     await p.locator('#tabbar [data-tab="compass"]').click(); await p.locator('#main .c-nav .fwd').click();
     await expect(p.locator('#main [data-act="skyIcs"]')).toHaveCount(0);
     await p.locator('#main .c-nav .fwd').click();
@@ -7541,7 +7550,7 @@ test.describe('kalender-blyant-morf 0.54', () => {
   });
 });
 
-// Build 135 (0.54.1): in Utemodus rows on Pakkliste never fold away or unfold under Skjul pakket (quick ticks with gloves
+// in Utemodus rows on Pakkliste never fold away or unfold under Skjul pakket (quick ticks with gloves
 // hit a row that was sliding up); the main thing's delayed tick (C) stays.
 test.describe('utemodus-rader 0.54.1', () => {
   const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -7586,7 +7595,7 @@ test.describe('utemodus-rader 0.54.1', () => {
   });
 });
 
-// Build 136 (0.55.0): one list box in Utemodus (the name, the count and a chevron fold the list; share at the edge), the
+// one list box in Utemodus (the name, the count and a chevron fold the list; share at the edge), the
 // same size in both modes, and the list sliding with the mode switch while Nødmodus and the light row open or close.
 test.describe('listeboks-ute 0.55', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
@@ -7729,7 +7738,7 @@ test.describe('lister-sider 0.56', () => {
     expect(bgA).not.toBe(bg);
     await p.locator('#main [data-sel="L1"]').click();   // a redraw on the same page does not glow again
     await expect(p.locator('#main .lcard.glow')).toHaveCount(0);
-    // build 156 (review B17): a tap grows «Aktiv» in place into the sentence and runs the glow again; it shrinks back
+    // a tap grows «Aktiv» in place into the sentence and runs the glow again; it shrinks back
     const pill = p.locator('#main .act-pill'), w0 = (await pill.boundingBox()).width, y0 = (await p.locator('#main .lcard').first().boundingBox()).y;
     await pill.click();
     await expect(pill).toHaveAttribute('aria-expanded', 'true');
@@ -7880,7 +7889,7 @@ test.describe('lister-sider 0.56.1', () => {
     await expect(p.locator('#main .lc-pen')).toHaveCount(3);
     const r = await p.evaluate(() => {
       const card = document.querySelector('#main .lc-top[data-sel="B"]').closest('.lcard');
-      const n = card.querySelector('.lc-name'), b = card.querySelector('.badge, .tt-tag'), pen = card.querySelector('.lc-pen');   // build 156: «turtype» tag
+      const n = card.querySelector('.lc-name'), b = card.querySelector('.badge, .tt-tag'), pen = card.querySelector('.lc-pen');   // «turtype» tag
       const rn = n.getBoundingClientRect(), rb = b.getBoundingClientRect(), rp = pen.getBoundingClientRect();
       const meets = (a, z) => a.left < z.right && z.left < a.right && a.top < z.bottom && z.top < a.bottom;
       return {cut:n.scrollWidth > n.clientWidth, badge:meets(rn, rb), pen:rn.right > rp.left,
@@ -7919,7 +7928,7 @@ test.describe('lister-sider 0.56.1', () => {
   });
 });
 
-/* ---------- build 139 (0.57.0): testing points of 8 Dec ---------- */
+/* ---------- testing points of 8 Dec ---------- */
 test.describe('testpunkter 0.57.0', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
@@ -8019,7 +8028,7 @@ test.describe('testpunkter 0.57.0', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 
-  // build 140: the row folds (closed: the sign and the pencil), and closes by itself when a colour is chosen
+  // the row folds (closed: the sign and the pencil), and closes by itself when a colour is chosen
   test('Notater: a row of the colours in use under the notes filters by colour; the pencil names the colours', async ({browser}) => {
     const ctx = await ctxFor(browser, {reducedMotion:'reduce'}), p = await ctx.newPage(), err = watchErrors(p);
     const n = (id, c) => ({id, title:'Notat ' + id, text:'x', t:Date.now(), c});
@@ -8066,7 +8075,7 @@ test.describe('testpunkter 0.57.0', () => {
   });
 });
 
-/* ---------- build 140 (0.58.0): seven note colours, the colour row folds, lists lifted from the name ---------- */
+/* ---------- seven note colours, the colour row folds, lists lifted from the name ---------- */
 test.describe('farger 0.58.0', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const n = (id, c) => Object.assign({id, title:'Notat ' + id, text:'x', t:Date.now()}, c ? {c} : {});
@@ -8110,7 +8119,7 @@ test.describe('farger 0.58.0', () => {
     const box = await f.boundingBox(), pen = await f.locator('.nc-pen').boundingBox(), d1 = await f.locator('.nc-dot[data-c]').first().boundingBox();
     expect(box.width).toBeGreaterThan(w0 + 100);
     expect(Math.abs((pen.y + pen.height / 2) - (d1.y + d1.height / 2))).toBeLessThan(2);   // one line, also with seven colours at 360 px
-    await expect(f.locator('.nc-sign')).toHaveCount(0);   // build 141: open, the sign is gone (its drops became the colours)
+    await expect(f.locator('.nc-sign')).toHaveCount(0);   // open, the sign is gone (its drops became the colours)
     await p.locator('#main').click({position:{x:180, y:8}});   // a tap outside the row closes it
     await expect(f.locator('.nc-dot[data-c]')).toHaveCount(0, {timeout:3000});
     await expect(f.locator('.nc-sign')).toHaveCount(1);
@@ -8140,7 +8149,7 @@ test.describe('farger 0.58.0', () => {
   });
 });
 
-/* ---------- build 141 (0.58.1): from the phone check of 0.58.0 ---------- */
+/* ---------- from a phone check ---------- */
 test.describe('farger 0.58.1', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, lists:[], notes:[]}, extra || {});
@@ -8171,7 +8180,7 @@ test.describe('farger 0.58.1', () => {
   });
 });
 
-/* ---------- build 142 (0.58.2): review fixes: Angre, rescue copies, typing sheets, copies, new categories ---------- */
+/* ---------- review fixes: Angre, rescue copies, typing sheets, copies, new categories ---------- */
 test.describe('review 0.58.2', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const LIST = {id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:[{id:'i1', text:'Kart', done:false}, {id:'i2', text:'Kompass', done:false}]}]};
@@ -8305,7 +8314,7 @@ test.describe('review 0.58.2', () => {
   });
 });
 
-/* ---------- build 143 (0.58.3): list fixes from the review, a question before removing a link ---------- */
+/* ---------- list fixes from the review, a question before removing a link ---------- */
 test.describe('review 0.58.3', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
@@ -8337,7 +8346,7 @@ test.describe('review 0.58.3', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST());
     await p.locator('#main [data-act="editMain"]').click();
-    // build 160 (B3): a thing with sub-items adds through its own line in the list, not «+ Legg til underpunkt»
+    // a thing with sub-items adds through its own line in the list, not «+ Legg til underpunkt»
     const line = p.locator('#main [data-add="c1|m1"]');
     await line.fill('Tennstål'); await line.press('Enter');
     await expect.poll(async () => { const m = (await saved(p)).lists[0].cats[0].items[0]; return m.done + ':' + !!m.autoDone; }).toBe('false:false');
@@ -8355,7 +8364,7 @@ test.describe('review 0.58.3', () => {
     await p.locator('#main [data-act="editMain"]').click();
     await row(p, 'Brenner').locator('[data-act="renameItem"]').click();
     await p.locator('#panel button', {hasText:'Flytt eller kopier'}).click();
-    await p.locator('#mcPlaces .mc-lo[data-li="1"]').click();   // build 156: the list's «Ting» row
+    await p.locator('#mcPlaces .mc-lo[data-li="1"]').click();   // the list's «Ting» row
     await expect(p.locator('#toast')).toContainText('Flyttet til Hytte');
     const B = (await saved(p)).lists[1];
     const moved = B.cats.flatMap(c => c.items).filter(i => i.text === 'Brenner' || i.text === 'Vindskjerm');
@@ -8398,7 +8407,7 @@ test.describe('review 0.58.3', () => {
     await p.locator('#main [data-act="editMain"]').click();
     await row(p, 'Kopp').locator('[data-act="renameItem"]').click();
     await p.locator('#panel button', {hasText:'Move or copy'}).click();
-    await p.locator('#mcPlaces .mc-lo[data-li="1"]').click();   // build 156: the list's «Ting» row
+    await p.locator('#mcPlaces .mc-lo[data-li="1"]').click();   // the list's «Ting» row
     await expect(p.locator('#toast')).toContainText('Moved to Hytte');
     expect(err).toEqual([]); await ctx.close();
   });
@@ -8496,7 +8505,7 @@ test.describe('review 0.58.4', () => {
   });
 });
 
-/* ---------- build 145 (0.58.5): review fixes D1, D2, D3, F2, F3, F7 ---------- */
+/* ---------- review fixes D1, D2, D3, F2, F3, F7 ---------- */
 test.describe('review 0.58.5', () => {
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
@@ -8556,14 +8565,14 @@ test.describe('review 0.58.5', () => {
   });
 });
 
-/* ---------- build 146 (0.58.6): the compass start button in Utemodus ---------- */
+/* ---------- the compass start button in Utemodus ---------- */
 test.describe('kompass 0.58.6', () => {
   test('«Start kompasset» keeps its text in the middle of its box in Utemodus', async ({browser}) => {
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({lists:[], introDone:true, lang:'no', field:true})); } catch(e){} }, KEY);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
-    // build 223: the button fills the reading's box; its label is centred by the ink (checked in «kompass 0.90.0»)
+    // the button fills the reading's box; its label is centred by the ink (checked in «kompass 0.90.0»)
     const go = p.locator('#main .c-box > .c-go').first();
     await expect(go).toBeVisible();
     const m = await go.evaluate(el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect(), t = el.querySelector('.c-go-t').getBoundingClientRect();
@@ -8575,7 +8584,7 @@ test.describe('kompass 0.58.6', () => {
   });
 });
 
-/* ---------- build 147 (0.59.0): Drikkevann, Mat og vann, Vis i Guider, Utemodus uses and never changes ---------- */
+/* ---------- Drikkevann, Mat og vann, Vis i Guider, Utemodus uses and never changes ---------- */
 test.describe('vann 0.59.0', () => {
   const ctxNo = b => b.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const ST0 = (x) => Object.assign({lists:[], introDone:true, lang:'no'}, x || {});
@@ -8678,7 +8687,7 @@ test.describe('vann 0.59.0', () => {
   });
 });
 
-/* ---------- build 148 (0.59.1): Se listen, and true/false only for the calculators' switches ---------- */
+/* ---------- Se listen, and true/false only for the calculators' switches ---------- */
 test.describe('se listen 0.59.1', () => {
   const ST = {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no', main:'L1',
     lists:[{id:'L1', name:'Tur', notes:'', modes:{}, cats:[{id:'k1', name:'K1', open:true, items:[{id:'a', text:'A', done:false}]}]},
@@ -8743,7 +8752,7 @@ test.describe('se listen 0.59.1', () => {
   });
 });
 
-/* ---------- build 149 (0.59.2): a calmer Bål sound ----------
+/* ---------- a calmer Bål sound ----------
    The fire's sound runs through a limiter, has no steady hiss (only sap hisses after 8 s or more) and its crackles run
    without errors; the old steady 2.6 kHz hiss layer is gone from the source. */
 test.describe('bål lyd 0.59.2', () => {
@@ -8769,7 +8778,7 @@ test.describe('bål lyd 0.59.2', () => {
   });
 });
 
-/* ---------- build 150 (0.59.3): Vis i Guider on every guide, its icon in colour, equal Planlegg cards ----------
+/* ---------- Vis i Guider on every guide, its icon in colour, equal Planlegg cards ----------
    Every guide in GUIDE_GROUPS, opened from Planlegg (not from Guider), has «Vis i Guider» in its back row, with the group icon
    drawn as lines (fill none), and the button opens the guide's group; opened from Guider there is none. The six cards on
    Planlegg are the same height in both languages, also with large text. */
@@ -8810,7 +8819,7 @@ test.describe('vis i guider 0.59.3', () => {
   });
 });
 
-/* ---------- build 151 (0.60.0): a smaller Regnlås ----------
+/* ---------- a smaller Regnlås ----------
    Locked: the Regnlås sign is filled and glows (no animation with reduced motion), the bar with Naviger and Lås opp covers
    the tab bar exactly and holds no text line; holding Naviger folds the buttons away and leaves the countdown line just above
    the tab bar, whose tabs work; when it runs out the buttons are back over the tab bar. A tap on the sign only shows how to
@@ -8873,7 +8882,7 @@ test.describe('regnlås 0.60.0', () => {
   test('the lights work while locked, and night light leaves no blue in the bar', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST);
-    await hold(p, '#navBtn', 1150);   // build 152: a colour tap counts in Regnlås only with Naviger open
+    await hold(p, '#navBtn', 1150);   // a colour tap counts in Regnlås only with Naviger open
     await p.locator('#main .lt-btn[data-light="red"]').click();
     await expect(p.locator('body')).toHaveClass(/night/);
     await expect(p.locator('#toast')).toBeHidden();
@@ -8899,7 +8908,7 @@ test.describe('regnlås 0.60.0', () => {
   });
 });
 
-/* ---------- build 152 (0.60.1): rain-proof Regnlås ----------
+/* ---------- rain-proof Regnlås ----------
    In Regnlås a tap never acts unless Naviger is open; only holds act, and they show their fill. The messages: «bare
    navigering er åpen» with Naviger open, «Lås opp Regnlås for å slå av Utemodus» on the Utemodus button and sign; empty
    space is silent; at most one message per 10 s. Nattlys colour taps and the Nødmodus grow need Naviger. The rain test taps
@@ -8918,7 +8927,7 @@ test.describe('regnsikker 0.60.1', () => {
         new MutationObserver(() => { if (was && !el.hidden) window.__msgs.push([Date.now(), el.textContent]); was = el.hidden; }).observe(el, {attributes:true, attributeFilter:['hidden', 'class']});
       });
     }, [KEY, st]);
-    await p.clock.install({time: new Date('2026-10-05T10:00:00Z')});   // build 159: a day with no sky line, so the page layout is the same on any date
+    await p.clock.install({time: new Date('2026-10-05T10:00:00Z')});   // a day with no sky line, so the page layout is the same on any date
     await p.goto('./');
     await expect(p.locator('body')).toHaveClass(/locked/);
   };
@@ -9047,7 +9056,7 @@ test.describe('regnsikker 0.60.1', () => {
   });
 });
 
-/* ---------- build 153 (0.60.2): Rediger from Pakkliste, one set of hold listeners ----------
+/* ---------- Rediger from Pakkliste, one set of hold listeners ----------
    The list-box pencil opens Rediger straight from Pakkliste (checked in «the pencil opens Rediger from Pakkliste»). Holds
    share one set of window listeners: after the Regnlås bar is rebuilt by language changes, holds on Naviger and Lås opp still
    work, a mouse release off the button still ends the hold, and the sign's short-tap hint still comes. */
@@ -9081,7 +9090,7 @@ test.describe('hold 0.60.2', () => {
   });
 });
 
-/* ---------- build 154 (0.60.3): every control decided for Regnlås ----------
+/* ---------- every control decided for Regnlås ----------
    Every data-act is listed here as navigation (carries data-nav, works while Naviger is held) or locked (never data-nav).
    A new data-act that is in neither list fails, so each new control gets a decision. Start kompasset, Hold and the
    position buttons are navigation (bug of 12 Dec: Start kompasset did nothing with Naviger held). The sun and moon chips
@@ -9090,22 +9099,22 @@ test.describe('regnlås-kart 0.60.3', () => {
   const NAV = ['back', 'cCycle', 'cHold', 'cStars', 'cStart', 'editBag', 'fieldList', 'foldAll', 'gToc', 'getPos', 'gsHit', 'inGuides',
     'modesToggle', 'moonAnim', 'mwCompass', 'mwGetPos', 'mwLabels', 'mwMapLabels', 'mwPan', 'mwPlace', 'mwSky', 'mwSkyGo', 'openBag',
     'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',
-    'lsHit', 'manOpen',   // build 230: Søk i listene's hits and the manual for lists and notes
-    // build 177: sosReturn also takes a 1 s hold without Naviger
-    'actKey',   // build 156: «Aktiv» only explains
-    'fieldSun'];   // build 225: the sun arc on the Utemodus front page opens Kompass
+    'lsHit', 'manOpen',   // Søk i listene's hits and the manual for lists and notes
+    // sosReturn also takes a 1 s hold without Naviger
+    'actKey',   // «Aktiv» only explains
+    'fieldSun'];   // the sun arc on the Utemodus front page opens Kompass
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
     'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
     'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow', 'privRemove',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
-    'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // build 158: Velg (Rediger only)
-    'shareApp', 'appQr',   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
-    'noteToList',   // build 200: a note into a list (Utemodus off only)
-    'mwDso', 'mwPat',   // build 220: Melkeveien nå's galaxies and radiants, and the band's patterns (show or hide, like the highlight)
-    'lsOpen', 'lsClose', 'lsX',   // build 230: Søk i listene's field, as Guider's
-    'stHl', 'moonRS'];   // build 216: Stjerner og planeter's highlight and the moon's rise and set (show or hide, like the sun and moon chips)
+    'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // Velg (Rediger only)
+    'shareApp', 'appQr',   // Del Varde (Innstillinger only, closed in Utemodus)
+    'noteToList',   // a note into a list (Utemodus off only)
+    'mwDso', 'mwPat',   // Melkeveien nå's galaxies and radiants, and the band's patterns (show or hide, like the highlight)
+    'lsOpen', 'lsClose', 'lsX',   // Søk i listene's field, as Guider's
+    'stHl', 'moonRS'];   // Stjerner og planeter's highlight and the moon's rise and set (show or hide, like the sun and moon chips)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
     expect(NAV.filter(a => LOCKED.includes(a))).toEqual([]);
@@ -9169,7 +9178,7 @@ test.describe('regnlås-kart 0.60.3', () => {
   });
 });
 
-/* ---------- From build 155 (0.60.4): the water bottle links to Drikkevann, no shared ids in the standard list, a service
+/* ---------- the water bottle links to Drikkevann, no shared ids in the standard list, a service
    worker that stores only good answers ---------- */
 test.describe('fiks 0.60.4', () => {
   test.use({locale:'nb-NO'});
@@ -9242,7 +9251,7 @@ test.describe('service worker 0.60.4', () => {
   });
 });
 
-/* ---------- build 156 (0.61.0): list editing, build A ----------
+/* ---------- list editing, build A ----------
    «Løs opp kategorien», «Gjør til kategori», the list's name in the Rediger bar, a pencil on bag pages and their tools in
    the grid, a bag row that ticks itself, one unnamed category per list on import, sheet buttons inside the sheet at
    390 px, and one trip-type marker. «Ting» itself is tested in «løse ting 0.51». */
@@ -9413,7 +9422,7 @@ test.describe('lister 0.61', () => {
   });
 });
 
-// build 157 (0.62.0, list editing build B): rows move to any category in Rediger, and sideways sets their level
+// rows move to any category in Rediger, and sideways sets their level
 test.describe('rediger-dra 0.62', () => {
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
   const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
@@ -9533,7 +9542,7 @@ test.describe('rediger-dra 0.62', () => {
   });
 });
 
-// build 158 (0.63.0, list editing build C): Velg, built-in trip types on own main lists, and one copy path
+// Velg, built-in trip types on own main lists, and one copy path
 test.describe('lister 0.63', () => {
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
   const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
@@ -9712,7 +9721,7 @@ test.describe('lister 0.63', () => {
   });
 });
 
-/* ---------- build 160 (0.64.0): a hand-ticked main thing closes its group (B2), no «+ Legg til underpunkt» on a thing
+/* ---------- a hand-ticked main thing closes its group (B2), no «+ Legg til underpunkt» on a thing
    with sub-items (B3), the iPhone status-bar strip (D4) ---------- */
 test.describe('lister 0.64', () => {
   const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
@@ -9840,7 +9849,7 @@ test.describe('lister 0.64', () => {
   });
 });
 
-/* ---------- build 161 (0.65.0): the Turtyper card in Standardliste ----------
+/* ---------- the Turtyper card in Standardliste ----------
    The built-in trip types get a card right under Friluftsliv, in a quiet panel under the section line. Its one switch
    (state.stdTrips, a setting: not in the backup) decides whether an own main list's Turtype offers them; the ones
    switched on always stay. With Friluftsliv as main list the card follows it under Hovedliste, on and disabled. */
@@ -9920,14 +9929,14 @@ test.describe('turtyper 0.65', () => {
     await card.locator('[data-sel="stdtrips"]').click();
     const sw = card.locator('[data-act="stdTrips"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
-    await expect(sw).toHaveAttribute('aria-disabled', 'true');   // build 168: aria-disabled, so a tap can answer
+    await expect(sw).toHaveAttribute('aria-disabled', 'true');   // aria-disabled, so a tap can answer
     await expect(card.locator('.role span')).toHaveText('Always on with the standard list.');
     await expect(card.locator('.std-trips-names')).toContainText('Winter, Pulk trip');
     expect(err).toEqual([]); await ctx.close();
   });
 });
 
-/* ---------- build 162 (0.66.0): one Utemodus section, Spar batteri, and Himmelen ----------
+/* ---------- one Utemodus section, Spar batteri, and Himmelen ----------
    Innstillinger: one «Utemodus» section (Regnlås, Bål, Batteri); Spar batteri makes the app dark with true black, follows
    the reduced-motion rules and lets the screen sleep in Utemodus (no wake lock), with a message and the button's subtitle.
    «Himmelen»: «Varsel på Pakkliste» turns the sky line off; a hidden event stays readable under the switch, which runs its
@@ -9953,7 +9962,7 @@ test.describe('innstillinger 0.66', () => {
     const {ctx, p, err} = await open(browser, '2026-12-01T10:00:00Z');
     await settings(p);
     const ute = secOf(p, 'Utemodus');
-    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Regnlås', 'Bål', 'Batteri']);   // build 163: «Bål»
+    expect((await ute.locator('.f-lbl').allTextContents()).map(x => x.trim())).toEqual(['Regnlås', 'Bål', 'Batteri']);   // «Bål»
     await expect(ute.locator('[data-act="autoRelock"], [data-act="fireGuests"][data-v="some"], [data-act="saver"]')).toHaveCount(3);
     await expect(p.locator('#main h2.sec-lbl', {hasText:/^Regnlås$|^Bål$/})).toHaveCount(0);
     expect(await ute.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
@@ -10025,7 +10034,7 @@ test.describe('innstillinger 0.66', () => {
   });
 });
 
-/* ---------- build 163 (0.66.1): the Utemodus section polished ----------
+/* ---------- the Utemodus section polished ----------
    No lines inside the Utemodus section; Bål is a switch «Besøk ved bålet» with a three-part button for how often,
    greyed while off; off and on again keeps the step. */
 test.describe('utemodus-seksjon 0.66.1', () => {
@@ -10048,7 +10057,7 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     await expect(ute).toContainText('Dyr, folk og eventyrvesener kan komme innom bålet.');
     const steps = ute.locator('.fg-seg [data-act="fireGuests"]');
     expect(await steps.allTextContents()).toEqual(['Sjelden', 'Av og til', 'Ofte']);
-    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Sjelden');   // build 227: Sjelden by default
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Sjelden');   // Sjelden by default
     await steps.filter({hasText:'Ofte'}).click();
     expect((await stored(p)).fireGuests).toBe('often');
     const sw = ute.locator('[data-act="fireOn"]');
@@ -10072,14 +10081,14 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     await expect(ute.locator('.role b', {hasText:'Visitors by the fire'})).toHaveCount(1);
     await expect(ute).toContainText('Animals, people and creatures from folk tales may drop by the fire.');
     expect(await ute.locator('.fg-seg button').allTextContents()).toEqual(['Rarely', 'Now and then', 'Often']);
-    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Rarely');   // build 227: no stored step means Sjelden
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Rarely');   // no stored step means Sjelden
     await ute.locator('[data-act="fireOn"]').click();
     expect((await stored(p)).fireGuests).toBe('rare');
     expect(err).toEqual([]); await ctx.close();
   });
 });
 
-/* ---------- build 164 (0.66.2): no line between a switch and the field label under it; Utemodus guard on Bål ----------
+/* ---------- no line between a switch and the field label under it; Utemodus guard on Bål ----------
    A switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line (Himmelen and
    the Utemodus section); Utseende keeps its line between its two switches. The Bål switch and steps say «Slå av Utemodus
    for å endre» in Utemodus and change nothing. */
@@ -10101,7 +10110,7 @@ test.describe('innstillinger-linjer 0.66.2', () => {
     await expect(sky.locator('.sky-role + .f-lbl')).toHaveCount(1);
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
     for (const b of await borders(secBy(p, 'Utemodus').locator('.role'))) expect(b).toBe('none');
-    expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'solid', 'none']);   // build 165: Mørk modus first
+    expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'solid', 'none']);   // Mørk modus first
     // with the notice off, a hidden event's box under the switch: no line between them either
     await sky.evaluate(s => { const b = document.createElement('button'); b.className = 'sky-hidden'; b.textContent = 'x'; s.querySelector('.sky-role').after(b); });
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
@@ -10122,10 +10131,10 @@ test.describe('innstillinger-linjer 0.66.2', () => {
   });
 });
 
-/* ---------- build 165 (0.67.0): Mørk modus with «Som telefonen» ----------
+/* ---------- Mørk modus with «Som telefonen» ----------
    By default the app follows the phone: the switch greyed and showing the phone's state, «Som telefonen» pressed. A tap on
    the switch fixes the other way (data-theme on <html>); «Som telefonen» follows the phone again. Helsvart works whenever the
-   app is dark. Spar batteri shows the switch on and locked. Stored as a setting, not in the backup (build 228: Start på nytt puts it back). */
+   app is dark. Spar batteri shows the switch on and locked. Stored as a setting, not in the backup (Start på nytt puts it back). */
 test.describe('mørk modus 0.67', () => {
   const open = async (browser, scheme, extra, lang) => {
     const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:1100}});
@@ -10149,7 +10158,7 @@ test.describe('mørk modus 0.67', () => {
     expect((await ph.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await theme(p)).toBe(null);
     const light = await bg(p);
-    // the row sits under the skins, before Helsvart; build 199: Mønster i bakgrunnen first, and «Del Varde» is the first section
+    // the row sits under the skins, before Helsvart; Mønster i bakgrunnen first, and «Del Varde» is the first section
     expect(await p.locator('#main .app-share + .pg-sec .role b').allTextContents()).toEqual(['Mønster i bakgrunnen', 'Mørk modus', 'Helsvart i mørk modus']);
     await sw.click();
     await expect(row).toContainText('Appen er mørk uansett hva telefonen står på.');
@@ -10193,13 +10202,13 @@ test.describe('mørk modus 0.67', () => {
     const {ctx, p, err} = await open(browser, 'light', {saver:true, theme:'light'}, 'en');
     const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]');
     await expect(row.locator('b')).toHaveText('Dark mode');
-    await expect(sw).toHaveAttribute('aria-disabled', 'true'); await expect(sw).toHaveAttribute('aria-pressed', 'true');   // build 167: aria-disabled, so a tap can say why
+    await expect(sw).toHaveAttribute('aria-disabled', 'true'); await expect(sw).toHaveAttribute('aria-pressed', 'true');   // aria-disabled, so a tap can say why
     await expect(row).toContainText('Dark while Battery saver is on.');
     await expect(row.locator('[data-act="darkPhone"]')).toHaveCount(0);
     expect(await theme(p)).toBe('dark');
     // Helsvart: on and locked too, with its own reason (stored choice untouched)
     const bk = p.locator('[data-act="blackDark"]');
-    await expect(bk).toHaveAttribute('aria-disabled', 'true');   // build 167: aria-disabled, so a tap can say why
+    await expect(bk).toHaveAttribute('aria-disabled', 'true');   // aria-disabled, so a tap can say why
     await expect(bk).toHaveAttribute('aria-pressed', 'true');
     await expect(p.locator('#main')).toContainText('Black while Battery saver is on.');
     expect((await stored(p)).black).toBeFalsy();
@@ -10222,7 +10231,7 @@ test.describe('mørk modus 0.67', () => {
   });
 });
 
-/* ---------- build 166 (0.67.1): from the phone check of 0.67.0 ----------
+/* ---------- from a phone check ----------
    Under Spar batteri «Mønster i bakgrunnen» shows off and locked with its reason (black already hides the pattern), the stored
    choice kept; a little room between the skins and Mørk modus. */
 test.describe('spar batteri mønster 0.67.1', () => {
@@ -10239,17 +10248,17 @@ test.describe('spar batteri mønster 0.67.1', () => {
   test('the pattern switch off and locked under Spar batteri, back on after; room under the skins (0.67.1)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {pattern:true, saver:true});
     const pt = p.locator('[data-act="bgPattern"]');
-    await expect(pt).toHaveAttribute('aria-disabled', 'true');   // build 167: aria-disabled, so a tap can say why
+    await expect(pt).toHaveAttribute('aria-disabled', 'true');   // aria-disabled, so a tap can say why
     await expect(pt).toHaveAttribute('aria-pressed', 'false');
     await expect(p.locator('#main')).toContainText('Av så lenge Spar batteri er på.');
     expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
     expect((await stored(p)).pattern).toBe(true);
-    // the room between the skins (with the hold line under them) and the first row; build 199: that row is Mønster i bakgrunnen
+    // the room between the skins (with the hold line under them) and the first row; that row is Mønster i bakgrunnen
     const gap = await p.evaluate(() => { const r = document.querySelector('#main [data-act="bgPattern"]').closest('.role'); return r.getBoundingClientRect().top - r.previousElementSibling.getBoundingClientRect().bottom; });
     expect(gap).toBeGreaterThanOrEqual(10);
     await p.locator('[data-act="saver"]').click();
     await expect(pt).not.toHaveAttribute('aria-disabled', 'true'); await expect(pt).toHaveAttribute('aria-pressed', 'true');
-    await expect(p.locator('#main')).toContainText('Et svakt mønster, ulikt for hvert utseende.');   // build 170: the row's new hint
+    await expect(p.locator('#main')).toContainText('Et svakt mønster, ulikt for hvert utseende.');   // the row's new hint
     expect(err).toEqual([]); await ctx.close();
   });
   test('English text (0.67.1)', async ({browser}) => {
@@ -10260,7 +10269,7 @@ test.describe('spar batteri mønster 0.67.1', () => {
 });
 
 
-/* ---------- build 167 (0.67.2): from the phone check of 0.67.1 ----------
+/* ---------- from a phone check ----------
    Plain-information messages have a clear edge, the card colour and a soft grey light that fades; under Spar batteri a tap on
    Mørk modus, Helsvart or Mønster says «Slå av Spar batteri for å endre» (Lås) and changes nothing; the morph back from Utemodus
    with a sky line lets the line change height smoothly, carrying the Utemodus button, and the list box starts where it was. */
@@ -10320,7 +10329,7 @@ test.describe('meldinger og morf 0.67.2', () => {
   });
 });
 
-/* ---------- build 168 (0.67.3): the Turtyper switch answers a tap, and the service worker ignores query strings ----------
+/* ---------- the Turtyper switch answers a tap, and the service worker ignores query strings ----------
    With Friluftsliv as main list the «Vis under Turtype» switch is aria-disabled (it looks the same as before), so a tap
    reaches the handler: «Bruk en egen liste som hovedliste for å endre» in the Lås family, and nothing changes. The service
    worker answers an address with a query string from the saved file without it and never stores it. */
@@ -10380,7 +10389,7 @@ test.describe('turtyper-lås og cache 0.67.3', () => {
   });
 });
 
-/* ---------- build 169 (0.68.0): the Bål sound set from four fire recordings ----------
+/* ---------- the Bål sound set from four fire recordings ----------
    The sound keeps its limiter and has no sap hiss at the start; it has the 150–500 Hz layer and the flickering fizz, the low
    end no longer swells (the 1–3 s breath is gone from the source), crackles carry a low body, and the fire runs, takes wood
    and crackles without errors. */
@@ -10410,7 +10419,7 @@ test.describe('bål lyd 0.68', () => {
   });
 });
 
-// build 170 (0.69.0): the pattern in motion. «Bevegelse» beside «Mønster i bakgrunnen»: off by default, greyed while the
+// the pattern in motion. «Bevegelse» beside «Mønster i bakgrunnen»: off by default, greyed while the
 // pattern is off (a tap says so), locked under Spar batteri; moving layers behind the page and in the header that never
 // take taps, for every skin, and none in Utemodus, with true black, Spar batteri or reduced motion; not in the backup.
 test.describe('bevegelse 0.69', () => {
@@ -10492,7 +10501,7 @@ test.describe('bevegelse 0.69', () => {
       const {ctx, p, err} = await open(browser, {skin:'fjell', pattern:true, patMove:true}, {scheme});
       await expect(p.locator(`#pfx ${sel}`)).toHaveCount(1);
       await expect(p.locator(`#pfx ${not}`)).toHaveCount(0);
-      // 0.69.1: the ridges are one canvas per layer, not large scaled SVG layers (those flickered on a phone)
+      // the ridges are one canvas per layer, not large scaled SVG layers (those flickered on a phone)
       await expect(p.locator('#pfx > canvas')).toHaveCount(1); await expect(p.locator('header.top .pfx-h > canvas')).toHaveCount(1);
       await expect(p.locator('#pfx .pm-ridge')).toHaveCount(0);
       expect(err).toEqual([]); await ctx.close();
@@ -10536,7 +10545,7 @@ test.describe('bevegelse 0.69', () => {
 });
 
 test.describe('dyrespor 0.69.2', () => {
-  // build 172: corrections in Dyrespor, text only; both languages, each in its own tracks guide
+  // corrections in Dyrespor, text only; both languages, each in its own tracks guide
   const part = (from, to) => { const a = HTML.indexOf(from); return HTML.slice(a, HTML.indexOf(to, a)); };
   const T = {
     no: {txt: part("tracks:{title:'Dyrespor'", "animals:{title:'Møte med dyr'"),
@@ -10564,7 +10573,7 @@ test.describe('dyrespor 0.69.2', () => {
 });
 
 test.describe('dyrespor 0.69.3', () => {
-  // build 173: the fox and dog drawing explained, text only; both languages, each in its own tracks guide
+  // the fox and dog drawing explained, text only; both languages, each in its own tracks guide
   const part = (from, to) => { const a = HTML.indexOf(from); return HTML.slice(a, HTML.indexOf(to, a)); };
   const T = {
     no: {txt: part("tracks:{title:'Dyrespor'", "animals:{title:'Møte med dyr'"),
@@ -10584,7 +10593,7 @@ test.describe('dyrespor 0.69.3', () => {
 });
 
 test.describe('nødsituasjon 0.69.4', () => {
-  // build 174: Nødsituasjon and its short copies in Nødmodus (UI.<lang>.sos), text only; both languages
+  // Nødsituasjon and its short copies in Nødmodus (UI.<lang>.sos), text only; both languages
   const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(to, a)); };
   const T = {
     no: {guide: part("emergency:{title:'Nødsituasjon'", "kantgrop:{title:'Kantgrop'"),
@@ -10614,7 +10623,7 @@ test.describe('nødsituasjon 0.69.4', () => {
 });
 
 test.describe('medisiner 0.69.5', () => {
-  // build 175: Medisiner på tur, the adrenaline pen first and when to see a doctor, text only; both languages
+  // Medisiner på tur, the adrenaline pen first and when to see a doctor, text only; both languages
   const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(to, a)); };
   const T = {
     no: {txt: part("meds:{title:'Medisiner på tur'", "sleep:{title:'Sove godt på tur'"),
@@ -10636,7 +10645,7 @@ test.describe('medisiner 0.69.5', () => {
 });
 
 test.describe('nødmodus 0.69.6', () => {
-  // build 176: back from a guide opened in Nødmodus («‹ Nødmodus» or the phone's Back) returns to where its link was;
+  // back from a guide opened in Nødmodus («‹ Nødmodus» or the phone's Back) returns to where its link was;
   // a fresh open (the hold, a reload) starts at the top; works in Regnlås
   const LINK = '#sos [data-sg="kantgrop"]'; // in «Hold varmen og vent», a lower section
   const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
@@ -10725,7 +10734,7 @@ test.describe('nødmodus 0.69.6', () => {
 });
 
 test.describe('nødmodus 0.69.7', () => {
-  // build 177: in Regnlås «‹ Nødmodus» on a guide opened from Nødmodus works with a 1 s hold (its fill shows) and keeps the place;
+  // in Regnlås «‹ Nødmodus» on a guide opened from Nødmodus works with a 1 s hold (its fill shows) and keeps the place;
   // a short tap or press leaves the guide where it is; with Naviger open a tap returns; outside Regnlås a tap, as before
   const LINK = '#sos [data-sg="kantgrop"]', RET = '#main [data-act="sosReturn"]';
   const ctxFor = (browser, touch) => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640}, hasTouch:!!touch,
@@ -10826,7 +10835,7 @@ test.describe('nødmodus 0.69.7', () => {
 });
 
 test.describe('nødmodus 0.69.8', () => {
-  // build 178: «‹ Nødmodus» on any guide reached from Nødmodus, however many guides deep, returns straight to Nødmodus at the
+  // «‹ Nødmodus» on any guide reached from Nødmodus, however many guides deep, returns straight to Nødmodus at the
   // kept place (in Regnlås with the 1 s hold); the phone's Back still steps one guide at a time; after the return Back from
   // Nødmodus does not reopen a guide
   const LINK = '#sos [data-sg="kantgrop"]', RET = '#main [data-act="sosReturn"]', WORD = '#main details[data-sec="site"] [data-guide="aval"]';
@@ -10924,7 +10933,7 @@ test.describe('nødmodus 0.69.8', () => {
 });
 
 test.describe('topptur og skred 0.69.9', () => {
-  // build 179: Topptur og skred checked against NVE/Varsom; course first, runout rule, rain, «Blir noen tatt»; both languages
+  // Topptur og skred checked against NVE/Varsom; course first, runout rule, rain, «Blir noen tatt»; both languages
   const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(to, a)); };
   const T = {
     no: {txt: part("aval:{title:'Topptur og skred'", "mapcompass:{"),
@@ -10963,7 +10972,7 @@ test.describe('topptur og skred 0.69.9', () => {
 });
 
 test.describe('møte med dyr 0.69.10', () => {
-  // build 180: Møte med dyr checked against NINA, FHI, Helsenorge, Miljødirektoratet, Statsforvalteren, Sysselmesteren and the
+  // Møte med dyr checked against NINA, FHI, Helsenorge, Miljødirektoratet, Statsforvalteren, Sysselmesteren and the
   // Svalbard law; new moose lines, adder first aid, the 5 cm rash, the TBE line, the bear additions; both languages
   const part = (from, to) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(']]}', a)); };
   const T = {
@@ -11016,7 +11025,7 @@ test.describe('møte med dyr 0.69.10', () => {
 });
 
 test.describe('kantgrop 0.69.11', () => {
-  // build 181: Kantgrop checked against NIH (Høyem 2025; Augestad, Høyem & Beames 2020), SNL, Varsom, FFI, the USAP field
+  // Kantgrop checked against NIH (Høyem 2025; Augestad, Høyem & Beames 2020), SNL, Varsom, FFI, the USAP field
   // manual, DSB and Fjellvettreglene; the building steps as NIH describes them, the yellow-flame line replaced; both languages
   const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf(']]}', a)); };
   const T = {
@@ -11080,7 +11089,7 @@ test.describe('kantgrop 0.69.11', () => {
 });
 
 test.describe('vinterråd 0.69.12', () => {
-  // build 182: Vinterråd checked against Forsvaret (UD 6-81-2 E, the cold-injury page), FFI (Teien 2023, Rones & Teien 2022),
+  // Vinterråd checked against Forsvaret (UD 6-81-2 E, the cold-injury page), FFI (Teien 2023, Rones & Teien 2022),
   // TB MED 508, Lehmuskallio 1999 and 2000, Castellani 2017, NHI and sundhed.dk; unsourced lines out; both languages
   const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf('\n    ],', a)); };
   const T = {
@@ -11137,7 +11146,7 @@ test.describe('vinterråd 0.69.12', () => {
 
 
 test.describe('sol og uv 0.69.13', () => {
-  // build 183: Sol og UV checked against FHI, DSA (Statens strålevern 2013, 2006), UiO Pharma-Safe 2025, FOPH 2024, DSB,
+  // Sol og UV checked against FHI, DSA (Statens strålevern 2013, 2006), UiO Pharma-Safe 2025, FOPH 2024, DSB,
   // NHI, 1177, NHS Scotland, Lingelbach & Jendrusch 2005 and 2010, Hwang 2019, Moon 2020 and the FAA; the lens chart
   // rebuilt on DSB's uses instead of a gear maker's chart; both languages
   const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf('\n    ],', a)); };
@@ -11198,7 +11207,7 @@ test.describe('sol og uv 0.69.13', () => {
 });
 
 test.describe('vann på tur 0.69.14', () => {
-  // build 184: Vann på tur checked against EFSA 2010, NATA 2017, FHI (web page and the 2014 brochure), Mattilsynet, NHI,
+  // Vann på tur checked against EFSA 2010, NATA 2017, FHI (web page and the 2014 brochure), Mattilsynet, NHI,
   // CDC (the hiking page and Yellow Book 2026), WHO 2015 and the WMS guidelines 2024; both languages
   const part = (from) => { const a = HTML.indexOf(from); return a < 0 ? '' : HTML.slice(a, HTML.indexOf("]]};", a)); };
   const T = {
@@ -11238,7 +11247,7 @@ test.describe('vann på tur 0.69.14', () => {
 });
 
 test.describe('mat og vann 0.69.15', () => {
-  // build 185: Brenner og drivstoff checked against SNL, FFI 2010, Helsenorge, DSB, 1177, the US DOE fuel table and
+  // Brenner og drivstoff checked against SNL, FFI 2010, Helsenorge, DSB, 1177, the US DOE fuel table and
   // forurensningsloven § 28; Mat på tur and Brennerplate checked without text changes; the Drivstoff calculator keeps 2.5
   const T = {
     no: {add: ['Kok helst ute. Må du koke i forteltet, sørg for god lufting hele tiden og slå av brenneren når du er ferdig: med en kjele over flammen lager brenneren langt mer kullos.',
@@ -11272,7 +11281,7 @@ test.describe('mat og vann 0.69.15', () => {
 });
 
 test.describe('ferdigheter i felt 0.69.16', () => {
-  // build 186: Bål (the ban also covers disposable grills and stoves, «svært mye nedbør», no fire on bare rock, DSB and
+  // Bål (the ban also covers disposable grills and stoves, «svært mye nedbør», no fire on bare rock, DSB and
   // forskrift om brannforebygging § 3), the fire-ban line in Brenner og drivstoff, the satellite dish section gone from
   // Tegn i naturen; Kart og kompass and Sove godt på tur checked without changes
   const T = {
@@ -11307,7 +11316,7 @@ test.describe('ferdigheter i felt 0.69.16', () => {
 });
 
 test.describe('fiske 0.69.17', () => {
-  // build 187: Fiske's rules checked against Miljødirektoratet, Statsforvalteren and Mattilsynet (the age line for
+  // Fiske's rules checked against Miljødirektoratet, Statsforvalteren and Mattilsynet (the age line for
   // children, the 100-metre rule at the river mouth, moving fish alive or dead, no live fish as bait); Pakk sekken,
   // Tarp and Knuter checked without changes
   const T = {
@@ -11340,7 +11349,7 @@ test.describe('fiske 0.69.17', () => {
 });
 
 test.describe('himmelen 0.69.18', () => {
-  // build 188: Formørkelser, Retning om dagen and Retning om natta checked against sources: the 2039 annular eclipse from
+  // Formørkelser, Retning om dagen and Retning om natta checked against sources: the 2039 annular eclipse from
   // Levanger to Bodø (NASA's path, confirmed with eclSolarLocal), «rundt et kvarter», Skoll and Hate credited to Snorri,
   // the Polaris line with 8 degrees about 1500 years ago, the Finnish star names gone for lack of a source
   const T = {
@@ -11378,7 +11387,7 @@ test.describe('himmelen 0.69.18', () => {
 });
 
 test.describe('himmelen 0.69.19', () => {
-  // build 189: Nattehimmelen, Melkeveien and Nordlys checked against sources: the Winter Hexagon (NASA APOD), sjǫstjarna
+  // Nattehimmelen, Melkeveien and Nordlys checked against sources: the Winter Hexagon (NASA APOD), sjǫstjarna
   // (Cleasby & Vigfusson), 100–400 billion stars (NASA), the Orion Arm without «small», the Nordlys stories on
   // forskning.no, Gaski and Yle, sildeblikk and the waving-and-whistling line removed
   const T = {
@@ -11414,7 +11423,7 @@ test.describe('himmelen 0.69.19', () => {
 });
 
 test.describe('utstyr 0.69.20', () => {
-  // build 190: Utstyr og vedlikehold checked against sources, the last group in the Guides review: the care label
+  // Utstyr og vedlikehold checked against sources, the last group in the Guides review: the care label
   // decides (no washing temperature or drying time of our own), the dark-screen line on Purdue's measurements, and the
   // Android warning that Emergency SOS does not work with Battery Saver or airplane mode on (Google's own page)
   const T = {
@@ -11443,7 +11452,7 @@ test.describe('utstyr 0.69.20', () => {
 });
 
 test.describe('navigasjon 0.70.0', () => {
-  // build 191: a Navigasjon group right below Ferdigheter i felt, with Kart og kompass, Retning om dagen, Retning om natta
+  // a Navigasjon group right below Ferdigheter i felt, with Kart og kompass, Retning om dagen, Retning om natta
   // and Tegn i naturen; a compass-rose icon and dark yellow (#7A6404 light, #E3C752 dark, ink with Nattlys)
   const NAMES = {no:['Navigasjon', 'Kart og kompass', 'Retning om dagen', 'Retning om natta', 'Tegn i naturen'],
     en:['Navigation', 'Map and compass', 'Directions by day', 'Directions at night', 'Signs in nature']};
@@ -11473,7 +11482,7 @@ test.describe('navigasjon 0.70.0', () => {
     await expect(head).toHaveAttribute('aria-expanded', 'true');
     for (const k of ['mapcompass', 'daydir', 'nightdir', 'signs']) await expect(p.locator(`#main [data-open="${k}"]`)).toBeVisible();
     const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
-    expect(rows.slice(rows.indexOf('mapcompass'), rows.indexOf('mapcompass') + 5)).toEqual(['mapcompass', 'pos', 'daydir', 'nightdir', 'signs']);   // build 194: Posisjon og koordinater second
+    expect(rows.slice(rows.indexOf('mapcompass'), rows.indexOf('mapcompass') + 5)).toEqual(['mapcompass', 'pos', 'daydir', 'nightdir', 'signs']);   // Posisjon og koordinater second
     const col = await p.locator('#main [data-open="daydir"]').evaluate(e => getComputedStyle(e).borderLeftColor);
     const dark = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
     expect(col).toBe(dark ? 'rgb(227, 199, 82)' : 'rgb(122, 100, 4)');
@@ -11482,7 +11491,7 @@ test.describe('navigasjon 0.70.0', () => {
 });
 
 test.describe('gått deg bort 0.71.0', () => {
-  // build 192: a new guide, Gått deg bort? / Lost?, last in Navigasjon; five sections, word links to Kart og kompass and
+  // a new guide, Gått deg bort? / Lost?, last in Navigasjon; five sections, word links to Kart og kompass and
   // Nødsituasjon (sources: US Forest Service, Souman et al. 2009, Wattne & Volden 2023, the fjellvettreglene)
   const T = {
     no:{title:'Gått deg bort?', secs:['Stopp med en gang', 'Hvorfor du ikke skal gå videre', 'Finn ut hvor du er', 'Bli eller gå?', 'Bli lett å finne'],
@@ -11519,7 +11528,7 @@ test.describe('gått deg bort 0.71.0', () => {
 });
 
 test.describe('tåke og dårlig sikt 0.72.0', () => {
-  // build 193: a new guide, Tåke og dårlig sikt / Fog and poor visibility, right after Gått deg bort? in Navigasjon; seven
+  // a new guide, Tåke og dårlig sikt / Fog and poor visibility, right after Gått deg bort? in Navigasjon; seven
   // sections, word links to Gått deg bort?, Kart og kompass, Sol og UV (#color) and Topptur og skred (#terrain), and the
   // fjellvettreglene web link (dnt.no) at the end of this guide and of Gått deg bort?
   const T = {
@@ -11564,7 +11573,7 @@ test.describe('tåke og dårlig sikt 0.72.0', () => {
 });
 
 test.describe('posisjon og koordinater 0.73.0', () => {
-  // build 194: a new guide, Posisjon og koordinater / Position and coordinates, right after Kart og kompass in Navigasjon;
+  // a new guide, Posisjon og koordinater / Position and coordinates, right after Kart og kompass in Navigasjon;
   // eight sections, word links to Nødsituasjon (#say), Mobilen på tur (#sos), Kart og kompass (#utm) and Gått deg bort?;
   // a new UTM section in Kart og kompass, satellite SOS in Mobilen på tur, and a button from Nødsituasjon › Hva du sier
   const T = {
@@ -11620,7 +11629,7 @@ test.describe('posisjon og koordinater 0.73.0', () => {
   });
 });
 test.describe('nødmodus 0.73.1', () => {
-  // build 195: Nødmodus shows the position in decimal degrees and in degrees and decimal minutes, each line with its label;
+  // Nødmodus shows the position in decimal degrees and in degrees and decimal minutes, each line with its label;
   // three decimals on the minutes, always two digits, a rounding to 60 carried to the next degree; both formats in the SMS;
   // the guide Posisjon og koordinater says so in Hva tallene betyr
   const T = {
@@ -11669,9 +11678,9 @@ test.describe('nødmodus 0.73.1', () => {
   });
 });
 test.describe('hold 0.73.2', () => {
-  // build 196: one rule for every hold button: the whole button fills from the left over 1 s and acts when full; let go
+  // one rule for every hold button: the whole button fills from the left over 1 s and acts when full; let go
   // early and nothing happens but the reminder; a quick tap (under 0.4 s) does the button's own tap, only Rødt and Grønt
-  // have one; the reminder reads «hold til den er full». 0.77.3: the tap limit is 0.2 s, and Rødt and Grønt show no text
+  // have one; the reminder reads «hold til den er full». The tap limit is 0.2 s, and Rødt and Grønt show no text
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
   const ctxFor = (browser, L) => browser.newContext({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const start = async (p, st) => {
@@ -11750,7 +11759,7 @@ test.describe('hold 0.73.2', () => {
   });
 });
 test.describe('hold 0.77.3', () => {
-  // build 203: the tap limit is 0.2 s; Rødt and Grønt let go early show no text, the fill runs back with a small shake
+  // the tap limit is 0.2 s; Rødt and Grønt let go early show no text, the fill runs back with a small shake
   // (off with reduced motion); a skin let go early shows «Hold for å se i fullskjerm» once in 10 s; a skin held full
   // gives a double pulse (navigator.vibrate([30, 60, 30]))
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
@@ -11807,7 +11816,7 @@ test.describe('hold 0.77.3', () => {
   });
 });
 test.describe('utseende 0.74.0', () => {
-  // build 197: a tap on a skin chooses it; a hold (whole button fills over 1 s) shows it in full screen without choosing it:
+  // a tap on a skin chooses it; a hold (whole button fills over 1 s) shows it in full screen without choosing it:
   // the page hidden, the pattern stronger, motion on even with Bevegelse off, the slide knob closes it; let go early and only
   // the reminder shows; with Spar batteri a hold shows a message and opens nothing; reduced motion shows the still pattern
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
@@ -11885,7 +11894,7 @@ test.describe('utseende 0.74.0', () => {
 });
 
 test.describe('skinlyd 0.75.0', () => {
-  // build 198: a quiet sound per skin in the full-screen view: it starts with the hold, the speaker button turns it off and
+  // a quiet sound per skin in the full-screen view: it starts with the hold, the speaker button turns it off and
   // on and the choice is kept; closing the view stops it; the app in the background suspends it; every skin plays in day
   // and night without errors; the button is hidden in the other full-screen lights
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
@@ -11965,7 +11974,7 @@ test.describe('skinlyd 0.75.0', () => {
 });
 
 test.describe('del appen 0.76.0', () => {
-  // build 199: «Del Varde» first in Innstillinger (no box, no heading), the share sheet with the app link and the short
+  // «Del Varde» first in Innstillinger (no box, no heading), the share sheet with the app link and the short
   // line, the QR sheet (black on white, the address, Kopier lenke), the QR sheet also where the phone has no share sheet;
   // Mønster i bakgrunnen right under the skins, before Mørk modus
   const open = async (browser, lang) => {
@@ -12024,7 +12033,7 @@ test.describe('del appen 0.76.0', () => {
 });
 
 test.describe('tekst og liste 0.77.0', () => {
-  // build 200: Del asks how (link or text) for notes and lists; the text of a note and of a list exactly; the file share,
+  // Del asks how (link or text) for notes and lists; the text of a note and of a list exactly; the file share,
   // and the download where files cannot be shared; a note into a new list and into an existing category (no doubles),
   // with Angre and the note unchanged; ordinary text and the comma-and-full-stop switch; the round trip list → text →
   // note → list; Til liste not in Utemodus
@@ -12173,7 +12182,7 @@ test.describe('tekst og liste 0.77.0', () => {
 });
 
 test.describe('førstehjelp 0.82.0', () => {
-  // build 209: a Førstehjelp / First aid guide in Helse og nød between Nødsituasjon and Medisiner på tur: twelve sections,
+  // a Førstehjelp / First aid guide in Helse og nød between Nødsituasjon and Medisiner på tur: twelve sections,
   // the emergency number by place, a word link to Medisiner › Allergi og stikk, a button from Nødsituasjon › Førstehjelp,
   // and search words for the terms that found nothing on 16 Dec (hypotermi now leads to Nedkjølt here)
   const open = async (browser, lang, pos) => {
@@ -12265,7 +12274,7 @@ test.describe('førstehjelp 0.82.0', () => {
   });
 });
 test.describe('listekort 0.81.0', () => {
-  // build 208: the buttons on a list's card in Dine lister in two even columns (Se listen and Slett wide, Slett apart and last;
+  // the buttons on a list's card in Dine lister in two even columns (Se listen and Slett wide, Slett apart and last;
   // Del and Til notat with a symbol and a soft tint); «Kopier til liste» and «Fjern kryss»; «Meadow» on the English skin
   // button, and every skin's full name at the top of its full-screen view, fading with the controls
   const ST = lang => ({lists:[{id:'A', name:lang === 'en' ? 'Weekend trip' : 'Helgetur', cats:[{id:'c1', name:'', items:[{id:'i1', text:'Tursekk', done:true}]}]}], introDone:true, lang});
@@ -12352,7 +12361,7 @@ test.describe('listekort 0.81.0', () => {
   });
 });
 test.describe('skogbrann 0.80.0', () => {
-  // build 207: Bål gets a «Skogbrann» / «Forest fire» section (five bullets), a dryness line in «Før du tenner», a new first
+  // Bål gets a «Skogbrann» / «Forest fire» section (five bullets), a dryness line in «Før du tenner», a new first
   // bullet in «Etterpå» (plenty of water, stir, feel, no sand instead of water), and search words that lead to the section
   const open = async (browser, lang) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12403,7 +12412,7 @@ test.describe('skogbrann 0.80.0', () => {
   });
 });
 test.describe('søk 0.79.0', () => {
-  // build 206: Søk i Guider ranks its hits: a search word's target first, with «Søkeord: … → …»; then one safety hit for
+  // Søk i Guider ranks its hits: a search word's target first, with «Søkeord: … → …»; then one safety hit for
   // a safety word; then titles and headings where a word starts with the query; then text; matches inside a word last
   const open = async (browser, lang) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12418,7 +12427,7 @@ test.describe('søk 0.79.0', () => {
   const first = p => p.locator('#main .gs-hit').first();
   // every search word, in its own language: the first hit is its target, with the line
   const WORDS = {
-    no:[['hypotermi', 'firstaid', 'Nedkjølt', 'nedkjølt'], ['nedkjøling', 'firstaid', 'Nedkjølt', 'nedkjølt'],  // build 209: moved from Vinterråd to Førstehjelp
+    no:[['hypotermi', 'firstaid', 'Nedkjølt', 'nedkjølt'], ['nedkjøling', 'firstaid', 'Nedkjølt', 'nedkjølt'],  // in Førstehjelp, not Vinterråd
       ['forfrysning', 'winter', 'Faresignaler for kuldeskader', 'kuldeskader'], ['lavine', 'aval', null, 'skred'], ['huggorm', 'animals', 'Hoggorm', 'hoggorm'],
       ['borrelia', 'animals', 'Flått', 'flått'], ['deklinasjon', 'mapcompass', 'Misvisning', 'misvisning'], ['vannrensing', 'drinkwater', null, 'vann på tur'],
       ['koke vann', 'drinkwater', null, 'vann på tur'], ['primus', 'stove', null, 'brenner'], ['gått meg bort', 'lost', null, 'gått deg bort']],
@@ -12450,13 +12459,13 @@ test.describe('søk 0.79.0', () => {
     const {ctx, p, err} = await open(browser, 'no');
     for (const q of ['skred', 'tåke', 'flått', '113', 'førstehjelp']){
       await p.locator('#gsInput').fill(q);
-      // build 211: a Friluftsord entry for the word may come first; the safety hit is then right after it
+      // a Friluftsord entry for the word may come first; the safety hit is then right after it
       const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.slice(0, 2).map(b => b.dataset.guide));
       const k = ks[0] === 'ord' ? ks[1] : ks[0];
       expect(['emergency', 'firstaid', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
       await expect(p.locator('#main .gs-w')).toHaveCount(0);
     }
-    // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first (build 211: after its
+    // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first (after its
     // Friluftsord entry)
     await p.locator('#gsInput').fill('misvisning');
     await expect(first(p)).toHaveAttribute('data-guide', 'ord');
@@ -12465,7 +12474,7 @@ test.describe('søk 0.79.0', () => {
     // a word that starts with the query comes before a match inside a word: «is» finds «is…» words before «…is…»
     await p.locator('#gsInput').fill('is');
     const rows = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => {
-      // build 214: a section hit is ranked by its own heading, a guide hit by the guide's title (the guide «Is og elv»
+      // a section hit is ranked by its own heading, a guide hit by the guide's title (the guide «Is og elv»
       // starts with «is», but its sections do not)
       const t = (b.querySelector('.gs-s') ? b.querySelector('.gs-s').textContent : b.querySelector('.gs-t').textContent).toLowerCase();
       return /(^|[^\p{L}\p{N}])is/u.test(t);
@@ -12477,7 +12486,7 @@ test.describe('søk 0.79.0', () => {
   });
 });
 test.describe('til notat 0.78.0', () => {
-  // build 204: «Til notat» on an own list's card in Dine lister makes a new note: the list's name as title, the text as in
+  // «Til notat» on an own list's card in Dine lister makes a new note: the list's name as title, the text as in
   // the text file without the name line, own categories only (trip types that are on left out), a bag's contents indented;
   // the note opens, with Angre; hidden in Utemodus and on the standard list; the round trip list → note → list
   const IT = (id, text, o) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, o || {});
@@ -12581,9 +12590,9 @@ test.describe('til notat 0.78.0', () => {
   });
 });
 test.describe('fargeraden svever 0.77.1', () => {
-  // build 201: with more notes than fit, the colour row floats as it is above the tab bar, and the notes fade out just
+  // with more notes than fit, the colour row floats as it is above the tab bar, and the notes fade out just
   // above it (a mask on the list, so the page and its pattern show through); the list gets room, so the last note ends
-  // above the fade; with few notes the row stays after the last note; 0.77.2: a colour that leaves few keeps it floating
+  // above the fade; with few notes the row stays after the last note; a colour that leaves few keeps it floating
   const N = (i, c) => ({id:'n' + i, t:Date.now() - i * 3600e3, title:'Notat ' + i, text:'x', c});
   const open = async (browser, notes, extra) => {
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12622,7 +12631,7 @@ test.describe('fargeraden svever 0.77.1', () => {
     // at the end of the list the last note is above the fade
     await p.evaluate(() => window.scrollTo(0, 1e6)); await p.waitForTimeout(100);
     g = await geo(p); expect(g.lastBottom).toBeLessThanOrEqual(g.fadeTop);
-    // the row works as before: open and choose a colour; 0.77.2: the row keeps floating with the few notes left
+    // the row works the same: open and choose a colour; the row keeps floating with the few notes left
     await p.locator('#main .nc-sign').click();
     await expect(p.locator('#main .nc-filter .nc-dot[data-c]')).toHaveCount(7);
     await p.locator('#main .nc-filter .nc-dot[data-c="1"]').click();
@@ -12647,7 +12656,7 @@ test.describe('fargeraden svever 0.77.1', () => {
 });
 
 test.describe('sideleie 0.82.1', () => {
-  // build 210: the stabilt sideleie figure with three steps in Førstehjelp › Svarer ikke; Hoggorm gains rings/watch off,
+  // the stabilt sideleie figure with three steps in Førstehjelp › Svarer ikke; Hoggorm gains rings/watch off,
   // no ice, heat, tight bandage or tourniquet, and the pen line from Giftinformasjonen; Regnlås help mentions gloves
   const open = async (browser, lang) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12685,7 +12694,7 @@ test.describe('sideleie 0.82.1', () => {
 });
 
 test.describe('friluftsord 0.83.0', () => {
-  // build 211: Friluftsord, a guide of 40 short entries alone in a new group last in Guider; an entry ranks right after a
+  // Friluftsord, a guide of 40 short entries alone in a new group last in Guider; an entry ranks right after a
   // search-word hit and before the pinned safety hit; when nothing is found, Søk videre offers SNL and Helsenorge as web links
   const open = async (browser, lang) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12702,7 +12711,7 @@ test.describe('friluftsord 0.83.0', () => {
     expect(groups[groups.length - 1]).toBe('words');
     await openRow(p, 'ord');
     await expect(p.locator('#listName')).toHaveText(T[L].title);
-    await expect(p.locator('#main details')).toHaveCount(43);   // build 215: Kuling and Gapahuk; build 230: Vindsekk og fjellduk
+    await expect(p.locator('#main details')).toHaveCount(43);   // Kuling and Gapahuk; Vindsekk og fjellduk
     const n = await p.locator('#main .wlink').count();
     expect(n).toBeGreaterThan(25);
     for (let i = 0; i < n; i++){
@@ -12716,7 +12725,7 @@ test.describe('friluftsord 0.83.0', () => {
     await settle(p, err); await ctx.close();
   });
   test('the same 43 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
-    // build 212 (0.83.1): sorted on screen by the heading in the reader's language
+    // sorted on screen by the heading in the reader's language
     const a = await open(browser, 'no'), b = await open(browser, 'en');
     for (const x of [a, b]) await openRow(x.p, 'ord');
     const ids = async p => p.locator('#main details').evaluateAll(ds => ds.map(d => d.dataset.sec));
@@ -12773,7 +12782,7 @@ test.describe('friluftsord 0.83.0', () => {
 });
 
 test.describe('søk 0.83.2', () => {
-  // build 213: from the search-gap sweep of 17 Dec: search words to existing sections; a hyphen counts as a space; when a
+  // from the search-gap sweep of 17 Dec: search words to existing sections; a hyphen counts as a space; when a
   // search finds nothing it tries once more without a common ending (another form of the word)
   const open = async (browser, lang) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12820,7 +12829,7 @@ test.describe('søk 0.83.2', () => {
 });
 
 test.describe('is og elv 0.84.0', () => {
-  // build 214: the guide Is og elv / Ice and rivers in Vær og sikkerhet, right after Kantgrop: nine sourced sections,
+  // the guide Is og elv / Ice and rivers in Vær og sikkerhet, right after Kantgrop: nine sourced sections,
   // varsom.no as web links, word links to Førstehjelp › Kaldt vann and Nedkjølt, and search words for ice and wading
   const open = async (browser, lang) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12871,7 +12880,7 @@ test.describe('is og elv 0.84.0', () => {
 });
 
 test.describe('søk og smått 0.84.1', () => {
-  // build 215: × in the search field clears, then closes; Friluftsord's law entries say «Reglene gjelder i Norge» with a saved
+  // × in the search field clears, then closes; Friluftsord's law entries say «Reglene gjelder i Norge» with a saved
   // position outside Norway; Kuling and Gapahuk in Friluftsord; Moskus last in Møte med dyr
   const open = async (browser, lang, extra) => {
     const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -12933,7 +12942,7 @@ test.describe('søk og smått 0.84.1', () => {
   });
 });
 
-/* ---------- From build 216 (0.85.0): the compass review ----------
+/* ---------- the compass review ----------
    Stjerner og planeter: the highlight (Av → Planeter → Stjerner → Av, never stored, Av on every visit), the moon's rise and
    set marks (stored, on from the start), the planets' reminder glow on arrival only; Nattlys's dim lit buttons; the compass
    opens in the last mode used; the help texts link the two sky pages and «Lys som beveger seg». Stavanger, 27 Dec 2026 22:00. */
@@ -12983,13 +12992,13 @@ test.describe('kompass 0.85.0', () => {
     await expect(p.locator('#moonRs .mn-rs')).toHaveCount(2);
     // the marks stand clear of the larger moon (r 62): their symbols at r 94
     const r = await p.locator('#moonRs .mn-rs .upr').first().evaluate(e => Math.hypot(+e.dataset.x - 160, +e.dataset.y - 160));
-    expect(Math.abs(r - 88)).toBeLessThan(1);   // build 218: 88, clear of the moon and of Ø and V
+    expect(Math.abs(r - 88)).toBeLessThan(1);   // 88, clear of the moon and of Ø and V
     await btn.click();
     await expect(p.locator('#main [data-act="moonRS"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(p.locator('#moonRs .mn-rs')).toHaveCount(0);
     expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).moonRS, KEY)).toBe(false);
     await expect(p.locator('#main .mwseg, #main .mwtri')).toHaveCount(0);
-    // the same three places on all modes (build 220: Melkeveien nå fills its two with its own buttons, see «kompass 0.87.0»)
+    // the same three places on all modes (Melkeveien nå fills its two with its own buttons, see «kompass 0.87.0»)
     await p.locator('#main .c-nav .fwd').click(); await settled(p);
     await expect(p.locator('#main .c-sky .chip.ico')).toHaveCount(3);
     await settle(p, err); await ctx.close();
@@ -13034,8 +13043,8 @@ test.describe('kompass 0.85.0', () => {
   });
 });
 
-/* ---------- From build 217 (0.85.1): from the phone check of 0.85.0 ----------
-   The Kompass tab from Innstillinger opens the last compass mode (Back already did); the help text names the three
+/* ---------- from a phone check ----------
+   The Kompass tab from Innstillinger opens the last compass mode (as Back does); the help text names the three
    brightest stars; the stars highlight is stronger (other stars 1.35×, the three brightest 1.8×). */
 test.describe('kompass 0.85.1', () => {
   const open = async (browser, lang) => {
@@ -13067,14 +13076,14 @@ test.describe('kompass 0.85.1', () => {
     await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
     await expect(p.locator('#main section.pg-sec:last-of-type')).toContainText(L.lang === 'no' ? 'de tre klareste stjernene blinker sakte' : 'the three brightest stars twinkle slowly');
     await p.locator('#main [data-act="stHl"]').click(); await p.locator('#main [data-act="stHl"]').click();
-    const sc = sel => p.locator(sel).first().evaluate(e => { e.getAnimations().forEach(a => a.cancel()); return getComputedStyle(e).transform; });   // build 218: the twinkle cancelled, to read the resting size
+    const sc = sel => p.locator(sel).first().evaluate(e => { e.getAnimations().forEach(a => a.cancel()); return getComputedStyle(e).transform; });   // the twinkle cancelled, to read the resting size
     expect(await sc('#main svg.rose.hl-stars #skyStars circle[fill="var(--ink)"]:not(.st-top)')).toMatch(/^matrix\(1\.35/);
     expect(await sc('#main svg.rose.hl-stars #skyStars circle.st-top')).toMatch(/^matrix\(1\.8/);
     await settle(p, err); await ctx.close();
   });
 });
 
-/* ---------- From build 218 (0.85.2): the compass keeps running for 30 s after you leave it; planets highlighted as the stars ----------
+/* ---------- the compass keeps running for 30 s after you leave it; planets highlighted as the stars ----------
    Leaving the compass (another tab or Innstillinger) keeps it running for 30 s; back within that time it still runs, after it
    Start stands alone; the app going to the background stops it at once. Under Fremhev: planetene the planets grow 1.35× and the
    stars fade; the planets never twinkle; the three brightest stars twinkle faster (2.5 s). */
@@ -13118,7 +13127,7 @@ test.describe('kompass 0.85.2', () => {
   });
 });
 
-/* ---------- From build 219 (0.86.0): the compass build from the review of 19 Dec ----------
+/* ---------- the compass build from the review of 19 Dec ----------
    A rebuilt dial in Stjerner og planeter keeps the heading in every frame (it spun in from north after Fremhev and the moon
    button); switching mode by the dial or the arrows lands at the top, while Back to a page left by an in-page link returns to
    that link; on arrival the three brightest stars glint after the planets (also in Utemodus; not with Spar batteri or reduced
@@ -13199,7 +13208,7 @@ test.describe('kompass 0.86.0', () => {
   test('on arrival the three brightest stars glint after the planets, shorter and cooler', async ({browser}) => {
     const {a, pl, col} = await glint(browser);
     expect(pl).toBe('pl-hint');
-    expect(a).toEqual({name:'st-hint', delay:'1.1s', dur:'1.2s'});   // build 224: from 1.1 s, ending at 2.3 s (build 221: 1.9 s, 1.4 s)
+    expect(a).toEqual({name:'st-hint', delay:'1.1s', dur:'1.2s'});   // from 1.1 s, ending at 2.3 s (1.9 s, 1.4 s)
     expect(col.gl).not.toBe(col.ink); expect(col.gl).not.toBe(col.sun);
   });
   test('the glint also in Utemodus; Nattlys keeps to its own colour', async ({browser}) => {
@@ -13228,7 +13237,7 @@ test.describe('kompass 0.86.0', () => {
   });
 });
 
-/* ---------- From build 220 (0.87.0): two sky buttons in Melkeveien nå ----------
+/* ---------- two sky buttons in Melkeveien nå ----------
    The two empty places hold galaxies and meteor radiants (left) and the band's patterns and names (right): both off whenever the
    mode opens, never stored; marks and names only above the horizon, at their real place (Deneb within 1° of an independent
    calculation, east to the right as the picture); the button row where it is on the other modes; Kompass and Stjerner og planeter
@@ -13378,7 +13387,7 @@ test.describe('kompass 0.87.0', () => {
     await toSky(p);
     const help = p.locator('#main details').last();
     await help.locator('summary').click();
-    await expect(help).toContainText(L.lang === 'no' ? 'Karlsvogna, Orion og Sommertrekanten' : 'the Big Dipper, Orion and the Summer Triangle');   // build 221: the new help sentence
+    await expect(help).toContainText(L.lang === 'no' ? 'Karlsvogna, Orion og Sommertrekanten' : 'the Big Dipper, Orion and the Summer Triangle');   // the new help sentence
     await expect(help).toContainText(L.lang === 'no' ? 'omtrent 10° over horisonten' : 'about 10° above the horizon');
     for (const sel of ['[data-guide="nightsky"][data-sec="meteors"]', '[data-guide="milkyway"]:not([data-sec])', '[data-guide="nightsky"]:not([data-sec])']) await expect(help.locator(`.wlink${sel}`), sel).toHaveCount(1);
     await goTab(p, 'guide');
@@ -13390,8 +13399,8 @@ test.describe('kompass 0.87.0', () => {
   });
 });
 
-/* ---------- From build 221 (0.88.0): compass follow-ups from the build 220 phone check ----------
-   The left button's galaxy no longer touches the burst; the right button's new patterns (Karlsvogna with the line to Polaris, Lille
+/* ---------- compass follow-ups from a phone check ----------
+   The left button's galaxy clear of the burst; the right button's patterns (Karlsvogna with the line to Polaris, Lille
    bjørn, Tyren, Pleiadene, Store Hund, Skorpionen, Pegasus' store firkant with the line to M31) draw above the horizon only and
    nothing whose centre is below 10°; at most 8 names from that button, none for a star a pattern names; Polaris and Dubhe at their
    computed places; the stars glint after the planets, and hl-hint stays 3.8 s; the Pegasus line in Nattehimmelen. */
@@ -13411,7 +13420,7 @@ test.describe('kompass 0.88.0', () => {
   };
   const fwd = async p => { await p.locator('#main .c-nav .fwd').click(); await settled(p); };
   const toSky = async p => { await fwd(p); await expect(p.locator('#main [data-act="stHl"]')).toBeVisible(); await fwd(p); await expect(p.locator('#main .mwsky')).toBeVisible(); };
-  // Meeus (13.5, 13.6), as in 0.87.0: altitude and azimuth (from north, eastward) of a J2000 place
+  // Meeus (13.5, 13.6), as in altitude and azimuth (from north, eastward) of a J2000 place
   const sky = (when, at, raH, dec) => {
     const R = Math.PI / 180, d = new Date(when).getTime() / 864e5 + 2440587.5 - 2451545, gmst = 280.46061837 + 360.98564736629 * d;
     const H = (gmst + at.lon - raH * 15) * R, la = at.lat * R, de = dec * R;
@@ -13503,7 +13512,7 @@ test.describe('kompass 0.88.0', () => {
       const at = (sel, name) => { const c = getComputedStyle(document.querySelector(sel)); return parseFloat(c.animationDelay) + kf(name) * parseFloat(c.animationDuration); };
       return {pl:at('#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]', 'pl-hint'), st:at('#main svg.rose.hl-hint #skyStars circle.st-top', 'st-hint')};
     });
-    expect(peak.pl).toBeGreaterThan(0.8); expect(peak.pl).toBeLessThan(1.2);   // build 224: about 1.0 s
+    expect(peak.pl).toBeGreaterThan(0.8); expect(peak.pl).toBeLessThan(1.2);   // about 1.0 s
     expect(peak.st).toBeGreaterThan(peak.pl + 0.5);
     expect(peak.st).toBeLessThan(2.1);                                         // about 1.8 s
     await p.clock.runFor(2400);
@@ -13523,7 +13532,7 @@ test.describe('kompass 0.88.0', () => {
   });
 });
 
-/* ---------- Build 222 (0.89.0): equinoxes and solstices as main events, one UID date rule, the app name in the calendar file ----------
+/* ---------- equinoxes and solstices as main events, one UID date rule, the app name in the calendar file ----------
    The times against the USNO table 2027–2040 (UT, to the minute, https://aa.usno.navy.mil/data/Earth_Seasons; fetched
    19 Dec 2026 by the owner and checked against PyEphem, VSOP87: all within 1 minute); the app within 2 minutes.
    The names by hemisphere, the month names without a position, the line the day before and on the day, all-day events
@@ -13666,7 +13675,7 @@ test.describe('jevndøgn-solverv 0.89.0', () => {
   });
 });
 
-/* ---------- From build 223 (0.90.0): the reading holds itself, and Stjerner og planeter rearranged ----------
+/* ---------- the reading holds itself, and Stjerner og planeter rearranged ----------
    Start kompasset morphs into the reading, and the reading is the Hold button (aria-pressed, «Hold retningen» / «Slipp»); one box
    of fixed size for Start, live and held; the box, the true-north line and the round buttons centred on the dial's axis; the
    reading centred as one group across, and up and down by its ink (the same space above the digits' top as below the baseline);
@@ -13798,7 +13807,7 @@ test.describe('kompass 0.90.0', () => {
       await expect(p.locator('#main [data-act="cHold"]')).toHaveCount(1);
       await expect(p.locator('#main [data-act="cHold"]')).toHaveClass(/c-val/);
       await expect(p.locator('#main button', {hasText: new RegExp('^(' + X.hold + '|' + X.rel + ')$')})).toHaveCount(0);
-      const gap = await p.evaluate(() => document.querySelector('#main .c-sky').getBoundingClientRect().top - document.getElementById('cNorth').getBoundingClientRect().bottom);   // build 224: «Holdt flatt» now below the position line
+      const gap = await p.evaluate(() => document.querySelector('#main .c-sky').getBoundingClientRect().top - document.getElementById('cNorth').getBoundingClientRect().bottom);   // «Holdt flatt» below the position line
       expect(gap).toBeLessThan(30);
     }
     expect(err).toEqual([]); await ctx.close();
@@ -13916,7 +13925,7 @@ test.describe('kompass 0.90.0', () => {
   });
 });
 
-/* ---------- From build 224 (0.91.0): compass polish from the build 223 phone check ----------
+/* ---------- compass polish from a phone check ----------
    The galaxy/radiant icon symmetric on one diagonal; no sort heading in Stjerner og planeter; the star group is «Stjerner og
    galakser», with the Magellanic Clouds beside Andromeda (ring and list, from the south only); «Holdt flatt» below the position
    line on all three modes; the reading's corners glint once per visit (not on redraws, none with Spar batteri or reduced
@@ -14098,7 +14107,7 @@ test.describe('kompass 0.91.0', () => {
   });
 });
 
-/* ---------- From build 225 (0.92.0): the sun arc on the Utemodus front page, under the light row, one link to Kompass; dur()
+/* ---------- the sun arc on the Utemodus front page, under the light row, one link to Kompass; dur()
    drops the hour part under one hour ---------- */
 test.describe('solbue 0.92.0', () => {
   const STAV = {lat:58.97, lon:5.73};
@@ -14245,7 +14254,7 @@ test.describe('solbue 0.92.0', () => {
   });
 });
 
-// build 226 (0.92.1): Back again to close (Android), the afterglow on Guider rows, search hits and Planlegg rows, and the
+// Back again to close (Android), the afterglow on Guider rows, search hits and Planlegg rows, and the
 // arrival glint as strong as Fremhev
 test.describe('tilbake igjen 0.92.1', () => {
   const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -14390,7 +14399,7 @@ test.describe('tilbake igjen 0.92.1', () => {
   });
 });
 
-// build 227 (0.93.0): search reaches Planlegg, Besøk ved bålet starts at Sjelden, «Fjern passordet», the first backup
+// search reaches Planlegg, Besøk ved bålet starts at Sjelden, «Fjern passordet», the first backup
 // reminder after 3 days
 test.describe('små fikser 0.93.0', () => {
   const DAY = 86400000;
@@ -14587,7 +14596,7 @@ test.describe('små fikser 0.93.0', () => {
   });
 });
 
-/* ---------- build 228 (0.94.0): Planlegg's calculators in your own order, and Start på nytt puts the settings back ---------- */
+/* ---------- Planlegg's calculators in your own order, and Start på nytt puts the settings back ---------- */
 test.describe('rekkefølge og start på nytt 0.94.0', () => {
   const DEF = ['food', 'fuel', 'drinking', 'weight', 'water', 'wind'];
   const PRIV = {v:2, kdf:'pbkdf2-sha256', iter:600000, salt:'AAAAAAAAAAAAAAAAAAAAAA', iv:'AAAAAAAAAAAAAAAA', wrap:'AAAA'};
@@ -14736,7 +14745,7 @@ test.describe('rekkefølge og start på nytt 0.94.0', () => {
   });
 });
 
-/* ---------- build 229 (0.94.1): a hold on a calculator's text lifts the card, never marks the text ---------- */
+/* ---------- a hold on a calculator's text lifts the card, never marks the text ---------- */
 test.describe('kalkulatorkort 0.94.1', () => {
   test('the calculator cards on Planlegg are never selected, name and short line included', async ({browser}) => {
     const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
@@ -14763,7 +14772,7 @@ test.describe('kalkulatorkort 0.94.1', () => {
 });
 
 test.describe('søk i listene og bruksanvisning 0.95.0', () => {
-  // build 230: Søk i listene on Dine lister, «Slik bruker du lister og notater», Jervenduk → fjellduk, and Friluftsord's 43rd entry
+  // Søk i listene on Dine lister, «Slik bruker du lister og notater», Jervenduk → fjellduk, and Friluftsord's 43rd entry
   const own = {id:'L1', name:'Dagstur', notes:'', modes:{}, cats:[{id:'c1', name:'Utstyr', open:false, items:[
     {id:'i1', text:'Lommekniv', done:false}, {id:'i2', text:'Kniv og slire', done:false},
     {id:'i3', text:'Kjøkken', done:false, head:true}, {id:'i4', text:'Brødkniv', done:false, sub:true}]}]};
@@ -14932,7 +14941,7 @@ test.describe('søk i listene og bruksanvisning 0.95.0', () => {
   });
 });
 
-/* ---------- Build 231 (0.95.1): the four findings of the security deep scan, and Søk i listene in both languages ---------- */
+/* ---------- the four findings of the security deep scan, and Søk i listene in both languages ---------- */
 test.describe('sikkerhetsskanning 0.95.1', () => {
   const zlib = require('zlib');
   const PW = 'blåbær-hytte-7';

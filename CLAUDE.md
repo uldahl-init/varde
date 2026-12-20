@@ -5,11 +5,11 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 **This file holds rules only, and stays under 30 KB** (the smoke test fails above that). It is loaded into every session, so every line costs. How features work and why, build by build, is in `docs/notes/` (index: `docs/notes/README.md`): open only the file a task needs, or `grep -rn "## <title>" docs/notes`. A «see …» below names a section there. A new build's notes go in `docs/notes/`; it adds at most one line here, and only for a rule that every later build must follow.
 
 ## Files
-- `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1 MB: never read it whole, search it). No build step, no external dependencies apart from Google Fonts.
+- `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1.6 MB: never read it whole, search it). No build step, no external dependencies apart from Google Fonts.
 - `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b<APP_BUILD>`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»).
-- `tests/` – the smoke test (`smoke.spec.js`, about 480 KB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.
+- `tests/` – the smoke test (`smoke.spec.js`, about 1 MB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.
 
 ## Standing rules
 1. Every change to `index.html` raises the build number: `APP_BUILD` in `index.html` and `CACHE` in `sw.js` together, in the same commit, so installed apps fetch the update. The visible version `APP_VERSION` follows 0.x.y and changes only when a version is released to testers: middle number for new features, last number for fixes only. 1.0.0 is the first version outside testing, with the final name. Shown as «Versjon 0.1.0 (bygg 32)».
@@ -20,6 +20,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 6. Keep the app a single self-contained `index.html`. Check the JavaScript before committing (extract the `<script>` and run `node --check`).
 7. Every change reaches `main` through a pull request (the ruleset requires one and a passing `smoke`), with a short, clear message. Commit summaries under 50 characters; details in the extended description.
 8. Anything new that stores personal data goes into the backup (`bkData`, `bkRestore`, and `personalSig` if people would miss it), and restore adds without overwriting.
+9. Comments say what the code does and why, never which build changed it; that history goes in docs/notes.
 
 ## Design and behaviour rules
 Every page, feature and text follows these; when a rule changes, change it here too.
