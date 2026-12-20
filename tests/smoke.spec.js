@@ -2688,10 +2688,15 @@ test.describe('privat', () => {
     await goTab(p, 'notes');
     if (await p.locator('#main [data-act="back"]').count()) await p.locator('#main [data-act="back"]').click();
     await p.locator('#main [data-act="newNote"]').click();
+    // the sheet moves focus to the title 30 ms after it opens; a fill before that can land the text in the title
+    // (seen on GitHub: «Til Karimøt meg ved varden»), so wait for it, and check both fields before Lagre
+    await expect(p.locator('#noteTitle')).toBeFocused();
     await p.locator('#noteTitle').fill(ti);
     await p.locator('#noteText').fill(tx);
+    await expect(p.locator('#noteTitle')).toHaveValue(ti);
+    await expect(p.locator('#noteText')).toHaveValue(tx);
     await p.locator('#overlay [data-s="ok"]').click();
-    await expect(p.locator('#main .note-full h2')).toContainText(ti);
+    await expect(p.locator('#main .note-full h2')).toHaveText(ti);   // the whole title, not just its start
   }
   // after build 80: on GitHub's runner the second field was sometimes empty right after filling (the sheet still settling),
   // so both fields are filled again until they hold the password; what follows still checks the result
