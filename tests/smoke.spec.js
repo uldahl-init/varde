@@ -9083,7 +9083,8 @@ test.describe('regnlås-kart 0.60.3', () => {
   const NAV = ['back', 'cCycle', 'cHold', 'cStars', 'cStart', 'editBag', 'fieldList', 'foldAll', 'gToc', 'getPos', 'gsHit', 'inGuides',
     'modesToggle', 'moonAnim', 'mwCompass', 'mwGetPos', 'mwLabels', 'mwMapLabels', 'mwPan', 'mwPlace', 'mwSky', 'mwSkyGo', 'openBag',
     'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',   // build 177: sosReturn also takes a 1 s hold without Naviger
-    'actKey'];   // build 156: «Aktiv» only explains
+    'actKey',   // build 156: «Aktiv» only explains
+    'fieldSun'];   // build 225: the sun arc on the Utemodus front page opens Kompass
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
     'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
     'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
@@ -14084,5 +14085,152 @@ test.describe('kompass 0.91.0', () => {
       await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
       expect(err).toEqual([]); await ctx.close();
     }
+  });
+});
+
+/* ---------- From build 225 (0.92.0): the sun arc on the Utemodus front page, under the light row, one link to Kompass; dur()
+   drops the hour part under one hour ---------- */
+test.describe('solbue 0.92.0', () => {
+  const STAV = {lat:58.97, lon:5.73};
+  // 20 Dec in Stavanger: sunrise 09:28, sunset 15:40 (Oslo time)
+  const open = async (browser, o) => {
+    o = o || {};
+    const lang = o.lang || 'no', when = o.when || '2026-12-20T11:30:00Z';
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:o.vp || {width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    if (o.install){
+      await p.clock.install({time:new Date(when)});
+      // the minute timer is setTimeout(fieldSunTick, …): keep count of the ones waiting (the app's own code is closed to the test)
+      await p.addInitScript(() => {
+        const st = window.setTimeout, ct = window.clearTimeout, live = new Set();
+        window.__fsLive = live;
+        window.setTimeout = function(fn, ms, ...r){ const id = st.call(window, typeof fn === 'function' && fn.name === 'fieldSunTick' ? function(){ live.delete(id); return fn.apply(this, arguments); } : fn, ms, ...r); if (typeof fn === 'function' && fn.name === 'fieldSunTick') live.add(id); return id; };
+        window.clearTimeout = function(id){ live.delete(id); return ct.call(window, id); };
+      });
+    } else await p.clock.setFixedTime(new Date(when));
+    const st = Object.assign({lists:[], introDone:true, lang, field:true}, o.st || {});
+    if (!o.noPos) st.pos = {lat:STAV.lat, lon:STAV.lon, t:new Date(when).getTime()};
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const lastNav = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lastNav, KEY);
+  const hold = async (p, sel) => { const b = await p.locator(sel).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up(); };
+
+  for (const L of LANGS) test(`Utemodus with a position: the arc and its line between the hint and the list box, one link (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang});
+    const a = p.locator('#main > a#fieldSun');
+    await expect(a).toBeVisible();
+    await expect(a).toHaveAttribute('data-act', 'fieldSun');
+    await expect(a).toHaveAttribute('data-nav', '');
+    await expect(a.locator('svg.sun-arc')).toHaveCount(1);
+    await expect(a.locator('svg.sun-arc text')).toHaveText(['09:28', '15:40']);   // the times under the ends, as on Kompass
+    await expect(a.locator('svg.sun-arc circle[r="7.5"]')).toHaveCount(1);         // the sun dot
+    const line = L.lang === 'no' ? 'Solnedgang om 3 t 10 min' : 'Sunset in 3 h 10 min';
+    await expect(a.locator('.fs-line')).toHaveText(line);
+    await expect(a).toHaveAttribute('aria-label', L.lang === 'no' ? `Sol i dag: ${line}. Åpner Kompass.` : `Sun today: ${line}. Opens Compass.`);
+    const order = await p.evaluate(() => { const s = document.getElementById('fieldSun'); return [s.previousElementSibling.className, s.nextElementSibling.className]; });
+    expect(order[0]).toBe('field-hint');
+    expect(order[1]).toContain('list-box');
+    // no heading, frame or card
+    expect(await a.evaluate(el => { const c = getComputedStyle(el); return [c.borderTopWidth, c.backgroundColor, el.querySelector('h2, h3, .card') === null]; })).toEqual(['0px', 'rgba(0, 0, 0, 0)', true]);
+    expect((await a.boundingBox()).width).toBeLessThanOrEqual(300);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('not with Utemodus off, not without a position', async ({browser}) => {
+    let {ctx, p, err} = await open(browser, {st:{field:false}});
+    await expect(p.locator('#main .list-box')).toBeVisible();
+    await expect(p.locator('#fieldSun')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+    ({ctx, p, err} = await open(browser, {noPos:true}));
+    await expect(p.locator('#main .field-hint')).toBeVisible();
+    await expect(p.locator('#fieldSun, #main svg.sun-arc')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('a tap opens Kompass in its main mode, even when Stjerner og planeter was the last mode', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {st:{cLast:'stars'}});
+    await p.locator('#fieldSun').click();
+    await expect(p.locator('#tabbar [data-tab="compass"]')).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => lastNav(p)).toEqual({tab:'compass', view:null});
+    await expect(p.locator('#main .compass svg.rose')).toBeVisible();
+    expect(await p.evaluate(() => location.hash)).toBe('');
+    // Back returns to the front page with the arc
+    await p.goBack();
+    await expect(p.locator('#fieldSun')).toBeVisible();
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('in Regnlås a tap does nothing until Naviger is held', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {st:{rainLocked:true}});
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    const tap = async () => { const b = await p.locator('#fieldSun').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+    await tap();
+    await p.waitForTimeout(400);
+    expect(await lastNav(p)).toEqual({tab:'list', view:null});
+    await hold(p, '#navBtn');
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await tap();
+    await expect(p.locator('#tabbar [data-tab="compass"]')).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => lastNav(p)).toEqual({tab:'compass', view:null});
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const L of LANGS) test(`under one hour the line reads «… 49 min», on the front page and on Kompass (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang, when:'2026-12-20T07:40:00Z'});   // 08:40, sunrise 09:28
+    const line = L.lang === 'no' ? 'Soloppgang om 49 min' : 'Sunrise in 49 min';
+    await expect(p.locator('#fieldSun .fs-line')).toHaveText(line);
+    await expect(p.locator('#fieldSun svg.sun-arc circle[r="7.5"]')).toHaveCount(0);   // no sun before sunrise
+    await goTab(p, 'compass');
+    await expect(p.locator('#main .sun-big').first()).toHaveText(line);
+    // an hour or more keeps the hour part (the Dagslys row: 6 h 12 min)
+    await expect(p.locator('#main .sky')).toContainText(L.lang === 'no' ? /6 t \d+ min/ : /6 h \d+ min/);
+    expect(await p.locator('#main').innerText()).not.toMatch(/\b0 [th] \d+ min/);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the arc follows today, even when another date is chosen on Kompass', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await goTab(p, 'compass');
+    await p.evaluate(() => { const i = document.querySelector('#main [data-sundate]'); i.value = '2026-06-21'; i.dispatchEvent(new Event('change', {bubbles:true})); });
+    await expect(p.locator('#main svg.sun-arc text').first()).not.toHaveText('09:28');   // Kompass shows midsummer now
+    await goTab(p, 'list');
+    await expect(p.locator('#fieldSun svg.sun-arc text')).toHaveText(['09:28', '15:40']);
+    await expect(p.locator('#fieldSun .fs-line')).toHaveText('Solnedgang om 3 t 10 min');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the line and the sun follow the clock each minute without redrawing the page; the timer stops when the page is left', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {install:true, when:'2026-12-20T07:40:00Z'});
+    await expect(p.locator('#fieldSun .fs-line')).toHaveText('Soloppgang om 49 min');
+    expect(await p.evaluate(() => window.__fsLive.size)).toBe(1);
+    await p.evaluate(() => { document.querySelector('#main .list-box').dataset.mark = '1'; });
+    await p.clock.runFor(61000);
+    await expect(p.locator('#fieldSun .fs-line')).toHaveText('Soloppgang om 48 min');
+    await p.clock.runFor(49 * 60000);   // past sunrise: the sun is up and the red part has begun
+    await expect(p.locator('#fieldSun .fs-line')).toHaveText(/^Solnedgang om 6 t \d+ min$/);
+    await expect(p.locator('#fieldSun svg.sun-arc circle[r="7.5"]')).toHaveCount(1);
+    await expect(p.locator('#main .list-box[data-mark="1"]')).toHaveCount(1);   // the page itself was not redrawn
+    expect(await p.evaluate(() => window.__fsLive.size)).toBe(1);
+    await goTab(p, 'notes');
+    expect(await p.evaluate(() => window.__fsLive.size)).toBe(0);
+    await goTab(p, 'list');
+    expect(await p.evaluate(() => window.__fsLive.size)).toBe(1);
+    await p.locator('#main [data-act="fieldToggle"]').click();   // Utemodus off
+    await expect(p.locator('#fieldSun')).toHaveCount(0);
+    expect(await p.evaluate(() => window.__fsLive.size)).toBe(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const L of LANGS) test(`the Utemodus front page still fits at 412×915 with the list closed (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang, vp:{width:412, height:915}});
+    await expect(p.locator('#fieldSun')).toBeVisible();
+    await p.waitForTimeout(600);
+    const m = await p.evaluate(() => ({sh:document.scrollingElement.scrollHeight, ih:innerHeight, box:document.querySelector('#main .list-box').getBoundingClientRect().bottom, bar:document.querySelector('#tabbar').getBoundingClientRect().top}));
+    expect(m.sh).toBeLessThanOrEqual(m.ih);
+    expect(m.box).toBeLessThanOrEqual(m.bar);
+    expect(err).toEqual([]); await ctx.close();
   });
 });

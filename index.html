@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3Ee6NFKtD9MPdjG7nNvGI0WsMOkPUKFfpOcT3ydBabw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LSYXDdC34nJMBj6c8hudkMb3WSKUC0KKWy9TtodY4l8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1222,6 +1222,10 @@ body.night .lt-btn{--lc:currentColor}
 @keyframes lockPulse{0%{outline-offset:0;outline-color:var(--red)}75%{outline-offset:7px;outline-color:transparent}100%{outline-offset:7px;outline-color:transparent}}
 @media (prefers-reduced-motion: reduce){.chip.pulse{animation:none;outline-offset:2px}}
 .field-hint{text-align:center;color:var(--muted);font-size:.85rem;margin:8px 0 0}
+/* build 225: today's sun arc on the Utemodus front page, straight on the background, one link to Kompass */
+.field-sun{display:block;max-width:300px;margin:14px auto 0;color:inherit;text-decoration:none;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.field-sun .sun-arc{max-width:none;margin:0}
+.fs-line{display:block;text-align:center;font-family:var(--head);font-weight:600;font-size:1.05rem;line-height:1.3;color:var(--muted);margin:2px 0 0}
 /* 0.22.0: Utemodus and Nødmodus one size, the same gap; the Dine lister row in Utemodus */
 .field-btn{min-height:62px}
 .field-btn + .sos-btn{min-height:62px;margin:10px 0 0}
@@ -1741,8 +1745,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.91.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 224;         // raised on every commit, together with CACHE ('varde-b224') in sw.js
+const APP_VERSION = '0.92.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 225;         // raised on every commit, together with CACHE ('varde-b225') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1784,7 +1788,7 @@ const UI = {
     help:'Help', sharedLists:'Shared lists', noShared:'Lists others share with you end up here.', howTool:`How to use ${APP_NAME}`, sunTitle:'Sun', getPos:'Get position (GPS)', updPos:'Update position', posFrom:(p,w)=>`Position ${p}, from ${w}`, posWait:'Getting position…', posErr:`Could not get a position. Check that location is allowed for ${APP_NAME}, and try again outdoors.`,
     posNote:'The position is fetched when you tap Get position or Update position, and automatically when you open Emergency mode. It is stored only on your phone and sent nowhere. It is used for the sun and moon, the compass and to choose the right weather and avalanche links. GPS works without mobile coverage.',
     sunrise:'Sunrise', sunset:'Sunset', twilight:'Twilight', daylight:'Daylight', dusk:'Light until', golden:'Golden hour',
-    untilSet:d=>`Sunset in ${d}`, untilRise:d=>`Sunrise in ${d}`, sunDown:'The sun has set', midnightSun:'Midnight sun: the sun does not set this day.', polarNight:'Polar night: the sun does not rise this day.',
+    fieldSunLbl:l=>`Sun today: ${l}. Opens Compass.`, untilSet:d=>`Sunset in ${d}`, untilRise:d=>`Sunrise in ${d}`, sunDown:'The sun has set', midnightSun:'Midnight sun: the sun does not set this day.', polarNight:'Polar night: the sun does not rise this day.',
     sunCaveat:'Calculated for a flat horizon. In mountains and valleys the sun disappears behind the terrain earlier.', date:'Date',
     secLinks:'Where you are', ownLinks:'Your links', cAbout:'About the compass', stAbout:'About Stars and planets', howRead:'How to read it', sugAdd:'Add to Your links', sugAdded:'In Your links',
     em:{med:'Medical emergency (ambulance)', gp:'Out-of-hours doctor (legevakt)', poison:'Poisons Information (Giftinformasjonen), open day and night', eu112:'Emergency number in the whole EU/EEA',
@@ -2056,7 +2060,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     help:'Hjelp', sharedLists:'Delte lister', noShared:'Lister andre deler med deg havner her.', howTool:`Slik bruker du ${APP_NAME}`, sunTitle:'Sol', getPos:'Hent posisjon (GPS)', updPos:'Oppdater posisjon', posFrom:(p,w)=>`Posisjon ${p}, hentet ${w}`, posWait:'Henter posisjon…', posErr:`Fikk ikke posisjon. Sjekk at ${APP_NAME} har lov til å bruke posisjon, og prøv igjen ute.`,
     posNote:'Posisjonen hentes når du trykker Hent posisjon eller Oppdater posisjon, og automatisk når du åpner Nødmodus. Den lagres bare på mobilen og sendes ingen steder. Den brukes til sol og måne, kompasset og til å velge riktige vær- og skredlenker. GPS virker uten mobildekning.',
     sunrise:'Soloppgang', sunset:'Solnedgang', twilight:'Skumringslys', daylight:'Dagslys', dusk:'Lyst til', golden:'Gyllen time',
-    untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Sola har gått ned', midnightSun:'Midnattssol: sola går ikke ned denne dagen.', polarNight:'Mørketid: sola står ikke opp denne dagen.',
+    fieldSunLbl:l=>`Sol i dag: ${l}. Åpner Kompass.`, untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Sola har gått ned', midnightSun:'Midnattssol: sola går ikke ned denne dagen.', polarNight:'Mørketid: sola står ikke opp denne dagen.',
     sunCaveat:'Regnet ut for flat horisont. I fjell og daler forsvinner sola bak terrenget tidligere.', date:'Dato',
     secLinks:'For der du er', ownLinks:'Dine lenker', cAbout:'Om kompasset', stAbout:'Om Stjerner og planeter', howRead:'Slik leser du det', sugAdd:'Legg til i Dine lenker', sugAdded:'I Dine lenker',
     em:{med:'Medisinsk nødhjelp (ambulanse)', gp:'Legevakt', poison:'Giftinformasjonen, åpent hele døgnet', eu112:'Nødnummer i hele EU/EØS',
@@ -3134,6 +3138,7 @@ function render(){
   if (!(view && String(view).indexOf('edit:') === 0)) subAddFor = null;   // build 137
   // build 122: the Turtype panel is a tool for the moment you choose; it closes when you leave Pakkliste
   if (tab !== 'list' || view) modesOpen = false;
+  if (tab !== 'list' || view || !state.field || !state.pos) fieldSunStop();   // build 225: the front page's sun arc stops following the clock when the page or the mode is left
   queueMicrotask(foldsApply);   // build 122: reopen the folds you left open (after this draw)
   queueMicrotask(tgPenPlace);   // build 134: lay the trip-type pencils over their slots
   queueMicrotask(ncFloat);   // build 201: the colour row floats above the tab bar when the notes are more than fit
@@ -3282,6 +3287,7 @@ function render(){
       const hue = state.night ? (state.nightHue === 'green' ? 'green' : 'red') : null;
       const lb = (m, ic, lbl) => `<button class="chip lt-btn lt-${m}" data-light="${m}"${m === 'fire' ? '' : ` aria-pressed="${hue === m}"`}>${ic}<span>${lbl}</span><i class="fill"></i></button>`;
       html += `<div class="field-tools">${lb('red', ICON_MOON, T.nightRed)}${lb('fire', ICON_FLAME, T.campfire)}${lb('green', ICON_EYE, T.nightGreen)}</div><p class="field-hint">${T.lampHint}</p>`;
+      html += fieldSunHtml();   // build 225: today's sun arc, a link to Kompass
     }
     // Build 127 (0.47.0): the list box under Utemodus, in both modes. Utemodus off: the name, the packed count and
     // «Turtype (n)»; a tap opens the trip types below it, the pencil opens Rediger with Dine lister under it.
@@ -3479,7 +3485,7 @@ function addFlush(d){
    and everything under it glide down from where they stood while the new block fades in behind them; switching off, the
    block fades out (an inert copy where it stood) while the list glides back up. One beat with the Utemodus button's morph
    (FB_MORPH_MS); only on Pakkliste's main view, never with reduced motion (setField decides) and the name's breath waits. */
-const FIELD_BLOCK = '.sos-btn, .field-tools, .field-hint';
+const FIELD_BLOCK = '.sos-btn, .field-tools, .field-hint, .field-sun';   // build 225: the sun arc fades with the block
 function modeSlide(on, draw){
   const box0 = on !== null && tab === 'list' && !view && !morphOff() ? main.querySelector(':scope > .list-box') : null;
   if (!box0){ draw(); return; }
@@ -6343,7 +6349,7 @@ function sunTransit(t, lon, target){
   return t;
 }
 const hm = d => d ? d.toLocaleTimeString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {hour:'2-digit', minute:'2-digit'}) : '–';
-const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return state.lang === 'no' ? `${h} t ${m % 60} min` : `${h} h ${m % 60} min`; };
+const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return !h ? `${m} min` : state.lang === 'no' ? `${h} t ${m % 60} min` : `${h} h ${m % 60} min`; };   // build 225: under an hour only the minutes («59 min», not «0 t 59 min»)
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function sunData(){ if (!state.pos) return null; return sunDay(sunDate || today(), state.pos.lat, state.pos.lon); }
 /* ---------- sun and moon on the compass rose ----------
@@ -8078,6 +8084,43 @@ function sunArc(sd, isToday){
     ${!midnight && !polar && ev.rise ? lbl(30, hm(ev.rise)) : ''}${!midnight && !polar && ev.set ? lbl(290, hm(ev.set)) : ''}
   </svg>`;
 }
+// the line under the sun arc: time to sunrise or sunset, or midnight sun / polar night (build 225: shared with the Utemodus front page)
+function sunLine(sd, isToday){
+  const T = t(), ev = sd.ev, now = Date.now();
+  if (sd.minEl > -0.833) return T.midnightSun;
+  if (sd.maxEl < -0.833) return T.polarNight;
+  if (!isToday) return '';
+  if (ev.rise && now < ev.rise.getTime()) return T.untilRise(dur(ev.rise - now));
+  if (ev.set && now < ev.set.getTime()) return T.untilSet(dur(ev.set - now));
+  return T.sunDown;
+}
+/* build 225 (0.92.0): the sun arc on the Utemodus front page, under the light row. Always today (never Kompass's chosen date),
+   one link to Kompass in its main mode (navigation, so in Regnlås only with Naviger open); nothing without a position.
+   The arc and the line follow the clock once a minute while the page is shown (fieldSunTick), without redrawing the page. */
+function fieldSunInner(){
+  const sd = sunDay(today(), state.pos.lat, state.pos.lon), line = sunLine(sd, true);
+  return {html: `${sunArc(sd, true)}<span class="fs-line">${line}</span>`, lbl: t().fieldSunLbl(line.replace(/\.$/, ''))};
+}
+function fieldSunHtml(){
+  if (!state.pos) return '';
+  const f = fieldSunInner();
+  fieldSunArm();
+  return `<a class="field-sun" id="fieldSun" href="#" data-nav data-act="fieldSun" aria-label="${esc(f.lbl)}">${f.html}</a>`;
+}
+let fsTimer = null;
+function fieldSunStop(){ clearTimeout(fsTimer); fsTimer = null; }
+function fieldSunArm(){   // the next tick just after the next whole minute, so the line turns with the clock
+  fieldSunStop();
+  fsTimer = setTimeout(fieldSunTick, 60500 - Date.now() % 60000);
+}
+function fieldSunTick(){
+  const a = $('fieldSun');
+  if (!a || !state.field || tab !== 'list' || view || !state.pos){ fieldSunStop(); return; }
+  const f = fieldSunInner();
+  a.innerHTML = f.html; a.setAttribute('aria-label', f.lbl);
+  fieldSunArm();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && fsTimer) fieldSunTick(); });   // back from the background: up to date at once
 function sunHtml(){
   const T = t(), isToday = !sunDate || sunDate === today(), now = Date.now(), date = sunDate || today();
   const ph = moonIllum(isToday ? new Date() : new Date(date + 'T12:00:00')), pi = phaseIndex(ph.phase);
@@ -8099,14 +8142,7 @@ function sunHtml(){
     return h + '</section>';
   }
   const p = state.pos, sd = sunData(), ev = sd.ev, md = moonDay(date, p.lat, p.lon);
-  let big = '';
-  if (sd.minEl > -0.833) big = T.midnightSun;
-  else if (sd.maxEl < -0.833) big = T.polarNight;
-  else if (isToday){
-    if (ev.rise && now < ev.rise.getTime()) big = T.untilRise(dur(ev.rise - now));
-    else if (ev.set && now < ev.set.getTime()) big = T.untilSet(dur(ev.set - now));
-    else big = T.sunDown;
-  }
+  const big = sunLine(sd, isToday);
   const up = isToday ? moonAlt(new Date(), p.lat, p.lon) > MOON_H0 : null;
   // 1. at a glance
   h += sunArc(sd, isToday);
@@ -9298,6 +9334,7 @@ main.addEventListener('click', async e => {
   }
   if (act === 'cHold'){ cHoldSet(!cHeld); return; }   // build 223: the reading itself, changed in place
   if (act === 'cStars'){ glowMark(b); go('compass', 'stars'); return; }
+  if (act === 'fieldSun'){ e.preventDefault(); glowMark(b); go('compass', null); return; }   // build 225: the sun arc on the Utemodus front page opens Kompass in its main mode
   if (act === 'mwLabels'){ const f = b.closest('.mw-photo'); if (f){ const on = f.classList.toggle('nolab'); b.setAttribute('aria-pressed', String(!on)); } return; }
   if (act === 'mwMapLabels'){ const bx = b.closest('.mw-map') && b.closest('.mw-map').querySelector('.mwm-box'); if (bx){ const off = bx.classList.toggle('nolab'); b.setAttribute('aria-pressed', String(!off)); } return; }
   /* build 113: the dial goes there and back: Kompass → Stjerner og planeter → Melkeveien nå → Stjerner og planeter → Kompass.
@@ -10153,8 +10190,8 @@ function go(newTab, newView){
 /* build 111: afterglow. A tap on a guide link writes which link it was into the page's own history entry; when Back
    returns to that page, glowShow() unfolds the section it sits in, brings it to the middle of the screen and lets it glow
    for 2.6 s (a still outline with reduce motion). Only links (data-act openGuide or mwCompass) are marked. */
-const GLOW_SEL = '[data-act="openGuide"],[data-act="mwCompass"],[data-act="cStars"],[data-act="mwSkyGo"],[data-act="openPlan"]';
-const glowKey = el => (el.dataset.act || '') + '|' + (el.dataset.guide || el.dataset.tool || '') + '|' + (el.dataset.sec || '') + '|' + el.textContent.trim();
+const GLOW_SEL = '[data-act="openGuide"],[data-act="mwCompass"],[data-act="cStars"],[data-act="mwSkyGo"],[data-act="openPlan"],[data-act="fieldSun"]';
+const glowKey = el => (el.dataset.act || '') + '|' + (el.dataset.guide || el.dataset.tool || '') + '|' + (el.dataset.sec || '') + '|' + (el.dataset.act === 'fieldSun' ? '' : el.textContent.trim());   // build 225: the sun arc's text follows the clock
 let cTopNext = false;   // build 219: the next Back is a step between compass modes by the dial
 let glowNext = false;   // set by glowMark() for the go() that follows; any other way away clears an old mark
 function glowMark(b){
