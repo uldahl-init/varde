@@ -13476,6 +13476,8 @@ test.describe('kompass 0.88.0', () => {
   });
   test('the stars glint after the planets; hl-hint stays 2.6 s (build 224)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {clock:true});
+    // an installed clock runs in real time until paused: pause it first, so the 2.6 s timer counts only runFor, not a slow runner's waits
+    await p.clock.pauseAt(await p.evaluate(() => Date.now() + 1000));
     await p.locator('#main .c-nav .fwd').click();
     const rose = p.locator('#main svg.rose.hl-hint');
     await expect(rose.locator('#skyStars circle.st-top')).toHaveCount(3);
