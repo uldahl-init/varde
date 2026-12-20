@@ -14234,3 +14234,148 @@ test.describe('solbue 0.92.0', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+// build 226 (0.92.1): Back again to close (Android), the afterglow on Guider rows, search hits and Planlegg rows, and the
+// arrival glint as strong as Fremhev
+test.describe('tilbake igjen 0.92.1', () => {
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const open = async (browser, o) => {
+    o = o || {};
+    const lang = o.lang || 'no';
+    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, o.ua ? {userAgent:o.ua} : {}));
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang}]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const tapHere = p => p.locator('#tabbar [aria-current="page"]').click();   // the tab you are on: no navigation
+  const vg = p => p.evaluate(() => !!(history.state && history.state.vg));
+  const toast = p => p.locator('#toast');
+
+  for (const L of LANGS) test(`Android: Back on the first entry shows the message and stays; a second Back within the time leaves (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {ua:ANDROID, lang:L.lang});
+    expect(await vg(p)).toBe(false);   // nothing before the first interaction
+    await tapHere(p);
+    expect(await vg(p)).toBe(true);
+    await p.goBack();
+    await expect(toast(p)).toBeVisible();
+    await expect(toast(p)).toHaveText(L.lang === 'no' ? 'Trykk tilbake igjen for å lukke' : 'Press back again to close');
+    await expect(toast(p).locator('button')).toHaveCount(0);   // no Angre
+    expect(p.url()).toContain('127.0.0.1');
+    await expect(p.locator('#tabbar [data-tab="list"]')).toHaveAttribute('aria-current', 'page');
+    await p.goBack();
+    await expect.poll(() => p.url()).toBe('about:blank');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Android: after the message the next interaction brings the guard back, and the next Back shows it again', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {ua:ANDROID});
+    await tapHere(p);
+    await p.goBack();
+    await expect(toast(p)).toBeVisible();
+    await tapHere(p);
+    expect(await vg(p)).toBe(false);   // not while the message shows
+    await expect(toast(p)).toBeHidden({timeout:4000});
+    await p.waitForTimeout(150);
+    await tapHere(p);
+    expect(await vg(p)).toBe(true);
+    await p.goBack();
+    await expect(toast(p)).toBeVisible();
+    expect(p.url()).toContain('127.0.0.1');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Android: every other Back step works as before; the message comes only on the first entry', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {ua:ANDROID});
+    await goTab(p, 'guide');                    // the tap arms the guard, then the new page lies over it
+    await openRow(p, 'knots');
+    await p.locator('#main .back').click();     // the app's own Back
+    await expect(p.locator('#main [data-open="knots"]')).toBeVisible();
+    await p.goBack();
+    await expect(p.locator('#tabbar [data-tab="list"]')).toHaveAttribute('aria-current', 'page');
+    await expect(toast(p)).toBeHidden();
+    await p.goBack();
+    await expect(toast(p)).toBeVisible();
+    expect(p.url()).toContain('127.0.0.1');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('not on iPhone or a computer: no guard entry, Back leaves as before', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'});
+    const n = await p.evaluate(() => history.length);
+    await tapHere(p);
+    expect(await vg(p)).toBe(false);
+    expect(await p.evaluate(() => history.length)).toBe(n);
+    await p.goBack();
+    await expect.poll(() => p.url()).toBe('about:blank');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Back from a guide opened from a Guider row makes the row glow', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await goTab(p, 'guide');
+    await openRow(p, 'knots');
+    await p.goBack();
+    await expect(p.locator('#main [data-open="knots"]')).toHaveClass(/glow/);
+    await expect(p.locator('#main .glow')).toHaveCount(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Back from a guide opened from a search hit makes the hit glow; with the search gone, nothing glows', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await goTab(p, 'guide');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    await p.locator('#gsInput').fill('knute');
+    const hits = p.locator('#main .gs-hit');
+    await expect(hits.nth(1)).toBeVisible();
+    await hits.nth(1).click();
+    await expect(p.locator('#main .gs-hit')).toHaveCount(0);
+    await p.goBack();
+    await expect(p.locator('#main .gs-hit').nth(1)).toHaveClass(/glow/);
+    await expect(p.locator('#main .glow')).toHaveCount(1);
+    // again, but the Guider tab closes the search on the way: Back to the guide, then Back to Guider, and nothing glows
+    await p.locator('#main .gs-hit').nth(1).click();
+    await goTab(p, 'guide');
+    await expect(p.locator('#gsInput')).toHaveCount(0);
+    await p.goBack(); await p.goBack();
+    await expect(p.locator('#main [data-open]').first()).toBeVisible();
+    await p.waitForTimeout(200);
+    await expect(p.locator('#main .glow')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Back from a calculator opened from its Planlegg row makes the row glow, in the calculator\'s colour', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await goTab(p, 'plan');
+    await p.locator('#main [data-open="food"]').click();
+    await expect(p.locator('#main [data-open]')).toHaveCount(0);
+    await p.goBack();
+    const row = p.locator('#main [data-open="food"]');
+    await expect(row).toHaveClass(/glow/);
+    expect(await row.evaluate(el => getComputedStyle(el).getPropertyValue('--gc').trim())).not.toBe('');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the arrival glint carries the same filter and scale as Fremhev at its peak', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const r = await p.evaluate(() => {
+      const rules = [];
+      const walk = list => { for (const x of list){ rules.push(x); if (x.cssRules && !(x instanceof CSSKeyframesRule)) walk(x.cssRules); } };
+      for (const sh of document.styleSheets) walk(sh.cssRules);
+      const style = sel => { const x = rules.find(q => q.selectorText === sel); return x ? {filter:x.style.filter, transform:x.style.transform, box:x.style.transformBox, origin:x.style.transformOrigin} : null; };
+      const peak = (name, key) => { const k = rules.find(q => q instanceof CSSKeyframesRule && q.name === name); const f = k && [...k.cssRules].find(q => q.keyText === key); return f ? {filter:f.style.filter, transform:f.style.transform} : null; };
+      return {
+        pl: style('.rose.hl-planets #skyStars circle[fill="var(--sun)"]'), plHint: style('.rose.hl-hint #skyStars circle[fill="var(--sun)"]'), plPeak: peak('pl-hint', '44%'),
+        st: style('.rose.hl-stars #skyStars circle.st-top'), stHint: style('.rose.hl-hint #skyStars circle.st-top'), stPeak: peak('st-hint', '58%')
+      };
+    });
+    expect(r.plPeak).toEqual({filter:r.pl.filter, transform:r.pl.transform});
+    expect(r.stPeak).toEqual({filter:r.st.filter, transform:r.st.transform});
+    expect(r.pl.transform).toBe('scale(1.35)');
+    expect(r.st.transform).toBe('scale(1.8)');
+    for (const h of [r.plHint, r.stHint]) expect([h.box, h.origin]).toEqual([r.pl.box, r.pl.origin]);   // fill-box, centre
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

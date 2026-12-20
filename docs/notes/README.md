@@ -148,7 +148,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (33 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (40 KB)
+- Back again to close, afterglow on index rows and search hits, the glint as Fremhev (build 226, 0.92.1)
 - Hold buttons: a shorter tap, no text on Rødt and Grønt, a double pulse on the skins (build 203, 0.77.3)
 - Every control decided for Regnlås (build 154, 0.60.3)
 - One rule for every hold button: the whole button fills, let go early and nothing happens but a reminder, a quick tap only on Rødt and Grønt (build 196, 0.73.2)

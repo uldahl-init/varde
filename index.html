@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LSYXDdC34nJMBj6c8hudkMb3WSKUC0KKWy9TtodY4l8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GxGbYVX9S2p2DQycLtfbX+iZzd19lIvb8+dmSvSpIwI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -514,7 +514,7 @@ body{--pc-food:#94700F;--pc-drinking:#2F78B5;--pc-fuel:#BF5418;--pc-weight:#7352
 :root[data-theme="dark"] body{--pc-food:#D9B45A;--pc-drinking:#7DB4E6;--pc-fuel:#F08A4E;--pc-weight:#B79DE2;--pc-water:#5CC2BA;--pc-wind:#E58AC2}
 .pc-food{--pc:var(--pc-food)}.pc-fuel{--pc:var(--pc-fuel)}.pc-weight{--pc:var(--pc-weight)}.pc-water{--pc:var(--pc-water)}.pc-drinking{--pc:var(--pc-drinking)}.pc-wind{--pc:var(--pc-wind)}
 body.night .pc-food,body.night .pc-fuel,body.night .pc-weight,body.night .pc-water,body.night .pc-drinking,body.night .pc-wind{--pc:var(--red)}
-.index button.pc{border:1.5px solid var(--pc)}
+.index button.pc{border:1.5px solid var(--pc);--gc:var(--pc)}   /* build 226: the afterglow in the calculator's colour, as its planLink */
 .index.pc-list{display:grid;grid-auto-rows:1fr} /* build 150: the Planlegg cards are always the same height, the tallest one's (large text) */
 .pc-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--pc)}
 .index .pc-ic svg{width:26px;height:26px;stroke:var(--pc);stroke-width:2;stroke-linejoin:round}
@@ -1690,11 +1690,11 @@ body.night .c-sky .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--
 .rose.hl-stars #skyStars circle[fill="var(--sun)"]{opacity:.65}
 @keyframes st-tw{0%,100%{opacity:1}50%{opacity:.4;filter:drop-shadow(0 0 1px var(--ink));transform:scale(1.3)}}   /* build 218: deeper and livelier */
 /* build 216: entering Stjerner og planeter, the planets glow up once as a reminder of the highlight */
-.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:pl-hint 1.6s ease-in-out .3s 1}   /* build 224: from 0.3 s, brightest at about 1.0 s, ending at 1.9 s */
-@keyframes pl-hint{0%,100%{filter:none}44%{filter:drop-shadow(0 0 3px var(--sun)) drop-shadow(0 0 8px var(--sun)) brightness(1.25)}}
+.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:pl-hint 1.6s ease-in-out .3s 1;transform-box:fill-box;transform-origin:center}   /* build 224: from 0.3 s, brightest at about 1.0 s, ending at 1.9 s */
+@keyframes pl-hint{0%,100%{filter:none;transform:none}44%{filter:drop-shadow(0 0 3px var(--sun)) drop-shadow(0 0 7px var(--sun)) brightness(1.2);transform:scale(1.35)}}   /* build 226: at its peak as Fremhev's planets */
 /* build 219: about 0.2 s after the planets, the three brightest stars glint once, shorter and cooler (--st-gl); the delay beats the twinkle's own */
-.rose.hl-hint #skyStars circle.st-top{animation:st-hint 1.2s ease-in-out 1;animation-delay:1.1s!important}   /* build 224: from 1.1 s, brightest at about 1.8 s, ending at 2.3 s (the reading's corners follow at 2.2 s) */
-@keyframes st-hint{0%,100%{filter:none}58%{filter:drop-shadow(0 0 2px var(--st-gl)) drop-shadow(0 0 6px var(--st-gl)) brightness(1.3)}}
+.rose.hl-hint #skyStars circle.st-top{animation:st-hint 1.2s ease-in-out 1;animation-delay:1.1s!important;transform-box:fill-box;transform-origin:center}   /* build 224: from 1.1 s, brightest at about 1.8 s, ending at 2.3 s (the reading's corners follow at 2.2 s) */
+@keyframes st-hint{0%,100%{filter:none;transform:none}58%{filter:drop-shadow(0 0 5px var(--ink)) drop-shadow(0 0 12px var(--ink));transform:scale(1.8)}}   /* build 226: at its peak as Fremhev's three brightest stars */
 @media (prefers-reduced-motion: reduce){.rose.hl-hint #skyStars circle,.rose.hl-stars #skyStars circle.st-top,.rose.hl-hint #skyStars circle.st-top,.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:none}}   /* build 219: the planets' rule named too, it outweighed the plain one */
 body.saver .rose.hl-hint #skyStars circle,body.saver .rose.hl-stars #skyStars circle.st-top,body.saver .rose.hl-hint #skyStars circle.st-top,body.saver .rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:none}
 /* build 216: the Milky Way rows stand on Melkeveien nå */
@@ -1745,8 +1745,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.92.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 225;         // raised on every commit, together with CACHE ('varde-b225') in sw.js
+const APP_VERSION = '0.92.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 226;         // raised on every commit, together with CACHE ('varde-b226') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1891,7 +1891,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     tabList:'Packing', listRow:'Packing list', tabNotes:'Notes', newNote:'New note', noteTitlePh:'Title', noteTextPh:'Write your note here', untitled:'Untitled', noteEdit:'Edit', noteDel:'Delete', saved:'Saved', noteDiscarded:'Changes discarded', noteColor:'Colour', noColor:'No colour', colorN:n=>`Colour ${n}`, nameColors:'Name colours', ncFilterL:'Show the notes of one colour', ncShown:n => `Showing ${n} only. Tap to choose another colour`, nameColorsTitle:'Name the colours', nameColorsHint:'Give a colour a name, for example Fishing or Trip plans. The name shows on the notes, also in Nattlys.', notePin:'Pin to top', noteUnpin:'Unpin', notePinned:'Pinned', noteShare:'Share', noteShareTitle:'Share note', noteShareIntro:'This is exactly what will be sent:',
     noteShareWarn:'Check that the note contains no personal information (phone numbers, addresses, position, codes).', noteShareName:'Your name (optional)', noteShareNameHint:'Shown to the person who gets the note. Leave it empty to send no name.',
     noteShareEdit:'Edit first', noteShareText:n=>`Note "${n}" from ${APP_NAME}`, noteShareFallback:'Copy the link and send it to the person you want to share the note with.',
-    noteImportQ:'Add to your notes?', noteImportFrom:n=>`${n} has shared a note with you.`, noteImportAnon:'Someone has shared a note with you.', noteImportOk:'Add note', noteHave:'You already have this note.', noteBad:'This note link could not be read. Ask for a new link.',
+    backAgain:'Press back again to close', noteImportQ:'Add to your notes?', noteImportFrom:n=>`${n} has shared a note with you.`, noteImportAnon:'Someone has shared a note with you.', noteImportOk:'Add note', noteHave:'You already have this note.', noteBad:'This note link could not be read. Ask for a new link.',
     tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsClearX:'Clear the search', ordNorway:'These rules apply in Norway', gsWord:(w, to)=>`Search word: ${w} → ${to}`, gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsOn:'Search on in Norwegian sources (in Norwegian):', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
     sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode until it\'s full to open it', holdGrow:'Hold until it\'s full to open',
       call:'Call for help', aml:'Most newer phones send your position automatically when you call.',
@@ -2163,7 +2163,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     tabList:'Pakkliste', listRow:'Pakkliste', tabNotes:'Notater', newNote:'Nytt notat', noteTitlePh:'Tittel', noteTextPh:'Skriv notatet her', untitled:'Uten tittel', noteEdit:'Rediger', noteDel:'Slett', saved:'Lagret', noteDiscarded:'Endringene er forkastet', noteColor:'Farge', noColor:'Ingen farge', colorN:n=>`Farge ${n}`, nameColors:'Navngi farger', ncFilterL:'Vis notatene med én farge', ncShown:n => `Viser bare ${n}. Trykk for å velge en annen farge`, nameColorsTitle:'Navngi fargene', nameColorsHint:'Gi en farge et navn, for eksempel Fiske eller Turplaner. Navnet vises på notatene, også i nattlys.', notePin:'Fest øverst', noteUnpin:'Løsne', notePinned:'Festet', noteShare:'Del', noteShareTitle:'Del notat', noteShareIntro:'Dette er nøyaktig det som sendes:',
     noteShareWarn:'Sjekk at notatet ikke inneholder personlige opplysninger (telefonnummer, adresser, posisjon, koder).', noteShareName:'Navnet ditt (valgfritt)', noteShareNameHint:'Vises for den som får notatet. La feltet stå tomt for å sende uten navn.',
     noteShareEdit:'Rediger først', noteShareText:n=>`Notat «${n}» fra ${APP_NAME}`, noteShareFallback:'Kopier lenken og send den til den du vil dele notatet med.',
-    noteImportQ:'Legg til i notatene dine?', noteImportFrom:n=>`${n} har delt et notat med deg.`, noteImportAnon:'Noen har delt et notat med deg.', noteImportOk:'Legg til notat', noteHave:'Du har allerede dette notatet.', noteBad:'Denne notatlenken kunne ikke leses. Be om en ny lenke.',
+    backAgain:'Trykk tilbake igjen for å lukke', noteImportQ:'Legg til i notatene dine?', noteImportFrom:n=>`${n} har delt et notat med deg.`, noteImportAnon:'Noen har delt et notat med deg.', noteImportOk:'Legg til notat', noteHave:'Du har allerede dette notatet.', noteBad:'Denne notatlenken kunne ikke leses. Be om en ny lenke.',
     tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsClearX:'Tøm søket', ordNorway:'Reglene gjelder i Norge', gsWord:(w, to)=>`Søkeord: ${w} → ${to}`, gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsOn:'Søk videre i norske kilder:', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
     sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus til den er full for å åpne', holdGrow:'Hold til den er full for å åpne',
       call:'Ring etter hjelp', aml:'De fleste nyere mobiler sender posisjonen din automatisk når du ringer.',
@@ -9263,7 +9263,7 @@ main.addEventListener('click', async e => {
   const lg = e.target.closest('[data-lang]');
   if (lg){ state.lang = lg.dataset.lang; stdCache = null; save(); render(); return; }
   const op = e.target.closest('[data-open]');
-  if (op){ planFrom = null; go(tab, 'tool:' + op.dataset.open); return; }
+  if (op){ glowMark(op); planFrom = null; go(tab, 'tool:' + op.dataset.open); return; }
   // 0.15.0: fold a Guider group in place (no redraw, so the page does not jump)
   const gf = e.target.closest('[data-gfold]');
   if (gf){
@@ -9578,7 +9578,7 @@ main.addEventListener('click', async e => {
     if (inp && inp.value){ inp.value = ''; gSearch.q = ''; gsShow(); b.setAttribute('aria-label', t().gsClose); inp.focus(); return; }
     gsMorph(false, () => { gsReset(); render(); }); return;
   }
-  if (act === 'gsHit'){ guideHit = b.dataset.sec || null; guideSec = null; planFrom = null; go('guide', 'tool:' + b.dataset.guide); openHit(); return; }
+  if (act === 'gsHit'){ glowMark(b); guideHit = b.dataset.sec || null; guideSec = null; planFrom = null; go('guide', 'tool:' + b.dataset.guide); openHit(); return; }
   if (act === 'inGuides'){   // build 147: Guider with the guide's group open and its row glowing
     const k = b.dataset.guide, g = guideGroup(k);
     if (g) state.gOpen = Object.assign({}, state.gOpen, {[g]: true});
@@ -10190,8 +10190,8 @@ function go(newTab, newView){
 /* build 111: afterglow. A tap on a guide link writes which link it was into the page's own history entry; when Back
    returns to that page, glowShow() unfolds the section it sits in, brings it to the middle of the screen and lets it glow
    for 2.6 s (a still outline with reduce motion). Only links (data-act openGuide or mwCompass) are marked. */
-const GLOW_SEL = '[data-act="openGuide"],[data-act="mwCompass"],[data-act="cStars"],[data-act="mwSkyGo"],[data-act="openPlan"],[data-act="fieldSun"]';
-const glowKey = el => (el.dataset.act || '') + '|' + (el.dataset.guide || el.dataset.tool || '') + '|' + (el.dataset.sec || '') + '|' + (el.dataset.act === 'fieldSun' ? '' : el.textContent.trim());   // build 225: the sun arc's text follows the clock
+const GLOW_SEL = '[data-act="openGuide"],[data-act="mwCompass"],[data-act="cStars"],[data-act="mwSkyGo"],[data-act="openPlan"],[data-act="fieldSun"],[data-open],[data-act="gsHit"]';   // build 226: Guider's and Planlegg's rows, search hits
+const glowKey = el => (el.dataset.act || '') + '|' + (el.dataset.guide || el.dataset.tool || el.dataset.open || '') + '|' + (el.dataset.sec || '') + '|' + (el.dataset.act === 'fieldSun' ? '' : el.textContent.trim());   // build 225: the sun arc's text follows the clock
 let cTopNext = false;   // build 219: the next Back is a step between compass modes by the dial
 let glowNext = false;   // set by glowMark() for the go() that follows; any other way away clears an old mark
 function glowMark(b){
@@ -10227,9 +10227,32 @@ function goBack(){
   if (history.state && history.state.depth > 0) history.back();
   else { view = null; history.replaceState({tab, view:null, depth:0}, ''); render(); top(); }
 }
+/* build 226: Back again to close (Android only). A guard entry (vg) lies over the app's first entry, so the phone's Back
+   that would leave the app lands on that first entry instead and says «Trykk tilbake igjen for å lukke»; a second Back
+   within VG_MS leaves. Chrome skips entries pushed without a user activation, so the guard is pushed on a tap or key
+   (pointerup, keydown), and again on the first one after the message has gone. Every replaceState keeps the guard's mark,
+   so the depth logic is untouched: the guard is an ordinary depth 0 entry. To undo: remove this block, vgArm's listeners
+   and the two vg lines in the popstate handler. */
+const VG_ON = /Android/i.test(navigator.userAgent), VG_MS = 2000;
+let vgArmed = false, vgUntil = 0;
+{ const rs = history.replaceState.bind(history);
+  history.replaceState = function(s, ti, u){
+    const c = history.state;
+    if (c && c.vg && s && typeof s === 'object' && !('vg' in s)) s = Object.assign({}, s, {vg:1});
+    return u === undefined ? rs(s, ti) : rs(s, ti, u);
+  }; }
 { const hs = history.state;   // 0.27.2: a reload on the same page keeps its place in the history
   const keep = !freshStart && hs && hs.tab === tab && (hs.view || null) === view && hs.depth > 0;
   history.replaceState(keep ? {tab, view, depth:hs.depth, from:hs.from} : {tab, view, depth:0}, ''); }
+if (history.state && history.state.vg) vgArmed = true;   // build 226: a reload on the guard keeps it
+function vgArm(){
+  if (!VG_ON || vgArmed || Date.now() < vgUntil || sheetPushed) return;
+  const st = history.state;
+  if (!st || (st.depth || 0) > 0 || st.vg || st.sheet || st.light || st.sos || st.lock) return;
+  try { history.pushState(Object.assign({}, st, {vg:1}), ''); vgArmed = true; } catch(e){}
+}
+document.addEventListener('pointerup', vgArm, true);
+document.addEventListener('keydown', vgArm, true);
 window.addEventListener('popstate', e => {
   if (ignorePop){ ignorePop = false; return; }
   // build 178: «‹ Nødmodus» steps back past the guides in between without drawing them, until the Nødmodus entry
@@ -10238,6 +10261,8 @@ window.addEventListener('popstate', e => {
     else if (e.state && e.state.sosG){ history.back(); return; }
     else sosSeek = false;   // left the chain without finding Nødmodus: handle this entry as usual
   }
+  const vgBase = vgArmed && !!e.state && !e.state.vg && !(e.state.depth > 0);   // build 226: Back took the guard: the next one leaves
+  if (vgBase) vgArmed = false;
   if (sortDrag){ sortCancel(); history.pushState({tab, view, depth:(history.state && history.state.depth || 0) + 1, from:{tab, view}}, ''); return; }
   if (slMode){ history.pushState(Object.assign({}, history.state || {}, {light:true}), ''); return; }
   if (!sosEl.hidden){ closeSos(true); return; } // 0.11.0: back leaves Nødmodus
@@ -10250,6 +10275,10 @@ window.addEventListener('popstate', e => {
   if (!overlay.hidden){ sheetPushed = false; dismissSheet(); return; }
   if (rainLocked && !navOpen()){ history.pushState(Object.assign({}, history.state || {}, {lock:true}), ''); return; }
   if (rainLocked) extendNav();
+  if (vgBase){   // the page stays as it is; only the message
+    history.replaceState({tab, view, depth:0}, ''); vgUntil = Date.now() + VG_MS;
+    toastShow(t().backAgain, null, VG_MS); return;
+  }
   const st = e.state || {tab:'list', view:null};
   // build 219: from one compass mode to another (the dial, the back arrow) the new mode opens at the top with the dial in
   // view; only a page left by an in-page link (its afterglow) is taken back to that link. The browser's own scroll
