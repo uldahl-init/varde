@@ -1029,7 +1029,7 @@ test.describe('innstillinger 0.22', () => {
     await expect(p.locator('#main .part-lbl')).toHaveText('Om Varde');
     await expect(p.locator('#main .app-ver')).toContainText('bygg');
     await expect(p.locator('#main')).toContainText('Bildene i appen er ekte foto');
-    await expect(p.locator('#main [data-act="fireGuests"][aria-pressed="true"]')).toHaveText('Av og til');
+    await expect(p.locator('#main [data-act="fireGuests"][aria-pressed="true"]')).toHaveText('Sjelden');   // build 227: Sjelden by default
     await p.locator('#main [data-act="back"]').click();
     await expect(p.locator('#listName')).toHaveText('Guider');
     // Dine lister: the lists and the backup, no settings; from build 82 in sections, and no row to Innstillinger (the gear is it)
@@ -5026,7 +5026,7 @@ test.describe('fra testing 0.28.1', () => {
 
   test('no backup pop-up when not due, in Utemodus, or while snoozed', async ({browser}) => {
     const cases = [
-      Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 3 * DAY}),
+      Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 1 * DAY}),   // build 227: 3 days is due before a first backup
       Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 20 * DAY, field:true}),
       Object.assign({}, BASE, {notes:[NOTE], bkDirtyT:Date.now() - 20 * DAY, bkSnooze:Date.now() + 2 * DAY}),
       Object.assign({}, BASE, {bkDirtyT:Date.now() - 20 * DAY})
@@ -5685,7 +5685,7 @@ test.describe('lys 0.43', () => {
     expect(e2).toEqual([]); await c2.close();
     // not due yet: no light anywhere
     const c3 = await ctxFor(browser), r = await c3.newPage(), e3 = watchErrors(r);
-    await start(r, {introDone:true, lang:'no', lists:[], notes:[NOTE], bkDirtyT:Date.now() - 3 * DAY});
+    await start(r, {introDone:true, lang:'no', lists:[], notes:[NOTE], bkDirtyT:Date.now() - 1 * DAY});
     await r.locator('#listBtn').click();
     await expect(r.locator('#main .runlight')).toHaveCount(0);
     expect(e3).toEqual([]); await c3.close();
@@ -9088,7 +9088,7 @@ test.describe('regnlås-kart 0.60.3', () => {
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
     'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
     'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
-    'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow',
+    'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow', 'privRemove',
     'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // build 158: Velg (Rediger only)
@@ -10038,7 +10038,7 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     await expect(ute).toContainText('Dyr, folk og eventyrvesener kan komme innom bålet.');
     const steps = ute.locator('.fg-seg [data-act="fireGuests"]');
     expect(await steps.allTextContents()).toEqual(['Sjelden', 'Av og til', 'Ofte']);
-    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Av og til');
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Sjelden');   // build 227: Sjelden by default
     await steps.filter({hasText:'Ofte'}).click();
     expect((await stored(p)).fireGuests).toBe('often');
     const sw = ute.locator('[data-act="fireOn"]');
@@ -10055,16 +10055,16 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     expect((await steps.first().boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(err).toEqual([]); await ctx.close();
   });
-  test('stored «Av» shows the switch off and Av og til greyed; English texts (0.66.1)', async ({browser}) => {
+  test('stored «Av» shows the switch off and Sjelden greyed; English texts (0.66.1, Sjelden from 0.93.0)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {fireGuests:'off'}, 'en');
     const ute = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:/^Outdoor mode$/})});
     await expect(ute.locator('[data-act="fireOn"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(ute.locator('.role b', {hasText:'Visitors by the fire'})).toHaveCount(1);
     await expect(ute).toContainText('Animals, people and creatures from folk tales may drop by the fire.');
     expect(await ute.locator('.fg-seg button').allTextContents()).toEqual(['Rarely', 'Now and then', 'Often']);
-    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Now and then');
+    await expect(ute.locator('.fg-seg [aria-pressed="true"]')).toHaveText('Rarely');   // build 227: no stored step means Sjelden
     await ute.locator('[data-act="fireOn"]').click();
-    expect((await stored(p)).fireGuests).toBe('some');
+    expect((await stored(p)).fireGuests).toBe('rare');
     expect(err).toEqual([]); await ctx.close();
   });
 });
@@ -14376,6 +14376,203 @@ test.describe('tilbake igjen 0.92.1', () => {
     expect(r.pl.transform).toBe('scale(1.35)');
     expect(r.st.transform).toBe('scale(1.8)');
     for (const h of [r.plHint, r.stHint]) expect([h.box, h.origin]).toEqual([r.pl.box, r.pl.origin]);   // fill-box, centre
+    expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+// build 227 (0.93.0): search reaches Planlegg, Besøk ved bålet starts at Sjelden, «Fjern passordet», the first backup
+// reminder after 3 days
+test.describe('små fikser 0.93.0', () => {
+  const DAY = 86400000;
+  const PRIV = {v:2, kdf:'pbkdf2-sha256', iter:600000, salt:'AAAAAAAAAAAAAAAAAAAAAA', iv:'AAAAAAAAAAAAAAAA', wrap:'AAAA'};
+  const PNOTE = {id:'p1', t:Date.UTC(2026, 10, 21), priv:1, iv:'AAAAAAAAAAAAAAAA', ct:'AAAA', title:'', text:''};
+  const NOTE = {id:'n1', title:'Notat', text:'tekst', t:1};
+  const open = async (browser, extra, lang) => {
+    lang = lang || 'no';
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true, lang}, extra || {})]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const search = async (p, q) => {
+    await goTab(p, 'guide');
+    if (!(await p.locator('#gsInput').count())){ await p.locator('#main .gs-btn').click(); await expect(p.locator('#gsInput')).toBeFocused(); }
+    await p.locator('#gsInput').fill(q);
+    await expect(p.locator('#main .gs-count')).toBeVisible();
+  };
+  const planHits = p => p.locator('#main .gs-hit[data-act="openPlan"]');
+
+  test('sekkvekt, kalorier and wind chill give their calculator; gass gives Drivstoff and the stove guide', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await search(p, 'sekkvekt');
+    await expect(planHits(p)).toHaveCount(1);
+    await expect(planHits(p).first()).toHaveAttribute('data-tool', 'weight');
+    await expect(planHits(p).first().locator('.gs-t')).toHaveText('Sekkvekt');
+    await expect(planHits(p).first().locator('.gs-n')).toHaveText('Vekt per ting og totalt');
+    await expect(planHits(p).first().locator('.gs-w')).toHaveCount(0);   // its own name: no «Søkeord» line
+    await expect(planHits(p).first().locator('svg.gh-ic')).toHaveCount(1);
+    await expect(planHits(p).first()).toHaveClass(/pc-weight/);
+    expect(await planHits(p).first().evaluate(el => getComputedStyle(el).borderLeftColor)).toBe(await p.evaluate(() => { const d = document.createElement('i'); d.className = 'pc-weight'; d.style.color = 'var(--pc)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }));
+    await search(p, 'kalorier');
+    await expect(planHits(p)).toHaveCount(1);
+    await expect(planHits(p).first()).toHaveAttribute('data-tool', 'food');
+    await expect(planHits(p).first().locator('.gs-w')).toHaveText('Søkeord: kalorier → Mat');
+    await search(p, 'gass');
+    await expect(planHits(p).filter({has:p.locator('.gs-t', {hasText:'Drivstoff'})})).toHaveCount(1);
+    await expect(p.locator('#main .gs-hit[data-guide="stove"]').first()).toBeVisible();
+    await ctx.close();
+    const en = await open(browser, {}, 'en');
+    await search(en.p, 'wind chill');
+    await expect(planHits(en.p).first()).toHaveAttribute('data-tool', 'wind');
+    await expect(planHits(en.p).first().locator('.gs-t')).toHaveText('Wind chill');
+    await search(en.p, 'calories');
+    await expect(planHits(en.p).first().locator('.gs-w')).toHaveText('Search word: calories → Food planner');
+    expect(err).toEqual([]); expect(en.err).toEqual([]); await en.ctx.close();
+  });
+
+  test('a calculator hit opens it with «‹ Guider»; Back returns to the results with the afterglow on the hit', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await search(p, 'kalorier');
+    await planHits(p).first().click();
+    await expect(p.locator('#tabbar [data-tab="plan"]')).toHaveAttribute('aria-current', 'page');
+    await expect(title(p)).toHaveText('Mat');
+    await expect(p.locator('#main [data-act="back"]').first()).toContainText('Guider');
+    await p.goBack();
+    await expect(p.locator('#gsInput')).toHaveValue('kalorier');
+    await expect(planHits(p).first()).toHaveClass(/glow/);
+    await expect(p.locator('#main .glow')).toHaveCount(1);
+    // «‹ Guider» does the same
+    await planHits(p).first().click();
+    await p.locator('#main [data-act="back"]').first().click();
+    await expect(planHits(p).first()).toBeVisible();
+    // another tab on the way closes the search as before
+    await planHits(p).first().click();
+    await goTab(p, 'list');
+    await goTab(p, 'guide');
+    await expect(p.locator('#gsInput')).toHaveCount(0);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('nedkjøling keeps its safety hit first; calculator hits come after it', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await search(p, 'nedkjøling');
+    const first = p.locator('#main .gs-hit').first();
+    await expect(first).toHaveAttribute('data-guide', 'firstaid');
+    await expect(first.locator('.gs-w')).toContainText('nedkjølt');
+    // a calculator never comes before a search-word hit
+    await search(p, 'vindkjøling');
+    const acts = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => b.dataset.act));
+    expect(acts.filter(a => a === 'openPlan').length).toBe(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Bål: a fresh state shows Sjelden; stored some and often are kept', async ({browser}) => {
+    for (const [st, want] of [[{}, 'Sjelden'], [{fireGuests:'some'}, 'Av og til'], [{fireGuests:'often'}, 'Ofte'], [{fireGuests:'off', fgLast:'some'}, 'Av og til']]){
+      const {ctx, p, err} = await open(browser, st);
+      await p.locator('#hdrSet').click();
+      await expect(p.locator('#main .fg-seg [aria-pressed="true"]')).toHaveText(want);
+      const s = await stored(p);
+      expect(s.fireGuests).toBe(st.fireGuests);   // nothing written
+      expect(err).toEqual([]); await ctx.close();
+    }
+  });
+
+  for (const L of LANGS) test(`Fjern passordet: shown with no private note; confirm deletes the wrap, Angre brings it back; privFail kept (${L.lang})`, async ({browser}) => {
+    const fail = {n:3, until:Date.now() + 60000};
+    const {ctx, p, err} = await open(browser, {priv:PRIV, privFail:fail, notes:[NOTE]}, L.lang);
+    await p.locator('#hdrSet').click();
+    const sec = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:L.lang === 'no' ? /^Private notater$/ : /^Private notes$/})});
+    await expect(sec.locator('.priv-status')).toHaveText(L.lang === 'no' ? 'Ingen notater er private nå, men passordet er ikke fjernet.' : 'No notes are private now, but the password has not been removed.');
+    for (const a of ['privChange', 'privLockNow', 'privOpen']) await expect(sec.locator(`[data-act="${a}"]`)).toHaveCount(0);
+    const btn = sec.locator('[data-act="privRemove"]');
+    await expect(btn).toHaveText(L.lang === 'no' ? 'Fjern passordet' : 'Remove password');
+    await btn.click();
+    await expect(p.locator('#overlay h3')).toHaveText(L.lang === 'no' ? 'Fjerne passordet?' : 'Remove the password?');
+    await expect(p.locator('#overlay p').first()).toContainText(L.lang === 'no' ? 'Eldre sikkerhetskopier med private notater åpnes fortsatt med det gamle.' : 'Older backups with private notes still open with the old one.');
+    await p.locator('#overlay [data-s="cancel"]').click();
+    expect((await stored(p)).priv).toEqual(PRIV);
+    await btn.click();
+    await expect(p.locator('#overlay [data-s="ok"]')).toHaveText(L.lang === 'no' ? 'Fjern passordet' : 'Remove password');
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#toast')).toContainText(L.lang === 'no' ? 'Passordet er fjernet' : 'Password removed');
+    let s = await stored(p);
+    expect(s.priv).toBeUndefined();
+    expect(s.privFail).toEqual(fail);
+    await expect(p.locator('#main [data-act="privRemove"]')).toHaveCount(0);
+    await p.locator('#toast button').click();   // Angre
+    s = await stored(p);
+    expect(s.priv).toEqual(PRIV);
+    expect(s.privFail).toEqual(fail);
+    await expect(p.locator('#main [data-act="privRemove"]')).toHaveCount(1);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Fjern passordet is not shown with a private note or in Utemodus; the act refuses both', async ({browser}) => {
+    const a = await open(browser, {priv:PRIV, notes:[NOTE, PNOTE]});
+    await a.p.locator('#hdrSet').click();
+    await expect(a.p.locator('#main [data-act="privChange"]')).toHaveCount(1);
+    await expect(a.p.locator('#main [data-act="privRemove"]')).toHaveCount(0);
+    // a forged button does nothing while a note is private
+    await a.p.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'privRemove'; b.id = 'forged'; document.querySelector('#main').append(b); });
+    await a.p.locator('#forged').click();
+    await a.p.waitForTimeout(300);
+    await expect(a.p.locator('#overlay')).toBeHidden();
+    expect((await stored(a.p)).priv).toEqual(PRIV);
+    expect(a.err).toEqual([]); await a.ctx.close();
+    // Innstillinger cannot be opened in Utemodus at all; a forged button does nothing there either
+    const b = await open(browser, {priv:PRIV, notes:[NOTE], field:true});
+    await expect(b.p.locator('#main [data-act="privRemove"]')).toHaveCount(0);
+    await b.p.evaluate(() => { const x = document.createElement('button'); x.dataset.act = 'privRemove'; x.id = 'forged'; document.querySelector('#main').append(x); });
+    await b.p.locator('#forged').click();
+    await b.p.waitForTimeout(300);
+    await expect(b.p.locator('#overlay')).toBeHidden();
+    expect((await stored(b.p)).priv).toEqual(PRIV);
+    expect(b.err).toEqual([]); await b.ctx.close();
+  });
+
+  test('backup: 3 days before the first backup, 14 after it; the clock starts with own content', async ({browser}) => {
+    const due = async (st, want) => {
+      const {ctx, p, err} = await open(browser, Object.assign({notes:[NOTE]}, st));
+      const txt = st.bkLast ? 'Det er en stund siden sist sikkerhetskopi, og du har endringer som bare finnes på denne mobilen.' : 'Du har ikke tatt sikkerhetskopi ennå, og det du har laget finnes bare på denne mobilen.';
+      if (want){
+        // the pop-up, then the banner on Dine lister (seen in the DOM under the pop-up), both with the text for the case
+        await expect(p.locator('#panel[data-bkpop="1"] p').first()).toHaveText(txt);
+        await p.locator('#overlay [data-s="ok"]').click();   // Ta sikkerhetskopi: the backup sheet, no snooze
+        await expect(p.locator('#panel[data-bkpop="1"]')).toHaveCount(0);
+        await p.locator('#overlay [data-sheet-close]').first().click();
+        await expect(p.locator('#overlay')).toBeHidden();
+        await p.locator('#listBtn').click();
+        await expect(p.locator('#main .bk-banner p')).toHaveText(txt);
+      } else {
+        await p.waitForTimeout(1000);
+        await expect(p.locator('#overlay')).toBeHidden();
+        await p.locator('#listBtn').click();
+        await expect(p.locator('#main .bk-banner')).toHaveCount(0);
+      }
+      expect(err).toEqual([]); await ctx.close();
+    };
+    await due({bkDirtyT:Date.now() - 4 * DAY}, true);
+    await due({bkDirtyT:Date.now() - 2 * DAY}, false);
+    await due({bkDirtyT:Date.now() - 4 * DAY, bkLast:Date.now() - 30 * DAY, bkSig:'x'}, false);
+    await due({bkDirtyT:Date.now() - 20 * DAY, bkLast:Date.now() - 30 * DAY, bkSig:'x'}, true);
+    // no own content: no clock, even after a save; the first note starts it
+    // (an old clock from the first opening is cleared on the next save, here a setting)
+    const {ctx, p, err} = await open(browser, {bkDirtyT:Date.now() - 20 * DAY});
+    await p.locator('#hdrSet').click();
+    await p.locator('#main [data-act="autoRelock"]').click();
+    await expect.poll(async () => (await stored(p)).bkDirtyT || 0).toBe(0);
+    await goTab(p, 'notes');
+    await p.locator('#main [data-act="newNote"]').click();
+    await expect(p.locator('#noteTitle')).toBeFocused();
+    await p.locator('#noteTitle').fill('A');
+    await p.locator('#noteText').fill('b');
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#main .note-full h2')).toHaveText('A');
+    expect((await stored(p)).bkDirtyT).toBeGreaterThan(Date.now() - 60000);
     expect(err).toEqual([]); await ctx.close();
   });
 });
