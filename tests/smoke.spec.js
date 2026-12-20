@@ -1454,7 +1454,9 @@ test.describe('guider folds', () => {
 // The sky code from index.html, run in Node (the app keeps everything inside one closure, so a page cannot reach it)
 const SKY = (() => {
   const a = HTML.indexOf('/* ---------- true north: declination'), b = HTML.indexOf('/* ---------- Stjerner og planeter (0.16.0)');
-  return new Function('RAD', HTML.slice(a, b) + '\nreturn {magDecl, skyObjects};')(Math.PI / 180);
+  // build 224: skyObjects places the Magellanic Clouds at the centres in MW_GAL, which is defined with the Milky Way code
+  const g = HTML.indexOf('const MW_GAL = ['), gal = HTML.slice(g, HTML.indexOf('];', g) + 2);
+  return new Function('RAD', gal + '\n' + HTML.slice(a, b) + '\nreturn {magDecl, skyObjects};')(Math.PI / 180);
 })();
 test.describe('kompass', () => {
   test('declination and sky positions match the reference values', () => {
