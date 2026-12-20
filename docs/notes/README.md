@@ -51,6 +51,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Long notes while editing (build 110, 0.36.1)
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (81 KB)
+- Compass polish from the build 223 phone check (build 224, 0.91.0)
 - The reading holds itself, and Stjerner og planeter rearranged (build 223, 0.90.0)
 - Equinoxes and solstices, one UID date rule, the app name in the calendar file (build 222, 0.89.0)
 - Compass follow-ups from the build 220 phone check (build 221, 0.88.0)

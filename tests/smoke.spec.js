@@ -1480,7 +1480,8 @@ test.describe('kompass', () => {
 
   // build 114, moved in build 116: «Holdt flatt …» stands right under Hold retningen, before the round buttons
   // build 223: no Hold button; the reading itself holds (data-act cHold), so the order is reading, true north, held flat, buttons
-  test('Kompass: the true-north line under the reading, then the held-flat line, then the round buttons', async ({browser}) => {
+  // build 224: «Holdt flatt» moves below the position line: reading, true north, round buttons, position line, held flat
+  test('Kompass: the true-north line under the reading, then the round buttons, the position line and the held-flat line', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.locator('#tabbar [data-tab="compass"]').click();
@@ -1491,9 +1492,9 @@ test.describe('kompass', () => {
     await expect(p.locator('#cMode')).toHaveText('Holdt flatt: viser retningen til toppen av mobilen');
     const y = async sel => (await p.locator(sel).boundingBox()).y;
     expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cNorth'));
-    expect(await y('#cNorth')).toBeLessThan(await y('#cMode'));
-    expect(await y('#cMode')).toBeLessThan(await y('#main .c-sky .c-pos'));
+    expect(await y('#cNorth')).toBeLessThan(await y('#main .c-sky .c-pos'));
     expect(await y('#main .c-sky .c-pos')).toBeLessThan(await y('#cPosLine'));
+    expect(await y('#cPosLine')).toBeLessThan(await y('#cMode'));
     // build 115: the degrees and the direction letter on one line, the degrees at the smaller size
     const dg = await p.locator('#cDeg').boundingBox(), dr = await p.locator('#cDir').boundingBox();
     expect(dr.x).toBeGreaterThan(dg.x + dg.width - 1);
@@ -1769,9 +1770,9 @@ test.describe('stjerner 0.19', () => {
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
   };
-  const TX = {no:{mp:'Månen og planetene', met:'Stjerneskudd', st:'Stjerner', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
+  const TX = {no:{mp:'Månen og planetene', met:'Stjerneskudd', st:'Stjerner og galakser', mw:'Melkeveien', bright:'Lysest først', high:'Høyest først', low:'lavt over horisonten',
       help:'Merket «Sentrum» på ringen er sentrum i Melkeveien', guide:'Hvorfor den går rundt hele himmelen:', comp:'Månen i midten viser fasen akkurat nå'},
-    en:{mp:'The moon and planets', met:'Shooting stars', st:'Stars', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
+    en:{mp:'The moon and planets', met:'Shooting stars', st:'Stars and galaxies', mw:'Milky Way', bright:'Brightest first', high:'Highest first', low:'low on the horizon',
       help:'The «Centre» mark on the ring is the centre of the Milky Way', guide:'Why it runs all round the sky:', comp:'The moon in the middle shows its phase right now'}};
   const dotOf = (p, name) => p.evaluate(n => {
     const g = [...document.querySelectorAll('#skyStars .stl')].find(e => e.querySelector('text').textContent === n);
@@ -1879,14 +1880,14 @@ test.describe('stjerner 0.25.2', () => {
   // list; the block has its own outline and no row line under Polaris
   const layout = p => p.evaluate(() => {
     const h = document.querySelector('#stList h3.st-grp[data-g="st"]'), pin = document.querySelector('#stPol .st-pin');
-    const sub = document.querySelector('#stList h4.st-sorted'), ul = document.querySelector('#stList ul[data-g="st"]'), up = document.querySelector('#stList').closest('section').querySelector('h2');
-    if (!h || !pin || !sub || !ul || !up) return null;
+    const ul = document.querySelector('#stList ul[data-g="st"]'), up = document.querySelector('#stList').closest('section').querySelector('h2');
+    if (!h || !pin || !ul || !up) return null;   // build 224: no sort heading; the group heading is followed by the list
     const cs = e => getComputedStyle(e), pr = pin.getBoundingClientRect(), row = pin.querySelector('.st-row');
-    return {order: h.nextElementSibling === sub && sub.nextElementSibling === ul && pr.bottom <= up.getBoundingClientRect().top
+    return {order: h.nextElementSibling === ul && !document.querySelector('#stList h4.st-sorted') && pr.bottom <= up.getBoundingClientRect().top
         && document.querySelector('#main .compass').nextElementSibling === document.getElementById('stPol') && !document.querySelector('#stList .st-pin'),
       onlyNav: pin.querySelectorAll('ul[data-g="nav"] .st-row').length === 1 && !pin.querySelector('ul[data-g="st"]'),
       pinIcon: !!pin.querySelector('.st-name svg.pin-ic'), border: parseFloat(cs(pin).borderTopWidth), radius: parseFloat(cs(pin).borderTopLeftRadius),
-      rowLine: parseFloat(cs(row).borderBottomWidth), subText: sub.textContent};
+      rowLine: parseFloat(cs(row).borderBottomWidth)};
   });
   for (const L of LANGS) test(`Polaris on its own line, the stars below in true order (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
@@ -1909,13 +1910,12 @@ test.describe('stjerner 0.25.2', () => {
     expect(lay.border).toBeGreaterThanOrEqual(1);
     expect(lay.radius).toBeGreaterThan(0);
     expect(lay.rowLine).toBe(0);
-    expect(lay.subText).toBe(X.sb);
     const names = p.locator('#stList ul[data-g="st"] .st-name');
     await expect(names.filter({hasText: X.pol})).toHaveCount(0);
     // Lysest først: by magnitude, so Vega before Capella before Deneb, and every step non-decreasing
     const keyOf = async () => {
       const N = await p.evaluate(() => [...document.querySelectorAll('#stList ul[data-g="st"] .st-name')].map(e => e.textContent));
-      return N.map(n => /^Andromeda/.test(n) ? 'm31' : Object.keys(STAR_MAG).find(k => k === n.toLowerCase().replace('alfa centauri', 'acen').replace('alpha centauri', 'acen')) || n);
+      return N.map(n => /^Andromeda/.test(n) ? 'm31' : /magellan/i.test(n) ? n : Object.keys(STAR_MAG).find(k => k === n.toLowerCase().replace('alfa centauri', 'acen').replace('alpha centauri', 'acen')) || n);
     };
     await expect(p.locator('#main [data-act="stSort"][data-v="bright"]')).toHaveAttribute('aria-pressed', 'true');
     let k = await keyOf();
@@ -1927,15 +1927,15 @@ test.describe('stjerner 0.25.2', () => {
     expect(mags).toEqual(mags.slice().sort((a, b) => a - b));
     // Høyest først: the sorted list by height, Polaris still on its own line above it
     await p.locator('#main [data-act="stSort"][data-v="high"]').click();
-    await expect(p.locator('#stList h4.st-sorted')).toHaveText(X.sh);
+    await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');   // build 224: the pressed button shows the order
     await expect(nav.locator('.st-name')).toHaveText(X.pol);
     await expect(nav.locator('.st-tag')).toHaveText(X.nav);
     lay = await layout(p);
     expect(lay.order && lay.onlyNav && lay.pinIcon).toBe(true);
     await p.locator('#main [data-act="stSort"][data-v="bright"]').click();
-    await expect(p.locator('#stList h4.st-sorted')).toHaveText(X.sb);
+    await expect(p.locator('#main [data-act="stSort"][data-v="bright"]')).toHaveAttribute('aria-pressed', 'true');
     await p.locator('#main [data-act="stSort"][data-v="high"]').click();
-    await expect(p.locator('#stList h4.st-sorted')).toHaveText(X.sh);
+    await expect(p.locator('#main [data-act="stSort"][data-v="high"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(names.filter({hasText: X.pol})).toHaveCount(0);
     const alts = await p.evaluate(() => [...document.querySelectorAll('#stList ul[data-g="st"] .st-row small')].map(e => e.textContent));
     const num = alts.map(a => /^(\d+)°/.test(a) ? +a.match(/^(\d+)/)[1] : (a === X.low ? 0 : 90));
@@ -13181,7 +13181,7 @@ test.describe('kompass 0.86.0', () => {
   test('on arrival the three brightest stars glint after the planets, shorter and cooler', async ({browser}) => {
     const {a, pl, col} = await glint(browser);
     expect(pl).toBe('pl-hint');
-    expect(a).toEqual({name:'st-hint', delay:'1.9s', dur:'1.4s'});   // build 221: as the planets fade (their peak about 1.5 s), shorter than their 2.2 s
+    expect(a).toEqual({name:'st-hint', delay:'1.1s', dur:'1.2s'});   // build 224: from 1.1 s, ending at 2.3 s (build 221: 1.9 s, 1.4 s)
     expect(col.gl).not.toBe(col.ink); expect(col.gl).not.toBe(col.sun);
   });
   test('the glint also in Utemodus; Nattlys keeps to its own colour', async ({browser}) => {
@@ -13472,7 +13472,7 @@ test.describe('kompass 0.88.0', () => {
     }
     await settle(p, err); await ctx.close();
   });
-  test('the stars glint after the planets; hl-hint stays 3.8 s', async ({browser}) => {
+  test('the stars glint after the planets; hl-hint stays 2.6 s (build 224)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {clock:true});
     await p.locator('#main .c-nav .fwd').click();
     const rose = p.locator('#main svg.rose.hl-hint');
@@ -13483,12 +13483,12 @@ test.describe('kompass 0.88.0', () => {
       const at = (sel, name) => { const c = getComputedStyle(document.querySelector(sel)); return parseFloat(c.animationDelay) + kf(name) * parseFloat(c.animationDuration); };
       return {pl:at('#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]', 'pl-hint'), st:at('#main svg.rose.hl-hint #skyStars circle.st-top', 'st-hint')};
     });
-    expect(peak.pl).toBeGreaterThan(1.2); expect(peak.pl).toBeLessThan(1.8);
-    expect(peak.st).toBeGreaterThan(peak.pl + 0.8);
-    expect(peak.st).toBeLessThan(3);
-    await p.clock.runFor(3500);
+    expect(peak.pl).toBeGreaterThan(0.8); expect(peak.pl).toBeLessThan(1.2);   // build 224: about 1.0 s
+    expect(peak.st).toBeGreaterThan(peak.pl + 0.5);
+    expect(peak.st).toBeLessThan(2.1);                                         // about 1.8 s
+    await p.clock.runFor(2400);
     await expect(p.locator('#main svg.rose')).toHaveClass(/hl-hint/);
-    await p.clock.runFor(500);
+    await p.clock.runFor(400);
     await expect(p.locator('#main svg.rose')).not.toHaveClass(/hl-hint/);
     await settle(p, err); await ctx.close();
   });
@@ -13778,7 +13778,7 @@ test.describe('kompass 0.90.0', () => {
       await expect(p.locator('#main [data-act="cHold"]')).toHaveCount(1);
       await expect(p.locator('#main [data-act="cHold"]')).toHaveClass(/c-val/);
       await expect(p.locator('#main button', {hasText: new RegExp('^(' + X.hold + '|' + X.rel + ')$')})).toHaveCount(0);
-      const gap = await p.evaluate(() => document.querySelector('#main .c-sky').getBoundingClientRect().top - document.getElementById('cMode').getBoundingClientRect().bottom);
+      const gap = await p.evaluate(() => document.querySelector('#main .c-sky').getBoundingClientRect().top - document.getElementById('cNorth').getBoundingClientRect().bottom);   // build 224: «Holdt flatt» now below the position line
       expect(gap).toBeLessThan(30);
     }
     expect(err).toEqual([]); await ctx.close();
@@ -13839,8 +13839,8 @@ test.describe('kompass 0.90.0', () => {
   });
 
   for (const lang of ['no', 'en']) test(`Stjerner og planeter: Polaris above «Over horisonten nå», no showers, radiants and Andromeda on the ring (${lang})`, async ({browser}) => {
-    const X = lang === 'no' ? {up:'Over horisonten nå', pol:'Polarstjernen', gem:'Geminidene', m31:'Andromedagalaksen', ring:'Andromeda', mp:'Månen og planetene', st:'Stjerner'}
-      : {up:'Above the horizon now', pol:'Polaris', gem:'Geminids', m31:'Andromeda Galaxy', ring:'Andromeda', mp:'The moon and planets', st:'Stars'};
+    const X = lang === 'no' ? {up:'Over horisonten nå', pol:'Polarstjernen', gem:'Geminidene', m31:'Andromedagalaksen', ring:'Andromeda', mp:'Månen og planetene', st:'Stjerner og galakser'}
+      : {up:'Above the horizon now', pol:'Polaris', gem:'Geminids', m31:'Andromeda Galaxy', ring:'Andromeda', mp:'The moon and planets', st:'Stars and galaxies'};
     const {ctx, p, err} = await open(browser, {lang});
     await fwd(p);
     await expect(p.locator('#stPol .st-pin .st-name')).toHaveText(X.pol);
@@ -13893,5 +13893,187 @@ test.describe('kompass 0.90.0', () => {
     await check({when:'2027-02-10T21:00:00Z'}, [], X.next);                         // none on: the next strong one seen from Stavanger
     await check({when:'2026-12-27T12:00:00Z'}, [], X.qua);                          // between the Ursids and the Quadrantids
     await check({when:'2027-02-10T21:00:00Z', pos:false}, [], X.anyw);             // no position: the next strong one anywhere
+  });
+});
+
+/* ---------- From build 224 (0.91.0): compass polish from the build 223 phone check ----------
+   The galaxy/radiant icon symmetric on one diagonal; no sort heading in Stjerner og planeter; the star group is «Stjerner og
+   galakser», with the Magellanic Clouds beside Andromeda (ring and list, from the south only); «Holdt flatt» below the position
+   line on all three modes; the reading's corners glint once per visit (not on redraws, none with Spar batteri or reduced
+   motion, in the frame's colour); the arrival order planets → stars → corners. */
+test.describe('kompass 0.91.0', () => {
+  const STAV = {lat:58.97, lon:5.73}, SYD = {lat:-33.87, lon:151.2};
+  const open = async (browser, o) => {
+    o = o || {};
+    const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z';
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:o.rm ? 'reduce' : 'no-preference'});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.clock.setFixedTime(new Date(when));
+    const st = Object.assign({lists:[], introDone:true, lang}, o.st || {});
+    const at = o.at || STAV;
+    st.pos = {lat:at.lat, lon:at.lon, t:new Date(when).getTime()};
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
+    await p.goto('./');
+    await goTab(p, 'compass');
+    return {ctx, p, err};
+  };
+  const fwd = async p => { await p.locator('#main .c-nav .fwd').click(); await settled(p); };
+  const startC = async p => { await p.locator('#main [data-act="cStart"]').click(); await expect(p.locator('#main [data-act="cHold"]')).toBeVisible(); };
+
+  test('the galaxy/radiant icon: both symbols on one diagonal, equally far from the centre, not touching', async () => {
+    const a = HTML.indexOf("const ICO_MWDSO = '"), svg = HTML.slice(a, HTML.indexOf("';", a));
+    const el = svg.match(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" transform="rotate\(([-\d.]+) ([\d.]+) ([\d.]+)\)"[^>]*stroke-width="([\d.]+)"/);
+    const g = svg.match(/<g class="ico-burst" transform="translate\(([\d.]+) ([\d.]+)\)"><path d="([^"]+)"[^>]*stroke-width="([\d.]+)"/);
+    expect(el).toBeTruthy(); expect(g).toBeTruthy();
+    const [gx, gy, rx, ry, rot, ox, oy, gsw] = el.slice(1).map(Number), bx = +g[1], by = +g[2], bsw = +g[4];
+    expect([rx, ry]).toEqual([7.5, 3.2]);                                    // sizes unchanged
+    expect([ox, oy]).toEqual([gx, gy]); expect(rot).toBe(45);                // turned 45° across the diagonal
+    expect(gx).toBeLessThan(12); expect(gy).toBeGreaterThan(12);             // galaxy bottom-left
+    expect(bx).toBeGreaterThan(12); expect(by).toBeLessThan(12);             // burst top-right
+    expect(Math.abs((gx + gy) - 24)).toBeLessThan(0.01); expect(Math.abs((bx + by) - 24)).toBeLessThan(0.01);   // both on the diagonal through the centre
+    expect(Math.abs(Math.hypot(gx - 12, gy - 12) - Math.hypot(bx - 12, by - 12))).toBeLessThan(0.01);       // equally far
+    // the burst unchanged in shape: the outer ends of its rays, and its reach
+    const nums = g[3].match(/-?[\d.]+/g).map(Number), segs = [];
+    for (let i = 0; i < nums.length; ){ const sx = nums[i], sy = nums[i + 1]; i += 2; let ex = sx, ey = sy;
+      const cmd = g[3].split(/(?=M)/)[segs.length]; if (/v/.test(cmd)){ ey = sy + nums[i]; i += 1; } else if (/h/.test(cmd)){ ex = sx + nums[i]; i += 1; } else { ex = sx + nums[i]; ey = sy + nums[i + 1]; i += 2; }
+      segs.push([sx, sy, ex, ey]); }
+    expect(segs.length).toBe(8);
+    const reach = Math.max(...segs.flatMap(s => [Math.hypot(s[0], s[1]), Math.hypot(s[2], s[3])])) + bsw / 2;
+    // the galaxy's reach towards the burst: an ellipse turned rot°, measured along the diagonal
+    const ux = (bx - gx), uy = (by - gy), d = Math.hypot(ux, uy), u = [ux / d, uy / d], t = rot * Math.PI / 180;
+    const ga = rx * (u[0] * Math.cos(t) + u[1] * Math.sin(t)), gb = ry * (-u[0] * Math.sin(t) + u[1] * Math.cos(t));
+    const gReach = Math.hypot(ga, gb) + gsw / 2;
+    expect(d - reach - gReach).toBeGreaterThan(1.5);                         // a clear gap between them
+    // both inside the icon
+    const ext = Math.hypot(rx * Math.cos(t), ry * Math.sin(t)) + gsw / 2;
+    expect(gx - ext).toBeGreaterThanOrEqual(0); expect(gy + ext).toBeLessThanOrEqual(24);
+    expect(bx + reach).toBeLessThanOrEqual(24); expect(by - reach).toBeGreaterThanOrEqual(0);
+  });
+
+  for (const L of LANGS) test(`no sort heading; «${L.lang === 'no' ? 'Stjerner og galakser' : 'Stars and galaxies'}» as the star group (${L.lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L.lang});
+    await fwd(p);
+    const head = L.lang === 'no' ? 'Stjerner og galakser' : 'Stars and galaxies';
+    await expect(p.locator('#stList h3.st-grp[data-g="st"]')).toHaveText(head);
+    for (const v of ['high', 'bright']){
+      await p.locator(`#main [data-act="stSort"][data-v="${v}"]`).click();
+      await expect(p.locator(`#main [data-act="stSort"][data-v="${v}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(p.locator('#stList h4, #stList .st-sorted, #stList [data-g="sort"]')).toHaveCount(0);
+      expect(await p.evaluate(() => document.querySelector('#stList h3.st-grp[data-g="st"]').nextElementSibling.matches('ul.st-list[data-g="st"]'))).toBe(true);
+    }
+    expect(HTML).not.toContain('stSortedB'); expect(HTML).not.toContain('Sortert etter');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  for (const L of LANGS) test(`the Magellanic Clouds on the ring and in the list from the south, not from Norway (${L.lang})`, async ({browser}) => {
+    const X = L.lang === 'no' ? {lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', note:'Galakse · følgegalakse til Melkeveien · trenger mørk himmel'}
+      : {lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', note:'Galaxy · companion of the Milky Way · needs a dark sky'};
+    let {ctx, p, err} = await open(browser, {lang:L.lang, at:SYD});
+    await fwd(p);
+    for (const k of ['lmc', 'smc']){
+      const row = p.locator(`#stList ul[data-g="st"] .st-row[data-k="${k}"]`);
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('.st-name')).toHaveText(X[k]);
+      await expect(row.locator('.st-tag')).toHaveText(X.note);
+    }
+    // the same symbol and colour as Andromeda (the galaxy oval in --dso), on the ring once for each galaxy that is up
+    const sy = await p.evaluate(() => {
+      const one = k => { const s = document.querySelector(`#stList .st-row[data-k="${k}"] svg.st-sym`); return s ? s.innerHTML : null; };
+      const gal = [...document.querySelectorAll('#stList .st-row')].filter(r => ['m31', 'lmc', 'smc'].includes(r.dataset.k)).length;
+      return {lmc:one('lmc'), smc:one('smc'), ring:document.querySelectorAll('#skyStars > ellipse[fill="var(--dso)"]').length, gal};
+    });
+    expect(sy.lmc).toBe(sy.smc);
+    expect(sy.lmc).toMatch(/<ellipse[^>]*rx="6.5"[^>]*ry="2.8"[^>]*fill="var\(--dso\)"/);
+    expect(sy.ring).toBe(sy.gal); expect(sy.ring).toBeGreaterThanOrEqual(2);
+    expect(err).toEqual([]); await ctx.close();
+    // Stavanger: never above the horizon
+    ({ctx, p, err} = await open(browser, {lang:L.lang}));
+    await fwd(p);
+    await expect(p.locator('#stList .st-row[data-k="lmc"], #stList .st-row[data-k="smc"]')).toHaveCount(0);
+    const n = await p.evaluate(() => ({ring:document.querySelectorAll('#skyStars > ellipse').length, m31:document.querySelectorAll('#stList .st-row[data-k="m31"]').length}));
+    expect(n.ring).toBe(n.m31);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('«Holdt flatt» below the position line on all three modes', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await startC(p);
+    for (let i = 0; i < 3; i++){
+      if (i) await fwd(p);
+      await p.evaluate(a => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:a, beta:0, gamma:0, absolute:true})), 20);
+      await expect(p.locator('#cMode')).not.toHaveText('');
+      const o = await p.evaluate(() => { const b = id => document.getElementById(id).getBoundingClientRect();
+        return {north:b('cNorth').bottom, sky:document.querySelector('#main .c-sky').getBoundingClientRect(), pos:b('cPosLine'), mode:b('cMode'),
+          next:document.getElementById('cPosLine').nextElementSibling.id}; });
+      expect(o.north).toBeLessThanOrEqual(o.sky.top + 1);
+      expect(o.sky.bottom).toBeLessThanOrEqual(o.pos.top + 1);
+      expect(o.pos.bottom).toBeLessThanOrEqual(o.mode.top + 1);
+      expect(o.next).toBe('cMode');
+    }
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the corners glint once per visit to a mode, not on redraws, in the frame\'s colour', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const box = p.locator('#cBox');
+    await expect(box).not.toHaveClass(/c-glint/);                             // Start: no corners
+    await startC(p);
+    await expect(box).toHaveClass(/c-glint/);
+    const a = await p.locator('#cBox .c-crn i').first().evaluate(e => { const c = getComputedStyle(e); return {name:c.animationName, delay:c.animationDelay, dur:c.animationDuration}; });
+    expect(a).toEqual({name:'c-glint', delay:'0.6s', dur:'0.6s'});           // about 0.6 s, after the Start morph
+    await expect(p.locator('#cBox .c-crn i')).toHaveCount(4);
+    await expect(box).not.toHaveClass(/c-glint/, {timeout:4000});
+    // redraws on the same mode: no glint
+    await p.locator('#main [data-act="cSkyNow"]').click();
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
+    await p.locator('#main [data-act="cSkyNow"]').click();
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
+    // a new visit: Stjerner og planeter, after the planets and stars
+    await p.locator('#main .c-nav .fwd').click();
+    await expect(p.locator('#cBox')).toHaveClass(/c-glint/);
+    const order = await p.evaluate(() => {
+      const kf = name => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r.type === CSSRule.KEYFRAMES_RULE && r.name === name)
+        for (const f of r.cssRules){ const s = f.style; if ((s.filter && !/none/.test(s.filter)) || s.opacity === '1') return parseFloat(f.keyText.split(',')[0]) / 100; } };
+      const at = (sel, name) => { const c = getComputedStyle(document.querySelector(sel)); return {start:parseFloat(c.animationDelay), peak:parseFloat(c.animationDelay) + kf(name) * parseFloat(c.animationDuration), end:parseFloat(c.animationDelay) + parseFloat(c.animationDuration)}; };
+      return {pl:at('#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]', 'pl-hint'), st:at('#main svg.rose.hl-hint #skyStars circle.st-top', 'st-hint'), cr:at('#cBox .c-crn i', 'c-glint')};
+    });
+    expect(order.pl.start).toBeCloseTo(0.3, 2); expect(order.pl.peak).toBeCloseTo(1.0, 1); expect(order.pl.end).toBeCloseTo(1.9, 2);
+    expect(order.st.start).toBeCloseTo(1.1, 2); expect(order.st.peak).toBeCloseTo(1.8, 1); expect(order.st.end).toBeCloseTo(2.3, 2);
+    expect(order.cr.start).toBeCloseTo(2.2, 2); expect(order.cr.end).toBeCloseTo(2.8, 2);
+    expect(order.pl.peak).toBeLessThan(order.st.peak); expect(order.st.peak).toBeLessThan(order.cr.start);
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/, {timeout:5000});
+    await p.locator('#main [data-act="moonRS"]').click();                    // a redraw of the mode: no glint
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
+    await expect(p.locator('#main svg.rose')).not.toHaveClass(/hl-hint/);
+    // Melkeveien nå: 0.6 s in, after the morph
+    await p.locator('#main .c-nav .fwd').click();
+    await expect(p.locator('#cBox')).toHaveClass(/c-glint/);
+    expect(await p.locator('#cBox .c-crn i').first().evaluate(e => getComputedStyle(e).animationDelay)).toBe('0.6s');
+    // the corners in the frame's colour
+    const col = await p.evaluate(() => [getComputedStyle(document.querySelector('#cBox .c-crn i')).borderTopColor, getComputedStyle(document.querySelector('#cBox .c-trace rect')).stroke]);
+    expect(col[0]).toBe(col[1]);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('the corners in Nattlys keep to its colour', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {st:{field:true, night:true, nightHue:'red'}});
+    await startC(p);
+    await expect(p.locator('#cBox')).toHaveClass(/c-glint/);
+    const c = await p.evaluate(() => ({crn:getComputedStyle(document.querySelector('#cBox .c-crn i')).borderTopColor, red:(() => { const d = document.createElement('i'); d.style.color = 'var(--red)'; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; })(), night:document.body.classList.contains('night')}));
+    expect(c.night).toBe(true); expect(c.crn).toBe(c.red);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('no corner glint with Spar batteri or reduced motion', async ({browser}) => {
+    for (const o of [{st:{saver:true}}, {rm:true}]){
+      const {ctx, p, err} = await open(browser, o);
+      await startC(p);
+      await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
+      expect(await p.locator('#cBox .c-crn i').first().evaluate(e => [getComputedStyle(e).animationName, getComputedStyle(e).opacity])).toEqual(['none', '0']);
+      await p.locator('#main .c-nav .fwd').click(); await settled(p);
+      await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
+      expect(err).toEqual([]); await ctx.close();
+    }
   });
 });
