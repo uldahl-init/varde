@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GxGbYVX9S2p2DQycLtfbX+iZzd19lIvb8+dmSvSpIwI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nTZ4FYGKuemWD6EHaOTqyO7jpr6votuVgCEOnrs3tkc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -501,6 +501,8 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 .gs-s{display:block;color:var(--muted);font-size:.95rem;font-weight:600}
 .gs-w{display:block;margin-bottom:2px;color:var(--muted);font-size:.85rem}   /* 0.79.0: «Søkeord: hypotermi → kuldeskader» above a search-word hit */
 .gs-n{display:block;margin-top:4px;line-height:1.45}
+.gs-pc{--gc:var(--pc)}   /* build 227: a calculator hit in its own colour and icon */
+.gs-pc .gh-ic{width:20px;height:20px;margin-right:6px;vertical-align:-3px;fill:none;stroke:var(--pc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gs-lang{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted);vertical-align:1px}
 .gs-hit mark{color:inherit;font-weight:700;background:var(--line);background:color-mix(in srgb,var(--red) 22%,transparent);border-radius:3px;padding:0 1px}
 body.locked .gs-btn,body.locked .gs-field{opacity:.45}
@@ -1745,8 +1747,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.92.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 226;         // raised on every commit, together with CACHE ('varde-b226') in sw.js
+const APP_VERSION = '0.93.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 227;         // raised on every commit, together with CACHE ('varde-b227') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1843,7 +1845,7 @@ const UI = {
     rescueQ:'Saved data could not be read', rescueMsg:'The app has started with an empty list. A copy of the old data is kept on this phone. If you have a backup, restore it under Back up or restore.',
     rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing for now. Under Back up or restore, copy the data, then choose «Start with an empty list». Deleting older copies there can also free up space', rescueFresh:'Start with an empty list', rescueFreshQ:'The data that could not be read is deleted from this phone, and the app saves again. Have you copied it?', rescueDelQ:'Delete the copy of the data that could not be read?',
     bkLast:d=>`Last backup: ${d}`, bkNever:'never', bkChanged:'You have changes that are not backed up.',
-    bkRemind:'It is a while since your last backup, and you have changes that exist only on this phone.', bkLater:'Later',
+    bkRemind:'It is a while since your last backup, and you have changes that exist only on this phone.', bkRemind0:'You haven\'t taken a backup yet, and what you have made exists only on this phone.', bkLater:'Later',
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
@@ -1884,7 +1886,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     notePriv:'Make private', notePrivS:'Private', notePinS:'Pin', noteTapPh:'Tap to write', notePubl:'Remove private', privNote:'Private note', privNewT:'Create a password for private notes', privNewMsg:'One password opens all your private notes. They are encrypted on the phone, and the password is not stored anywhere.', privNewWarn:`Save the password in your password manager now. If you forget it, no one can open the private notes – not even ${APP_NAME}.`, privCreate:'Create password',
     pwLbl:'Password', pwAgain:'Type it again', pwShow:'Show', pwShort:'At least 8 characters.', pwWeak:'Weak: easy to guess. Three or four ordinary words that don’t belong together are stronger and easier to remember.', pwFair:'Fair. One more word makes it much stronger.', pwStrong:'Strong.', pwMeterL:'Password strength', pwTip:'Tip: three or four ordinary words that don’t belong together are strong and easy to remember.', pwShortN:n=>`Too short: ${n} of 8 characters.`, pwDiff:'The passwords do not match.', pwWrong:'Wrong password.', pwBusy:'Unlocking …', pwWait:x=>`Too many wrong tries. Try again in ${x}.`, waitS:n=>`${n} seconds`, waitM:n=>`${n} minute${n === 1 ? '' : 's'}`,
     privUnlockT:'Unlock private notes', privUnlock:'Unlock', pwForgot:'Forgot the password?', pwForgotT:'Forgot the password?', pwForgotMsg:'The password cannot be recovered. You can delete the private notes and start again. Ordinary notes and lists are not affected.', privDelAll:'Delete private notes', privDeleted:'Private notes deleted', privField:'Private notes open outside Outdoor mode.', privMade:'The note is private and encrypted.',
-    privSec:'Private notes', privIsOpen:'Private notes are open.', privIsLocked:'Private notes are locked.', privOpenNote:'Private note, open', noteDelQ:'Delete the note?', noteDelMsg:'You can undo it straight afterwards, but not later.', privDelQ:'Delete the private note?', privDelMsg:'It can only be brought back from a backup.', privLockNow:'Lock now', privChange:'Change password', privSecHint:'Locks again after 5 minutes without use, and after a minute in the background.', privChanged:'The password has been changed. Older backups still open with the old password.', noteShareLocked:`A locked note from ${APP_NAME}`, bkPrivAsk:'The backup holds private notes. Type their password to include them.', noteImportPriv:'Add as a private note', noteImportPrivHint:'The note was locked with a password. As a private note it stays encrypted on this phone too.',
+    privSec:'Private notes', privIsOpen:'Private notes are open.', privIsLocked:'Private notes are locked.', privOpenNote:'Private note, open', noteDelQ:'Delete the note?', noteDelMsg:'You can undo it straight afterwards, but not later.', privDelQ:'Delete the private note?', privDelMsg:'It can only be brought back from a backup.', privLockNow:'Lock now', privChange:'Change password', privNone:'No notes are private now, but the password has not been removed.', privRemove:'Remove password', privRemoveQ:'Remove the password?', privRemoveMsg:'There are no private notes now. If you make a note private later, you create a new password. Older backups with private notes still open with the old one.', privRemoved:'Password removed', privSecHint:'Locks again after 5 minutes without use, and after a minute in the background.', privChanged:'The password has been changed. Older backups still open with the old password.', noteShareLocked:`A locked note from ${APP_NAME}`, bkPrivAsk:'The backup holds private notes. Type their password to include them.', noteImportPriv:'Add as a private note', noteImportPrivHint:'The note was locked with a password. As a private note it stays encrypted on this phone too.',
     shPw:'Password for the link (optional)', shPwHint:'Give the password another way than the link, for example in person.', shPwReq:'Password for the link', shPwReqHint:'A private note is only shared with a password.', lnkLockedT:'This note is locked with a password', lnkLockedMsg:'Type the password you got from the sender.', lnkOpen:'Open',
     bkPwOn:'Protect the backup with a password (optional)', bkPwHint:'The backup cannot be restored without the password. Private notes are always encrypted in the backup.', bkPwLock:'Lock the backup', bkPwDone:'The backup is locked with a password. Share, save or copy it now.', bkPwFirst:'Tap Lock the backup first, or turn the password off.',
     bkLockedMsg:'The backup is locked with a password', bkPrivOther:'The backup holds private notes with a different password. Type that password to include them.', bkSkipPriv:'Skip private ones', bkRPwOk:'Unlock and add', privAdded:n=>`${n} private note${n === 1 ? '' : 's'} added.`, privSkipped:'The private notes were not added.',
@@ -2115,7 +2117,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     rescueQ:'Lagrede data kunne ikke leses', rescueMsg:'Appen har startet med tom liste. En kopi av de gamle dataene er tatt vare på på denne mobilen. Har du en sikkerhetskopi, gjenoppretter du den under Sikkerhetskopi.',
     rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting foreløpig. Under Sikkerhetskopi kopierer du dataene og velger så «Start med tom liste». Å slette eldre kopier der kan også frigjøre plass', rescueFresh:'Start med tom liste', rescueFreshQ:'Dataene som ikke kunne leses, slettes fra denne mobilen, og appen lagrer igjen. Har du kopiert dem?', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
     bkLast:d=>`Sist sikkerhetskopi: ${d}`, bkNever:'aldri', bkChanged:'Du har endringer som ikke er sikkerhetskopiert.',
-    bkRemind:'Det er en stund siden sist sikkerhetskopi, og du har endringer som bare finnes på denne mobilen.', bkLater:'Senere',
+    bkRemind:'Det er en stund siden sist sikkerhetskopi, og du har endringer som bare finnes på denne mobilen.', bkRemind0:'Du har ikke tatt sikkerhetskopi ennå, og det du har laget finnes bare på denne mobilen.', bkLater:'Senere',
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
@@ -2156,7 +2158,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     notePriv:'Gjør privat', notePrivS:'Privat', notePinS:'Fest', noteTapPh:'Trykk for å skrive', notePubl:'Fjern privat', privNote:'Privat notat', privNewT:'Lag passord for private notater', privNewMsg:'Ett passord åpner alle de private notatene. De krypteres på telefonen, og passordet lagres ikke noe sted.', privNewWarn:`Skriv passordet inn i passordbehandleren din nå. Glemmer du det, kan ingen åpne de private notatene – heller ikke ${APP_NAME}.`, privCreate:'Lag passord',
     pwLbl:'Passord', pwAgain:'Skriv det igjen', pwShow:'Vis', pwShort:'Minst 8 tegn.', pwWeak:'Svakt: lett å gjette. Tre eller fire vanlige ord som ikke hører sammen, er sterkere og lettere å huske.', pwFair:'Middels. Ett ord til gjør det mye sterkere.', pwStrong:'Sterkt.', pwMeterL:'Passordstyrke', pwTip:'Tips: tre eller fire vanlige ord som ikke hører sammen, er sterke og lette å huske.', pwShortN:n=>`For kort: ${n} av 8 tegn.`, pwDiff:'Passordene er ikke like.', pwWrong:'Feil passord.', pwBusy:'Låser opp …', pwWait:x=>`For mange feil forsøk. Prøv igjen om ${x}.`, waitS:n=>`${n} sekunder`, waitM:n=>`${n} ${n === 1 ? 'minutt' : 'minutter'}`,
     privUnlockT:'Lås opp private notater', privUnlock:'Lås opp', pwForgot:'Glemt passordet?', pwForgotT:'Glemt passordet?', pwForgotMsg:'Passordet kan ikke hentes fram. Du kan slette de private notatene og begynne på nytt. Vanlige notater og lister berøres ikke.', privDelAll:'Slett private notater', privDeleted:'Private notater slettet', privField:'Private notater åpnes utenfor Utemodus.', privMade:'Notatet er privat og kryptert.',
-    privSec:'Private notater', privIsOpen:'Private notater er åpne.', privIsLocked:'Private notater er låst.', privOpenNote:'Privat notat, åpent', noteDelQ:'Slette notatet?', noteDelMsg:'Du kan angre rett etterpå, men ikke senere.', privDelQ:'Slette det private notatet?', privDelMsg:'Det kan bare hentes tilbake fra en sikkerhetskopi.', privLockNow:'Lås nå', privChange:'Bytt passord', privSecHint:'Låses igjen etter 5 minutter uten bruk, og når appen har vært i bakgrunnen et minutt.', privChanged:'Passordet er byttet. Eldre sikkerhetskopier åpnes fortsatt med det gamle passordet.', noteShareLocked:`Et låst notat fra ${APP_NAME}`, bkPrivAsk:'Kopien har private notater. Skriv passordet deres for å ta dem med.', noteImportPriv:'Legg til som privat notat', noteImportPrivHint:'Notatet var låst med passord. Som privat notat blir det kryptert på denne telefonen også.',
+    privSec:'Private notater', privIsOpen:'Private notater er åpne.', privIsLocked:'Private notater er låst.', privOpenNote:'Privat notat, åpent', noteDelQ:'Slette notatet?', noteDelMsg:'Du kan angre rett etterpå, men ikke senere.', privDelQ:'Slette det private notatet?', privDelMsg:'Det kan bare hentes tilbake fra en sikkerhetskopi.', privLockNow:'Lås nå', privChange:'Bytt passord', privNone:'Ingen notater er private nå, men passordet er ikke fjernet.', privRemove:'Fjern passordet', privRemoveQ:'Fjerne passordet?', privRemoveMsg:'Det finnes ingen private notater nå. Gjør du et notat privat senere, lager du et nytt passord. Eldre sikkerhetskopier med private notater åpnes fortsatt med det gamle.', privRemoved:'Passordet er fjernet', privSecHint:'Låses igjen etter 5 minutter uten bruk, og når appen har vært i bakgrunnen et minutt.', privChanged:'Passordet er byttet. Eldre sikkerhetskopier åpnes fortsatt med det gamle passordet.', noteShareLocked:`Et låst notat fra ${APP_NAME}`, bkPrivAsk:'Kopien har private notater. Skriv passordet deres for å ta dem med.', noteImportPriv:'Legg til som privat notat', noteImportPrivHint:'Notatet var låst med passord. Som privat notat blir det kryptert på denne telefonen også.',
     shPw:'Passord for lenken (valgfritt)', shPwHint:'Gi passordet på en annen måte enn lenken, for eksempel muntlig.', shPwReq:'Passord for lenken', shPwReqHint:'Et privat notat deles bare med passord.', lnkLockedT:'Notatet er låst med passord', lnkLockedMsg:'Skriv passordet du fikk fra avsenderen.', lnkOpen:'Åpne',
     bkPwOn:'Beskytt sikkerhetskopien med passord (valgfritt)', bkPwHint:'Uten passordet kan ikke kopien gjenopprettes. Private notater er alltid kryptert i kopien.', bkPwLock:'Lås kopien', bkPwDone:'Kopien er låst med passord. Del, lagre eller kopier den nå.', bkPwFirst:'Trykk Lås kopien først, eller slå av passordet.',
     bkLockedMsg:'Sikkerhetskopien er låst med passord', bkPrivOther:'Kopien har private notater med et annet passord. Skriv det passordet for å ta dem med.', bkSkipPriv:'Hopp over private', bkRPwOk:'Lås opp og legg til', privAdded:n=>`${n} ${n === 1 ? 'privat notat' : 'private notater'} lagt til.`, privSkipped:'De private notatene ble ikke lagt til.',
@@ -2494,6 +2496,9 @@ function rescueList(){
 // Personal content, without ticks, folds and other state that changes on every trip.
 const BK_PLAN = ['calc', 'fuelCalc', 'foodCalc', 'wind', 'drinkCalc'];
 const BK_REMIND_MS = 14 * 86400000, BK_SNOOZE_MS = 7 * 86400000;
+// build 227: before the first backup the reminder comes after 3 days; after it, after 14 as before
+const BK_FIRST_MS = 3 * 86400000;
+const bkDueMs = () => state.bkLast ? BK_REMIND_MS : BK_FIRST_MS;
 function listSig(L){ return [L.name, (L.cats || []).map(c => [c.name, c.note || '', (c.items || []).map(i => (i.sub ? '>' : '') + (i.head ? '^' : '') + i.text)])]; }   // build 133: ^ = a heading
 function strHash(str){ let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function personalSig(){
@@ -2506,7 +2511,8 @@ function hasOwnContent(){
 function bkTrack(){
   if (!state) return;
   const sig = personalSig();
-  if (sig === state.bkSig) state.bkDirtyT = 0;
+  // build 227: the clock starts with the user's own content, never at the first opening
+  if (sig === state.bkSig || !hasOwnContent()) state.bkDirtyT = 0;
   else if (!state.bkDirtyT) state.bkDirtyT = Date.now();
 }
 function bkDirty(){ return hasOwnContent() && personalSig() !== state.bkSig; }
@@ -2514,7 +2520,7 @@ function bkMarkDone(){ state.bkLast = Date.now(); state.bkSig = personalSig(); s
 function bkRemindDue(){
   if (state.field || !bkDirty() || !state.bkDirtyT) return false;
   const now = Date.now();
-  return now - state.bkDirtyT > BK_REMIND_MS && !(state.bkSnooze > now);
+  return now - state.bkDirtyT > bkDueMs() && !(state.bkSnooze > now);
 }
 /* build 101: the reminder also as a pop-up, so it is seen wherever the app opens (the banner stays on Dine lister).
    Same rule as the banner (bkRemindDue: changes not backed up for 14 days, never in Utemodus). It stays until the user
@@ -2529,7 +2535,7 @@ function bkRemindPop(){
   bkPopT = Date.now();
   new Promise(res => {
     sheetResolve = res;
-    openSheet(`<h3>${esc(T.bkPopQ)}</h3><p>${esc(T.bkRemind)}</p><p class="bk-status warn">${esc(T.bkLast(bkLastTxt()))}</p>
+    openSheet(`<h3>${esc(T.bkPopQ)}</h3><p>${esc(state.bkLast ? T.bkRemind : T.bkRemind0)}</p><p class="bk-status warn">${esc(T.bkLast(bkLastTxt()))}</p>
       <div class="row"><button class="btn" data-s="later">${T.bkLater}</button><button class="btn primary runlight" data-s="ok">${T.bkTake}</button></div>`, true);
     panel.dataset.bkpop = '1';
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
@@ -3173,7 +3179,9 @@ function render(){
   // it stops at once if the app goes to the background meanwhile (cGraceHidden)
   if (tab !== 'compass' || view === 'settings'){ if (cOn && !cGrace) cGrace = setTimeout(() => { cGrace = null; stopCompass(); }, C_GRACE_MS); }
   else if (cGrace){ clearTimeout(cGrace); cGrace = null; }
-  if (tab !== 'guide' && gSearch.open) gsReset();
+  // build 227: a calculator opened from a search hit keeps the search, so Back returns to the results
+  if (tab !== 'guide' && gSearch.open && !(gSearch.plan && tab === 'plan')) gsReset();
+  else if (tab === 'guide') gSearch.plan = false;
   // 0.22.1: leaving an edit in place (back, another tab, Utemodus) saves it, with Angre
   if (noteEdit && (tab !== 'notes' || view !== 'note:' + noteEdit.id || state.field)){ const ed = noteEdit; noteEdit = null; if (noteCommit(ed)) savedToast(); }
   // 0.24.0: «Legg til en ting» text survives a redraw in Rediger and is added when you leave it
@@ -3672,7 +3680,7 @@ function listCard(L){
 // build 101: the Sikkerhetskopi section, the same on Dine lister and in Innstillinger
 function bkLastTxt(){ const T = t(); return state.bkLast ? new Date(state.bkLast).toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric'}) : T.bkNever; }
 // build 121: a backup is overdue after 14 days with changes not backed up, whether or not the reminder was put off
-function bkOverdue(){ return !state.field && bkDirty() && !!state.bkDirtyT && Date.now() - state.bkDirtyT > BK_REMIND_MS; }
+function bkOverdue(){ return !state.field && bkDirty() && !!state.bkDirtyT && Date.now() - state.bkDirtyT > bkDueMs(); }
 function bkSecBody(){
   const T = t(), dirty = bkDirty();
   // the running light, unless the banner above already carries it (Dine lister while the reminder is due)
@@ -3689,7 +3697,7 @@ function renderLists(){
   const sec = (label, body) => `<section class="pg-sec"><h2 class="sec-lbl">${label}</h2>${body}</section>`;
   const ml = mainList(), isMain = L => L.id === ml.id;
   let html = `${backBtn(esc(ml.name))}
-    <p class="act-key"><button class="act-pill${listsGlow ? ' glow' : ''}" data-nav data-act="actKey" aria-expanded="false" aria-label="${esc(T.activeKeyL)}"><span class="ak-a">${T.activeKey}</span><span class="ak-b" aria-hidden="true">${esc(T.actMsg)}</span></button><span class="act-live" role="status"></span></p>${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${T.bkRemind}</p><div class="row-btns"><button class="btn primary runlight" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
+    <p class="act-key"><button class="act-pill${listsGlow ? ' glow' : ''}" data-nav data-act="actKey" aria-expanded="false" aria-label="${esc(T.activeKeyL)}"><span class="ak-a">${T.activeKey}</span><span class="ak-b" aria-hidden="true">${esc(T.actMsg)}</span></button><span class="act-live" role="status"></span></p>${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${state.bkLast ? T.bkRemind : T.bkRemind0}</p><div class="row-btns"><button class="btn primary runlight" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
   // build 161: the section that holds Friluftsliv (Standardliste, or Hovedliste when it is the main list) gets a quiet panel under the
   // section line, with the Turtyper card right under Friluftsliv
   const std = stdList();
@@ -3818,7 +3826,9 @@ function renderSettings(){
     <div><b>${T.saverOn}</b><span>${gLinks(T.saverHint)}</span></div></div>`);
   // 0.18.0: shown once a private password exists
   // build 72: a status line says whether they are open or locked, with Lås nå or Lås opp
-  if (state.priv && CRYPTO_OK) html += sec(T.privSec, `<p class="priv-status">${privKey ? LOCK_OPEN_IC + T.privIsOpen : LOCK_IC + T.privIsLocked}</p><p class="tool-tip">${T.privSecHint}</p>${privKey || !state.field ? `<div class="row-btns">${privKey ? `<button class="btn" data-act="privLockNow">${T.privLockNow}</button>` : `<button class="btn" data-act="privOpen">${T.privUnlock}</button>`}${state.field ? '' : `<button class="btn" data-act="privChange">${T.privChange}</button>`}</div>` : ''}`);
+  // build 227: a password with no private note left: a status line and «Fjern passordet» only (not in Utemodus)
+  if (state.priv && CRYPTO_OK && !(state.notes || []).some(n => n.priv)) html += sec(T.privSec, `<p class="priv-status">${T.privNone}</p>${state.field ? '' : `<div class="row-btns"><button class="btn" data-act="privRemove">${T.privRemove}</button></div>`}`);
+  else if (state.priv && CRYPTO_OK) html += sec(T.privSec, `<p class="priv-status">${privKey ? LOCK_OPEN_IC + T.privIsOpen : LOCK_IC + T.privIsLocked}</p><p class="tool-tip">${T.privSecHint}</p>${privKey || !state.field ? `<div class="row-btns">${privKey ? `<button class="btn" data-act="privLockNow">${T.privLockNow}</button>` : `<button class="btn" data-act="privOpen">${T.privUnlock}</button>`}${state.field ? '' : `<button class="btn" data-act="privChange">${T.privChange}</button>`}</div>` : ''}`);
   if (!state.field) html += sec(T.startOver, `<p class="tool-tip">${T.startOverHint}</p>
     <div class="row-btns"><button class="btn danger" data-la="startOver">${T.startOver}</button></div>`);
   html += `<h2 class="part-lbl">${T.aboutApp}</h2>`;
@@ -3838,9 +3848,9 @@ const themeFix = () => state.theme === 'dark' || state.theme === 'light' ? state
 const DARK_MQ = (() => { try { return matchMedia('(prefers-color-scheme: dark)'); } catch(e){ return null; } })();
 const phoneDark = () => !!(DARK_MQ && DARK_MQ.matches);
 const FG_MODES = ['off', 'rare', 'some', 'often'];
-const fireGuests = () => FG_MODES.indexOf(state.fireGuests) >= 0 ? state.fireGuests : 'some';
-// build 163: the step to come back to when «Besøk ved bålet» is switched on again (state.fgLast; Av og til if none)
-const fgLast = () => ['rare', 'some', 'often'].indexOf(state.fgLast) >= 0 ? state.fgLast : 'some';
+const fireGuests = () => FG_MODES.indexOf(state.fireGuests) >= 0 ? state.fireGuests : 'rare';   // build 227: Sjelden by default
+// build 163: the step to come back to when «Besøk ved bålet» is switched on again (state.fgLast; Sjelden if none, build 227)
+const fgLast = () => ['rare', 'some', 'often'].indexOf(state.fgLast) >= 0 ? state.fgLast : 'rare';
 function renderIndex(){
   const T = t();
   const isPlan = tab === 'plan';
@@ -4017,6 +4027,28 @@ const GS_WORDS = [
   {no:['isdekke', 'istykkelse', 'is på vann', 'isvett'], en:['ice thickness', 'lake ice'], k:'ice', s:1, to:{no:'tykkelse', en:'thickness'}},
   {no:['vadested', 'vading', 'krysse elv', 'kryssing'], en:['ford', 'wading', 'river crossing', 'crossing a river'], k:'ice', s:8, to:{no:'vad', en:'wade'}}
 ];
+/* build 227 (0.93.0): the six calculators in Søk i Guider. A calculator matches on its own name in both languages and on these
+   words, by the same rule as GS_WORDS (gsWordHit); one line per calculator, so a word is a one-line change. */
+const PLAN_WORDS = [
+  {k:'food', no:['kalorier', 'kcal', 'energi', 'måltid', 'matplan', 'proviant'], en:['calories', 'kcal', 'energy', 'meal', 'meal plan', 'provisions']},
+  {k:'fuel', no:['brensel', 'gass', 'gassboks', 'bensin', 'multifuel', 'rødsprit'], en:['gas', 'canister', 'petrol', 'multifuel', 'methylated spirit']},
+  {k:'drinking', no:['vannbehov', 'væskebehov', 'hvor mye vann'], en:['water need', 'how much water', 'hydration']},
+  {k:'weight', no:['sekkvekt', 'pakkvekt', 'vekt', 'basevekt'], en:['base weight', 'weight']},
+  {k:'water', no:['dusj', 'dusje', 'varmtvann', 'blande vann'], en:['shower', 'hot water', 'mixing water']},
+  {k:'wind', no:['vindkulde', 'følt temperatur', 'kuldeindeks'], en:['windchill', 'feels like']}
+];
+const PLAN_NAMES = {food:['foodTool', 'foodShort'], fuel:['fuelTool', 'fuelShort'], drinking:['drinkTool', 'drinkShort'], weight:['weightTool', 'weightShort'], water:['water', 'waterShort'], wind:['windTool', 'windShort']};
+// at most one hit per calculator: its own name in either language first (no «Søkeord» line), else a word from PLAN_WORDS
+function planSearch(q){
+  const lang = state.lang, other = lang === 'no' ? 'en' : 'no', T = UI[lang] || UI.en, O = UI[other] || UI.en, out = [];
+  PLAN_WORDS.forEach(e => {
+    const [nk, sk] = PLAN_NAMES[e.k], name = T[nk];
+    if (gsWordHit(name, q) || gsWordHit(O[nk], q)){ out.push({plan:e.k, name, short:T[sk]}); return; }
+    const w = (e[lang] || []).concat(e[other] || []).find(x => gsWordHit(x, q));
+    if (w) out.push({plan:e.k, name, short:T[sk], word:{w, to:name}});
+  });
+  return out;
+}
 const GS_SAFETY = {
   no:['skred', 'nedkjøling', 'kuldeskade', 'frostskade', 'snøblind', 'hoggorm', 'flått', 'tåke', 'gått deg bort', 'gått meg bort', 'nød', '112', '113', 'førstehjelp', 'hjertestans', 'hlr', 'bevisstløs', 'blødning', 'anafylaksi', 'drukning', 'heteslag', 'lynnedslag'],
   en:['avalanche', 'hypothermia', 'frostbite', 'snow blind', 'adder', 'tick', 'fog', 'lost', 'emergency', 'first aid', '112', '113', 'cardiac arrest', 'cpr', 'unconscious', 'bleeding', 'anaphylaxis', 'drowning', 'heat stroke', 'lightning']
@@ -4094,7 +4126,9 @@ function guideSearch(raw, again){
   }
   // order: rank, then this language before the other at the same rank, then Guider's order
   rest.sort((a, b) => a.r - b.r || (a.lang ? 1 : 0) - (b.lang ? 1 : 0) || a.i - b.i);
-  return top.concat(rest);
+  // build 227: the calculators after the search-word hits and the pinned safety hit (and a Friluftsord heading), before the ordinary hits
+  const cut = rest.findIndex(h => h.r > 1), at = cut < 0 ? rest.length : cut;
+  return top.concat(rest.slice(0, at), planSearch(q), rest.slice(at));
 }
 function gsShow(){
   const body = $('gsBody');
@@ -4103,8 +4137,9 @@ function gsShow(){
   if (q.length < GS_MIN){ body.innerHTML = gsGroupsHtml; return; }
   const hits = guideSearch(q), ql = hits.q || gsLow(q.replace(/\s+/g, ' '));
   if (!hits.length){ body.innerHTML = `<p class="gs-count" role="status">${T.gsNone}</p>` + gsOnward(q); return; }
-  body.innerHTML = `<p class="gs-count" role="status">${T.gsCount(hits.length)}</p><div class="gs-res">` + hits.slice(0, GS_MAX).map(h =>
-    `<button class="gs-hit g-${h.g.grp}" data-nav data-act="gsHit" data-guide="${h.g.k}"${h.sec ? ` data-sec="${esc(h.sec)}"` : ''}>${h.word ? `<span class="gs-w">${esc(T.gsWord(h.word.w, h.word.to))}</span>` : ''}<span class="gs-t">${gsMark(h.g.title, ql)}</span>${h.sec ? `<span class="gs-s">${gsMark(h.sec, ql)}</span>` : ''}<span class="gs-n">${h.lang ? `<span class="gs-lang" lang="${h.lang === 'no' ? 'nb' : 'en'}">${h.lang === 'no' ? 'NO' : 'EN'}</span>` : ''}${h.snip}</span></button>`).join('') +
+  body.innerHTML = `<p class="gs-count" role="status">${T.gsCount(hits.length)}</p><div class="gs-res">` + hits.slice(0, GS_MAX).map(h => h.plan
+    ? `<button class="gs-hit gs-pc pc-${h.plan}" data-nav data-act="openPlan" data-tool="${h.plan}" data-from="guide">${h.word ? `<span class="gs-w">${esc(T.gsWord(h.word.w, h.word.to))}</span>` : ''}<span class="gs-t"><svg class="gh-ic" viewBox="0 0 24 24" aria-hidden="true">${PLAN_ICONS[h.plan]}</svg>${gsMark(h.name, ql)}</span><span class="gs-n">${gsMark(h.short, ql)}</span></button>`
+    : `<button class="gs-hit g-${h.g.grp}" data-nav data-act="gsHit" data-guide="${h.g.k}"${h.sec ? ` data-sec="${esc(h.sec)}"` : ''}>${h.word ? `<span class="gs-w">${esc(T.gsWord(h.word.w, h.word.to))}</span>` : ''}<span class="gs-t">${gsMark(h.g.title, ql)}</span>${h.sec ? `<span class="gs-s">${gsMark(h.sec, ql)}</span>` : ''}<span class="gs-n">${h.lang ? `<span class="gs-lang" lang="${h.lang === 'no' ? 'nb' : 'en'}">${h.lang === 'no' ? 'NO' : 'EN'}</span>` : ''}${h.snip}</span></button>`).join('') +
     `</div>${hits.length > GS_MAX ? `<p class="gs-count">${T.gsMore(GS_MAX)}</p>` : ''}`;
 }
 /* build 211 (0.83.0): Søk videre. When nothing is found, the word can be searched on in two Norwegian sources, as ordinary
@@ -9424,7 +9459,7 @@ main.addEventListener('click', async e => {
     return;
   }
   if (act === 'toggleGrp'){ const ml = mainList(), g = b.dataset.grpHead; if (g){ grpSetOpen(ml, g, !grpIsOpen(ml, g)); saveView(); render(); } return; }
-  if (act === 'openPlan'){ glowMark(b); planFrom = b.dataset.from || null; go('plan', 'tool:' + b.dataset.tool); return; }
+  if (act === 'openPlan'){ glowMark(b); if (b.classList.contains('gs-hit')) gSearch.plan = true; planFrom = b.dataset.from || null; go('plan', 'tool:' + b.dataset.tool); return; }
   if (act === 'windStep'){ const w = windState(), k = b.dataset.k; w[k] = Math.round((w[k] + (+b.dataset.d)) * 10) / 10; if (k === 'v' && w.v < 0) w.v = 0; save(); renderWind(); return; }
   if (act === 'windSign'){ const w = windState(); w.t = -w.t; save(); renderWind(); return; }
   if (act === 'hideToggle'){ rowsMorph(() => { state.hidePacked = !state.hidePacked; save(); render(); }); return; }   // build 134: rows fold away and back
@@ -9553,6 +9588,17 @@ main.addEventListener('click', async e => {
     if (!n || !n.priv || !o) return;
     n.title = o.title; n.text = o.text; if (n.rcv) n.rcv = {n:o.rn || '', t:n.rcv.t}; delete n.priv; delete n.iv; delete n.ct; delete n.ck; privOpen.delete(id);
     save(); render(); return;
+  }
+  // build 227: «Fjern passordet» when no note is private. No password is asked (it protects nothing any more); the key leaves
+  // memory, the wrap goes with Angre (undoRestore brings it back from the copy), and privFail stays, so a lockout is never cleared.
+  if (act === 'privRemove'){
+    if (state.field || !state.priv || !CRYPTO_OK || (state.notes || []).some(n => n.priv)) return;
+    if (!(await confirmBox(T.privRemoveQ, T.privRemoveMsg, T.privRemove))) return;
+    if (state.field || !state.priv || (state.notes || []).some(n => n.priv)) return;
+    if (privRaw) privRaw.fill(0);
+    privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer);
+    withUndo(T.privRemoved, () => { delete state.priv; });
+    return;
   }
   if (act === 'privChange'){
     if (state.field || !state.priv || !(await privEnsure())) return;
