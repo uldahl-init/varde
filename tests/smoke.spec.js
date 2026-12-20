@@ -3292,18 +3292,25 @@ test.describe('privat', () => {
     await expect(p2.locator('#bkRPwMsg')).toHaveText('Kopien har private notater. Skriv passordet deres for å ta dem med.');
     expect((await stored(p2)).priv).toBeUndefined();
     await p2.locator('#bkRPw').fill(PW); await p2.locator('#bkRPwOk').click();
-    await expect(p2.locator('#bkRStatus')).toContainText('1 privat notat lagt til');
+    // build 231 (security scan F4): the file's password only opens its notes; this phone's own password is asked for next
+    await expect(p2.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+    await expect(p2.locator('#overlay')).toContainText('ikke passordet fra kopien');
+    expect((await stored(p2)).priv).toBeUndefined();
+    await pwOk(p2, 'mitt-nye-passord', true);
+    await expect(p2.locator('#toast')).toContainText('1 privat notat lagt til');
     const s2 = await stored(p2), file = JSON.parse(plainCopy);
     expect(s2.priv.salt).not.toBe(file.priv.salt);
     expect(s2.priv.wrap).not.toBe(file.priv.wrap);
-    await p2.locator('[data-s="cancel"]').last().click();
     await goTab(p2, 'list'); await p2.locator('#hdrSet').click();
     await p2.locator('#main [data-act="privLockNow"]').click();
     await goTab(p2, 'notes');
     await expect(p2.locator('#main .notes-ix .priv-locked')).toHaveCount(1);
     await p2.locator('#main .notes-ix .priv-locked').click();
     await p2.locator('#main [data-act="privOpen"]').click();
+    // the file's password does not open this phone's notes; the new one does
     await pwOk(p2, PW);
+    await expect(p2.locator('#pwSt')).toHaveText('Feil passord.');
+    await pwOk(p2, 'mitt-nye-passord');
     await expect(p2.locator('#main .note-full h2')).toContainText('Privat A');
     expect(err2).toEqual([]);
     await ctx.close();
@@ -14922,5 +14929,278 @@ test.describe('søk i listene og bruksanvisning 0.95.0', () => {
       await expect(p.locator('#main .gs-hit').first(), q).toHaveAttribute('data-sec', head);
     }
     await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- Build 231 (0.95.1): the four findings of the security deep scan, and Søk i listene in both languages ---------- */
+test.describe('sikkerhetsskanning 0.95.1', () => {
+  const zlib = require('zlib');
+  const PW = 'blåbær-hytte-7';
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const zCode = obj => 'z' + zlib.deflateRawSync(Buffer.from(typeof obj === 'string' ? obj : JSON.stringify(obj))).toString('base64url');
+  const jCode = obj => 'j' + Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const fresh = async (browser, lang, s, clock) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    if (clock) await p.clock.install();
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[], introDone:true}, s || {})]);
+    return {ctx, p, err};
+  };
+  const start = async (browser, lang, s, clock) => { const o = await fresh(browser, lang, s, clock); await o.p.goto('./'); await expect(o.p.locator('#tabbar [data-tab]')).toHaveCount(5); return o; };
+  const backupSheet = async p => { await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await expect(p.locator('#bkIn')).toBeVisible(); };
+  async function pwOk(p, pw, again){
+    await expect(async () => {
+      await p.locator('#pw1').fill(pw);
+      if (again) await p.locator('#pw2').fill(pw);
+      await expect(p.locator('#pw1')).toHaveValue(pw, {timeout:1000});
+      if (again) await expect(p.locator('#pw2')).toHaveValue(pw, {timeout:1000});
+    }).toPass({timeout:10000});
+    await p.locator('#overlay [data-s="ok"]').click();
+  }
+  // a phone with one private note, open (unlocked)
+  async function privPhone(browser, ti, tx, clock){
+    const o = await start(browser, 'no', {notes:[{id:'n1', title:ti, text:tx, t:1}]}, clock);
+    await goTab(o.p, 'notes');
+    await o.p.locator('#main .notes-ix [data-id="n1"]').first().click();
+    await o.p.locator('#main [data-act="notePriv"]').click();
+    await pwOk(o.p, PW, true);
+    await expect(o.p.locator('#toast')).toContainText('privat og kryptert');
+    return o;
+  }
+
+  // F1: a crafted list: one category of N rows that open bag A, A with N rows that open bag B, empty bags between them
+  const N = 2400;   // 2 × N rows stay under the 5,000-row limit
+  const crafted = () => {
+    const c = [['Stor', '', '', 0, '', Array.from({length:N}, () => ['Sekk A', 0, 1])],
+      ['Sekk A', '', '', 1, '', Array.from({length:N}, () => ['Sekk B', 0, 298])]];
+    for (let k = 0; k < 296; k++) c.push(['Tom ' + k, '', '', 1, '', []]);
+    c.push(['Sekk B', '', '', 1, '', [['Kniv', 0, -1]]]);
+    return {v:2, n:'Kjedeliste', o:'', c};
+  };
+
+  test('F1: a crafted chain of bags opens on Pakkliste and in Rediger within 5 s', async ({browser}) => {
+    test.setTimeout(90000);
+    const {ctx, p, err} = await fresh(browser, 'no');
+    await p.goto('./#share=' + zCode(crafted()));
+    let t0 = Date.now();
+    await expect(p.locator('#panel [data-s="ok"]')).toBeVisible({timeout:5000});
+    expect(Date.now() - t0).toBeLessThan(5000);
+    t0 = Date.now();
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#main .lcard.sel [data-role="main"]')).toBeVisible({timeout:5000});
+    expect(Date.now() - t0).toBeLessThan(5000);
+    t0 = Date.now();
+    await p.locator('#main .lcard.sel [data-role="main"]').click();
+    await goTab(p, 'list');
+    await expect(p.locator('#main section.cat').first()).toBeVisible({timeout:5000});
+    await expect(p.locator('#main')).toContainText('Stor');
+    expect(Date.now() - t0).toBeLessThan(5000);
+    t0 = Date.now();
+    await p.locator('#listBtn').click();
+    await p.locator('#main .lcard [data-la="edit"]').first().click();
+    await expect(p.locator('#main li.item').first()).toBeVisible({timeout:5000});
+    expect(Date.now() - t0).toBeLessThan(5000);
+    const s = await stored(p);
+    expect(s.lists.length).toBe(1);
+    expect(s.lastNav.view).toMatch(/^edit:/);   // stored after the page was drawn
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('F1: a code that inflates past 1 MB stops with the usual «cannot be read», quickly', async ({browser}) => {
+    const {ctx, p, err} = await fresh(browser, 'no');
+    const big = '{"v":2,"n":"Stor","o":"' + 'a'.repeat(1200000) + '","c":[]}';
+    let t0 = Date.now();
+    await p.goto('./#share=' + zCode(big));
+    await expect(p.locator('#panel')).toContainText('Denne delingslenken kunne ikke leses', {timeout:5000});
+    expect(Date.now() - t0).toBeLessThan(5000);
+    await p.locator('#panel [data-s="ok"]').click();
+    const note = '{"v":1,"k":"note","ti":"Stor","tx":"' + 'a'.repeat(1200000) + '"}';
+    await p.goto('about:blank'); t0 = Date.now();
+    await p.goto('./#note=' + zCode(note));
+    await expect(p.locator('#panel')).toContainText('Denne notatlenken kunne ikke leses', {timeout:5000});
+    expect(Date.now() - t0).toBeLessThan(5000);
+    expect((await stored(p)).lists).toEqual([]);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('F1: a received note keeps at most 100,000 characters of text', async ({browser}) => {
+    const {ctx, p, err} = await fresh(browser, 'no');
+    await p.goto('./#note=' + zCode({v:1, k:'note', ti:'Lang', tx:'b'.repeat(150000)}));
+    await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#main .note-full h2')).toHaveText('Lang');
+    const n = (await stored(p)).notes.find(x => x.title === 'Lang');
+    expect(n.text.length).toBe(100000);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  const cats301 = () => Array.from({length:301}, (_, k) => ['K' + k, '', '', 0, '', [['Ting ' + k, 0, -1]]]);
+  const rows5001 = () => [['Mange', '', '', 0, '', Array.from({length:5001}, (_, k) => ['Rad ' + k, 0, -1])]];
+  for (const [what, c] of [['301 categories', cats301], ['5,001 rows', rows5001]]){
+    test(`F1: a share link with ${what} is refused and nothing is stored`, async ({browser}) => {
+      const {ctx, p, err} = await fresh(browser, 'no');
+      await p.goto('./#share=' + zCode({v:2, n:'For stor', o:'', c:c()}));
+      await expect(p.locator('#panel')).toContainText('Listen i lenken er for stor til å åpnes.');
+      await p.locator('#panel [data-s="ok"]').click();
+      expect((await stored(p)).lists).toEqual([]);
+      await p.waitForTimeout(300); expect(err).toEqual([]);
+      await ctx.close();
+    });
+  }
+
+  test('F1: a backup leaves out lists over the limits and says so', async ({browser}) => {
+    const toList = (name, c) => ({name, notes:'', cats:c.map((x, k) => ({id:'c' + k, name:x[0], items:x[5].map((i, n) => ({id:'i' + k + '_' + n, text:i[0]}))}))});
+    const small = toList('Liten', [['Ting', '', '', 0, '', [['Kniv', 0, -1]]]]);
+    const {ctx, p, err} = await start(browser, 'no');
+    await backupSheet(p);
+    await p.locator('#bkIn').fill(JSON.stringify({version:5, lists:[toList('Mange kategorier', cats301()), small]}));
+    await p.locator('#bkRestore').click();
+    await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 1 liste. 1 liste var for stor og ble ikke lagt til.');
+    await p.locator('#bkIn').fill(JSON.stringify({version:5, lists:[toList('Mange rader', rows5001())]}));
+    await p.locator('#bkRestore').click();
+    await expect(p.locator('#bkRStatus')).toHaveText('1 liste var for stor og ble ikke lagt til.');
+    const s = await stored(p);
+    expect(s.lists.map(l => l.name)).toEqual(['Liten']);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+    // English, two at once
+    const e = await start(browser, 'en');
+    await backupSheet(e.p);
+    await e.p.locator('#bkIn').fill(JSON.stringify({version:5, lists:[toList('A', cats301()), toList('B', rows5001())]}));
+    await e.p.locator('#bkRestore').click();
+    await expect(e.p.locator('#bkRStatus')).toHaveText('2 lists were too large and were not added.');
+    expect((await stored(e.p)).lists).toEqual([]);
+    await e.p.waitForTimeout(300); expect(e.err).toEqual([]);
+    await e.ctx.close();
+  });
+
+  // F2: every sheet opened from a private note closes with the auto-lock, and nothing of the note is left in the page
+  const TI = 'Hemmelig hytte', TX = 'nøkkelen ligger under steinen';
+  const left = p => p.evaluate(([a, b]) => { const h = document.documentElement.outerHTML; return h.includes(a) || h.includes(b); }, [TI, TX]);
+  const setHidden = (p, h) => p.evaluate(h => {
+    Object.defineProperty(document, 'hidden', {configurable:true, get:() => h});
+    Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => h ? 'hidden' : 'visible'});
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, h);
+  for (const kind of ['how', 'text', 'list']) for (const how of ['idle', 'background']){
+    test(`F2: the ${how} lock closes the private note's ${kind === 'how' ? 'share-how choice' : kind === 'text' ? 'Del som tekst' : 'Til liste'} sheet`, async ({browser}) => {
+      const {ctx, p, err} = await privPhone(browser, TI, TX, true);
+      await expect(p.locator('#main .note-full h2')).toHaveText(TI);
+      if (kind === 'list') await p.locator('#main [data-act="noteToList"]').click();
+      else {
+        await p.locator('#main [data-act="noteShare"]').click();
+        await expect(p.locator('#overlay [data-how="text"]')).toBeVisible();
+        if (kind === 'text') await p.locator('#overlay [data-how="text"]').click();
+      }
+      await expect(p.locator('#overlay')).toBeVisible();
+      expect(await left(p)).toBe(true);
+      // privLock() runs after 5 minutes without a touch, or a minute in the background
+      if (how === 'idle') await p.clock.runFor(5 * 60000 + 10000);
+      else { await setHidden(p, true); await p.clock.runFor(61000); await setHidden(p, false); }
+      await expect(p.locator('#overlay')).toBeHidden();
+      await p.waitForTimeout(200);
+      expect(await left(p)).toBe(false);
+      await p.waitForTimeout(300); expect(err).toEqual([]);
+      await ctx.close();
+    });
+  }
+
+  // F3: a backup is restored as a backup, whatever link its notes or items hold
+  for (const kind of ['share', 'note']){
+    for (const locked of [false, true]){
+      test(`F3: a ${locked ? 'password ' : ''}backup with a #${kind}= link inside restores as a backup`, async ({browser}) => {
+        const link = 'https://example.org/varde/#' + kind + '=' + (kind === 'share' ? jCode({v:2, n:'Lenkeliste', o:'', c:[['Ting', '', '', 0, '', [['Kniv', 0, -1]]]]}) : jCode({v:1, k:'note', ti:'Lenkenotat', tx:'hei'}));
+        const src = kind === 'share'
+          ? {notes:[{id:'n1', title:'Med lenke', text:'Se ' + link, t:1}]}
+          : {lists:[{id:'L1', name:'Med lenke', notes:'', modes:{}, cats:[{id:'c1', name:'', open:false, items:[{id:'i1', text:'Se ' + link, done:false}]}]}]};
+        const a = await start(browser, 'no', src);
+        await backupSheet(a.p);
+        let copy = await a.p.locator('#bkOut').inputValue();
+        expect(copy).toContain('#' + kind + '=');
+        if (locked){
+          await a.p.locator('#bkPwOn').check();
+          await a.p.locator('#bkPw1').fill('kopi-passord'); await a.p.locator('#bkPw2').fill('kopi-passord');
+          await a.p.locator('#bkPwLock').click();
+          await expect(a.p.locator('#bkStatus')).toContainText('låst med passord');
+          copy = await a.p.locator('#bkOut').inputValue();
+        }
+        await a.ctx.close();
+        const b = await start(browser, 'no');
+        await backupSheet(b.p);
+        await b.p.locator('#bkIn').fill(copy);
+        await b.p.locator('#bkRestore').click();
+        if (locked){
+          await expect(b.p.locator('#bkRPwMsg')).toHaveText('Sikkerhetskopien er låst med passord');
+          await b.p.locator('#bkRPw').fill('kopi-passord'); await b.p.locator('#bkRPwOk').click();
+        }
+        await expect(b.p.locator('#bkRStatus')).toContainText('Lagt til');
+        await expect(b.p.locator('#bkIn')).toBeVisible();   // still the backup sheet, no import box
+        await expect(b.p.locator('#overlay')).not.toContainText('Legg til liste');
+        const s = await stored(b.p);
+        if (kind === 'share') expect(s.notes.map(n => n.title)).toContain('Med lenke');
+        else expect(s.lists.map(l => l.name)).toContain('Med lenke');
+        expect(s.lists.map(l => l.name)).not.toContain('Lenkeliste');
+        expect((s.notes || []).map(n => n.title)).not.toContain('Lenkenotat');
+        await b.p.waitForTimeout(300); expect(b.err).toEqual([]);
+        await b.ctx.close();
+      });
+    }
+  }
+
+  // F4: a new password for this phone shorter than PW_MIN is refused
+  test('F4: the new password asked for after a backup must have 8 characters', async ({browser}) => {
+    const a = await privPhone(browser, 'Privat A', 'innhold A');
+    await goTab(a.p, 'list'); await backupSheet(a.p);
+    const copy = await a.p.locator('#bkOut').inputValue();
+    await a.ctx.close();
+    const b = await start(browser, 'no');
+    await backupSheet(b.p);
+    await b.p.locator('#bkIn').fill(copy);
+    await b.p.locator('#bkRestore').click();
+    await b.p.locator('#bkRPw').fill(PW); await b.p.locator('#bkRPwOk').click();
+    await expect(b.p.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+    await pwOk(b.p, 'sju-tgn', true);
+    await expect(b.p.locator('#pwSt')).toHaveText('Minst 8 tegn.');
+    expect((await stored(b.p)).priv).toBeUndefined();
+    // Avbryt leaves the notes out
+    await b.p.locator('#overlay [data-s="cancel"]').click();
+    await expect(b.p.locator('#toast')).toContainText('De private notatene ble ikke lagt til');
+    expect(((await stored(b.p)).notes || []).filter(n => n.priv)).toEqual([]);
+    await b.p.waitForTimeout(300); expect(b.err).toEqual([]);
+    await b.ctx.close();
+  });
+
+  // part 5: Søk i listene understands the other language for the standard list
+  test('Søk i listene: the standard list answers in the other language, shown in the app\'s language', async ({browser}) => {
+    // the template keeps both languages in one order: the same categories, each with as many items
+    const i = HTML.indexOf('function friluftsliv(L){'), fl = new Function(HTML.slice(i, HTML.indexOf('\nfunction ', i + 10)) + ';return friluftsliv;')();
+    const a = fl('no').cats, b = fl('en').cats;
+    expect(a.length).toBe(b.length);
+    expect(a.map(c => [c.key, c.items.length])).toEqual(b.map(c => [c.key, c.items.length]));
+    const {ctx, p, err} = await start(browser, 'en');
+    const search = async (pp, q) => {
+      await pp.locator('#listBtn').click();
+      await pp.locator('#main p.act-key .gs-btn').click();
+      await pp.locator('#lsInput').fill(q);
+      return pp.locator('#main .ls-hit');
+    };
+    // a Norwegian word while the app is in English: the item and the category, both in English, no language tag
+    let hits = await search(p, 'teltlykt');
+    await expect(hits.filter({hasText:'Tent lamp'}).first()).toBeVisible();
+    await expect(p.locator('#main .ls-hit .gs-t').filter({hasText:/Teltlykt/})).toHaveCount(0);
+    await p.locator('#lsInput').fill('overnatting');
+    await expect(p.locator('#main .ls-hit[data-cid="std:sleep"]:not([data-iid])')).toHaveText(/Sleeping/);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+    // and the other way round; a hit in the app's language comes first at the same rank
+    const n = await start(browser, 'no', {lists:[{id:'L1', name:'Egen', notes:'', modes:{}, cats:[{id:'c1', name:'', open:false, items:[{id:'i1', text:'Tent lamp', done:false}]}]}]});
+    hits = await search(n.p, 'tent lamp');
+    await expect(hits.first()).toHaveAttribute('data-iid', 'i1');
+    await expect(hits.filter({hasText:'Teltlykt'}).first()).toBeVisible();
+    await n.p.waitForTimeout(300); expect(n.err).toEqual([]);
+    await n.ctx.close();
   });
 });

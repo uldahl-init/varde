@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/szeZEPaLrMaTS9XMAo8OzZXEmF7wjq2fIquixbqUxk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mozybU4X/yABnYIsj2xPBosjZxJBv5kvcCwSaOFzijU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1759,8 +1759,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.95.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 230;         // raised on every commit, together with CACHE ('varde-b230') in sw.js
+const APP_VERSION = '0.95.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 231;         // raised on every commit, together with CACHE ('varde-b231') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1901,7 +1901,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     privSec:'Private notes', privIsOpen:'Private notes are open.', privIsLocked:'Private notes are locked.', privOpenNote:'Private note, open', noteDelQ:'Delete the note?', noteDelMsg:'You can undo it straight afterwards, but not later.', privDelQ:'Delete the private note?', privDelMsg:'It can only be brought back from a backup.', privLockNow:'Lock now', privChange:'Change password', privNone:'No notes are private now, but the password has not been removed.', privRemove:'Remove password', privRemoveQ:'Remove the password?', privRemoveMsg:'There are no private notes now. If you make a note private later, you create a new password. Older backups with private notes still open with the old one.', privRemoved:'Password removed', privSecHint:'Locks again after 5 minutes without use, and after a minute in the background.', privChanged:'The password has been changed. Older backups still open with the old password.', noteShareLocked:`A locked note from ${APP_NAME}`, bkPrivAsk:'The backup holds private notes. Type their password to include them.', noteImportPriv:'Add as a private note', noteImportPrivHint:'The note was locked with a password. As a private note it stays encrypted on this phone too.',
     shPw:'Password for the link (optional)', shPwHint:'Give the password another way than the link, for example in person.', shPwReq:'Password for the link', shPwReqHint:'A private note is only shared with a password.', lnkLockedT:'This note is locked with a password', lnkLockedMsg:'Type the password you got from the sender.', lnkOpen:'Open',
     bkPwOn:'Protect the backup with a password (optional)', bkPwHint:'The backup cannot be restored without the password. Private notes are always encrypted in the backup.', bkPwLock:'Lock the backup', bkPwDone:'The backup is locked with a password. Share, save or copy it now.', bkPwFirst:'Tap Lock the backup first, or turn the password off.',
-    bkLockedMsg:'The backup is locked with a password', bkPrivOther:'The backup holds private notes with a different password. Type that password to include them.', bkSkipPriv:'Skip private ones', bkRPwOk:'Unlock and add', privAdded:n=>`${n} private note${n === 1 ? '' : 's'} added.`, privSkipped:'The private notes were not added.',
+    bkLockedMsg:'The backup is locked with a password', bkPrivOther:'The backup holds private notes with a different password. Type that password to include them.', bkSkipPriv:'Skip private ones', bkRPwOk:'Unlock and add', privAdded:n=>`${n} private note${n === 1 ? '' : 's'} added.`, privSkipped:'The private notes were not added.', privOwnPw:'The notes from the backup are open. Now choose your own password for private notes on this phone, not the one from the backup.', bkBig:n=>n === 1 ? '1 list was too large and was not added.' : `${n} lists were too large and were not added.`, shareBig:'The list in this link is too large to open.',
     tabList:'Packing', listRow:'Packing list', tabNotes:'Notes', newNote:'New note', noteTitlePh:'Title', noteTextPh:'Write your note here', untitled:'Untitled', noteEdit:'Edit', noteDel:'Delete', saved:'Saved', noteDiscarded:'Changes discarded', noteColor:'Colour', noColor:'No colour', colorN:n=>`Colour ${n}`, nameColors:'Name colours', ncFilterL:'Show the notes of one colour', ncShown:n => `Showing ${n} only. Tap to choose another colour`, nameColorsTitle:'Name the colours', nameColorsHint:'Give a colour a name, for example Fishing or Trip plans. The name shows on the notes, also in Nattlys.', notePin:'Pin to top', noteUnpin:'Unpin', notePinned:'Pinned', noteShare:'Share', noteShareTitle:'Share note', noteShareIntro:'This is exactly what will be sent:',
     noteShareWarn:'Check that the note contains no personal information (phone numbers, addresses, position, codes).', noteShareName:'Your name (optional)', noteShareNameHint:'Shown to the person who gets the note. Leave it empty to send no name.',
     noteShareEdit:'Edit first', noteShareText:n=>`Note "${n}" from ${APP_NAME}`, noteShareFallback:'Copy the link and send it to the person you want to share the note with.',
@@ -2173,7 +2173,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     privSec:'Private notater', privIsOpen:'Private notater er åpne.', privIsLocked:'Private notater er låst.', privOpenNote:'Privat notat, åpent', noteDelQ:'Slette notatet?', noteDelMsg:'Du kan angre rett etterpå, men ikke senere.', privDelQ:'Slette det private notatet?', privDelMsg:'Det kan bare hentes tilbake fra en sikkerhetskopi.', privLockNow:'Lås nå', privChange:'Bytt passord', privNone:'Ingen notater er private nå, men passordet er ikke fjernet.', privRemove:'Fjern passordet', privRemoveQ:'Fjerne passordet?', privRemoveMsg:'Det finnes ingen private notater nå. Gjør du et notat privat senere, lager du et nytt passord. Eldre sikkerhetskopier med private notater åpnes fortsatt med det gamle.', privRemoved:'Passordet er fjernet', privSecHint:'Låses igjen etter 5 minutter uten bruk, og når appen har vært i bakgrunnen et minutt.', privChanged:'Passordet er byttet. Eldre sikkerhetskopier åpnes fortsatt med det gamle passordet.', noteShareLocked:`Et låst notat fra ${APP_NAME}`, bkPrivAsk:'Kopien har private notater. Skriv passordet deres for å ta dem med.', noteImportPriv:'Legg til som privat notat', noteImportPrivHint:'Notatet var låst med passord. Som privat notat blir det kryptert på denne telefonen også.',
     shPw:'Passord for lenken (valgfritt)', shPwHint:'Gi passordet på en annen måte enn lenken, for eksempel muntlig.', shPwReq:'Passord for lenken', shPwReqHint:'Et privat notat deles bare med passord.', lnkLockedT:'Notatet er låst med passord', lnkLockedMsg:'Skriv passordet du fikk fra avsenderen.', lnkOpen:'Åpne',
     bkPwOn:'Beskytt sikkerhetskopien med passord (valgfritt)', bkPwHint:'Uten passordet kan ikke kopien gjenopprettes. Private notater er alltid kryptert i kopien.', bkPwLock:'Lås kopien', bkPwDone:'Kopien er låst med passord. Del, lagre eller kopier den nå.', bkPwFirst:'Trykk Lås kopien først, eller slå av passordet.',
-    bkLockedMsg:'Sikkerhetskopien er låst med passord', bkPrivOther:'Kopien har private notater med et annet passord. Skriv det passordet for å ta dem med.', bkSkipPriv:'Hopp over private', bkRPwOk:'Lås opp og legg til', privAdded:n=>`${n} ${n === 1 ? 'privat notat' : 'private notater'} lagt til.`, privSkipped:'De private notatene ble ikke lagt til.',
+    bkLockedMsg:'Sikkerhetskopien er låst med passord', bkPrivOther:'Kopien har private notater med et annet passord. Skriv det passordet for å ta dem med.', bkSkipPriv:'Hopp over private', bkRPwOk:'Lås opp og legg til', privAdded:n=>`${n} ${n === 1 ? 'privat notat' : 'private notater'} lagt til.`, privSkipped:'De private notatene ble ikke lagt til.', privOwnPw:'Notatene fra kopien er åpnet. Velg nå ditt eget passord for private notater på denne telefonen, ikke passordet fra kopien.', bkBig:n=>n === 1 ? '1 liste var for stor og ble ikke lagt til.' : `${n} lister var for store og ble ikke lagt til.`, shareBig:'Listen i lenken er for stor til å åpnes.',
     tabList:'Pakkliste', listRow:'Pakkliste', tabNotes:'Notater', newNote:'Nytt notat', noteTitlePh:'Tittel', noteTextPh:'Skriv notatet her', untitled:'Uten tittel', noteEdit:'Rediger', noteDel:'Slett', saved:'Lagret', noteDiscarded:'Endringene er forkastet', noteColor:'Farge', noColor:'Ingen farge', colorN:n=>`Farge ${n}`, nameColors:'Navngi farger', ncFilterL:'Vis notatene med én farge', ncShown:n => `Viser bare ${n}. Trykk for å velge en annen farge`, nameColorsTitle:'Navngi fargene', nameColorsHint:'Gi en farge et navn, for eksempel Fiske eller Turplaner. Navnet vises på notatene, også i nattlys.', notePin:'Fest øverst', noteUnpin:'Løsne', notePinned:'Festet', noteShare:'Del', noteShareTitle:'Del notat', noteShareIntro:'Dette er nøyaktig det som sendes:',
     noteShareWarn:'Sjekk at notatet ikke inneholder personlige opplysninger (telefonnummer, adresser, posisjon, koder).', noteShareName:'Navnet ditt (valgfritt)', noteShareNameHint:'Vises for den som får notatet. La feltet stå tomt for å sende uten navn.',
     noteShareEdit:'Rediger først', noteShareText:n=>`Notat «${n}» fra ${APP_NAME}`, noteShareFallback:'Kopier lenken og send den til den du vil dele notatet med.',
@@ -2479,6 +2479,7 @@ function load(){
 // build 142 (security review of #91): saveOk tells savedToast() whether the last save went through, so a failed save
 // never shows «Lagret ✓»; while noSave holds, nothing is written until the person chooses «Start med tom liste»
 let saveOk = true;
+let dcMemo = null, dcMaps = null;   // build 231: one drawing's counts and look-up maps (dcScope, further down)
 function persist(){
   if (noSave){ saveOk = false; return false; }
   try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
@@ -2486,7 +2487,7 @@ function persist(){
 }
 // build 142 (review A1): Angre puts back a copy of the whole state, so any other change saved while it shows would be
 // rolled back with it. The Angre message therefore closes as soon as anything else is saved.
-function save(){ groupSync(); bkTrack(); persist(); undoEnd(); }
+function save(){ dcForget(); groupSync(); bkTrack(); persist(); undoEnd(); }   // build 231: a save inside a drawing forgets its counts
 // a fold only changes what you see, so it saves without closing Angre
 function saveView(){ bkTrack(); persist(); }
 function undoEnd(){ const el = document.getElementById('toast'); if (el && el.classList.contains('ud')){ toastHeld = null; toastHide(); } }
@@ -2595,10 +2596,11 @@ function bkRestore(text){
   let obj;
   try { obj = JSON.parse(text); } catch(e){ return null; }
   if (!obj || !Array.isArray(obj.lists)) return null;
-  const a = {l:0, n:0, w:0, k:0, p:0};
+  const a = {l:0, n:0, w:0, k:0, p:0, big:0};
   const have = new Set((state.lists || []).map(L => JSON.stringify(listSig(L))));
   obj.lists.forEach(l => {
     if (!l || typeof l.name !== 'string' || !Array.isArray(l.cats)) return;
+    if (rxTooBig(l.cats, c => c && c.items)){ a.big++; return; }   // build 231: a list over the limits is left out
     const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn; notesFromList(c);
     if (!(obj.version >= 4)) legacyHeads(c);   // build 133: a backup from before 0.53.0 keeps its groups as headings
     const sig = JSON.stringify(listSig(c));
@@ -2612,13 +2614,18 @@ function bkRestore(text){
     const clean = pn.map(n => { const c = noteMeta({id:uid(), title:'', text:'', t:+n.t || Date.now(), priv:1, iv:n.iv, ct:n.ct}, n); if (b64ok(n.ck)) c.ck = n.ck; return c; });
     // build 71: the file's key is never taken over; without the same key here, the file's password is asked for
     if (state.priv && state.priv.salt === fp.salt && state.priv.wrap === fp.wrap){
-      clean.forEach(n => { if (!state.notes.some(x => x.priv && x.ct === n.ct)){ state.notes.push(n); a.n++; } });
+      const cts = new Set(state.notes.filter(x => x.priv).map(x => x.ct));   // build 231: duplicates through a set
+      clean.forEach(n => { if (!cts.has(n.ct)){ cts.add(n.ct); state.notes.push(n); a.n++; } });
     } else a.pend = {priv:fp, notes:clean};
   }
+  // build 231: the notes already here are found through two sets (id, and title with text), not one search per note
+  const nIds = new Set(), nSig = new Set(), sigOf = (ti, tx) => JSON.stringify([ti, tx]);
+  state.notes.forEach(x => { if (!x.priv){ nIds.add(x.id); nSig.add(sigOf(x.title, x.text)); } });
   if (Array.isArray(obj.notes)) obj.notes.forEach(n => {
-    if (!n || n.priv || typeof n.text !== 'string' || state.notes.some(x => !x.priv && (x.id === n.id || (x.title === n.title && x.text === n.text)))) return;
+    if (!n || n.priv || typeof n.text !== 'string' || nIds.has(n.id) || nSig.has(sigOf(n.title, n.text))) return;
     // build 58: a fresh id, never the one from the file (ids go into HTML attributes)
-    state.notes.push(noteMeta({id:uid(), title:String(n.title || ''), text:n.text, t:+n.t || Date.now()}, n)); a.n++;
+    const nn = noteMeta({id:uid(), title:String(n.title || ''), text:n.text, t:+n.t || Date.now()}, n);
+    state.notes.push(nn); nIds.add(nn.id); nSig.add(sigOf(nn.title, nn.text)); a.n++;
   });
   // colour names: only fill names that are empty here, never overwrite
   if (Array.isArray(obj.noteColors)) obj.noteColors.slice(0, NC_N).forEach((nm, k) => { if (typeof nm === 'string' && nm.trim() && !state.noteColors[k]) state.noteColors[k] = nm.trim().slice(0, 20); });
@@ -2663,7 +2670,7 @@ function stdList(){
   return stdCache;
 }
 const isStd = c => typeof c.id === 'string' && c.id.indexOf('std:') === 0;
-function setDone(c, i, v){ if (isStd(c)){ if (v) state.std.done[i.id] = true; else delete state.std.done[i.id]; } else i.done = v; stdCache = null; }
+function setDone(c, i, v){ if (isStd(c)){ if (v) state.std.done[i.id] = true; else delete state.std.done[i.id]; } else i.done = v; stdCache = null; dcForget(); }
 function setOpen(c, v){ if (isStd(c)) state.std.open[c.id] = v; else c.open = v; stdCache = null; }
 // build 132 (0.52.0): a trip-type group (an own list added as a trip type) folds as one, under its heading. Kept per main
 // list in state.tgOpen ({main list id or 'std': {trip list id: true}}), only open ones; foldStart() empties it.
@@ -2896,11 +2903,14 @@ function bagFollow(c, n){
 /* build 143 (review B1): a tick the app made itself (autoDone) is checked again on every save, so it goes when an unticked
    sub-item is added, moved in or switched on with «Underpunkt»; when the group has no sub-items left, it stays ticked as
    an ordinary tick. Ticks set by hand are never touched. */
-function groupSync(){
+function groupSync(){ dcScope(groupSyncAll); }
+function groupSyncAll(){
   (state.lists || []).forEach(L => (L.cats || []).forEach(c => (c.items || []).forEach(p => {
     if (!p.autoDone) return;
     // build 156: a row that opens a category inside keeps its automatic tick only while everything inside is packed
-    if (p.link && isBag(L, p.link) && p.done && !p.head){ const b = L.cats.find(x => x.id === p.link), dc = deepCount(b, L); if (!(dc.t > 0 && dc.d === dc.t)){ p.done = false; delete p.autoDone; } return; }
+    // build 231: the bag through the list's map, its count from the drawing's memo (forgotten when a tick changes)
+    const b = p.link && p.done && !p.head ? catMap(L).get(p.link) : null;
+    if (b && b.bag){ const dc = deepCount(b, L); if (!(dc.t > 0 && dc.d === dc.t)){ p.done = false; delete p.autoDone; dcForget(); } return; }
     if (p.sub || p.head || !p.done){ delete p.autoDone; if (p.head) p.done = false; return; }
     const s = subsOf(c, p);
     if (!s.length){ delete p.autoDone; return; }
@@ -2943,9 +2953,15 @@ function catList(id){
   return state.lists.find(l => l.cats.some(c => c.id === id)) || null;
 }
 const isBag = (L, id) => !!(id && L && L.cats.find(c => c.id === id && c.bag));
+// build 231: through one map from bag id to the first row that opens it (in another category), built once per drawing
 function bagParent(L, cat){
-  for (const c of L.cats){ if (c === cat) continue; const it = c.items.find(i => i.link === cat.id); if (it) return {cat:c, item:it}; }
-  return null;
+  const m = dcCached(L, 'par', () => {
+    const m = new Map();
+    (L.cats || []).forEach(c => (c.items || []).forEach(i => { if (i.link && i.link !== c.id && !m.has(i.link)) m.set(i.link, {cat:c, item:i}); }));
+    return m;
+  });
+  const p = m.get(cat.id);
+  return p && p.cat !== cat ? p : null;
 }
 function bagDepth(L, cat){
   let d = 0, cur = cat; const seen = new Set();
@@ -2972,17 +2988,40 @@ function bagsIn(L, items, out){
   items.forEach(i => { if (!isBag(L, i.link)) return; const b = L.cats.find(c => c.id === i.link); if (out.includes(b)) return; out.push(b); bagsIn(L, b.items, out); });
   return out;
 }
-// the count on a bag row and a bag page: everything inside, inner bags included
-function deepCount(c, L, seen){
+// the count on a bag row and a bag page: everything inside, inner bags included.
+// build 231 (security scan F1): a bag id is looked up through one map per list (catMap), seen is checked before the
+// look-up, and inside a drawing (dcScope) each bag is counted once and the count reused by every row that opens it,
+// so a crafted list of thousands of rows opening the same bags no longer freezes the app
+function deepCount(c, L, seen, bm){
+  const top = !seen;
+  if (top && dcMemo && dcMemo.has(c)) return dcMemo.get(c);
   L = L || catList(c.id); seen = seen || new Set([c.id]);
+  bm = bm || (L ? catMap(L) : null);
   let t = 0, d = 0; const h = headingIds(c), sk = skipIds(c);   // build 160: a closed group's sub-items count as packed
   shownItems(c).forEach(i => {
     if (h.has(i.id)) return;
     const off = sk.has(i.id);
     t++; if (i.done || off) d++;
-    if (L && isBag(L, i.link) && !seen.has(i.link)){ seen.add(i.link); const r = deepCount(L.cats.find(x => x.id === i.link), L, seen); t += r.t; d += off ? r.t : r.d; }
+    if (!bm || !i.link || seen.has(i.link)) return;
+    const b = bm.get(i.link);
+    if (b && b.bag){ seen.add(i.link); const r = deepCount(b, L, seen, bm); t += r.t; d += off ? r.t : r.d; }
   });
-  return {t, d};
+  const r = {t, d};
+  if (top && dcMemo) dcMemo.set(c, r);
+  return r;
+}
+/* build 231: one drawing's memory. dcScope(fn) runs fn with a fresh count memo and fresh look-up maps, and drops them
+   afterwards, so nothing outlives the drawing that made it; nested scopes share the outer one. */
+function dcScope(fn){
+  if (dcMemo) return fn();
+  dcMemo = new Map(); dcMaps = new WeakMap();
+  try { return fn(); } finally { dcMemo = null; dcMaps = null; }
+}
+function dcForget(){ if (dcMemo) dcMemo.clear(); }
+function dcCached(L, k, make){ if (!dcMaps) return make(); let m = dcMaps.get(L); if (!m) dcMaps.set(L, m = {}); return m[k] || (m[k] = make()); }
+// id → category of one list (the first with that id, as L.cats.find gave)
+function catMap(L){
+  return dcCached(L, 'cat', () => { const m = new Map(); (L.cats || []).forEach(c => { if (c && !m.has(c.id)) m.set(c.id, c); }); return m; });
 }
 // copies rows into list Ld; a bag row brings a new copy of its bag with everything inside, never a link to the original.
 // Security review of #74: `inside` holds the bags we are already copying from, so a row that opens one of them again
@@ -3152,7 +3191,15 @@ function rowsMorph(fn, tapped){
     a.onfinish = a.oncancel = () => c.remove();
   });
 }
+/* build 231 (security scan F1): one drawing counts each bag once and builds each list's maps once (dcScope); the page to
+   reopen (lastNav) is stored only after the page is drawn, so a drawing that never finishes is not reopened by a reload
+   or a relaunch within RETURN_MS */
 function render(){
+  dcScope(renderPage);
+  state.lastNav = {tab, view};
+  persist();
+}
+function renderPage(){
   titleWas = titleNow; titleNow = false;
   // build 121: every tab title breathes once when the tab comes on screen (Pakkliste keeps its own rule below)
   const arrived = tab !== tabSeen; tabSeen = tab;
@@ -3167,9 +3214,7 @@ function render(){
   queueMicrotask(tgPenPlace);   // build 134: lay the trip-type pencils over their slots
   queueMicrotask(ncFloat);   // build 201: the colour row floats above the tab bar when the notes are more than fit
   const T = t();
-  state.lastNav = {tab, view};
   if (!(tab === 'guide' && view && view.indexOf('tool:') === 0)) sosBack = false;
-  persist();
   document.documentElement.lang = state.lang === 'no' ? 'nb' : 'en';
   bodyClasses();
   renderTabs();
@@ -3767,29 +3812,48 @@ function listSearch(raw, again){
     }
     return found;
   }
-  const T = t();
+  return dcScope(() => lsFind(q, hits));
+}
+// build 231: the standard list in the other language, by category id, at the same places as in stdList() (the template
+// keeps Norwegian and English in one order, as migrate() relies on); the texts only, for Søk i listene
+let stdOtherC = null;
+function stdOther(){
+  const lang = state.lang === 'en' ? 'no' : 'en';
+  if (stdOtherC && stdOtherC.lang === lang) return stdOtherC.m;
+  const m = new Map(), strip = x => String(x).replace(/^> /, '').replace(/^\* /, '').replace(/^@\w+ /, '');
+  friluftsliv(lang).cats.forEach(c => m.set('std:' + c.key, {name:c.name, items:c.items.map(x => strip(x.t))}));
+  stdOtherC = {lang, m};
+  return m;
+}
+function lsFind(q, hits){
   lsLists().forEach((L, li) => {
     const cats = Array.isArray(L.cats) ? L.cats : [];
     const tops = cats.filter(c => !c.bag && !c.mode).length;
     const label = c => isLoose(c) && tops < 2 ? '' : catLabel(c);
+    const bm = catMap(L);   // build 231: the bag look-up of part 1
+    // build 231: the standard list also answers in the other language; such a hit shows in the app's language and comes
+    // after the hits in the app's language at the same rank (x)
+    const other = L.std ? stdOther() : null;
+    const match = (own, alt) => gsLow(own).includes(q) ? {r: gsStarts(own, q) ? 1 : 2, x:0} : alt && gsLow(alt).includes(q) ? {r: gsStarts(alt, q) ? 1 : 2, x:1} : null;
     cats.forEach((c, ci) => {
-      const trip = !!(c.mode || L.tripType);
-      if (c.name && gsLow(c.name).includes(q)){
+      const trip = !!(c.mode || L.tripType), oc = other && other.get(c.id);
+      const cm = c.name ? match(c.name, oc && oc.name) : null;
+      if (cm){
         const bp = c.bag ? bagParent(L, c) : null, up = bp ? label(bp.cat) : '';
-        hits.push({L, c, text:c.name, path:[L.name].concat(up ? [up] : []), trip, r: gsStarts(c.name, q) ? 1 : 2, o:[li, ci, -1]});
+        hits.push({L, c, text:c.name, path:[L.name].concat(up ? [up] : []), trip, r:cm.r, x:cm.x, o:[li, ci, -1]});
       }
       let head = null;
       (c.items || []).forEach((i, n) => {
         if (!i.sub) head = i;
-        if (i.link && isBag(L, i.link)) return;   // a bag's row: the bag is found by its own name, as a category
-        const txt = String(i.text || '');
-        if (!gsLow(txt).includes(q)) return;
+        if (i.link && (bm.get(i.link) || {}).bag) return;   // a bag's row: the bag is found by its own name, as a category
+        const txt = String(i.text || ''), im = match(txt, oc && oc.items[n]);
+        if (!im) return;
         const cl = label(c), path = [L.name].concat(cl ? [cl] : [], i.sub && head && head !== i ? [String(head.text || '')] : []);
-        hits.push({L, c, i, text:txt, path, trip, r: gsStarts(txt, q) ? 1 : 2, o:[li, ci, n]});
+        hits.push({L, c, i, text:txt, path, trip, r:im.r, x:im.x, o:[li, ci, n]});
       });
     });
   });
-  const cmp = (a, b) => a.r - b.r || a.o[0] - b.o[0] || a.o[1] - b.o[1] || a.o[2] - b.o[2];
+  const cmp = (a, b) => a.r - b.r || a.x - b.x || a.o[0] - b.o[0] || a.o[1] - b.o[1] || a.o[2] - b.o[2];
   return hits.sort(cmp);
 }
 function lsShow(){
@@ -5421,14 +5485,18 @@ document.addEventListener('click', e => {
    Del first asks how: as a link to the app (as before) or as a plain .txt file. The text of a list uses the same marks
    that noteItems() reads back, so a list shared as text, pasted into a note and turned into a list again comes back. ---------- */
 const LINK_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
-function askShareHow(name, kind){
+// build 231 (security scan F2): every sheet opened from a private note is marked priv, so the auto-lock closes it, and its
+// buttons do nothing once the notes are locked (privKey gone)
+const privGone = priv => !!priv && !privKey;
+function askShareHow(name, kind, priv){
   const T = t(), note = kind === 'note';
   return new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${note ? T.noteShare : T.share}</h3><p class="tool-tip">${esc(T.shareHowQ(name))}</p>
       <button class="share-how" data-how="link">${LINK_IC}<span><b>${esc(T.shareHowLink)}</b><span>${esc(note ? T.shareHowLinkNote : T.shareHowLinkList)}</span></span></button>
       <button class="share-how" data-how="text">${ICONS.notes.replace('<svg ', '<svg aria-hidden="true" ')}<span><b>${T.shareHowText}</b><span>${note ? T.shareHowTextNote : T.shareHowTextList}</span></span></button>`, true);
-    panel.querySelectorAll('[data-how]').forEach(b => b.onclick = () => closeSheet(b.dataset.how));
+    if (priv) panel.dataset.priv = '1';
+    panel.querySelectorAll('[data-how]').forEach(b => b.onclick = () => { if (privGone(priv)) return; closeSheet(b.dataset.how); });
   });
 }
 const txtLines = s => String(s).replace(/\r\n?/g, '\n').split('\n');
@@ -5454,8 +5522,10 @@ function shareAsText(name, text, priv){
   openSheet(`<h3>${T.textTitle}</h3><p class="tool-tip">${T.textIntro}</p><pre class="txt-prev">${esc(text)}</pre><p class="txt-name">${esc(fname)}</p>
     <div class="bk-warn"><p>${priv ? T.textPrivWarn + ' ' : ''}${T.textWarn}</p></div>
     <div class="row"><button class="btn" data-t="no">${T.cancel}</button><button class="btn primary" data-t="go">${T.textShare}</button></div><div class="status" id="txSt"></div>`, true);
+  if (priv) panel.dataset.priv = '1';   // build 231
   panel.querySelector('[data-t=no]').onclick = () => closeSheet(null);
   panel.querySelector('[data-t=go]').onclick = async () => {
+    if (privGone(priv)) return;
     let file = null;
     try { file = new File([text], fname, {type:'text/plain'}); } catch(e){}
     if (file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
@@ -5469,6 +5539,7 @@ function shareAsText(name, text, priv){
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       $('txSt').textContent = T.textSaved;
     } catch(e){
+      if (privGone(priv)) return;
       try { await navigator.clipboard.writeText(text); $('txSt').textContent = T.textCopied; } catch(_){}
     }
   };
@@ -5532,6 +5603,7 @@ async function noteToList(n0){
       ${n0.priv ? `<div class="bk-warn tl-priv"><p>${T.toListPrivWarn}</p></div>` : ''}
       <div class="row"><button class="btn" data-t="no">${T.cancel}</button><button class="btn primary" data-t="go">${T.toListMake}</button></div>`, true);
     sheetNoX(false);
+    if (n0.priv) panel.dataset.priv = '1';   // build 231: the name field holds the opened title
     const nm = (n.title || T.untitled).slice(0, 60);
     const draw = () => {
       const groups = noteItems(n, split), named = groups.some(g => g.name);
@@ -5546,13 +5618,13 @@ async function noteToList(n0){
     };
     const cats = () => { const L = ownList($('tlList').value); $('tlCat').innerHTML = `<option value="">${esc(T.toListNewCat(nm))}</option>` + (L ? L.cats.filter(c => !c.bag && !c.mode).map(c => `<option value="${c.id}">${esc(c.name || T.looseHead)}</option>`).join('') : ''); };
     if (own.length){ cats(); $('tlList').onchange = cats; }
-    panel.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (b.disabled) return; mode = b.dataset.m; draw(); });
-    if (prose) $('tlSplit').onclick = () => { split = !split; $('tlSplit').setAttribute('aria-pressed', String(split)); draw(); };
+    panel.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (b.disabled || privGone(n0.priv)) return; mode = b.dataset.m; draw(); });
+    if (prose) $('tlSplit').onclick = () => { if (privGone(n0.priv)) return; split = !split; $('tlSplit').setAttribute('aria-pressed', String(split)); draw(); };
     panel.querySelector('[data-t=no]').onclick = () => closeSheet(null);
-    panel.querySelector('[data-t=go]').onclick = () => closeSheet({mode, split, name: ($('tlName').value || '').trim().slice(0, 60) || nm, list: own.length ? $('tlList').value : null, cat: own.length ? $('tlCat').value : ''});
+    panel.querySelector('[data-t=go]').onclick = () => privGone(n0.priv) ? undefined : closeSheet({mode, split, name: ($('tlName').value || '').trim().slice(0, 60) || nm, list: own.length ? $('tlList').value : null, cat: own.length ? $('tlCat').value : ''});
     draw();
   });
-  if (!r) return;
+  if (!r || privGone(n0.priv)) return;
   const groups = noteItems(n, r.split);
   const count = groups.reduce((a, g) => a + g.items.length, 0);
   if (!count){ showToast(T.toListEmpty); return; }
@@ -5614,8 +5686,8 @@ async function shareNote(n0){
   const n = noteView(n0);
   if (!n) return;
   // 0.77.0: as a link (as before) or as a text file; a private note as text only while open, with the extra warning
-  const how = await askShareHow(n.title || T.untitled, 'note');
-  if (!how) return;
+  const how = await askShareHow(n.title || T.untitled, 'note', !!n0.priv);
+  if (!how || privGone(n0.priv)) return;
   if (how === 'text'){ shareAsText(n.title || T.untitled, noteText(n), !!n0.priv); return; }
   const r = await askShareNote(n, !!n0.priv);
   if (!r) return;
@@ -5663,15 +5735,20 @@ async function receiveNote(code){
       // 0.18.0: a link locked with a password; the sheet stays open until the password is right or cancelled
       if (!CRYPTO_OK) throw new Error('bad');
       unb64u(code.slice(1));
-      let got = null;
-      const pw = await pwSheet({title:T.lnkLockedT, msg:T.lnkLockedMsg, ok:T.lnkOpen, check: async x => { got = await openLink(code, x); return got ? null : T.pwWrong; }});
+      let got = null, big = false;
+      // build 231: a code that inflates past RX_BYTES closes the sheet and stops with noteBad, not «wrong password»
+      const pw = await pwSheet({title:T.lnkLockedT, msg:T.lnkLockedMsg, ok:T.lnkOpen, check: async x => {
+        try { got = await openLink(code, x); } catch(e){ if (e && e.message === 'big'){ big = true; return null; } throw e; }
+        return got ? null : T.pwWrong;
+      }});
+      if (big) throw new Error('bad');
       if (!pw || !got) return;
       p = got;
     } else p = await decodePacked(code);
     if (!p || p.k !== 'note' || typeof p.tx !== 'string') throw new Error('bad');
   }
   catch(e){ await confirmBox(T.share, T.noteBad, T.ok); return; }
-  p = {ti:String(p.ti || '').slice(0, 300), tx:p.tx, n:String(p.n || '').trim().slice(0, 40)};
+  p = {ti:String(p.ti || '').slice(0, 300), tx:p.tx.slice(0, RX_NOTE), n:String(p.n || '').trim().slice(0, 40)};   // build 231: the text at most RX_NOTE characters
   if (!p.ti.trim() && !p.tx.trim()){ await confirmBox(T.share, T.noteBad, T.ok); return; }
   const how = await askAddNote(p, code[0] === 'e');
   if (!how) return;
@@ -6289,8 +6366,34 @@ async function packBytes(obj){
   }
   return {z:0, bytes:json};
 }
+/* build 231 (security scan F1): received data has limits, checked before anything is stored: at most RX_CATS categories
+   (bags included) and RX_ROWS rows in one list, a link code inflated to at most RX_BYTES, a received note's text cut to
+   RX_NOTE characters. A larger code stops with 'big', which the callers show as their usual «cannot be read». */
+const RX_CATS = 300, RX_ROWS = 5000, RX_BYTES = 1024 * 1024, RX_NOTE = 100000;
+function rxTooBig(cats, rows){
+  if (!Array.isArray(cats)) return false;
+  if (cats.length > RX_CATS) return true;
+  let n = 0;
+  for (const c of cats){ const r = rows(c); if (Array.isArray(r) && (n += r.length) > RX_ROWS) return true; }
+  return false;
+}
+async function inflateCapped(bytes){
+  const rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = [];
+  let n = 0;
+  for (;;){
+    const {done, value} = await rd.read();
+    if (done) break;
+    n += value.length;
+    if (n > RX_BYTES){ try { await rd.cancel(); } catch(e){} throw new Error('big'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let k = 0;
+  parts.forEach(x => { out.set(x, k); k += x.length; });
+  return out;
+}
 async function unpackBytes(z, bytes){
-  if (z){ const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); }
+  if (z) bytes = await inflateCapped(bytes);
+  else if (bytes.length > RX_BYTES) throw new Error('big');
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 async function sealLink(obj, pw){
@@ -6353,9 +6456,7 @@ async function encodePacked(obj){
   return 'j' + b64u(json);
 }
 async function decodePacked(code){
-  let bytes = unb64u(code.slice(1));
-  if (code[0] === 'z'){ const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); }
-  return JSON.parse(new TextDecoder().decode(bytes));
+  return unpackBytes(code[0] === 'z', unb64u(code.slice(1)));   // build 231: inflated to at most RX_BYTES
 }
 async function shareList(L){
   const T = t();
@@ -6396,9 +6497,12 @@ async function checkShared(){
 async function importHash(h){
   if (h.indexOf('#note=') === 0) return receiveNote(h.slice(6));
   const T = t();
-  let L;
-  try { L = await decodeList(h.slice(7)); } catch(e){ await confirmBox(T.share, T.shareBad, T.ok); return; }
-  const n = countCats(L.cats).t;
+  let p, L;
+  try { p = await decodePacked(h.slice(7)); if (!p || !Array.isArray(p.c)) throw new Error('bad'); } catch(e){ await confirmBox(T.share, T.shareBad, T.ok); return; }
+  // build 231: a list over the limits is not built or stored at all
+  if (rxTooBig(p.c, c => Array.isArray(c) ? c[5] : null)){ await confirmBox(T.share, T.shareBig, T.ok); return; }
+  try { L = unpackList(p); } catch(e){ await confirmBox(T.share, T.shareBad, T.ok); return; }
+  const n = dcScope(() => countCats(L.cats).t);
   if (await confirmBox(T.importQ(L.name), T.importMsg(n), T.importOk)){
     L.sharedIn = true; notesFromList(L); state.lists.push(L); selList = L.id; save();
     go('list', 'lists');
@@ -9355,22 +9459,27 @@ function backupSheet(){
   // build 73: pasted text that starts like a backup but does not parse was cut off on the way (long texts often are)
   const looksCut = text => { const x = String(text || '').trim(); if (!/^\{\s*"app"\s*:\s*"trip-checklist"/.test(x)) return false; try { JSON.parse(x); return false; } catch(e){ return true; } };
   const restore = (text, fromFile) => {
-    // 0.14.1: a pasted share link (#share= or #note=) is added the same way as when the link is opened
-    const m = /#(share|note)=([A-Za-z0-9_-]+)/.exec(text || '');
-    if (m){ closeSheet(null); render(); importHash('#' + m[1] + '=' + m[2]); return; }
-    rPend = null; rBox(null);
+    // build 231 (security scan F3): a backup is read as a backup first (a password backup's unlocked contents too), so a
+    // share or note link written inside one of its notes or items never takes over the restore
     let o = null; try { o = JSON.parse(text); } catch(e){}
-    if (bkIsSealed(o)){
+    const sealed = bkIsSealed(o), a = sealed ? null : bkRestore(text);
+    if (!sealed && !a){
+      // 0.14.1: a pasted share link (#share= or #note=) is added the same way as when the link is opened
+      const m = /#(share|note)=([A-Za-z0-9_-]+)/.exec(text || '');
+      if (m){ closeSheet(null); render(); importHash('#' + m[1] + '=' + m[2]); return; }
+    }
+    rPend = null; rBox(null);
+    if (sealed){
       if (!CRYPTO_OK){ sayR(T.bkBad, false); return; }
       sayR('', false); rPend = {kind:'enc', o}; rBox(T.bkLockedMsg, false); return;
     }
-    const a = bkRestore(text);
     if (!a){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
     $('bkIn').value = '';
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
-    if (!(a.l || a.n || a.w || a.k || a.p)){ sayR(a.pend ? '' : T.bkNothing, true); return; }
+    const big = a.big ? ' ' + T.bkBig(a.big) : '';   // build 231: lists over the limits were left out
+    if (!(a.l || a.n || a.w || a.k || a.p)){ sayR(a.big ? T.bkBig(a.big) : a.pend ? '' : T.bkNothing, !a.big); return; }
     save(); render();
-    sayR(saveOk ? T.bkAddedAll(a) : T.saveFail, saveOk);   // build 143: never «added» when nothing could be stored
+    sayR(saveOk ? T.bkAddedAll(a) + big : T.saveFail, saveOk);   // build 143: never «added» when nothing could be stored
   };
   $('bkRPwSkip').onclick = () => { rPend = null; rBox(null); };
   $('bkRPwOk').onclick = async () => {
@@ -9386,8 +9495,15 @@ function backupSheet(){
       const opened = await privAddForeign(rPend.p, pw);
       if (!opened){ st.textContent = T.pwWrong; return; }
       rPend = null;
-      // no private password on this phone yet: the same password, with a new data key made here
-      if (!state.priv) await privCreate(pw);
+      // build 231 (security scan F4): the backup's password only opens its notes. With no private password here yet, this
+      // phone's own is asked for now (twice, PW_MIN), and the notes are sealed under it; Avbryt leaves them out.
+      if (!state.priv){
+        closeSheet(null); render();
+        const np = await pwSheet({title:T.privNewT, msg:T.privOwnPw, warn:T.privNewWarn, twice:true, ok:T.privCreate});
+        if (!np || state.priv){ showToast(T.privSkipped); return; }
+        await privCreate(np);
+        const k = await privStoreOpened(opened); render(); showToast(T.privAdded(k)); return;
+      }
       if (!privKey){
         // this phone's own private notes must be open to seal the new ones with its key
         closeSheet(null); render();
@@ -10813,7 +10929,7 @@ function catMoveTo(L, id, pos){
   withUndo(t().movedOne(catLabel(c)), () => { rest.splice(pos, 0, c); L.cats = rest.concat(L.cats.filter(x => !rest.includes(x))); });
 }
 // the categories Rediger shows as sections: all but those a row opens
-const topCats = L => L.cats.filter(c => !(c.bag && bagParent(L, c)));
+const topCats = L => dcScope(() => L.cats.filter(c => !(c.bag && bagParent(L, c))));   // build 231: one parent map
 // 0.9.3: the same engine moves notes in the overview. Pinned notes stay where they are and are not counted.
 function notesSortStart(btn, e){
   if (tab !== 'notes' || view || state.field || ncFilter) return;   // build 139: not while one colour is shown, so hidden notes never move

@@ -74,6 +74,7 @@ Safety texts are checked against official or scientific sources (SNL, Miljødire
 ## Security
 - **Content-Security-Policy** in a `<meta>` tag at the top of `<head>`: scripts only from the app plus the inline script by its SHA-256 hash; images `'self' data:`; no media, objects or frames. Inline event handlers (`onclick="…"`) do not run: use listeners.
 - **The hash must follow the script:** with a stale hash the app does not start at all. After editing the script run `node tools/csp-hash.js --write` (`npm run csp`); `node tools/csp-hash.js` only checks.
+- Received data (share links, note links, backups): at most 300 categories and 5,000 rows per list, codes inflated to at most 1 MB, note text at most 100,000 characters; checked before anything is stored.
 - **Imported data gets the app's own ids** from `uid()` (backups, share links, notes, Sekkvekt items), since ids are written into HTML attributes unescaped. Planner figures from a file pass through `bkPlanClean()`. Look-ups with imported keys use `own()`, never a plain `MODES[k]`. Any other stored or imported text goes through `esc()`.
 
 ## Structure of index.html

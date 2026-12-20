@@ -8,7 +8,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
 - Smoke test: what it checks, by build
 
-## `lists.md` – Packing lists: data, Rediger, bags, trip types (92 KB)
+## `lists.md` – Packing lists: data, Rediger, bags, trip types (97 KB)
+- The security deep scan's four findings, and Søk i listene in both languages (build 231, 0.95.1)
 - Søk i listene, «Slik bruker du lister og notater», fjellduk and Vindsekk og fjellduk (build 230, 0.95.0; source for Vindsekk og fjellduk: DNT, «Husk vindsekken» / «Bivvy bag», https://www.dnt.no/en/Trips/tips-and-tricks/articles/bivvy-bag)
 - An even list card, «Kopier til liste» and «Fjern kryss», and skin names (build 208, 0.81.0)
 - The Turtyper card in Standardliste (build 161, 0.65.0)
