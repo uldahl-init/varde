@@ -9082,7 +9082,9 @@ test.describe('hold 0.60.2', () => {
 test.describe('regnlås-kart 0.60.3', () => {
   const NAV = ['back', 'cCycle', 'cHold', 'cStars', 'cStart', 'editBag', 'fieldList', 'foldAll', 'gToc', 'getPos', 'gsHit', 'inGuides',
     'modesToggle', 'moonAnim', 'mwCompass', 'mwGetPos', 'mwLabels', 'mwMapLabels', 'mwPan', 'mwPlace', 'mwSky', 'mwSkyGo', 'openBag',
-    'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',   // build 177: sosReturn also takes a 1 s hold without Naviger
+    'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',
+    'lsHit', 'manOpen',   // build 230: Søk i listene's hits and the manual for lists and notes
+    // build 177: sosReturn also takes a 1 s hold without Naviger
     'actKey',   // build 156: «Aktiv» only explains
     'fieldSun'];   // build 225: the sun arc on the Utemodus front page opens Kompass
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
@@ -9095,6 +9097,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'shareApp', 'appQr',   // build 199: Del Varde (Innstillinger only, closed in Utemodus)
     'noteToList',   // build 200: a note into a list (Utemodus off only)
     'mwDso', 'mwPat',   // build 220: Melkeveien nå's galaxies and radiants, and the band's patterns (show or hide, like the highlight)
+    'lsOpen', 'lsClose', 'lsX',   // build 230: Søk i listene's field, as Guider's
     'stHl', 'moonRS'];   // build 216: Stjerner og planeter's highlight and the moon's rise and set (show or hide, like the sun and moon chips)
 
   test('every data-act is navigation or locked, and its buttons agree', () => {
@@ -12686,13 +12689,13 @@ test.describe('friluftsord 0.83.0', () => {
     return {ctx, p, err};
   };
   const T = {no:{title:'Friluftsord', back:'Friluftsord'}, en:{title:'Outdoor words', back:'Outdoor words'}};
-  for (const L of ['no', 'en']) test(`the page is last in Guider with 42 entries, and every word link opens its section (${L})`, async ({browser}) => {
+  for (const L of ['no', 'en']) test(`the page is last in Guider with 43 entries, and every word link opens its section (${L})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, L);
     const groups = await p.locator('#main [data-gfold]').evaluateAll(bs => bs.map(b => b.dataset.gfold));
     expect(groups[groups.length - 1]).toBe('words');
     await openRow(p, 'ord');
     await expect(p.locator('#listName')).toHaveText(T[L].title);
-    await expect(p.locator('#main details')).toHaveCount(42);   // build 215: Kuling and Gapahuk
+    await expect(p.locator('#main details')).toHaveCount(43);   // build 215: Kuling and Gapahuk; build 230: Vindsekk og fjellduk
     const n = await p.locator('#main .wlink').count();
     expect(n).toBeGreaterThan(25);
     for (let i = 0; i < n; i++){
@@ -12705,16 +12708,16 @@ test.describe('friluftsord 0.83.0', () => {
     }
     await settle(p, err); await ctx.close();
   });
-  test('the same 42 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
+  test('the same 43 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
     // build 212 (0.83.1): sorted on screen by the heading in the reader's language
     const a = await open(browser, 'no'), b = await open(browser, 'en');
     for (const x of [a, b]) await openRow(x.p, 'ord');
     const ids = async p => p.locator('#main details').evaluateAll(ds => ds.map(d => d.dataset.sec));
     const heads = async p => p.locator('#main details > summary').allInnerTexts();
     const no = await ids(a.p), en = await ids(b.p);
-    expect(no).toHaveLength(42);
+    expect(no).toHaveLength(43);
     expect([...en].sort()).toEqual([...no].sort());
-    expect(new Set(no).size).toBe(42);
+    expect(new Set(no).size).toBe(43);
     const hn = (await heads(a.p)).map(x => x.trim()), he = (await heads(b.p)).map(x => x.trim());
     expect(hn).toEqual([...hn].sort((x, y) => x.localeCompare(y, 'nb')));
     expect(he).toEqual([...he].sort((x, y) => x.localeCompare(y, 'en')));
@@ -14749,5 +14752,175 @@ test.describe('kalkulatorkort 0.94.1', () => {
     await p.mouse.move(r.x + 140, r.y + 18, {steps:6}); await p.mouse.up(); await p.waitForTimeout(300);
     expect(await p.evaluate(() => String(getSelection()))).toBe('');
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+test.describe('søk i listene og bruksanvisning 0.95.0', () => {
+  // build 230: Søk i listene on Dine lister, «Slik bruker du lister og notater», Jervenduk → fjellduk, and Friluftsord's 43rd entry
+  const own = {id:'L1', name:'Dagstur', notes:'', modes:{}, cats:[{id:'c1', name:'Utstyr', open:false, items:[
+    {id:'i1', text:'Lommekniv', done:false}, {id:'i2', text:'Kniv og slire', done:false},
+    {id:'i3', text:'Kjøkken', done:false, head:true}, {id:'i4', text:'Brødkniv', done:false, sub:true}]}]};
+  const start = async (browser, lang, extra) => {
+    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
+      [KEY, Object.assign({lists:[own], introDone:true, lang}, extra || {})]);
+    await p.goto('./');
+    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    return {ctx, p, err};
+  };
+  const lists = async p => { await p.locator('#listBtn').click(); await expect(p.locator('#listName')).toHaveText(/Dine lister|Your lists/); };
+  const hit = (p, iid) => p.locator(`#main .ls-hit[data-iid="${iid}"]`);
+
+  test('the magnifier on the Aktiv row opens the field; «kniv» finds items with list › category, ranked, with the trip-type tag', async ({browser}) => {
+    const {ctx, p, err} = await start(browser, 'no');
+    await lists(p);
+    const btn = p.locator('#main p.act-key .gs-btn');
+    await expect(btn).toHaveCount(1);
+    await expect(btn).toHaveAttribute('aria-label', 'Søk i listene');
+    await btn.click();
+    await expect(p.locator('#lsInput')).toBeFocused();
+    await expect(p.locator('#main .pg-sec')).toHaveCount(0);   // the list sections give way to the results
+    await expect(p.locator('#main [data-act="manOpen"]')).toHaveCount(0);
+    await p.locator('#lsInput').fill('kniv');
+    await expect(p.locator('#main .ls-hit').first()).toBeVisible();
+    const rows = await p.locator('#main .ls-hit').evaluateAll(hs => hs.map(h => [h.dataset.iid || '', h.querySelector('.gs-t').textContent, h.querySelector('.gs-s').textContent, !!h.querySelector('.tt-tag'), h.querySelector('mark') && h.querySelector('mark').textContent]));
+    const at = id => rows.findIndex(r => r[0] === id);
+    // own list and standard list, each with «List › Category»
+    expect(rows[at('i2')].slice(1, 4)).toEqual(['Kniv og slire', 'Dagstur › Utstyr', false]);
+    const fish = rows.find(r => r[0] === 'std:m_fiske:kniv');
+    expect(fish).toBeTruthy();
+    expect(fish[2]).toBe('Friluftsliv › Fiskeutstyr');
+    expect(fish[3]).toBe(true);   // the «turtype» tag
+    expect(fish[1]).toBe('Knivturtype');
+    // a word that starts with the query comes before a match inside a word; the main list before own lists in a rank
+    expect(at('i2')).toBeLessThan(at('i1'));
+    expect(at('std:m_fiske:kniv')).toBeLessThan(at('i2'));
+    expect(at('i1')).toBeLessThan(at('i4'));
+    // <mark> on the hit, the sub-item with its main item
+    expect(rows[at('i1')][4]).toBe('kniv');
+    expect(rows[at('i4')][2]).toBe('Dagstur › Utstyr › Kjøkken');
+    // category names are found too
+    await p.locator('#lsInput').fill('utstyr');
+    await expect(p.locator('#main .ls-hit[data-cid="c1"]:not([data-iid])')).toHaveCount(1);
+    await expect(p.locator('#main .ls-hit[data-cid="c1"]:not([data-iid]) .gs-s')).toHaveText('Dagstur');
+    // ✕ first empties the field, then closes the search
+    await p.locator('#main .gs-x').click();
+    await expect(p.locator('#lsInput')).toHaveValue('');
+    await expect(p.locator('#main .gs-x')).toHaveAttribute('aria-label', 'Lukk søket');
+    await p.locator('#main .gs-x').click();
+    await expect(p.locator('#lsInput')).toHaveCount(0);
+    await expect(p.locator('#main .pg-sec').first()).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a tap opens the list at the item with the afterglow, and Back returns to the results with the hit glowing', async ({browser}) => {
+    const {ctx, p, err} = await start(browser, 'no');
+    await lists(p);
+    await p.locator('#main p.act-key .gs-btn').click();
+    await p.locator('#lsInput').fill('kniv');
+    await hit(p, 'i2').click();
+    await expect(p.locator('#listName')).toHaveText('Dagstur');
+    const row = p.locator('#main section.cat[data-cat="c1"] li.item[data-item="i2"]');
+    await expect(row).toBeVisible();
+    await expect(row).toHaveClass(/glow/);
+    await expect(p.locator('#main section.cat[data-cat="c1"]')).not.toHaveClass(/closed/);
+    await p.locator('#main .back').click();
+    await expect(p.locator('#lsInput')).toHaveValue('kniv');
+    await expect(hit(p, 'i2')).toHaveClass(/glow/);
+    // a trip type that is off opens on its own page, at the item
+    await hit(p, 'std:m_fiske:kniv').click();
+    await expect(p.locator('#main li.item[data-item="std:m_fiske:kniv"]')).toHaveClass(/glow/);
+    await p.locator('#main .back').click();
+    await expect(hit(p, 'std:m_fiske:kniv')).toHaveClass(/glow/);
+    // leaving Pakkliste ends the search
+    await goTab(p, 'guide'); await goTab(p, 'list');
+    await lists(p);
+    await expect(p.locator('#lsInput')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the search works in Utemodus too', async ({browser}) => {
+    const {ctx, p, err} = await start(browser, 'en', {field:true, lastNav:{tab:'list', view:'lists'}, hiddenAt:Date.now()});
+    await expect(p.locator('body')).toHaveClass(/field/);
+    await expect(p.locator('#listName')).toHaveText('Your lists');
+    await p.locator('#main p.act-key .gs-btn').click();
+    await expect(p.locator('#lsInput')).toHaveAttribute('placeholder', 'Search your lists');
+    await p.locator('#lsInput').fill('kniv');
+    await expect(hit(p, 'i2')).toBeVisible();
+    await hit(p, 'i2').click();
+    await expect(p.locator('#main li.item[data-item="i2"]')).toHaveClass(/glow/);
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const L of ['no', 'en']) test(`the manual opens from Dine lister and Innstillinger with ten closed folds, Back returns (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await start(browser, L);
+    const T = L === 'no' ? {man:'Slik bruker du lister og notater', lists:'Dine lister', set:'Innstillinger', first:'Dine lister', six:'Søk i listene'}
+      : {man:'How to use lists and notes', lists:'Your lists', set:'Settings', first:'Your lists', six:'Searching the lists'};
+    await lists(p);
+    const b = p.locator('#main .man-more [data-act="manOpen"]');
+    await expect(b).toHaveText(T.man);
+    await expect(b).toHaveAttribute('data-nav', '');
+    await b.click();
+    await expect(p.locator('#listName')).toHaveText(T.man);
+    await expect(p.locator('#main details')).toHaveCount(10);
+    await expect(p.locator('#main details[open]')).toHaveCount(0);
+    await expect(p.locator('#main details > summary').first()).toHaveText(T.first);
+    await expect(p.locator('#main details > summary').nth(5)).toHaveText(T.six);
+    await expect(p.locator('#main .back')).toContainText(T.lists);
+    await p.locator('#main .back').click();
+    await expect(p.locator('#listName')).toHaveText(T.lists);
+    // from Innstillinger › Hjelp, beside «Slik bruker du Varde»
+    await p.locator('#hdrSet').click();
+    const s = p.locator('#main [data-la="howto"] + [data-act="manOpen"]');
+    await expect(s).toHaveText(T.man);
+    await s.click();
+    await expect(p.locator('#main details')).toHaveCount(10);
+    await expect(p.locator('#main details[open]')).toHaveCount(0);
+    await expect(p.locator('#main .back')).toContainText(T.set);
+    await p.locator('#main .back').click();
+    await expect(p.locator('#main [data-la="howto"]')).toBeVisible();
+    // Notater has no link to it
+    await goTab(p, 'notes');
+    await expect(p.locator('#main [data-act="manOpen"]')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('fjellduk: the standard line and the Tarp sentence, no Jerven in the texts, and an old tick is kept', async ({browser}) => {
+    const OLD = 'std:general:vindsekk eller jervenduk (nødly, ta med én)', NEW = 'std:general:vindsekk eller fjellduk (nødly, ta med én)';
+    const {ctx, p, err} = await start(browser, 'no', {v:2, std:{done:{[OLD]:true}, modes:{}, light:{}, open:{}}});
+    const row = p.locator(`#main li.item[data-item="${NEW}"]`);
+    await expect(row).toHaveClass(/done/);
+    await expect(row.locator('.txt')).toHaveText('Vindsekk eller fjellduk (nødly, ta med én)');
+    const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)).std.done, KEY);
+    expect(st[NEW]).toBe(true);
+    expect(OLD in st).toBe(false);
+    // no Jerven in the app's own texts: only the tick rename map and the search words (so the brand shows only when typed)
+    const left = HTML.split('\n').filter(l => /jerven/i.test(l) && !/^\s*'std:general:(jervenduk|vindsekk eller jervenduk \(nødly, ta med én\))':|^\s*\{no:\['jervenduk', 'jerven'\]|Jervenduk → fjellduk/.test(l));
+    expect(left).toEqual([]);
+    expect(HTML).toContain("['Vindsekk eller fjellduk (nødly, ta med én)','Bivy sack or mountain tarp (emergency shelter, bring one)']");
+    await goTab(p, 'guide'); await openRow(p, 'tarp');
+    await p.locator('#main details > summary').first().click();
+    await expect(p.locator('#main details').first()).toContainText('kan en vindsekk eller fjellduk rigges som et enkelt ly');
+    expect(HTML).toContain('a bivy sack or mountain tarp can be rigged as a simple shelter');
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const L of ['no', 'en']) test(`Friluftsord: Vindsekk og fjellduk shows, and «jervenduk» and «bivvy» find it (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await start(browser, L);
+    const head = L === 'no' ? 'Vindsekk og fjellduk (bivvy bag, mountain tarp)' : 'Bivvy bag and mountain tarp (vindsekk, fjellduk)';
+    await goTab(p, 'guide'); await openRow(p, 'ord');
+    const d = p.locator('#main details[data-sec="vindsekk"]');
+    await expect(d.locator('summary')).toHaveText(head);
+    await d.locator('summary').click();
+    await expect(d.locator('.wlink[data-guide="tarp"]')).toHaveCount(1);
+    await goTab(p, 'guide');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    for (const q of ['jervenduk', 'bivvy', 'bivy', 'vindsekk', 'fjellduk']){
+      await p.locator('#gsInput').fill(q);
+      await expect(p.locator('#main .gs-hit').first(), q).toHaveAttribute('data-sec', head);
+    }
+    await settle(p, err); await ctx.close();
   });
 });

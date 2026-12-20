@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lNLnUTxkup5gjYzYjkEiPJjui7nW35+eQXFS8ctDIB4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/szeZEPaLrMaTS9XMAo8OzZXEmF7wjq2fIquixbqUxk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1359,6 +1359,17 @@ body.listlock .items .mark{opacity:.55}
 .lcard.act{--act:color-mix(in srgb,var(--red) 11%,var(--surface));background:var(--act)}
 /* build 139: room between the key and the first heading */
 .act-key{margin:4px 0 12px}
+.act-key.ls-on{display:flex;align-items:center;gap:8px}   /* build 230: the magnifier at the right end of the Aktiv row */
+.act-key .gs-btn{margin-left:auto}
+.act-key + .gs-line{margin-top:-4px;margin-bottom:4px}
+.ls-hit{--gc:var(--line-strong)}
+.ls-hit .tt-tag{margin-left:6px;vertical-align:middle}
+.man-more{margin-top:28px}
+/* build 230: a row reached from Søk i listene glows inside its box (the list box clips an outer glow) */
+.items li.item.glow{animation:rowGlow 2.6s ease-out 1}
+@keyframes rowGlow{0%,30%{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 14px 2px color-mix(in srgb,var(--red) 40%,transparent)}100%{box-shadow:inset 0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){.items li.item.glow{animation:none;box-shadow:inset 0 0 0 3px var(--red)}}
+body.saver .items li.item.glow{animation:none;box-shadow:inset 0 0 0 3px var(--red)}
 .act-pill{--act:color-mix(in srgb,var(--red) 11%,var(--surface));display:inline-flex;align-items:center;padding:5px 14px;border-radius:999px;background:var(--act);box-shadow:0 0 0 1px var(--line);font-size:.85rem;font-weight:600;color:var(--ink)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lcard.act,:root:not([data-theme="light"]) .act-pill{--act:color-mix(in srgb,var(--red) 20%,var(--surface))}}
 :root[data-theme="dark"] .lcard.act,:root[data-theme="dark"] .act-pill{--act:color-mix(in srgb,var(--red) 20%,var(--surface))}
@@ -1748,8 +1759,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key (build 34)
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.94.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 229;         // raised on every commit, together with CACHE ('varde-b229') in sw.js
+const APP_VERSION = '0.95.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 230;         // raised on every commit, together with CACHE ('varde-b230') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1788,7 +1799,7 @@ const UI = {
       ['Your own lists','Tap the list name at the top to open Your lists, where you make your own lists. Use one as your main list, for example your tasks on a group trip, or add it as a trip type. You can share lists with others.'],
       ['Offline and private',`Add ${APP_NAME} to your home screen and it works without coverage; on iPhone, that is also what keeps your lists safe. Everything you make is stored only on this phone, so take a backup under Your lists and keep it somewhere else. ${APP_NAME} has no account and sends nothing from your phone. The advice is general and does not replace courses, forecasts and your own judgement. Notes, Plan, Guides and Compass are at the bottom.`]
     ],
-    help:'Help', sharedLists:'Shared lists', noShared:'Lists others share with you end up here.', howTool:`How to use ${APP_NAME}`, sunTitle:'Sun', getPos:'Get position (GPS)', updPos:'Update position', posFrom:(p,w)=>`Position ${p}, from ${w}`, posWait:'Getting position…', posErr:`Could not get a position. Check that location is allowed for ${APP_NAME}, and try again outdoors.`,
+    help:'Help', sharedLists:'Shared lists', noShared:'Lists others share with you end up here.', howTool:`How to use ${APP_NAME}`,   /* build 230: the manual for lists and notes, and Søk i listene */ manTitle:'How to use lists and notes', manSecs:[["Your lists", "The main list is the list you pack by on Packing. At first it is Outdoor checklist, the standard list that comes with the app. In Your lists you can make one of your own lists the main list with «Use as main list»; one list is the main list at a time. The standard list follows the app's language and cannot be changed, so if you want it your way, make a copy: «New list» and «Start from the standard list». The lists with a colour (Active) are on Packing now. Under Shared lists are lists others have sent you."], ["Trip types", "A trip type adds extra items to the main list for a certain trip, such as winter, fishing or the car. You switch them on under Trip type on Packing. One of your own lists can also become a trip type: switch on «Add as trip type» on its card in Your lists. Example: make the list «Fishing trip», make it a trip type, and switch it on only when you go fishing. If you use your own main list, the Trip types card under Outdoor checklist decides whether the standard list's trip types show too."], ["Packing", "Tap an item to tick it off. An item with sub-items ticks itself off when all its sub-items are ticked. If you tick the item itself, you are done with it, and the sub-items left count as not needed this time. A bag, such as the first aid kit, shows as one line; tap it to see what is in it. «Hide packed» hides what you have ticked, and «Lock list» keeps ticks and trip types from changing by accident. When the trip is over, «Clear ticks» on the card in Your lists clears all the ticks in that list."], ["Editing", "Tap the pencil on one of your own lists. Type new items at the bottom of a category; if you paste several lines, each line becomes an item. «Add category» makes a new category. Tap an item to rename it, make it a sub-item or a heading, or add sub-items. Hold an item and drag to move it, and use «Order» to move whole categories. With «Select» you mark several items and move, copy or delete them at once; «Move or copy …» sends them to another category or list. If you delete something, you can undo it straight afterwards. In Outdoor mode editing is locked, so nothing changes by accident."], ["Bags", "A bag is a category that shows as one line inside another category, as the first aid kit and the repair kit do in Outdoor checklist. To make one: in Edit list, tap the category that should become a bag, choose «Move or copy …» and tap the category it should go into. It then shows as one line there, and you tap the line to open it. A bag can sit inside another bag, two levels down. To make it an ordinary category again, move it back to the list with «Move or copy …». Example: make the category «Wash bag» and put it in «Personal», then tick off the whole bag as one item when it is packed."], ["Searching the lists", "Tap the magnifier by Active in Your lists. The search goes through all the lists there, Outdoor checklist and its trip types too. Each hit shows the list and the category the item is in; tap the hit to open the list right there. Example: search for «knife» to see which lists have a knife, and where."], ["Sharing", "«Share» on a list or a note asks whether you want to send a link to the app or a text file. Whoever gets a list link finds the list under Shared lists. The text file is a plain .txt with the categories as headings and ☐ / ☑ for what is packed, and can be saved in OneDrive, Files or on the phone. «To note» turns one of your own lists into a note you can keep writing in, and «To list» in the note turns it back into a list."], ["Notes", "Write down what you learn on your trips. «Pin to top» keeps a note at the top. Notes can have one of seven colours; «Name colours» gives the colours names, such as Fishing or Trip plans, and the colour row at the bottom shows one colour at a time. «Make private» encrypts a note on the phone. One password opens all the private notes, and if you forget it, nobody can open them. «To list» turns a note into a list: each line becomes an item, and a line that starts with «-» or is indented becomes a sub-item. The note stays as it is."], ["Moving with a long press", "Hold your finger on a note, a card in Your lists or a calculator in Plan until it lifts, and drag it where you want it. An ordinary tap opens as before, and you can undo a move straight afterwards. In Outdoor mode nothing can be moved."], ["Looking after your lists", "Everything you make is only on this phone. Take a backup in Your lists or Settings now and then, and before you change phones. The app reminds you."]], lsLabel:'Search your lists', lsNone:'No results. Try a shorter word or part of a word.', sunTitle:'Sun', getPos:'Get position (GPS)', updPos:'Update position', posFrom:(p,w)=>`Position ${p}, from ${w}`, posWait:'Getting position…', posErr:`Could not get a position. Check that location is allowed for ${APP_NAME}, and try again outdoors.`,
     posNote:'The position is fetched when you tap Get position or Update position, and automatically when you open Emergency mode. It is stored only on your phone and sent nowhere. It is used for the sun and moon, the compass and to choose the right weather and avalanche links. GPS works without mobile coverage.',
     sunrise:'Sunrise', sunset:'Sunset', twilight:'Twilight', daylight:'Daylight', dusk:'Light until', golden:'Golden hour',
     fieldSunLbl:l=>`Sun today: ${l}. Opens Compass.`, untilSet:d=>`Sunset in ${d}`, untilRise:d=>`Sunrise in ${d}`, sunDown:'The sun has set', midnightSun:'Midnight sun: the sun does not set this day.', polarNight:'Polar night: the sun does not rise this day.',
@@ -2060,7 +2071,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       ['Dine egne lister','Trykk på listenavnet øverst for å åpne Dine lister, der du lager egne lister. Bruk en som hovedliste, for eksempel det du skal ha med på en felles tur, eller legg den til i turtype. Du kan dele lister med andre.'],
       ['Uten nett og trygt',`Legg ${APP_NAME} til på startskjermen, så virker den uten dekning; på iPhone er det også det som holder listene trygge. Alt du lager, ligger bare på denne mobilen, så ta en sikkerhetskopi under Dine lister og lagre den et annet sted. ${APP_NAME} har ingen konto og sender ingenting fra mobilen din. Rådene er generelle og erstatter ikke kurs, varsler og egen vurdering. Notater, Planlegg, Guider og Kompass finner du nederst.`]
     ],
-    help:'Hjelp', sharedLists:'Delte lister', noShared:'Lister andre deler med deg havner her.', howTool:`Slik bruker du ${APP_NAME}`, sunTitle:'Sol', getPos:'Hent posisjon (GPS)', updPos:'Oppdater posisjon', posFrom:(p,w)=>`Posisjon ${p}, hentet ${w}`, posWait:'Henter posisjon…', posErr:`Fikk ikke posisjon. Sjekk at ${APP_NAME} har lov til å bruke posisjon, og prøv igjen ute.`,
+    help:'Hjelp', sharedLists:'Delte lister', noShared:'Lister andre deler med deg havner her.', howTool:`Slik bruker du ${APP_NAME}`, manTitle:'Slik bruker du lister og notater', manSecs:[["Dine lister", "Hovedlisten er lista du pakker etter på Pakkliste. Fra start er det Friluftsliv, standardlisten som følger med appen. I Dine lister kan du gjøre en av dine egne lister til hovedliste med «Bruk som hovedliste»; én liste er hovedliste om gangen. Standardlisten følger språket i appen og kan ikke endres, så vil du ha den på din måte, lager du en kopi: «Ny liste» og «Start fra standardlisten». Listene med farge (Aktiv) er på Pakkliste nå. Under Delte lister ligger lister andre har sendt deg."], ["Turtyper", "En turtype legger ekstra ting til i hovedlisten for en bestemt tur, for eksempel vinter, fiske eller bil. Du slår dem på under Turtype på Pakkliste. En av dine egne lister kan også bli en turtype: slå på «Legg til i turtype» på kortet i Dine lister. Eksempel: lag lista «Fisketur», gjør den til turtype, og slå den på bare når du skal fiske. Bruker du en egen hovedliste, bestemmer Turtyper-kortet under Friluftsliv om standardlistens turtyper også vises."], ["Pakke", "Trykk på en ting for å krysse den av. En ting med underpunkter krysses av av seg selv når alle underpunktene er krysset av. Krysser du av selve tingen, er du ferdig med den, og underpunktene som står igjen, regnes som ikke nødvendige denne gangen. En pose, som Førstehjelpsskrin, står som én linje; trykk på den for å se hva som er i den. «Skjul pakket» gjemmer det du har krysset av, og «Lås listen» hindrer at kryss og turtyper endres ved et uhell. Når turen er over, tømmer «Fjern kryss» på kortet i Dine lister alle kryssene i lista."], ["Rediger", "Trykk på blyanten på en av dine egne lister. Skriv nye ting nederst i en kategori; limer du inn flere linjer, blir hver linje en ting. «Legg til kategori» lager en ny kategori. Trykk på en ting for å gi den nytt navn, gjøre den til underpunkt eller overskrift, eller legge til underpunkter. Hold på en ting og dra for å flytte den, og bruk «Rekkefølge» for å flytte hele kategorier. Med «Velg» merker du flere ting og flytter, kopierer eller sletter dem samtidig; «Flytt eller kopier» sender dem til en annen kategori eller liste. Sletter du noe, kan du angre rett etterpå. I Utemodus er redigering låst, så ingenting endres ved et uhell."], ["Poser", "En pose er en kategori som står som én linje inne i en annen kategori, slik Førstehjelpsskrin og Reparasjonssett gjør i Friluftsliv. Slik lager du en: i Rediger trykker du på kategorien som skal bli pose, velger «Flytt eller kopier …» og trykker på kategorien den skal ligge i. Da står den som én linje der, og du trykker på linja for å åpne den. En pose kan ligge i en annen pose, to nivåer ned. Vil du gjøre den til en vanlig kategori igjen, flytter du den tilbake til lista med «Flytt eller kopier …». Eksempel: lag kategorien «Toalettveske» og legg den i «Personlig», så krysser du av hele veska som én ting når den er pakket."], ["Søk i listene", "Trykk på forstørrelsesglasset ved Aktiv i Dine lister. Søket går gjennom alle listene der, også Friluftsliv og turtypene. Hvert treff viser lista og kategorien tingen står i; trykk på treffet for å åpne lista akkurat der. Eksempel: søk på «kniv» for å se hvilke lister som har en kniv, og hvor."], ["Dele", "«Del» på en liste eller et notat spør om du vil sende en lenke til appen eller en tekstfil. Den som får en listelenke, finner lista under Delte lister. Tekstfilen er en vanlig .txt med kategoriene som overskrifter og ☐ / ☑ for det som er pakket, og kan lagres i OneDrive, Filer eller på telefonen. «Til notat» gjør en egen liste om til et notat du kan skrive videre i, og «Til liste» i notatet gjør det til en liste igjen."], ["Notater", "Skriv ned erfaringer fra turene. «Fest øverst» holder et notat på toppen. Notatene kan få en av sju farger; «Navngi farger» gir fargene navn, som Fiske eller Turplaner, og fargeraden nederst viser bare én farge om gangen. «Gjør privat» krypterer et notat på telefonen. Ett passord åpner alle de private notatene, og glemmer du det, kan ingen åpne dem. «Til liste» gjør et notat til en liste: hver linje blir en ting, og en linje som starter med «-» eller er rykket inn, blir et underpunkt. Notatet blir liggende som det er."], ["Flytte med et langt trykk", "Hold fingeren på et notat, et kort i Dine lister eller en kalkulator i Planlegg til det løfter seg, og dra det dit du vil ha det. Et vanlig trykk åpner som før, og du kan angre en flytting rett etterpå. I Utemodus kan du ikke flytte noe."], ["Ta vare på listene", "Alt du lager, ligger bare på denne telefonen. Ta en sikkerhetskopi i Dine lister eller Innstillinger av og til, og før du bytter telefon. Appen minner deg på det."]], lsLabel:'Søk i listene', lsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', sunTitle:'Sol', getPos:'Hent posisjon (GPS)', updPos:'Oppdater posisjon', posFrom:(p,w)=>`Posisjon ${p}, hentet ${w}`, posWait:'Henter posisjon…', posErr:`Fikk ikke posisjon. Sjekk at ${APP_NAME} har lov til å bruke posisjon, og prøv igjen ute.`,
     posNote:'Posisjonen hentes når du trykker Hent posisjon eller Oppdater posisjon, og automatisk når du åpner Nødmodus. Den lagres bare på mobilen og sendes ingen steder. Den brukes til sol og måne, kompasset og til å velge riktige vær- og skredlenker. GPS virker uten mobildekning.',
     sunrise:'Soloppgang', sunset:'Solnedgang', twilight:'Skumringslys', daylight:'Dagslys', dusk:'Lyst til', golden:'Gyllen time',
     fieldSunLbl:l=>`Sol i dag: ${l}. Åpner Kompass.`, untilSet:d=>`Solnedgang om ${d}`, untilRise:d=>`Soloppgang om ${d}`, sunDown:'Sola har gått ned', midnightSun:'Midnattssol: sola går ikke ned denne dagen.', polarNight:'Mørketid: sola står ikke opp denne dagen.',
@@ -2346,7 +2357,7 @@ function friluftsliv(L){
       ['Powerbank (1 eller flere, etter turlengde og elektronikk)','Power bank (1 or more, depending on trip length and electronics)'],
       ['USB-C-kabel (lang)','USB-C cable (long)'],['Micro-USB-kabel (til eldre utstyr)','Micro-USB cable (for older gear)'],
       ['Hodelykt / lommelykt','Headlamp / torch'],['Solbriller / snøbriller','Sunglasses / snow goggles'],['Solkrem og leppepomade med solfaktor','Sunscreen and lip balm with SPF'],
-      ['Vindsekk eller Jervenduk (nødly, ta med én)','Bivy sack or Jerven bag (emergency shelter, bring one)'],
+      ['Vindsekk eller fjellduk (nødly, ta med én)','Bivy sack or mountain tarp (emergency shelter, bring one)'],
       ['DNT-nøkkel (for medlemmer, nødly i ubetjente hytter)','DNT key (for members, emergency shelter in self-service cabins)'],
       ['Lommebok / betalingskort og ID','Wallet / payment card and ID'],['Sitteunderlag','Sit pad'],['Pakkposer','Stuff sacks'],['Villmarkskniv','Outdoor knife']],
       {note: note('Ha ting du trenger ofte i topplokket eller hoftebeltelommen.','Keep things you need often in the lid or a hip-belt pocket.')}),
@@ -2667,7 +2678,7 @@ function seeOf(v){
   const [lid, bid] = v.slice(4).split('/');
   const L = lid === 'std' ? stdList() : ownList(lid);
   if (!L || L.id === mainList().id) return null;
-  const bag = bid ? L.cats.find(c => c.id === bid && c.bag) || null : null;
+  const bag = bid ? L.cats.find(c => c.id === bid && (c.bag || c.mode)) || null : null;   // build 230: a trip type's category too (a search hit)
   return bid && !bag ? null : {L, bag};
 }
 function mainList(){ return (state.main && state.main !== 'std' && state.lists.find(l => l.id === state.main)) || stdList(); }
@@ -2712,12 +2723,13 @@ function migrate(){
   persist();
 }
 if (state.v !== 2) migrate();
-/* Renamed template lines keep their ticks (v27, v29, v30: the merged shelter line keeps a tick from either old line) */
+/* Renamed template lines keep their ticks (v27, v29, v30: the merged shelter line keeps a tick from either old line; build 230: Jervenduk → fjellduk) */
 (function(){ const d = state.std && state.std.done; if (!d) return;
   const moved = {'std:m_bil:turdusj (pocket shower, 10 l)':'std:m_bil:turdusj (10 l)',
     'std:personal:biopose (20 l)':'std:personal:biopose (20 l) til søppel, og en liten zip-pose til brukt dopapir',
-    'std:general:vindsekk':'std:general:vindsekk eller jervenduk (nødly, ta med én)',
-    'std:general:jervenduk':'std:general:vindsekk eller jervenduk (nødly, ta med én)',
+    'std:general:vindsekk':'std:general:vindsekk eller fjellduk (nødly, ta med én)',
+    'std:general:jervenduk':'std:general:vindsekk eller fjellduk (nødly, ta med én)',
+    'std:general:vindsekk eller jervenduk (nødly, ta med én)':'std:general:vindsekk eller fjellduk (nødly, ta med én)',   // build 230: Jervenduk → fjellduk
     'std:firstaid:redningsfolie':'std:firstaid:redningsfolie (i tillegg til vindsekken, ikke i stedet)',
     'std:firstaid:smertestillende (paracetamol)':'std:firstaid:smertestillende (paracetamol og/eller ibuprofen)',
     'std:repair:tennbriketter (4x)':'std:repair:tennposer (ca. 4)',
@@ -3169,7 +3181,7 @@ function render(){
   if (!state.field) fieldPopShow(false);
   if (view === 'settings' && state.field) view = null; // 0.22.0: settings are made with Utemodus off
   // 0.22.0: in Utemodus the header is a plain title (the page name), so Regnlås has room and a long list name never squeezes it
-  const listHeader = !state.field && tab === 'list' && view !== 'lists' && view !== 'howto' && view !== 'settings' && !(view && view.indexOf('edit:') === 0);
+  const listHeader = !state.field && tab === 'list' && view !== 'lists' && view !== 'howto' && view !== 'manual' && view !== 'settings' && !(view && view.indexOf('edit:') === 0);
   $('listBtn').classList.toggle('plain', !listHeader);
   // 0.16.1: as a button its name is the list name plus «Dine lister»; elsewhere it is only the page title (h1)
   if (listHeader){ $('listBtn').removeAttribute('role'); $('listBtn').removeAttribute('tabindex'); } else { $('listBtn').setAttribute('role', 'none'); $('listBtn').setAttribute('tabindex', '-1'); }
@@ -3188,6 +3200,7 @@ function render(){
   // build 227: a calculator opened from a search hit keeps the search, so Back returns to the results
   if (tab !== 'guide' && gSearch.open && !(gSearch.plan && tab === 'plan')) gsReset();
   else if (tab === 'guide') gSearch.plan = false;
+  if (tab !== 'list' && lSearch.open) lsReset();   // build 230: Søk i listene ends when Pakkliste is left
   // 0.22.1: leaving an edit in place (back, another tab, Utemodus) saves it, with Angre
   if (noteEdit && (tab !== 'notes' || view !== 'note:' + noteEdit.id || state.field)){ const ed = noteEdit; noteEdit = null; if (noteCommit(ed)) savedToast(); }
   // 0.24.0: «Legg til en ting» text survives a redraw in Rediger and is added when you leave it
@@ -3216,6 +3229,7 @@ function render(){
   stdCache = null; extraFrom = new Map(); tripGrp = new Map(); tripMark = new Set();
   if (view === 'lists') return renderLists();
   if (view === 'howto') return renderHowto();
+  if (view === 'manual') return renderManual();   // build 230
   const ep = view && view.indexOf('edit:') === 0 && !state.field ? editOf(view) : null;
   const editL = ep ? ep.L : null;
   if (view && view.indexOf('edit:') === 0 && (!editL || state.field)) view = null;
@@ -3702,10 +3716,13 @@ function renderLists(){
   // 0.23.0: sections as in Innstillinger; the main list first (not repeated below); backup last; the settings row is gone
   const sec = (label, body) => `<section class="pg-sec"><h2 class="sec-lbl">${label}</h2>${body}</section>`;
   const ml = mainList(), isMain = L => L.id === ml.id;
+  // build 230: Søk i listene: the magnifier at the right end of the Aktiv row; the field opens in a row under it, as in Guider
+  const lsBtn = `<button class="gs-btn${lSearch.open ? ' on' : ''}" data-act="${lSearch.open ? 'lsClose' : 'lsOpen'}" aria-expanded="${lSearch.open}" aria-label="${esc(lSearch.open ? T.gsClose : T.lsLabel)}" title="${esc(T.lsLabel)}">${ICO_SEARCH}</button>`;
   let html = `${backBtn(esc(ml.name))}
-    <p class="act-key"><button class="act-pill${listsGlow ? ' glow' : ''}" data-nav data-act="actKey" aria-expanded="false" aria-label="${esc(T.activeKeyL)}"><span class="ak-a">${T.activeKey}</span><span class="ak-b" aria-hidden="true">${esc(T.actMsg)}</span></button><span class="act-live" role="status"></span></p>${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${state.bkLast ? T.bkRemind : T.bkRemind0}</p><div class="row-btns"><button class="btn primary runlight" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
+    <p class="act-key ls-on"><button class="act-pill${listsGlow ? ' glow' : ''}" data-nav data-act="actKey" aria-expanded="false" aria-label="${esc(T.activeKeyL)}"><span class="ak-a">${T.activeKey}</span><span class="ak-b" aria-hidden="true">${esc(T.actMsg)}</span></button><span class="act-live" role="status"></span>${lsBtn}</p>${lSearch.open ? `<div class="gs-line"><div class="gs-field">${ICO_SEARCH}<input type="search" id="lsInput" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(T.lsLabel)}" aria-label="${esc(T.lsLabel)}" value="${esc(lSearch.q)}"><button class="gs-x" data-act="lsX" aria-label="${esc(lSearch.q ? T.gsClearX : T.gsClose)}">${ICO_CLOSE}</button></div></div>` : ''}${state.field ? `<p class="calc-warn">${T.editLocked}</p>` : ''}${bkRemindDue() ? `<div class="bk-banner" role="status"><p>${state.bkLast ? T.bkRemind : T.bkRemind0}</p><div class="row-btns"><button class="btn primary runlight" data-la="backup">${T.bkTake}</button><button class="btn" data-la="bkLater">${T.bkLater}</button></div></div>` : ''}`;
   // build 161: the section that holds Friluftsliv (Standardliste, or Hovedliste when it is the main list) gets a quiet panel under the
   // section line, with the Turtyper card right under Friluftsliv
+  if (lSearch.open){ main.innerHTML = html + '<div id="lsBody"></div>'; lsAfter(); return; }
   const std = stdList();
   const panel = (label, body) => `<section class="pg-sec std-sec"><div class="std-panel"><h2 class="sec-lbl">${label}</h2>${body}</div></section>`;
   html += isMain(std) ? panel(T.mainSec, listCard(ml) + stdTripsCard()) : sec(T.mainSec, listCard(ml));
@@ -3715,11 +3732,125 @@ function renderLists(){
     (state.field ? '' : `<div class="row-btns lists-new"><button class="btn primary" data-la="new">${T.newList}</button></div>`));
   html += sec(T.sharedLists, shared.length ? shared.map(listCard).join('') : `<p class="empty-own">${T.noShared}</p>`);
   if (!state.field) html += sec(T.bkSec, bkSecBody());
+  html += `<div class="row-btns man-more"><button class="btn" data-nav data-act="manOpen">${T.manTitle}</button></div>`;   // build 230: the manual, quietly at the very bottom
   main.innerHTML = html;
   const f = main.querySelector('.pg-sec'); if (f) f.classList.add('first');
   // build 138: one width for every count column, the widest count's (again once the fonts are in)
   lcCountWidth();
   if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (view === 'lists') lcCountWidth(); });
+}
+/* ---------- Søk i listene (build 230) ----------
+   Finds items, sub-items and category names in every list on Dine lister, in the page's order: the main list, the standard
+   list (its built-in trip types and bags too), own lists, shared lists; never notes or guides. The match rules are Guider's:
+   gsLow, a word that starts with the query before a match inside a word, other forms through GS_ENDS when nothing is found,
+   <mark> on the hit. A hit opens the list there (Se listen, or the main list's own view), with the afterglow on the item;
+   Back returns to the results with the hit glowing. Nothing about searches is stored; it resets when Pakkliste is left. */
+let lSearch = {open:false, q:'', focus:false}, lsMorphOn = false, lsTarget = null;
+function lsReset(){ lSearch = {open:false, q:'', focus:false}; }
+function lsLists(){
+  const ml = mainList(), std = stdList(), out = [ml];
+  if (std.id !== ml.id) out.push(std);
+  state.lists.filter(L => !L.sharedIn && L.id !== ml.id).forEach(L => out.push(L));
+  state.lists.filter(L => L.sharedIn && L.id !== ml.id).forEach(L => out.push(L));
+  return out;
+}
+function listSearch(raw, again){
+  const q = gsLow(String(raw).trim().replace(/\s+/g, ' ')), hits = [];
+  if (q.length < GS_MIN) return hits;
+  if (!again){
+    const found = listSearch(raw, true);
+    if (found.length) return found;
+    for (const e of GS_ENDS){
+      if (!q.endsWith(e) || q.length - e.length < 4) continue;
+      const stem = q.slice(0, -e.length), more = listSearch(stem, true);
+      if (more.length){ more.q = stem; return more; }
+    }
+    return found;
+  }
+  const T = t();
+  lsLists().forEach((L, li) => {
+    const cats = Array.isArray(L.cats) ? L.cats : [];
+    const tops = cats.filter(c => !c.bag && !c.mode).length;
+    const label = c => isLoose(c) && tops < 2 ? '' : catLabel(c);
+    cats.forEach((c, ci) => {
+      const trip = !!(c.mode || L.tripType);
+      if (c.name && gsLow(c.name).includes(q)){
+        const bp = c.bag ? bagParent(L, c) : null, up = bp ? label(bp.cat) : '';
+        hits.push({L, c, text:c.name, path:[L.name].concat(up ? [up] : []), trip, r: gsStarts(c.name, q) ? 1 : 2, o:[li, ci, -1]});
+      }
+      let head = null;
+      (c.items || []).forEach((i, n) => {
+        if (!i.sub) head = i;
+        if (i.link && isBag(L, i.link)) return;   // a bag's row: the bag is found by its own name, as a category
+        const txt = String(i.text || '');
+        if (!gsLow(txt).includes(q)) return;
+        const cl = label(c), path = [L.name].concat(cl ? [cl] : [], i.sub && head && head !== i ? [String(head.text || '')] : []);
+        hits.push({L, c, i, text:txt, path, trip, r: gsStarts(txt, q) ? 1 : 2, o:[li, ci, n]});
+      });
+    });
+  });
+  const cmp = (a, b) => a.r - b.r || a.o[0] - b.o[0] || a.o[1] - b.o[1] || a.o[2] - b.o[2];
+  return hits.sort(cmp);
+}
+function lsShow(){
+  const body = $('lsBody');
+  if (!body) return;
+  const T = t(), q = lSearch.q.trim();
+  if (q.length < GS_MIN){ body.innerHTML = ''; return; }
+  const hits = listSearch(q), ql = hits.q || gsLow(q.replace(/\s+/g, ' '));
+  if (!hits.length){ body.innerHTML = `<p class="gs-count" role="status">${T.lsNone}</p>`; return; }
+  body.innerHTML = `<p class="gs-count" role="status">${T.gsCount(hits.length)}</p><div class="gs-res">` + hits.slice(0, GS_MAX).map(h =>
+    `<button class="gs-hit ls-hit" data-nav data-act="lsHit" data-lid="${esc(h.L.id)}" data-cid="${esc(h.c.id)}"${h.i ? ` data-iid="${esc(h.i.id)}"` : ''}><span class="gs-t">${gsMark(h.text, ql)}${h.trip ? `<span class="tt-tag">${T.tripTag}</span>` : ''}</span><span class="gs-s">${h.path.map(esc).join(' › ')}</span></button>`).join('') +
+    `</div>${hits.length > GS_MAX ? `<p class="gs-count">${T.gsMore(GS_MAX)}</p>` : ''}`;
+}
+// after renderLists drew the search row: the results, the field's listeners and the morph
+function lsAfter(){
+  const T = t();
+  if (lsMorphOn){ lsMorphOn = false; gsMorph(true); }
+  lsShow();
+  const inp = $('lsInput'), gx = main.querySelector('.gs-x');
+  if (!inp) return;
+  inp.addEventListener('input', () => { lSearch.q = inp.value; lsShow(); if (gx) gx.setAttribute('aria-label', lSearch.q ? T.gsClearX : T.gsClose); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  inp.addEventListener('blur', () => setTimeout(() => {
+    // an empty field closes by itself when you tap elsewhere, as in Guider
+    if (lSearch.open && !lSearch.q.trim() && document.activeElement !== inp && tab === 'list' && view === 'lists') gsMorph(false, () => { lsReset(); render(); });
+  }, 150));
+  if (lSearch.focus){ lSearch.focus = false; inp.focus(); }
+}
+// a tap on a hit: the list it is in, opened as «Se listen» does (the main list in its own view), with its category or bag
+// open and the afterglow on the item; a category hit glows as a whole
+function lsHit(b){
+  const L = b.dataset.lid === 'std' ? stdList() : ownList(b.dataset.lid);
+  const c = L && (L.cats || []).find(x => x.id === b.dataset.cid);
+  if (!c) return;
+  const ml = mainList();
+  let v;
+  if (L.id === ml.id){
+    // a bag opens on its own page; a category shown on Pakkliste opens there; a trip type that is off shows on its own page
+    if (c.bag) v = c.id;
+    else if (visibleCats(ml).some(x => x.id === c.id)){ v = null; setOpen(c, true); if (state.field) state.fieldList = true; }
+    else v = c.id;
+  } else if (c.bag || c.mode) v = 'see:' + L.id + '/' + c.id;
+  else { v = 'see:' + L.id; setOpen(c, true); }
+  glowMark(b);
+  lsTarget = {cid:c.id, iid:b.dataset.iid || null};
+  go('list', v);
+  lsShowTarget();
+}
+function lsShowTarget(){
+  const w = lsTarget; lsTarget = null;
+  if (!w) return;
+  const sec = [...main.querySelectorAll('section.cat[data-cat]')].find(x => x.dataset.cat === w.cid);
+  const row = sec && w.iid ? [...sec.querySelectorAll('li.item[data-item]')].find(x => x.dataset.item === w.iid) : null;
+  const el = row || sec;
+  if (!el) return;
+  for (let p = el.parentElement; p && p !== main; p = p.parentElement) if (p.hidden) p.hidden = false;
+  requestAnimationFrame(() => {
+    try { el.scrollIntoView({block:'center'}); } catch(e){}
+    document.querySelectorAll('.glow').forEach(x => x.classList.remove('glow'));
+    el.classList.add('glow'); clearTimeout(glowT); glowT = setTimeout(() => el.classList.remove('glow'), 2700);
+  });
 }
 function lcCountWidth(){
   main.style.setProperty('--lc-cw', '0px');   // measure the counts' own widths
@@ -3838,7 +3969,7 @@ function renderSettings(){
   if (!state.field) html += sec(T.startOver, `<p class="tool-tip">${T.startOverHint}</p>
     <div class="row-btns"><button class="btn danger" data-la="startOver">${T.startOver}</button></div>`);
   html += `<h2 class="part-lbl">${T.aboutApp}</h2>`;
-  html += sec(T.help, `<div class="row-btns"><button class="btn" data-la="howto">${T.howTool}</button></div>`);
+  html += sec(T.help, `<div class="row-btns"><button class="btn" data-la="howto">${T.howTool}</button><button class="btn" data-nav data-act="manOpen">${T.manTitle}</button></div>`);   // build 230: the manual beside it
   html += sec(T.privacy, `<p class="tool-tip">${T.privacyTxt} <a href="https://github.com/uldahl-init/varde" data-nav target="_blank" rel="noopener">${T.privacyLink}</a></p>`);
   html += sec(T.adviceTitle, `<p class="tool-tip">${T.adviceTxt}</p><p class="tool-tip em-call">${emMarks('[[call]]', state.lang, region(state.pos))}</p>
     <button class="link-btn g-health" data-nav data-act="openGuide" data-guide="meds" data-sec="help">${ICO_HEALTH}${(GUIDE_TXT[state.lang] || GUIDE_TXT.en).meds.secs.find(x => x[2] === 'help')[0]}${CHEV_R}</button>`);
@@ -4037,6 +4168,9 @@ const GS_WORDS = [
   {no:['turplan'], en:['trip plan'], k:'ord', s:5, to:{no:'fjellvettreglene', en:'mountain code'}},
   {no:['turisthytte'], en:[], k:'ord', s:2, to:{no:'hytte', en:'cabin'}},
   {no:['bivuaksekk'], en:[], k:'ord', s:3, to:{no:'bivuak', en:'bivouac'}},
+  // build 230: Vindsekk og fjellduk (stored place 42); the brand word is shown only when someone types it
+  {no:['jervenduk', 'jerven'], en:[], k:'ord', s:42, to:{no:'fjellduk', en:'mountain tarp'}},
+  {no:[], en:['bivy'], k:'ord', s:42, to:{no:'vindsekk', en:'bivvy bag'}},
   // build 214 (0.84.0): Is og elv (sections: 0 Før du går ut, 1 Tykkelse og istyper, 2 Våris, 3 Farlige steder, 4 Utstyr og følge, 5 Går du gjennom, 6 Hjelpe andre, 7 Elv: før du krysser, 8 Velg stedet og vad)
   {no:['isdekke', 'istykkelse', 'is på vann', 'isvett'], en:['ice thickness', 'lake ice'], k:'ice', s:1, to:{no:'tykkelse', en:'thickness'}},
   {no:['vadested', 'vading', 'krysse elv', 'kryssing'], en:['ford', 'wading', 'river crossing', 'crossing a river'], k:'ice', s:8, to:{no:'vad', en:'wade'}}
@@ -4203,7 +4337,7 @@ const GUIDE_TXT = {
       ['På tur','<ul><li>Selve teltet (innertelt og duk) kan pakkes inni sekken i stedet for utenpå. Det holder seg tørt, henger ikke fast i greiner og sekken blir bedre balansert. Stengene utenpå eller langs ryggen.</li><li>En våt duk kan pakkes i egen pose eller i en ytterlomme, så resten av sekken holder seg tørr.</li><li>Unngå å la teltet stå i sterk sol i dagevis. Sollys sliter på stoffet.</li></ul>'],
       ['Etter turen','<ul><li>Tørk teltet helt innen en dag eller to, selv om det virket tørt da du pakket det. Lagres det fuktig, blir det mugg og sur lukt, og belegget brytes ned.</li><li>Rist ut sand og barnåler, og tørk av gjørme med vann og svamp. Ikke vaskemiddel eller vaskemaskin.</li><li>Rengjør og tell pluggene.</li><li>Stapp duken i posen, eller brett den langs nye linjer hver gang. De samme brettene om og om igjen sliter på belegget.</li><li>Oppbevar teltet løst pakket, tørt og kjølig, ikke hardt komprimert.</li></ul><p>Kveil teltets barduner på samme måte som [[g:tarp#guy|tarpens]].</p>']]},
     tarp:{title:'Tarp', short:'Til telt, alene eller over hengekøye', sub:'Det grunnleggende for å komme i gang.', secs:[
-      ['Bruk','<ul><li><b>Sammen med teltet:</b> et tørt sted å lage mat og sitte ute når det regner.</li><li><b>Alene:</b> lettere og luftigere enn telt, men mindre ly mot vind og insekter. Best om sommeren og under tregrensen.</li><li><b>Over hengekøye:</b> taket, hengt lengre enn hengekøya.</li><li><b>Som skygge</b> på varme dager og i midtdagssola.</li><li><b>I en nødsituasjon</b> kan en vindsekk eller Jervenduk rigges som et enkelt ly.</li></ul>'],
+      ['Bruk','<ul><li><b>Sammen med teltet:</b> et tørt sted å lage mat og sitte ute når det regner.</li><li><b>Alene:</b> lettere og luftigere enn telt, men mindre ly mot vind og insekter. Best om sommeren og under tregrensen.</li><li><b>Over hengekøye:</b> taket, hengt lengre enn hengekøya.</li><li><b>Som skygge</b> på varme dager og i midtdagssola.</li><li><b>I en nødsituasjon</b> kan en vindsekk eller fjellduk rigges som et enkelt ly.</li></ul>'],
       ['Oppsett, det grunnleggende','<ul><li>Strekk en stram mønelinje mellom to trær: [[g:knots|pålestikk]] i den ene enden og [[g:knots|teltstikk]] i den andre, så du kan stramme den.</li><li>Bruk teltstikk på bardunene, så de kan justeres.</li><li>I dårlig vær: lavt, med ryggen mot vinden. I fint vær: høyere og mer åpent.</li><li>Stram tarpen godt og med fall, så den ikke blafrer og vannet ikke samler seg.</li></ul>'],
       ['Pakking','<ul><li>Børst av skitt og se at tarpen er tørr. Må du pakke den våt, tørk den innen en dag eller to.</li><li><b>Rask bretting:</b> ta den midterste maljen på den ene siden i den ene hånden, og den midterste på motsatt side i den andre. Før dem sammen, ta tak midt i bretten og dra den bakover. Nå er tarpen brettet i fire, og resten brettes raskt til størrelsen på posen.</li><li>Brett langs nye linjer hver gang, eller stapp tarpen i posen. Bretter du likt hver gang, slites belegget i brettene.</li><li>Til lagring hjemme: løst pakket, som teltet.</li></ul>'],
       ['Barduner uten floker','<ul><li>Kveil hver bardun for seg før tarpen går i posen. Surr tauet i et åttetall rundt tommel og lillefinger, la ca. 10 cm være igjen, surr det rundt midten av bunten og stikk enden gjennom den siste løkken.</li><li>Har tarpen lommer i hjørnene, kan tauet stappes rett inn i dem. Ellers holder en liten strikk eller borrelåsstropp rundt hver bunt den samlet.</li><li>Lengre og tykkere tau kan hekles til en daisy chain, som åpnes med ett drag.</li><li>Løsne knuter som har strammet seg før tarpen legges bort. Teltstikkene på bardunene kan bli sittende.</li><li>Barduner med reflekstråd er lettere å se i mørket, så du ikke snubler i dem.</li></ul>','guy'],
@@ -4408,7 +4542,7 @@ const GUIDE_TXT = {
       ['On the trip','<ul><li>The tent itself (inner tent and fly) can be packed inside the backpack instead of strapped outside. It stays dry, doesn\'t catch on branches and keeps the pack balanced. The poles go outside or along the back.</li><li>A wet fly can go in its own bag or an outer pocket, so the rest of the pack stays dry.</li><li>Avoid leaving the tent pitched in strong sun for days. Sunlight wears down the fabric.</li></ul>'],
       ['After the trip','<ul><li>Dry the tent completely within a day or two, even if it seemed dry when you packed it. Stored damp, it gets mould and a sour smell, and the coating breaks down.</li><li>Shake out sand and needles, and wipe off mud with water and a sponge. No detergent or washing machine.</li><li>Clean and count the pegs.</li><li>Stuff the fly into the bag, or fold it along new lines each time. The same creases over and over wear the coating.</li><li>Store it loosely packed, dry and cool, not tightly compressed.</li></ul><p>Coil the tent\'s guylines the same way as [[g:tarp#guy|the tarp\'s]].</p>']]},
     tarp:{title:'Tarp', short:'With the tent, on its own or over a hammock', sub:'The basics to get started.', secs:[
-      ['Uses','<ul><li><b>With the tent:</b> a dry place for cooking and sitting outside when it rains.</li><li><b>On its own:</b> lighter and airier than a tent, but less protection from wind and insects. Best in summer and below the tree line.</li><li><b>Over a hammock:</b> the roof, hung longer than the hammock.</li><li><b>As shade</b> on hot days and in the midday sun.</li><li><b>In an emergency,</b> a bivy sack or Jervenduk can be rigged as a simple shelter.</li></ul>'],
+      ['Uses','<ul><li><b>With the tent:</b> a dry place for cooking and sitting outside when it rains.</li><li><b>On its own:</b> lighter and airier than a tent, but less protection from wind and insects. Best in summer and below the tree line.</li><li><b>Over a hammock:</b> the roof, hung longer than the hammock.</li><li><b>As shade</b> on hot days and in the midday sun.</li><li><b>In an emergency,</b> a bivy sack or mountain tarp can be rigged as a simple shelter.</li></ul>'],
       ['Pitching, the basics','<ul><li>Tie a tight ridgeline between two trees: a [[g:knots|bowline]] at one end and a [[g:knots|taut-line hitch]] at the other, so you can tighten it.</li><li>Use taut-line hitches on the guylines, so they can be adjusted.</li><li>In bad weather: low, with the back to the wind. In good weather: higher and more open.</li><li>Pitch it tight and with a slope, so it doesn\'t flap and water doesn\'t collect.</li></ul>'],
       ['Packing','<ul><li>Brush off dirt and make sure the tarp is dry. If you have to pack it wet, dry it within a day or two.</li><li><b>Quick fold:</b> take the middle eyelet on one side in one hand, and the middle eyelet on the opposite side in the other. Bring them together, then grab the middle of the fold and pull it back. The tarp is now folded in four, and the rest is quick to fold to the size of the bag.</li><li>Fold along new lines each time, or stuff the tarp into the bag. Folding the same way every time wears the coating at the creases.</li><li>For storage at home: loosely packed, as for the tent.</li></ul>'],
       ['Guylines without tangles','<ul><li>Coil each guyline separately before the tarp goes in the bag. Wrap the cord in a figure of eight around your thumb and little finger, leave about 10 cm, wrap it around the middle of the bundle and tuck the end through the last loop.</li><li>If the tarp has corner pockets, the cord can be stuffed straight into them. Otherwise a small elastic band or hook-and-loop strap around each bundle keeps it together.</li><li>Longer, thicker rope can be chained into a daisy chain, which opens with one pull.</li><li>Untie knots that have pulled tight before storing the tarp. The taut-line hitches on the guylines can stay.</li><li>Guylines with reflective thread are easier to see in the dark, so you don\'t trip over them.</li></ul>','guy'],
@@ -4643,7 +4777,8 @@ const GUIDE_TXT = {
     ["Villrein (wild reindeer)", "<p>Villrein er svært sky, og selv rolige turfolk kan få en flokk til å flykte i panikk. Ser du villrein, hold avstand, tenk på vindretningen og unngå å forstyrre dem unødig.</p>", "villrein"],
     ["Vindavkjøling (wind chill)", "<p>Vind gjør det [[p:wind|kaldere på bar hud]] enn termometeret viser.</p>", "vind"],
     ["Kuling (gale)", "<p>Sterk vind i værmeldingen: liten kuling er 10,8–13,8 m/s, stiv kuling 13,9–17,1 m/s og sterk kuling 17,2–20,7 m/s. Fra liten kuling og oppover bør folk flest ikke legge ut på tur over snaufjellet.</p>", "kuling"],
-    ["Gapahuk (lean-to)", "<p>Et enkelt ly mot vær og vind, med to vegger og et skrått tak som går fra bakken. Framsiden er helt åpen, mot [[g:fire|bålet]].</p>", "gapahuk"]
+    ["Gapahuk (lean-to)", "<p>Et enkelt ly mot vær og vind, med to vegger og et skrått tak som går fra bakken. Framsiden er helt åpen, mot [[g:fire|bålet]].</p>", "gapahuk"],
+    ["Vindsekk og fjellduk (bivvy bag, mountain tarp)", "<p>En vindsekk er en stor, lett pose av vindtett stoff, rundt 1,5 × 2 meter, med plass til to voksne og et barn. Den gir ly mot vind og vær i pausen, når du skifter klær, eller når snøen er for grunn til å grave seg ned, og kan settes opp som vindskjerm mellom to ski eller staver. Den hører med på enhver vintertur i fjellet, og er lurt å ha med om sommeren også, for uværet kan komme brått. [[g:tarp|Fjellduker]] finnes i flere størrelser, noen med glidelås. Skal du sove ute, gir sovepose og liggeunderlag bedre ly; i en vindsekk blir det fort kaldt.</p>", "vindsekk"]
   ]};
   GUIDE_TXT.en.ord = {title:'Outdoor words', short:'Short explanations of outdoor words', sub:'Short explanations of words you meet outdoors, with a link to the guide that says more.', secs:[
     ["Right to roam (allemannsretten)", "<p>In Norway: everyone’s right to move through, stay in and pick from nature, whoever owns the land. It applies to everyone, visitors too, and comes with a duty to show consideration.</p>", "allemann"],
@@ -4687,7 +4822,8 @@ const GUIDE_TXT = {
     ["Wild reindeer (villrein)", "<p>Wild reindeer are very shy, and even calm hikers can send a herd into panicked flight. If you see wild reindeer, keep your distance, think about the wind direction and avoid disturbing them needlessly.</p>", "villrein"],
     ["Wind chill (vindavkjøling)", "<p>Wind makes it feel [[p:wind|colder on bare skin]] than the thermometer shows.</p>", "vind"],
     ["Gale (kuling)", "<p>Strong wind in Norwegian forecasts: liten kuling is 10.8–13.8 m/s, stiv kuling 13.9–17.1 m/s and sterk kuling 17.2–20.7 m/s. From liten kuling and up, most people should not set out across the bare mountain.</p>", "kuling"],
-    ["Lean-to (gapahuk)", "<p>A simple shelter from wind and weather, with two walls and a sloping roof that runs from the ground. The front is fully open, towards the [[g:fire|fire]].</p>", "gapahuk"]
+    ["Lean-to (gapahuk)", "<p>A simple shelter from wind and weather, with two walls and a sloping roof that runs from the ground. The front is fully open, towards the [[g:fire|fire]].</p>", "gapahuk"],
+    ["Bivvy bag and mountain tarp (vindsekk, fjellduk)", "<p>A bivvy bag is a large, light bag of windproof fabric, about 1.5 × 2 metres, with room for two adults and a child. It gives shelter from wind and weather during breaks, when you change clothes, or when the snow is too shallow to dig into, and can be set up as a windbreak between two skis or poles. It belongs on every winter trip in the mountains, and is wise to bring in summer too, since bad weather can come suddenly. [[g:tarp|Mountain tarps]] come in several sizes, some with zips. If you sleep out, a sleeping bag and pad give better shelter; in a bivvy bag you soon get cold.</p>", "vindsekk"]
   ]};
   GUIDE_TXT.no.drinkwater = {title:'Vann på tur', short:'Hvor mye, hvor du finner det, og hvordan du renser det', sub:'Hvor mye du trenger, hvor du finner det, og hvordan du renser det.', secs:[
     ['Hvor mye du trenger', '<p>En voksen trenger omtrent 2–2,5 liter vann om dagen fra mat og drikke på en vanlig dag. På tur kommer svetten i tillegg: fra en halv til flere liter i timen, mest i varme og bratte stigninger.</p><p>Drikk jevnlig i små slurker, drikk godt før en lang stigning og igjen på toppen. Kulde demper tørsten, så drikk mer enn tørsten tilsier om vinteren. Hvor mye du bør bære, avhenger av timene til neste vannkilde: [[p:drinking|regn det ut]].</p>', 'amount'],
@@ -4757,7 +4893,7 @@ const GUIDE_LINKS = {
   'std:m_fiske:kroker':'fishing', 'std:m_fiske:svivler / sene':'fishing', 'std:m_fiske:fiskekort (ferskvann)':'fishing#rules',
   'std:personal:kuldekrem (mot tørr og sprukken hud, ikke mot frost)':'winter',
   'std:cook:brennerplate (lett, brannsikkert underlag som tåler drivstoff og holder brenneren fast, viktig på snø)':'stoveboard',
-  'std:m_bil:tarp':'tarp', 'std:m_bil:tarpstenger':'tarp', 'std:general:vindsekk eller jervenduk (nødly, ta med én)':'tarp',
+  'std:m_bil:tarp':'tarp', 'std:m_bil:tarpstenger':'tarp', 'std:general:vindsekk eller fjellduk (nødly, ta med én)':'tarp',
   'std:m_skred:skredsøker':'aval', 'std:m_skred:søkestang':'aval', 'std:m_skred:skredspade':'aval', 'std:m_skred:skredsekk (hvis du bruker det)':'aval',
   'std:m_topptur:toppturski / randoneeski med feller':'aval', 'std:prep:sjekk skredvarselet (varsom.no) (skredterreng)':'aval',
   'std:m_bil:bålstenger':'fire', 'std:m_bil:øks':'fire', 'std:m_bil:tursag':'fire',
@@ -6348,6 +6484,17 @@ function renderHowto(){
   main.innerHTML = `${backBtn(T.yourLists)}
     ${T.intro.map((x, i) => `<section class="pg-sec howto${i ? '' : ' first'}"><h2 class="sec-lbl">${x[0]}</h2><p>${x[1]}</p></section>`).join('')}
     <div class="row-btns"><button class="btn" data-la="intro">${T.showIntro}</button></div>`;
+}
+
+/* build 230 (0.95.0): «Slik bruker du lister og notater», a page of its own under Pakkliste: ten closed folds, as in the
+   guides. Opened from the bottom of Dine lister and from Innstillinger › Hjelp; Back names the page it leads to. */
+function renderManual(){
+  const T = t();
+  $('listName').textContent = T.manTitle;
+  document.title = T.manTitle + ' · ' + T.app;
+  document.body.classList.add('notlist');
+  main.innerHTML = `${backBtn(T.yourLists)}
+    <section class="manual guide">${T.manSecs.map((x, n) => `<details data-fold="man${n}"><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('')}</section>`;
 }
 
 /* ---------- sun times (calculated on the phone) ---------- */
@@ -9639,6 +9786,15 @@ main.addEventListener('click', async e => {
     if (inp && inp.value){ inp.value = ''; gSearch.q = ''; gsShow(); b.setAttribute('aria-label', t().gsClose); inp.focus(); return; }
     gsMorph(false, () => { gsReset(); render(); }); return;
   }
+  if (act === 'lsOpen'){ lSearch.open = true; lSearch.focus = true; lsMorphOn = true; render(); return; }   // build 230: Søk i listene
+  if (act === 'lsClose'){ gsMorph(false, () => { lsReset(); render(); }); return; }
+  if (act === 'lsX'){
+    const inp = $('lsInput');
+    if (inp && inp.value){ inp.value = ''; lSearch.q = ''; lsShow(); b.setAttribute('aria-label', t().gsClose); inp.focus(); return; }
+    gsMorph(false, () => { lsReset(); render(); }); return;
+  }
+  if (act === 'lsHit'){ lsHit(b); return; }
+  if (act === 'manOpen'){ go('list', 'manual'); return; }   // build 230
   if (act === 'gsHit'){ glowMark(b); guideHit = b.dataset.sec || null; guideSec = null; planFrom = null; go('guide', 'tool:' + b.dataset.guide); openHit(); return; }
   if (act === 'inGuides'){   // build 147: Guider with the guide's group open and its row glowing
     const k = b.dataset.guide, g = guideGroup(k);
@@ -10203,6 +10359,7 @@ function pageTitle(tb, v){
   if (tb === 'list'){
     if (v === 'lists') return T.yourLists;
     if (v === 'howto') return T.howTool;
+    if (v === 'manual') return T.manTitle;   // build 230
     const sv = seeOf(v);   // build 148: Se listen, named by the list or its bag
     if (sv) return sv.bag ? sv.bag.name : sv.L.name;
     // build 129: a bag's page is named by the bag, so Back from a bag inside it says «‹ Pakkpose»
@@ -10251,8 +10408,8 @@ function go(newTab, newView){
 /* build 111: afterglow. A tap on a guide link writes which link it was into the page's own history entry; when Back
    returns to that page, glowShow() unfolds the section it sits in, brings it to the middle of the screen and lets it glow
    for 2.6 s (a still outline with reduce motion). Only links (data-act openGuide or mwCompass) are marked. */
-const GLOW_SEL = '[data-act="openGuide"],[data-act="mwCompass"],[data-act="cStars"],[data-act="mwSkyGo"],[data-act="openPlan"],[data-act="fieldSun"],[data-open],[data-act="gsHit"]';   // build 226: Guider's and Planlegg's rows, search hits
-const glowKey = el => (el.dataset.act || '') + '|' + (el.dataset.guide || el.dataset.tool || el.dataset.open || '') + '|' + (el.dataset.sec || '') + '|' + (el.dataset.act === 'fieldSun' ? '' : el.textContent.trim());   // build 225: the sun arc's text follows the clock
+const GLOW_SEL = '[data-act="openGuide"],[data-act="mwCompass"],[data-act="cStars"],[data-act="mwSkyGo"],[data-act="openPlan"],[data-act="fieldSun"],[data-open],[data-act="gsHit"],[data-act="lsHit"]';   // build 226; build 230: Søk i listene's hits: Guider's and Planlegg's rows, search hits
+const glowKey = el => (el.dataset.act || '') + '|' + (el.dataset.guide || el.dataset.tool || el.dataset.open || el.dataset.iid || el.dataset.cid || '') + '|' + (el.dataset.sec || '') + '|' + (el.dataset.act === 'fieldSun' ? '' : el.textContent.trim());   // build 225: the sun arc's text follows the clock
 let cTopNext = false;   // build 219: the next Back is a step between compass modes by the dial
 let glowNext = false;   // set by glowMark() for the go() that follows; any other way away clears an old mark
 function glowMark(b){
