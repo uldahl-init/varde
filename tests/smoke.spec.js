@@ -15722,3 +15722,32 @@ test.describe('skredterreng-figur 0.99.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('kantgrop-figur 0.99.1', () => {
+  // the snow trench figure in Kantgrop › Slik bygger du den: two cuts, six numbered places
+  const open = async (browser, lang) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const T = {
+    no:['Blokker lagt på tvers over grøfta', 'Lufthull i taket, med staven i', 'kuldelåsen', 'Liggeflaten, med underlag', 'søkestanga eller staven', 'skrå vegger og flatt gulv, som en A'],
+    en:['Blocks laid across the trench', 'Air vent in the roof, with the pole in it', 'the cold trap', 'The sleeping platform, with a pad', 'the probe or the pole', 'sloping walls and a flat floor, like an A']
+  };
+  test('the figure file exists and is listed for offline use', () => {
+    expect(SW).toContain("'./guides/snow-trench.svg'");
+    expect(fs.existsSync(path.join(ROOT, 'guides', 'snow-trench.svg'))).toBe(true);
+  });
+  for (const L of ['no', 'en']) test(`Slik bygger du den shows the snow trench figure and its list (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await goTab(p, 'guide'); await openRow(p, 'kantgrop');
+    const d = p.locator('#main details[data-sec="build"]');
+    await d.locator('summary').click();
+    const fig = d.locator('p + figure.sb-fig');
+    await expect(fig.locator('[data-svgsrc="guides/snow-trench.svg"] svg')).toHaveCount(1);
+    await expect(fig.locator('.fig-legend > li')).toHaveCount(6);
+    for (const [i, t] of T[L].entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    await settle(p, err); await ctx.close();
+  });
+});
