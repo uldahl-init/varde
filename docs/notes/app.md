@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Back again to close also in Regnlås (build 236, 0.95.3)
+Found in Svein Atle's phone check of build 235 (21 Dec): with Regnlås on, the phone's Back closed the app with no warning. Steps: Utemodus, Regnlås, Nødmodus by hold, a guide from it, then Back three times (the guide back to Nødmodus, Nødmodus closed, the app closed). With Regnlås off the same steps ended with «Trykk tilbake igjen for å lukke».
+
+**Cause.** In the popstate handler the Regnlås branch (`rainLocked && !navOpen()`: push a `lock` entry and return) came before the `vgBase` branch that shows the message. The lock entry is pushed inside popstate, with no user activation, so Chrome's history-manipulation intervention skips it, and the next Back leaves the app. That is also why the notes have long said that Chrome's Back can close the app in Regnlås.
+
+**Fix.** The Regnlås branch now also requires `!vgBase`: a Back onto the first entry goes on to the `vgBase` branch, which keeps the page (nothing is redrawn), rewrites the first entry and shows the message for `VG_MS` (2 s); a second Back in that time leaves. Regnlås stays on and nothing on the page changes, so the rain-proof rule holds. Every other Back in Regnlås is as before; iPhone and computers have no guard (`VG_ON`), so nothing changes there.
+
+Only the phone shows what Chrome does with a real Back; the smoke test checks the order in the handler (in Playwright the skipped lock entry is not skipped).
+
 ## A hold on a calculator's text lifts the card (build 229, 0.94.1)
 Found in Svein Atle's phone check of 0.94.0 (20 Dec 2026): moving a calculator on Planlegg worked, but a hold on its name or short line marked the text instead of lifting the card, so only the empty part of the card could be held.
 - **Fix:** `.pc-list > button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}`, next to the rule for `.notes-ix > button`. The same fault was fixed earlier for notes (`.notes-ix > button`), list cards (`.lc-head`), things in Rediger (`main.editing .items .item`) and the skins (`.skin-btn`); build 228 left it out for the calculator cards. The `contextmenu` guard from build 228 stays.
