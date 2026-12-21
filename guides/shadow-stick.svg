@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" role="img" aria-label="The shadow stick seen from above: the first and second shadow tips, the line between them from west to east, and north at right angles to it">
+  <style>
+    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+    .ground{fill:var(--sb-board,#E3D3B5);fill-opacity:.45}
+    .shadow{stroke:var(--sb-ink,#1D2B2A);stroke-width:5;stroke-linecap:round;opacity:.35}
+    .shadow1{stroke:var(--sb-ink,#1D2B2A);stroke-width:5;stroke-linecap:round;opacity:.15}
+    .stone{fill:var(--sb-alu,#C9D0D3);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1}
+    .twig{stroke:var(--sb-ink,#1D2B2A);stroke-width:2.2;stroke-linecap:round}
+    .line{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-dasharray:5 4;stroke-linecap:round}
+    .north{stroke:var(--sb-accent,#C8372D);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  </style>
+  <!-- level ground, seen from above (north is up) -->
+  <rect class="ground" x="10" y="10" width="280" height="150" rx="10"/>
+  <!-- the stick, and its shadow now and 10-15 minutes earlier (the sun is behind, to the south) -->
+  <path class="shadow1" d="M150 140L112 64"/>
+  <path class="shadow" d="M150 140L188 64"/>
+  <circle cx="150" cy="140" r="4.5" class="stone" style="fill:var(--sb-ink,#1D2B2A)"/>
+  <!-- the two marks: a stone at the first shadow tip, a twig at the second -->
+  <ellipse class="stone" cx="112" cy="64" rx="7" ry="5"/>
+  <path class="twig" d="M182 60L195 68"/>
+  <!-- the line between the marks runs west to east; north is at right angles to it -->
+  <path class="line" d="M40 64H260"/>
+  <path class="north" d="M150 64V22M142 31l8-9 8 9"/>
+  <g class="num">
+    <circle cx="96" cy="48" r="8"/><text x="96" y="48">1</text>
+    <circle cx="208" cy="48" r="8"/><text x="208" y="48">2</text>
+    <circle cx="170" cy="26" r="8"/><text x="170" y="26">3</text>
+  </g>
+</svg>
