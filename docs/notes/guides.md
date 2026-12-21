@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Kantgrop: the snow trench figure, Phase 2 group C (build 241, 0.99.1)
+- **Slik bygger du den** (`kantgrop#build`) has `guides/snow-trench.svg` after its last paragraph, in two cuts. Along the trench: the bank flat on top and steep in front, roof blocks seen end on under loose snow (dashed), the front closed with the last blocks above a low entrance, the low part shaded as the cold trap with steps up to the sleeping platform, a pad and sleeping bag, the pole in the air vent, a marker pole with a reflector outside. Across the trench: sloping walls and a flat floor like an A, a block resting on the edges. A six-item `.fig-legend` list in the guide's own words.
+- Sources: the guide text as checked against NIH in build 181 (Høyem 2025; Augestad, Høyem & Beames 2020); the closed front from the stove section («Lag maten før du lukker inngangen med de siste blokkene»). NIH's page could not be reached on 21 Dec, so the drawing shows nothing beyond the text. Svein Atle (21 Dec): in reality the entrance is more of a tunnel, but the steps work as drawn.
+- The figure also shows when Kantgrop is opened from Nødmodus. The file is in `ASSETS` and has a row in `figures.md`; the old checks in `kantgrop 0.69.11` (lines in, replaced lines out) still pass. Mockup approved 21 Dec; spec in the project notes, Phase 2 tab.
+
 ## Topptur og skred: the avalanche terrain figure, Phase 2 group B (build 240, 0.99.0)
 - **Terreng** (`aval#terrain`) has `guides/avalanche-terrain.svg` after its three points: the terrain from the side, a ridge with a cornice and a skier well back from it (4), a slope steeper than 30° shaded red with the angle marked «>30°» (1), the runout zone shaded blue far out on the flat ground (2), and a stream bed in it ringed in red as a terrain trap (3), with a `.fig-legend` list in the guide's own words.
 - **No measured runout:** the draft had a height arrow and a scale of three equal steps out from the foot of the slope. Neither Varsom's Skredterreng page nor the skredkort («utløpsområde (≈3x høyden av henget)») says how the three times is measured, so Svein Atle chose to leave both out (21 Dec); the list text carries the three times, as the guide does.
