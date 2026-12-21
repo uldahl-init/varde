@@ -15401,3 +15401,82 @@ test.describe('hold by touch', () => {
     await settle(p, T.err); await T.ctx.close();
   });
 });
+
+/* ---------- Back again to close in Regnlås ----------
+   On Android, a Back that lands on the app's first entry shows «Trykk tilbake igjen for å lukke» also with Regnlås
+   on (before, the Regnlås branch pushed a lock entry that Chrome skips, so the next Back closed the app with no
+   warning); the page and the lock stay. Every other Back in Regnlås, and iPhone, as before. */
+test.describe('tilbake i regnlås 0.95.3', () => {
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const open = async (browser, ua) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true, userAgent:ua});
+    await seedGo(p, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true, rainLocked:true});
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    return {ctx, p, err};
+  };
+  const vg = p => p.evaluate(() => !!(history.state && history.state.vg));
+  const calm = p => p.mouse.click(4, 300);   // empty margin: changes nothing, and arms the guard
+  const hold = async (p, sel) => {
+    const b = await p.locator(sel).first().boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up();
+  };
+  const warned = async p => {
+    await expect(p.locator('#toast')).toHaveText('Trykk tilbake igjen for å lukke');
+    expect(p.url()).toContain('127.0.0.1');
+    await expect(p.locator('body')).toHaveClass(/locked/);
+  };
+
+  test('Android in Regnlås: Back on the first entry warns and keeps the page and the lock; a second Back leaves', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, ANDROID);
+    await calm(p);
+    expect(await vg(p)).toBe(true);
+    await p.goBack();
+    await warned(p);
+    expect(await p.evaluate(() => !!(history.state && history.state.lock)), 'no lock entry').toBe(false);
+    await p.goBack();
+    await expect.poll(() => p.url()).toBe('about:blank');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Android in Regnlås: Nødmodus by hold, a guide from it, Back to Nødmodus, Back out of it, then the warning', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, ANDROID);
+    await calm(p);
+    await hold(p, '#main [data-sos-hold]');
+    await expect(p.locator('#sos')).toBeVisible();
+    await p.locator('#sos [data-sg="kantgrop"]').evaluate(e => e.scrollIntoView({block:'center'}));
+    await p.locator('#sos [data-sg="kantgrop"]').click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await p.goBack();
+    await expect(p.locator('#sos')).toBeVisible();
+    await p.goBack();
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.getByText('Trykk tilbake igjen for å lukke')).toHaveCount(0);
+    await p.goBack();
+    await warned(p);
+    await p.goBack();
+    await expect.poll(() => p.url()).toBe('about:blank');
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('Android in Regnlås with Naviger open: Back on the first entry warns', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, ANDROID);
+    await calm(p);
+    await hold(p, '#navBtn');
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await p.goBack();
+    await warned(p);
+    expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('iPhone in Regnlås: no guard and no warning; Back leaves as before', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, IPHONE);
+    await calm(p);
+    expect(await vg(p)).toBe(false);
+    await expect(p.getByText('Trykk tilbake igjen for å lukke')).toHaveCount(0);
+    await p.goBack();
+    await expect.poll(() => p.url()).toBe('about:blank');
+    expect(err).toEqual([]); await ctx.close();
+  });
+});

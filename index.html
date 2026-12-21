@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LhTEbFEXdNwFjlrUezBsU+4gc5RuCemfY4bUBCKpd5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6XfVWR7dBAORoaTxO2TDp4c8Zm0dLDxJvbknlywuIlU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1734,8 +1734,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.95.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 235;         // raised on every commit, together with CACHE ('varde-b235') in sw.js
+const APP_VERSION = '0.95.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 236;         // raised on every commit, together with CACHE ('varde-b236') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -10558,7 +10558,9 @@ window.addEventListener('popstate', e => {
   }
   if (!$('intro').hidden){ $('intro').hidden = true; state.introDone = true; save(); const f = introThen; introThen = null; if (f) f(); return; }
   if (!overlay.hidden){ sheetPushed = false; dismissSheet(); return; }
-  if (rainLocked && !navOpen()){ history.pushState(Object.assign({}, history.state || {}, {lock:true}), ''); return; }
+  // a Back onto the first entry goes on to the warning below even in Regnlås: it changes nothing on the page, and the
+  // lock entry pushed here has no user activation, so Chrome skips it and the next Back would close the app unwarned
+  if (rainLocked && !navOpen() && !vgBase){ history.pushState(Object.assign({}, history.state || {}, {lock:true}), ''); return; }
   if (rainLocked) extendNav();
   if (vgBase){   // the page stays as it is; only the message
     history.replaceState({tab, view, depth:0}, ''); vgUntil = Date.now() + VG_MS;
