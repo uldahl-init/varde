@@ -38,11 +38,13 @@ test.describe('static', () => {
     execFileSync(process.execPath, ['--check', path.join(ROOT, 'sw.js')], {stdio:'pipe'});
   });
 
-  test('APP_BUILD matches the CACHE build in sw.js', () => {
+  test('APP_BUILD matches the CACHE build in sw.js, and its comment names the same cache', () => {
     const cache = (SW.match(/const CACHE\s*=\s*'[a-z]+-b(\d+)'/) || [])[1];
     expect(APP_BUILD, 'APP_BUILD in index.html').toBeTruthy();
     expect(cache, 'build number in CACHE in sw.js').toBeTruthy();
     expect(cache).toBe(APP_BUILD);
+    const b = HTML.match(/const APP_BUILD = (\d+);[^\n]*'varde-b(\d+)'/);
+    expect(b && b[2], 'the cache named in the APP_BUILD comment').toBe(APP_BUILD);
     expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
@@ -125,11 +127,25 @@ function watchErrors(page){
   return errors;
 }
 
+/* ---------- opening the app in a test: one way for every test ----------
+   newContext(): a browser context in Norwegian time unless the test says otherwise, so no test depends on the
+   runner's own time zone (GitHub's runners use UTC). phone(): a context, its page and the error watcher. seed(): the
+   state a test starts from, stored before the app starts and only if the page has none yet (a reload keeps what the
+   app saved). seedGo() opens the app on it; startApp() also waits for the tab bar. */
+const TZ = 'Europe/Oslo';
+const newContext = (browser, opts) => browser.newContext(Object.assign({timezoneId:TZ}, opts || {}));
+async function phone(browser, opts){
+  const ctx = await newContext(browser, opts);
+  const p = await ctx.newPage();
+  return {ctx, p, err: watchErrors(p)};
+}
+const seed = (p, st) => p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+async function seedGo(p, st){ await seed(p, st); await p.goto('./'); }
+async function startApp(p, st){ await seedGo(p, st); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); }
+
 async function openApp(page){
   // The introduction is marked as done; the language comes from the browser locale, as on a new phone.
-  await page.addInitScript(([key]) => {
-    try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], hidePacked:false, introDone:true})); } catch(e){}
-  }, [KEY]);
+  await seed(page, {lists:[], hidePacked:false, introDone:true});
   await page.goto('./');
   await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
   await expect(page.locator('#intro')).toBeHidden();
@@ -389,10 +405,10 @@ for (const L of LANGS){
       const url = await page.evaluate(() => window.__shared);
       await expect(page.locator('#main .note-tags')).not.toBeEmpty();
       // another phone opens the link: preview, add, dashed outline and the name in the tag
-      const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
+      const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
       const p2 = await ctx.newPage();
       const err2 = watchErrors(p2);
-      await p2.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], hidePacked:false, introDone:true})); } catch(e){} }, [KEY]);
+      await seed(p2, {lists:[], hidePacked:false, introDone:true});
       await p2.goto(url);
       await expect(p2.locator('#overlay .sh-prev')).toContainText('Alpha');
       await p2.locator('#overlay [data-s="ok"]').click();
@@ -411,7 +427,7 @@ for (const L of LANGS){
         [{lat:48.14, lon:11.58}, '112', false], [{lat:40.71, lon:-74.0}, null, false]
       ];
       for (const [pos, num, norway] of places){
-        const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
+        const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
         const p = await ctx.newPage();
         const err = watchErrors(p);
         await p.addInitScript(([key, pos]) => { try { localStorage.setItem(key, JSON.stringify(Object.assign({lists:[], hidePacked:false, introDone:true}, pos ? {pos} : {}))); } catch(e){} }, [KEY, pos]);
@@ -447,7 +463,7 @@ for (const L of LANGS){
 
     // sorting in Rediger. Grip drag, long press, sub-items follow, Angre, keyboard, auto-scroll.
     test('Rediger: sorting rows', async ({browser}) => {
-      const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
+      const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
       const p = await ctx.newPage();
       const err = watchErrors(p);
       const it = (id, sub) => Object.assign({id, text:id.toUpperCase(), done:false}, sub ? {sub:true} : {});
@@ -455,7 +471,7 @@ for (const L of LANGS){
       const st = {introDone:true, lang:L.lang, hidePacked:false, lists:[{id:'L1', name:'Test', notes:'', modes:{}, cats:[
         {id:'k1', name:'K1', open:true, items:[it('a'), it('a1', 1), it('a2', 1), it('b'), it('c'), it('c1', 1)]},
         {id:'k2', name:'K2', open:true, items:long}]}]};
-      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+      await seed(p, st);
       await p.goto('./');
       await p.locator('#listBtn').click();
       await p.locator('#main [data-sel="L1"]').click();
@@ -477,6 +493,9 @@ for (const L of LANGS){
       await p.locator('#main li.item[data-item="b"] .grip').focus(); await p.keyboard.press('ArrowUp');
       await expect.poll(() => order('k1')).toEqual(['B', 'A', 'A1', 'A2', 'C', 'C1']);
       // a sub-item dragged to the top lands first as an ordinary thing
+      // C1's grip sits just above the tab bar, where holding a row scrolls the page; on a slow run the first moves
+      // dwelt there long enough to scroll, and the drop landed one place off. Start the drag clear of that zone.
+      await p.evaluate(() => scrollBy(0, 100)); await p.waitForTimeout(150);
       g = await box('li.item[data-item="c1"] .grip'); const top = await box('[data-cat="k1"] li.item');
       await p.mouse.move(g.x + 20, g.y + 22); await p.mouse.down();
       await p.mouse.move(g.x + 20, g.y + 12, {steps: 2});
@@ -527,12 +546,12 @@ for (const L of LANGS){
     // notes keep your order, move by long press, and get a colour with a name. Pinned
     // notes move too, among themselves; a pinned note alone (as here) does not lift.
     test('Notater: move by long press, colour and colour names', async ({browser}) => {
-      const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
+      const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}, hasTouch: true});
       const p = await ctx.newPage();
       const err = watchErrors(p);
       const n = (id, t, extra) => Object.assign({id, title:id.toUpperCase(), text:'text ' + id, t}, extra || {});
       const st = {introDone:true, lang:L.lang, lists:[], noteOrder:1, notes:[n('p', 1, {pin:true}), n('a', 4), n('b', 3), n('c', 2), n('d', 1)]};
-      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+      await seed(p, st);
       await p.goto('./');
       await p.locator('#tabbar [data-tab="notes"]').click();
       const order = async () => (await p.locator('#main .notes-ix .ix-t').allTextContents()).map(x => x.trim());
@@ -577,12 +596,12 @@ for (const L of LANGS){
     // the start state. A fresh start opens Pakkliste folded; a reload (the update reload, or the app
     // coming back) keeps the page; Utemodus shows the list as one row and no Turtype; Start på nytt also resets Lett dagstur and Nattlys.
     test('start state: fresh start, reload, Utemodus page and Start på nytt', async ({browser}) => {
-      const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
+      const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
       const p = await ctx.newPage();
       const err = watchErrors(p);
       const st = {lists:[], hidePacked:false, introDone:true, lastNav:{tab:'guide', view:null},
         std:{done:{}, modes:{}, light:{'std:firstaid':true}, open:{'std:start':true}}, v:2, night:true, nightHue:'red'};
-      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+      await seed(p, st);
       await p.goto('./');
       // fresh start: Pakkliste, every category folded, even though the last page was Guider
       await expect(p.locator('#tabbar [data-tab="list"]')).toHaveAttribute('aria-current', 'page');
@@ -635,11 +654,11 @@ for (const L of LANGS){
     // 15 minutes of going to the background the app returns to the page you were on; after that it is a fresh start.
     test('start state: return within 15 minutes', async ({browser}) => {
       for (const [ago, back] of [[5, true], [16, false]]){
-        const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
+        const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
         const p = await ctx.newPage();
         const err = watchErrors(p);
         const st = {lists:[], hidePacked:false, introDone:true, lastNav:{tab:'guide', view:null}, hiddenAt: Date.now() - ago * 60000};
-        await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+        await seed(p, st);
         await p.goto('./');
         await expect(p.locator(`#tabbar [data-tab="${back ? 'guide' : 'list'}"]`), `${ago} minutes`).toHaveAttribute('aria-current', 'page');
         await p.waitForTimeout(200);
@@ -652,7 +671,7 @@ for (const L of LANGS){
     test('Om rådene: emergency line by place', async ({browser}) => {
       const places = [[null, ['113', '112']], [{lat:59.91, lon:10.75}, ['113', '112']], [{lat:48.14, lon:11.58}, ['112']], [{lat:40.71, lon:-74.0}, []]];
       for (const [pos, nums] of places){
-        const ctx = await browser.newContext({locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
+        const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
         const p = await ctx.newPage();
         const err = watchErrors(p);
         await p.addInitScript(([key, pos]) => { try { localStorage.setItem(key, JSON.stringify(Object.assign({lists:[], hidePacked:false, introDone:true}, pos ? {pos} : {}))); } catch(e){} }, [KEY, pos]);
@@ -714,10 +733,10 @@ test.describe('nattlys', () => {
       {id:'c', title:'C', text:'z', t:1740000000000, c:1}, {id:'d', title:'D', text:'w', t:1730000000000, c:3}, {id:'e', title:'E', text:'v', t:1720000000000, c:5},
       {id:'f', title:'', text:'', t:1710000000000, priv:1, iv:'AAAAAAAAAAAAAAAA', ct:'AAAAAAAAAAAAAAAAAAAAAAAA'}];   // a locked private note
     for (const scheme of ['light', 'dark']) for (const hue of ['red', 'green']){
-      const ctx = await browser.newContext({colorScheme: scheme, serviceWorkers: 'block', viewport: {width: 390, height: 780}, locale: 'nb-NO'});
+      const ctx = await newContext(browser, {colorScheme: scheme, serviceWorkers: 'block', viewport: {width: 390, height: 780}, locale: 'nb-NO'});
       const p = await ctx.newPage();
       const st = {lists:[], introDone:true, lang:'no', skin, field:true, night:true, nightHue:hue, notes, noteOrder:1, noteColors:['Fiske', 'Turer', '', 'Ideer', ''], pos:{lat:58.97, lon:5.73, t:1760000000000}};
-      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+      await seed(p, st);
       await p.goto('./');
       const found = {};
       const check = async name => { const r = await p.evaluate(audit, hue); if (r.length) found[name] = r; };
@@ -756,11 +775,8 @@ test.describe('nattlys', () => {
    Opened by holding a Nødmodus button 1 s (also in Regnlås); numbers by place; position and SMS; lights; guide links lead back;
    Avslutt and Back close it; a reload while it is open opens it again. */
 test.describe('nødmodus', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = seedGo;
   const slideOff = async p => {
     const k = await p.locator('#slKnob').boundingBox(), tr = await p.locator('#slTrack').boundingBox();
     await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down();
@@ -956,10 +972,10 @@ test.describe('nødmodus', () => {
    every guest can be drawn; sliding the handle puts the fire out and hides the canvas. */
 test.describe('bål', () => {
   test('light, add wood, guests, put out', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p = await ctx.newPage();
     const err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true}]);
+    await seed(p, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true});
     await p.goto('./');
     const hold = async (sel, ms) => {
       const b = await p.locator(sel).first().boundingBox();
@@ -997,7 +1013,7 @@ test.describe('bål', () => {
 test.describe('bål gjester', () => {
   // one test per guest, so they run in parallel (all eight in one test took about 90 s)
   const openFire = async browser => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p = await ctx.newPage();
     const err = watchErrors(p);
     await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true}]);
@@ -1038,7 +1054,7 @@ test.describe('bål gjester', () => {
    then the lights, Dine lister (with the list name) and Pakkliste. A tap grows Nødmodus over Utemodus for about 3 s
    without opening it; a hold on it opens. Besøk Av gives no guest, Ofte one within 3 minutes. */
 test.describe('innstillinger 0.22', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const start = async (p, st, test) => {
     await p.addInitScript(([key, s, tst]) => { if (tst) window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st, !!test]);
     await p.goto('./');
@@ -1186,7 +1202,7 @@ test.describe('innstillinger 0.22', () => {
    wood wakes it and takes the screen again. The wake lock and fillText are watched through small stand-ins. */
 test.describe('bål sover', () => {
   test('burns out, Z, sleeps, wakes on wood', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p = await ctx.newPage();
     const err = watchErrors(p);
     await p.addInitScript(([key, s]) => {
@@ -1390,15 +1406,30 @@ test.describe('datasikkerhet', () => {
 /* ---------- the service worker caches the app and opens it offline ---------- */
 // The app registers its service worker on https or localhost only, so these tests use localhost.
 async function openSw(page){
-  await page.addInitScript(([key]) => {
-    try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], hidePacked:false, introDone:true})); } catch(e){}
-  }, [KEY]);
+  await seed(page, {lists:[], hidePacked:false, introDone:true});
   await page.goto('http://localhost:4173/');
   await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
 }
 test.describe('service worker', () => {
   test.use({serviceWorkers:'allow', locale:'nb-NO'});
+  test('an update removes the older Varde cache, keeps another app\'s cache and the lists', async ({page}) => {
+    // caches made before the app's worker installs: an older build of Varde, and another app on the same address
+    await page.goto('http://localhost:4173/manifest.webmanifest');
+    await page.evaluate(async () => { await (await caches.open('varde-b1')).put('/old', new Response('old')); await (await caches.open('other-app-v1')).put('/x', new Response('x')); });
+    const lists = [{id:'L1', name:'Behold meg', notes:'', modes:{}, cats:[{id:'c1', name:'', open:false, items:[{id:'i1', text:'Kniv', done:true}]}]}];
+    await seed(page, {lists, main:'L1', introDone:true, lang:'no'});
+    await page.goto('http://localhost:4173/');
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    const cache = (SW.match(/const CACHE\s*=\s*'([^']+)'/) || [])[1];
+    await expect.poll(() => page.evaluate(() => caches.keys()), {timeout:15000}).not.toContain('varde-b1');
+    const keys = await page.evaluate(() => caches.keys());
+    expect(keys).toContain(cache);
+    expect(keys).toContain('other-app-v1');
+    const st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    expect(st.lists[0].name).toBe('Behold meg');
+    expect(st.lists[0].cats[0].items[0]).toMatchObject({text:'Kniv', done:true});
+  });
   test('installs, caches every asset, and opens the app offline', async ({page, context}) => {
     await openSw(page);
     await page.reload();
@@ -1503,9 +1534,9 @@ test.describe('kompass', () => {
     expect(Math.abs(o('venus').az - 335)).toBeLessThan(1.5); expect(Math.abs(o('venus').alt + 39)).toBeLessThan(1.5);
     expect(Math.abs(((o('polaris').az + 180) % 360) - 180)).toBeLessThan(1.5); expect(Math.abs(o('polaris').alt - 58.97)).toBeLessThan(1.5);
   });
-  const ctxFor = (browser, locale) => browser.newContext({locale: locale || 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxFor = (browser, locale) => newContext(browser, {locale: locale || 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     // newer Chromium has DeviceOrientationEvent.requestPermission() (as on the iPhone) and denies it in a headless test:
     // answer it as a user tapping Allow would, so Start kompasset starts
     await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
@@ -1606,7 +1637,7 @@ test.describe('kompass', () => {
     expect(err).toEqual([]);
     await ctx.close();
     // with reduced motion the light stands still
-    const c2 = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'}), q = await c2.newPage();
+    const c2 = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'}), q = await c2.newPage();
     await start(q, {lists:[], introDone:true, lang:'no'});
     await q.locator('#tabbar [data-tab="compass"]').click();
     expect(await q.locator('#main .c-read .c-go').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
@@ -1648,7 +1679,7 @@ test.describe('kompass', () => {
     expect(err).toEqual([]);
     await ctx.close();
     // with reduced motion: no morph
-    const c2 = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'}), q = await c2.newPage();
+    const c2 = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'}), q = await c2.newPage();
     await start(q, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await q.locator('#tabbar [data-tab="compass"]').click();
     await q.locator('#main .c-nav .fwd').click();
@@ -1658,7 +1689,7 @@ test.describe('kompass', () => {
     await c2.close();
   });
   for (const w of [360, 390]) test(`morf 0.41: in Utemodus the title keeps to one line and the three modes line up (${w} px)`, async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:w, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:w, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'no', field:true, pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.locator('#tabbar [data-tab="compass"]').click();
     const fwd = p.locator('#main .c-nav .fwd');
@@ -1738,11 +1769,10 @@ test.describe('kompass', () => {
    overhead, with its mark on the ring. Tenerife 1 Mar 03:20: the Milky Way lies low along the horizon, so no band.
    Nødmodus points to the real whistle in both languages. */
 test.describe('melkeveien', () => {
-  const ctxFor = (browser, locale) => browser.newContext({locale, serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxFor = (browser, locale) => newContext(browser, {locale, serviceWorkers:'block', viewport:{width:390, height:780}});
   const open = async (p, lang, pos, when) => {
     await p.clock.setFixedTime(new Date(when));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:Object.assign({t:Date.now()}, pos)}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:Object.assign({t:Date.now()}, pos)});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
@@ -1796,11 +1826,10 @@ test.describe('melkeveien', () => {
    names overlap. The list has three groups in order; Høyest først puts Deneb (55°) before Rigel (3°) in Stjerner, and the
    choice survives a reload. «lavt over horisonten» for Rigel. Help text and guides carry the new texts. */
 test.describe('stjerner 0.19', () => {
-  const ctxFor = (browser, locale) => browser.newContext({locale, serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxFor = (browser, locale) => newContext(browser, {locale, serviceWorkers:'block', viewport:{width:390, height:780}});
   const open = async (p, lang, pos, when) => {
     await p.clock.setFixedTime(new Date(when));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:Object.assign({t:Date.now()}, pos)}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:Object.assign({t:Date.now()}, pos)});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
@@ -1926,11 +1955,9 @@ test.describe('stjerner 0.25.2', () => {
   });
   for (const L of LANGS) test(`Polaris on its own line, the stars below in true order (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));  // Stavanger: Vega, Capella and Deneb up, all circumpolar
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
+    await seed(p, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     await p.locator('#main [data-act="cStars"]').click();
@@ -2005,11 +2032,10 @@ test.describe('månen 0.20', () => {
     for (let m = 0; m < 24 * 60; m += 10){ const t = new Date(Date.parse('2026-11-24T00:00:00Z') + m * 60000), o = MOON.moonOrient(t, -33.87, 151.21); const h = Math.abs(Math.atan2(Math.sin(o.H), Math.cos(o.H))); if (o.alt > 0 && (!best || h < best.h)) best = {h, t}; }
     expect(tycho(best.t.toISOString(), -33.87, 151.21).y).toBeGreaterThan(0.3);
   });
-  const ctxFor = (browser, locale, extra) => browser.newContext(Object.assign({locale, serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, locale, extra) => newContext(browser, Object.assign({locale, serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const start = async (p, lang) => {
     await p.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.goto('./');
   };
   const TX = {no:{q:'Fasene', full:'Fullmånen gjennom året', rise:'når den står opp', side:'Ved ekvator går fullmånen nesten rett over hodet', pause:'Pause', play:'Spill av', credit:'Havene er tegnet etter et fullmånebilde tatt fra Stavanger 27. desember 2023.', nn:'Sør-Norge'},
@@ -2131,11 +2157,9 @@ test.describe('månen 0.29', () => {
     en:{tag:'supermoon', cap:'· supermoon · Beaver Moon', q:'Supermoon and micromoon', names:'Full moon names'}};
   for (const L of LANGS) test(`the tag on Kompass, the guide button and the caption (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-11-24T20:00:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
+    await seed(p, {lists:[], introDone:true, lang:L.lang, pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     await openSky(p);   // the Kompass folds start closed
@@ -2157,11 +2181,9 @@ test.describe('månen 0.29', () => {
     await ctx.close();
   });
   test('the caption shows kind and name, and the button is there without a position', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'});
     await p.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:'no'}]);
+    await seed(p, {lists:[], introDone:true, lang:'no'});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     const btn = p.locator('#main section.sky .moon-row [data-act="openGuide"][data-sec="moon"]');
@@ -2203,11 +2225,9 @@ test.describe('retning om dagen 0.30', () => {
     }
   });
   const open = async (browser, lang, locale, at, pos) => {
-    const ctx = await browser.newContext({locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date(at));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:Object.assign({t:Date.now()}, pos)}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:Object.assign({t:Date.now()}, pos)});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     return {ctx, p, err};
@@ -2306,12 +2326,11 @@ test.describe('formørkelser 0.31', () => {
     expect(new Date(lunar(40.71, -74.01).max).toISOString().slice(0, 10)).toBe('2029-06-26');
   });
   const open = async (browser, L, at, pos) => {
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date(at));
     const st = {lists:[], introDone:true, lang:L.lang};
     if (pos) st.pos = Object.assign({t:Date.now()}, pos);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
     return {ctx, p, err};
@@ -2366,11 +2385,9 @@ test.describe('formørkelser 0.31', () => {
    for the four strong showers only; none outside a shower. */
 test.describe('stjerneskudd 0.42', () => {
   const open = async (browser, lang, at) => {
-    const ctx = await browser.newContext({locale: lang === 'no' ? 'nb-NO' : 'en-GB', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'no' ? 'nb-NO' : 'en-GB', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date(at));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.parse(at)}}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.parse(at)}});
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -2450,11 +2467,10 @@ test.describe('stjerneskudd 0.42', () => {
    reminders each; without a position no file. The welcome page names the other tabs. */
 test.describe('himmelvarsel 0.32', () => {
   const open = async (browser, L, at, extra) => {
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
     await p.clock.setFixedTime(new Date(at));
     const st = Object.assign({lists:[], introDone:true, lang:L.lang, pos:{lat:59.91, lon:10.75, t:Date.parse(at)}}, extra || {});
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -2595,11 +2611,8 @@ const CONTRAST_AUDIT = () => {
     return [...new Set(bad)].slice(0, 6);
 };
 test.describe('regnlås og tilgjengelighet', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = seedGo;
   const hold = async (p, sel, clockMs) => {
     const b = await p.locator(sel).boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
@@ -2689,9 +2702,9 @@ test.describe('regnlås og tilgjengelighet', () => {
     const audit = CONTRAST_AUDIT;
     const found = {};
     for (const skin of SKINS) for (const scheme of ['light', 'dark']){
-      const ctx = await browser.newContext({colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:780}, locale:'nb-NO'});
+      const ctx = await newContext(browser, {colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:780}, locale:'nb-NO'});
       const p = await ctx.newPage();
-      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang:'no', skin, pos:{lat:58.97, lon:5.73, t:1760000000000}}]);
+      await seed(p, {lists:[], introDone:true, lang:'no', skin, pos:{lat:58.97, lon:5.73, t:1760000000000}});
       await p.goto('./');
       const check = async name => { const r = await p.evaluate(audit); if (r.length) found[`${skin} ${scheme} ${name}`] = r; };
       await p.locator('#main [data-act="foldAll"]').click(); await check('list');
@@ -3016,7 +3029,7 @@ test.describe('privat', () => {
     await page.locator('#bkPw1').fill('Tr0llstigen!x');
     await expect(page.locator('#bkPw1M')).toContainText('Middels');
     // English
-    const ctx = await browser.newContext({locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx = await newContext(browser, {locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p2 = await ctx.newPage(), err2 = watchErrors(p2);
     await openApp(p2);
     await newNote(p2, 'Strength', 'text');
@@ -3042,7 +3055,7 @@ test.describe('privat', () => {
     const old = async (id, ti, tx, rcv) => { const e = await gcm(dk, enc8(JSON.stringify({ti, tx}))); return Object.assign({id, t:t0, priv:1, iv:b64(e.iv), ct:b64(e.ct), title:'', text:''}, rcv ? {rcv} : {}); };
     const st0 = {lists:[], introDone:true, notes:[await old('nA', 'Gammel A', 'tekst A', {n:'Kari Fjellstad', t:t0}), await old('nB', 'Gammel B', 'tekst B')],
       priv:{v:1, kdf:'pbkdf2-sha256', iter:600000, salt:b64(wsalt), iv:b64(w.iv), wrap:b64(w.ct)}};
-    await page.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st0]);
+    await seed(page, st0);
     await page.goto('./');
     await goTab(page, 'notes');
     await expect(page.locator('#main .notes-ix .priv-locked')).toHaveCount(2);
@@ -3095,7 +3108,7 @@ test.describe('privat', () => {
       notes:[await old('nA', 'Gammel A', 'tekst A', {n:'Kari Fjellstad', t:t0}), await old('nB', 'Gammel B', 'tekst B')],
       priv:{v:1, kdf:'pbkdf2-sha256', iter:600000, salt:b64(wsalt), iv:b64(w.iv), wrap:b64(w.ct)}};
     await page.clock.install({time:new Date('2026-11-22T10:00:00')});
-    await page.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st0]);
+    await seed(page, st0);
     await page.goto('./');
     await expect(page.locator('#tabbar [data-tab]')).toHaveCount(5);
     await page.clock.pauseAt(new Date('2026-11-22T11:00:00'));
@@ -3131,8 +3144,8 @@ test.describe('privat', () => {
 
   test('links and backups: version 2 checks the header; old ones still open (0.25.0)', async ({page, browser}) => {
     const errors = watchErrors(page);
-    const ctxFor = () => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const fresh = async ctx => { const p = await ctx.newPage(); await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true})); } catch(e){} }, [KEY]); return p; };
+    const ctxFor = () => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const fresh = async ctx => { const p = await ctx.newPage(); await seed(p, {lists:[], introDone:true}); return p; };
     // a new link is version 2
     await openApp(page);
     await newNote(page, 'Ny lenke', 'kartet ligger i sekken');
@@ -3257,9 +3270,9 @@ test.describe('privat', () => {
     await expect(page.locator('#shPwSt')).toHaveText('Minst 8 tegn.');
     await page.locator('#overlay [data-s="cancel"], #overlay [data-sheet-close]').first().click();
     // the other phone: a wrong password adds nothing, the right one adds the note
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p2 = await ctx.newPage(), err2 = watchErrors(p2);
-    await p2.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true})); } catch(e){} }, [KEY]);
+    await seed(p2, {lists:[], introDone:true});
     await p2.goto(url);
     await expect(p2.locator('#overlay h3')).toHaveText('Notatet er låst med passord');
     await pwOk(p2, 'feil-feil-feil');
@@ -3308,9 +3321,9 @@ test.describe('privat', () => {
     expect(JSON.parse(locked).enc).toBe(2);   // enc 2 checks its plain fields
     expect(locked).not.toContain('innhold B');
     // a new phone: the locked backup needs its password; private notes come with the old private password
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p2 = await ctx.newPage(), err2 = watchErrors(p2);
-    await p2.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true})); } catch(e){} }, [KEY]);
+    await seed(p2, {lists:[], introDone:true});
     await p2.goto('./');
     await p2.locator('#listBtn').click();
     await p2.locator('[data-la="backup"]').click();
@@ -3348,9 +3361,9 @@ test.describe('privat', () => {
     expect(err2).toEqual([]);
     await ctx.close();
     // a phone with another private password: asks for the backup's, then seals the notes with its own
-    const ctx3 = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const ctx3 = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     const p3 = await ctx3.newPage(), err3 = watchErrors(p3);
-    await p3.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true})); } catch(e){} }, [KEY]);
+    await seed(p3, {lists:[], introDone:true});
     await p3.goto('./');
     await newNote(p3, 'Eget', 'mitt eget');
     await makePrivate(p3, 'annet-passord', true);
@@ -3378,9 +3391,8 @@ test.describe('privat', () => {
   });
 
   test('Utemodus and Regnlås never ask for the password', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true})); } catch(e){} }, [KEY]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true});
     await p.goto('./');
     await newNote(p, 'Felt', 'tekst');
     await makePrivate(p, PW, true);
@@ -3574,12 +3586,8 @@ test.describe('notater lagrer 0.22.1', () => {
    overview has cards of one height with date, colour name and «Delt n×» / «Mottatt»; Dine lister in sections with the main
    list first; a colour wave through the list name when the app opens and after the main list changes. */
 test.describe('fra testing 0.23', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = startApp;
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const own = (id, name, extra) => Object.assign({id, name, notes:'', modes:{}, cats:[{id:'k' + id, name:'K', open:true, items:[{id:'a' + id, text:'A', done:false}]}]}, extra || {});
   const BASE = {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no'};
@@ -3818,12 +3826,8 @@ test.describe('appikon 0.23.3', () => {
    Typing saves itself everywhere (Rediger sheets, «Legg til en ting», Sekkvekt, links), the note's icon buttons,
    «Lagret» at the top with a fading box, and the position button and its age line on Kompass. */
 test.describe('fra testing 0.24', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = startApp;
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const hidden = (p, on) => p.evaluate(on => { Object.defineProperty(document, 'hidden', {configurable:true, get:() => on}); Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => on ? 'hidden' : 'visible'}); if (on) document.dispatchEvent(new Event('visibilitychange')); }, on);
   const BASE = {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no'};
@@ -4173,7 +4177,7 @@ test.describe('fra testing 0.24', () => {
 test.describe('landskap 0.24.1', () => {
   for (const L of [{lang:'no', locale:'nb-NO', txt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.'}, {lang:'en', locale:'en-GB', txt:'The landscape at the bottom shows Rondeslottet seen from Tron.'}]){
     test(`Innstillinger ends with the ridges, under the version line, with no text over them (${L.locale})`, async ({browser}) => {
-      const ctx = await browser.newContext({locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+      const ctx = await newContext(browser, {locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
       await p.addInitScript(([k, lang]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({v:2, introDone:true, lang, lists:[]})); }, [KEY, L.lang]);
       await p.goto('./');
       await p.locator('#hdrSet').click();
@@ -4201,12 +4205,8 @@ test.describe('landskap 0.24.1', () => {
 
 /* ---------- the ridges in the right order, rising one by one, and the landscape under a note ---------- */
 test.describe('landskap 0.24.2', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([k, s]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = startApp;
   const BASE = {v:2, introDone:true, lang:'no', lists:[]};
   const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
   const fills = land => land.locator('path').evaluateAll(ps => ps.map(x => getComputedStyle(x).fill));
@@ -4355,8 +4355,7 @@ test.describe('melkeveien guide 0.26', () => {
   const openSec = async (p, k) => { if (!(await sec(p, k).getAttribute('open') !== null)) await sec(p, k).locator('> summary').click(); };
   for (const L of LANGS) test(`the guide: photo, labels, the whole band, places and darkness (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
     await openApp(p);
     await goTab(p, 'guide');
@@ -4478,8 +4477,7 @@ test.describe('melkeveien guide 0.26', () => {
   });
   // zoom with two fingers or a double tap, up to MW_ZMAX; drag, wrap, names and hatching keep working
   test('the panorama zooms, and keeps dragging, wrapping and its names (0.27.0)', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
     await openApp(p);
     await goTab(p, 'guide');
@@ -4537,8 +4535,7 @@ test.describe('melkeveien guide 0.26', () => {
     await ctx.close();
   });
   test('Min posisjon fetches a position when there is none (0.27.0)', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, geolocation:{latitude:69.65, longitude:18.96}, permissions:['geolocation']});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, geolocation:{latitude:69.65, longitude:18.96}, permissions:['geolocation']});
     await openApp(p);
     await goTab(p, 'guide');
     await openRow(p, 'milkyway');
@@ -4558,11 +4555,9 @@ test.describe('melkeveien guide 0.26', () => {
   });
   for (const L of LANGS) test(`search finds its parts, and the links lead to it (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
+    await seed(p, {lists:[], introDone:true, pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.goto('./');
     await goTab(p, 'guide');
     await p.locator('#main .gs-btn').click();
@@ -4613,11 +4608,9 @@ test.describe('melkeveien guide 0.26', () => {
 test.describe('melkeveien nå 0.27', () => {
   const at = new Date('2025-09-26T19:30:00Z'), lat = 62.2, lon = 9.6;
   const open = async (browser, lang, extra) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(at);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang}, extra)]);
+    await seed(p, Object.assign({lists:[], introDone:true, lang}, extra));
     await p.goto('./');
     await goTab(p, 'compass');
     await p.locator('#main [data-act="cStars"]').click();
@@ -4704,11 +4697,9 @@ test.describe('melkeveien nå 0.27', () => {
 test.describe('tilbake 0.27.2', () => {
   const at = new Date('2025-09-26T19:30:00Z'), lat = 62.2, lon = 9.6;
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(at);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:{lat, lon, t:at.getTime()}}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:{lat, lon, t:at.getTime()}});
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -4867,11 +4858,9 @@ test.describe('melkeveien 0.28', () => {
   const top = (dec, lat) => Math.round(90 - Math.abs(lat - dec));
   const H = {lim: Math.round(90 - 29.008), n55: top(-29.008, 55), svg: top(-29.008, 58.97), m24: top(-18.48, 58.97)};
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2025-09-26T19:30:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:{lat:62.2, lon:9.6, t:Date.parse('2025-09-26T19:30:00Z')}}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:{lat:62.2, lon:9.6, t:Date.parse('2025-09-26T19:30:00Z')}});
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -4950,12 +4939,8 @@ test.describe('melkeveien 0.28', () => {
 /* ---------- the landscape down at the tab bar under a short note, the Notater buttons,
    Sikkerhetskopi in Innstillinger and the backup reminder as a pop-up ---------- */
 test.describe('fra testing 0.28.1', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([k, s]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = startApp;
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const BASE = {v:2, introDone:true, lang:'no', lists:[]};
   const DAY = 86400000;
@@ -5056,7 +5041,7 @@ test.describe('fra testing 0.28.1', () => {
     expect((await stored(p)).bkSnooze || 0).toBeLessThan(Date.now());
     await settle(p, err); await ctx.close();
     // ✕ on the pop-up counts as Senere; English text
-    ctx = await browser.newContext({locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}}); p = await ctx.newPage(); err = watchErrors(p);
+    ctx = await newContext(browser, {locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}}); p = await ctx.newPage(); err = watchErrors(p);
     await start(p, Object.assign({}, due, {lang:'en'}));
     await expect(p.locator('#panel[data-bkpop="1"] h3')).toHaveText('Time for a backup');
     await p.locator('#overlay [data-sheet-close]').click();
@@ -5098,10 +5083,8 @@ test.describe('tegn i naturen 0.33', () => {
   });
   for (const L of LANGS) test(`sections, verdicts and the buttons both ways (${L.lang})`, async ({browser}) => {
     const X = TX[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./');
     await goTab(p, 'guide');
     await openRow(p, 'signs');
@@ -5145,10 +5128,8 @@ test.describe('tegn i naturen 0.33', () => {
    phone is in dark mode, the top bar black too, and every skin still meets the contrast minimum with it on. */
 test.describe('utseende 0.34', () => {
   const open = async (browser, scheme, extra) => {
-    const ctx = await browser.newContext({colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {}));
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -5214,10 +5195,8 @@ test.describe('utseende 0.34', () => {
    Nattlys and with true black. The night-light and contrast tests take Sand by themselves. */
 test.describe('sand 0.35', () => {
   const open = async (browser, scheme, extra) => {
-    const ctx = await browser.newContext({colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang:'no', skin:'sand'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang:'no', skin:'sand'}, extra || {}));
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -5259,10 +5238,8 @@ test.describe('sand 0.35', () => {
    is off by default; no pattern in Nattlys or with true black. The block is written by tools/textures.js. */
 test.describe('mønster 0.36', () => {
   const open = async (browser, scheme, extra) => {
-    const ctx = await browser.newContext({colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {}));
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -5403,11 +5380,7 @@ test.describe('lange notater 0.36.1', () => {
 test.describe('ordlenker 0.37', () => {
   const fs = require('fs'), path = require('path');
   const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const openGuidePage = async (p, k) => { await goTab(p, 'guide'); await openRow(p, k); };
 
   test('every [[g:…]] marker points at a guide (and section) that exists, the same in both languages', () => {
@@ -5436,7 +5409,7 @@ test.describe('ordlenker 0.37', () => {
 
   for (const L of [{lang:'no', loc:'nb-NO', ms:'Melkeveien'}, {lang:'en', loc:'en-GB', ms:'Milky Way'}]){
     test(`a word link opens its guide, and Back makes it glow in its open section (${L.lang})`, async ({browser}) => {
-      const ctx = await browser.newContext({locale:L.loc, serviceWorkers:'block'}), p = await ctx.newPage();
+      const ctx = await newContext(browser, {locale:L.loc, serviceWorkers:'block'}), p = await ctx.newPage();
       const errors = watchErrors(p);
       await start(p, {lists:[], hidePacked:false, introDone:true, lang:L.lang});
       await openGuidePage(p, 'nightsky');
@@ -5463,7 +5436,7 @@ test.describe('ordlenker 0.37', () => {
   }
 
   test('Utemodus frames the link with its group icon and a larger target (style B)', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no'});
     await p.locator('#main [data-act="fieldToggle"]').click();
     await openGuidePage(p, 'nightdir');
@@ -5480,7 +5453,7 @@ test.describe('ordlenker 0.37', () => {
   });
 
   test('Kompass: no button rows for guides; the moon line, Sola høyest and Stjerner og planeter carry the links', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
     const errors = watchErrors(p);
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
     await goTab(p, 'compass');
@@ -5500,13 +5473,9 @@ test.describe('ordlenker 0.37', () => {
 
 // word links to the calculators and Kompass pages, and the even sort switch
 test.describe('ordlenker 0.38', () => {
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   test('a calculator link in Vinterråd opens the calculator, and Back makes it glow', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no'});
     await goTab(p, 'guide'); await openRow(p, 'winter');
     await expect(p.locator('#main .plan-link')).toHaveCount(0);
@@ -5521,7 +5490,7 @@ test.describe('ordlenker 0.38', () => {
     await ctx.close();
   });
   test('Retning om dagen and Melkeveien link to Kompass, Stjerner og planeter and Melkeveien nå in the text', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
     await goTab(p, 'guide'); await openRow(p, 'daydir');
     await p.evaluate(() => document.querySelector('#main details[data-sec="noon"]').open = true);
@@ -5537,7 +5506,7 @@ test.describe('ordlenker 0.38', () => {
     await ctx.close();
   });
   test('the sort switch is one even two-part control across the page', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block'}), p = await ctx.newPage();
     await start(p, {lists:[], hidePacked:false, introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}});
     await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click();
     const [a, b] = await p.locator('#main .st-sort button').all();
@@ -5555,9 +5524,9 @@ test.describe('ordlenker 0.38', () => {
 
 /* ---------- pinned notes move, the long-note scroll, one light colour, the title breath, running lights ---------- */
 test.describe('lys 0.43', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, extra || {}));
   const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
     await p.goto('./');
   };
@@ -5661,11 +5630,9 @@ test.describe('lys 0.43', () => {
 
   test('running light: the sky-event line on the day itself, not the day before, not in Utemodus', async ({browser}) => {
     const open = async (at, extra) => {
-      const ctx = await browser.newContext({locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-      const p = await ctx.newPage(), err = watchErrors(p);
+      const {ctx, p, err} = await phone(browser, {locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
       await p.clock.setFixedTime(new Date(at));
-      await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-        [KEY, Object.assign({lists:[], introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.parse(at)}}, extra || {})]);
+      await seed(p, Object.assign({lists:[], introDone:true, lang:'no', pos:{lat:59.91, lon:10.75, t:Date.parse(at)}}, extra || {}));
       await p.goto('./');
       await expect(p.locator('#main .sky-note')).toHaveCount(1);
       return {ctx, p, err};
@@ -5806,8 +5773,8 @@ test.describe('lange notater 0.43', () => {
 /* ---------- one fold rule, «Om kompasset» in two, three heading levels, «sola» ---------- */
 test.describe('fold 0.44', () => {
   const POS = {lat:58.97, lon:5.73, t:Date.now()};
-  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-  const boot = async (p, st) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, st]); await p.goto('./'); };
+  const ctxFor = browser => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = seedGo;
   const tabGo = (p, k) => p.locator(`#tabbar [data-tab="${k}"]`).click();
   const openGuide = async (p, name) => {
     await tabGo(p, 'guide');
@@ -5970,7 +5937,7 @@ test.describe('fold 0.44.1', () => {
     expect(errors).toEqual([]);
   });
   test('Melkeveien nå: the line is open with the word link, the help is one closed fold, the credit stays', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({introDone:true, lang:'no', lists:[], pos:{lat:58.97, lon:5.73, t:Date.now()}})); } catch(e){} }, KEY);
     await p.goto('./');
     await goTab(p, 'compass'); await p.locator('#main [data-act="cStars"]').click(); await p.locator('#main .c-nav .fwd').click();
@@ -5995,8 +5962,8 @@ test.describe('lister 0.45', () => {
     {id:'k2', name:'Tøy', note:'', mode:null, bag:false, open:true, items:[it('e', 'Lue')]},
     {id:'bg', name:'Førstehjelp', note:'', mode:null, bag:true, open:true, items:[it('f', 'Plaster')]}]});
   const L2 = () => ({id:'L2', name:'Fiske', notes:'', modes:{}, cats:[{id:'f1', name:'Utstyr', note:'', mode:null, bag:false, open:true, items:[]}]});
-  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-  const boot = async (p, lists, lang) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, {introDone:true, lang: lang || 'no', lists}]); await p.goto('./'); };
+  const ctxFor = (browser, lang) => newContext(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = async (p, lists, lang) => { await seed(p, {introDone:true, lang: lang || 'no', lists}); await p.goto('./'); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const list = async (p, id) => (await stored(p)).lists.find(l => l.id === id);
   const names = async (p, id, cat) => (await list(p, id)).cats.find(c => c.id === cat).items.map(i => (i.sub ? '>' : '') + i.text + (i.done ? '✓' : ''));
@@ -6203,8 +6170,8 @@ test.describe('løse ting 0.51', () => {
   const cat = (id, name, items, extra) => Object.assign({id, name, note:'', mode:null, bag:false, open:true, items}, extra || {});
   const L1 = () => ({id:'L1', name:'Hyttetur', notes:'', modes:{}, cats:[cat('k1', 'Kjøkken', [it('a', 'Kokesett')]), cat('k2', 'Tøy', [it('e', 'Lue')])]});
   const L2 = () => ({id:'L2', name:'Fiske', notes:'', modes:{}, cats:[cat('f1', 'Utstyr', [it('g', 'Stang')])]});
-  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-  const boot = async (p, lists, extra) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no', lists}, extra || {})]); await p.goto('./'); };
+  const ctxFor = (browser, lang) => newContext(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = async (p, lists, extra) => { await seed(p, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no', lists}, extra || {})); await p.goto('./'); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const list = async (p, id) => (await stored(p)).lists.find(l => l.id === id);
   const shape = async (p, id) => (await list(p, id)).cats.map(c => c.name + ':' + c.items.map(i => i.text).join(','));
@@ -6408,12 +6375,8 @@ test.describe('løse ting 0.51', () => {
 });
 
 test.describe('poser 0.49', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1400}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1400}}, extra || {}));
+  const start = startApp;
   // Dagstur: Topplomme, Hovedrom; Pakkpose is a plain category; Tur 2 is another own list
   const ST = (extra) => Object.assign({v:2, introDone:true, lang:'no', std:{done:{}, modes:{}, light:{}, open:{}}, main:'D1',
     lists:[
@@ -6785,12 +6748,8 @@ test.describe('poser 0.49', () => {
 });
 
 test.describe('lister 0.47', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = startApp;
   const ST = (extra) => Object.assign({v:2, introDone:true, lang:'no', std:{done:{}, modes:{}, light:{}, open:{}}, main:'H1',
     lists:[
       {id:'H1', name:'Hyttetur', notes:'', modes:{}, cats:[
@@ -6977,16 +6936,12 @@ test.describe('lister 0.47', () => {
 // a list added as a trip type folds as one group under its heading, and the Utemodus button and the
 // header morph between the modes, keeping their size.
 test.describe('turtype-fold 0.52', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   // the standard list as main list, with an own list of loose things only (no category) switched on as a trip type
   const ST = () => ({v:2, introDone:true, lang:'no', hidePacked:false, main:'std', std:{done:{}, modes:{'L:T1':true}, light:{}, open:{}},
     lists:[{id:'T1', name:'Kanotur', tripType:true, notes:'', modes:{}, cats:[
       {id:'t0', name:'', items:[{id:'z1', text:'Padleåre', done:false}, {id:'z2', text:'Vannsekk', done:false}]}]}]});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const head = p => p.locator('#main .tg-head[data-grp-head="T1"]'), grp = p => p.locator('#main .trip-grp[data-grp="T1"]');
 
   test('a trip type with only loose things starts closed, opens, and is remembered until a fresh start', async ({browser}) => {
@@ -7054,9 +7009,9 @@ test.describe('turtype-fold 0.52', () => {
 });
 
 test.describe('utemodus-morf 0.52', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const start = async (p) => {
-    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], hidePacked:false, introDone:true})); } catch(e){} }, [KEY]);
+    await seed(p, {lists:[], hidePacked:false, introDone:true});
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
   };
@@ -7134,12 +7089,8 @@ test.describe('utemodus-morf 0.52', () => {
 
 // main things you tick, the «Overskrift» switch, and inner categories as one row in Rediger.
 test.describe('lister 0.53', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = startApp;
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
   // Svein Atle's test list: «Mamma» with «Osteklokke» under it; Førstehjelp is a category inside Gaver
   const JUL = (extra) => Object.assign({v:2, introDone:true, lang:'no', hidePacked:false, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
@@ -7347,10 +7298,10 @@ test.describe('lister 0.53', () => {
 // showers and in Innstillinger, the far-away notice), the pencil on a trip-type heading, and the morphs (A: the sort
 // switch on Stjerner og planeter, B: Skjul pakket, C: a main thing that ticks itself).
 test.describe('kalender-blyant-morf 0.54', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true}, extra || {}));
   const start = async (p, st, at) => {
     if (at) await p.clock.setFixedTime(new Date(at));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
   };
@@ -7577,12 +7528,12 @@ test.describe('kalender-blyant-morf 0.54', () => {
 // in Utemodus rows on Pakkliste never fold away or unfold under Skjul pakket (quick ticks with gloves
 // hit a row that was sliding up); the main thing's delayed tick (C) stays.
 test.describe('utemodus-rader 0.54.1', () => {
-  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxFor = browser => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, hidePacked:true, field:true, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
     lists:[{id:'L1', name:'Jul', notes:'', modes:{}, cats:[{id:'c1', name:'Gaver', open:true, items:[it('b', 'Mamma'), it('c', 'Osteklokke', {sub:true}), it('d', 'Pappa'), it('e', 'Einar', {done:true})]}]}]}, extra || {});
   const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     if (await p.locator('#main [data-act="fieldList"]').getAttribute('aria-expanded') !== 'true') await p.locator('#main [data-act="fieldList"]').click();
@@ -7622,15 +7573,11 @@ test.describe('utemodus-rader 0.54.1', () => {
 // one list box in Utemodus (the name, the count and a chevron fold the list; share at the edge), the
 // same size in both modes, and the list sliding with the mode switch while Nødmodus and the light row open or close.
 test.describe('listeboks-ute 0.55', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, main:'L1', std:{done:{}, modes:{}, light:{}, open:{}},
     lists:[{id:'L1', name:'Påsketur', notes:'', modes:{}, cats:[{id:'c1', name:'Klær', open:false, items:[it('a', 'Lue', {done:true}), it('b', 'Votter')]}]}]}, extra || {});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const box = p => p.locator('#main .list-box'), fold = p => p.locator('#main .list-box [data-act="fieldList"]');
 
   test('one box folds the list in Utemodus, remembered after a reload; share does not fold', async ({browser}) => {
@@ -7709,17 +7656,13 @@ test.describe('listeboks-ute 0.55', () => {
 });
 
 test.describe('lister-sider 0.56', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), main:'std', std:{done:{}, modes:{'L:L2':true}, light:{}, open:{}},
     lists:[{id:'L1', name:'Fjelltur', notes:'', modes:{}, cats:[{id:'c1', name:'Kjøkken', open:true, items:[it('a', 'Brenner'), it('b', 'Gass', {done:true}), it('c', 'Kopp')]}]},
            {id:'L2', name:'Foto', tripType:true, notes:'', modes:{}, cats:[{id:'c2', name:'Ting', open:true, items:[it('d', 'Kamera', {done:true})]}]},
            {id:'L3', name:'Bil', tripType:true, notes:'', modes:{}, cats:[{id:'c3', name:'Ting', open:true, items:[it('e', 'Kjetting', {done:true})]}]}]}, extra || {});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const toLists = async p => { await p.locator('#listBtn').click(); await expect(p.locator('#main .lcard').first()).toBeVisible(); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
 
@@ -7879,18 +7822,14 @@ test.describe('lister-sider 0.56', () => {
 });
 
 test.describe('lister-sider 0.56.1', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
   const many = (p, n, d) => Array.from({length:n}, (_, i) => it(p + i, p + i, {done:i < d}));
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), main:'R', std:{done:{}, modes:{}, light:{}, open:{}},
     lists:[{id:'R', name:'Roadtrip', notes:'', modes:{'L:D':true}, cats:[{id:'c0', name:'T', open:true, items:many('r', 28, 15)}]},
            {id:'D', name:'Dagstursekk', tripType:true, notes:'', modes:{}, cats:[{id:'c1', name:'T', open:true, items:many('d', 8, 8)}]},
            {id:'B', name:'Blabøabøabøablablabøablabøabøabøa', tripType:true, notes:'', modes:{}, cats:[{id:'c2', name:'T', open:true, items:many('b', 1, 0)}]}]}, extra || {});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
 
   test('the «Aktiv» key glows longer than the cards, with a halo', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -7954,7 +7893,7 @@ test.describe('lister-sider 0.56.1', () => {
 
 /* ---------- testing points of 8 Dec ---------- */
 test.describe('testpunkter 0.57.0', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const it = (id, text, x) => Object.assign({id, text, done:false}, x || {});
   const loose = items => ({id:'lo', name:'', note:'', mode:null, bag:false, open:true, items});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), main:'M', std:{done:{}, modes:{}, light:{}, open:{}},
@@ -7962,11 +7901,7 @@ test.describe('testpunkter 0.57.0', () => {
            {id:'A', name:'Skitur', tripType:true, notes:'', modes:{}, cats:[loose([it('s', 'Ski')])]},
            {id:'B', name:'Fisketur', tripType:true, notes:'', modes:{}, cats:[loose([it('f', 'Stang')])]},
            {id:'C', name:'Sykkeltur', notes:'', modes:{}, cats:[loose([it('y', 'Pumpe')])]}]}, extra || {});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
 
   test('loose things fold under «Ting» beside categories, and in Åpne alle; a plain list has no heading', async ({browser}) => {
@@ -8101,15 +8036,11 @@ test.describe('testpunkter 0.57.0', () => {
 
 /* ---------- seven note colours, the colour row folds, lists lifted from the name ---------- */
 test.describe('farger 0.58.0', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const n = (id, c) => Object.assign({id, title:'Notat ' + id, text:'x', t:Date.now()}, c ? {c} : {});
   const it = (id, text) => ({id, text, done:false});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, lists:[], notes:[]}, extra || {});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
 
   test('seven colours: red and white in the editor and the names sheet; five old names are kept', async ({browser}) => {
@@ -8175,13 +8106,9 @@ test.describe('farger 0.58.0', () => {
 
 /* ---------- from a phone check ---------- */
 test.describe('farger 0.58.1', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, lists:[], notes:[]}, extra || {});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
 
   test('choosing a colour while editing a long note keeps the page where it was', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -8206,15 +8133,11 @@ test.describe('farger 0.58.1', () => {
 
 /* ---------- review fixes: Angre, rescue copies, typing sheets, copies, new categories ---------- */
 test.describe('review 0.58.2', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const LIST = {id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:[{id:'i1', text:'Kart', done:false}, {id:'i2', text:'Kompass', done:false}]}]};
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', lists:[LIST], notes:[]}, extra || {});
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const rescues = p => p.evaluate(k => Object.keys(localStorage).filter(x => x.indexOf(k + '-rescue-') === 0).map(x => localStorage.getItem(x)), KEY);
 
   test('a copy gives «Kopiert» with Angre and no check mark; any other save closes Angre and is kept', async ({browser}) => {
@@ -8340,18 +8263,14 @@ test.describe('review 0.58.2', () => {
 
 /* ---------- list fixes from the review, a question before removing a link ---------- */
 test.describe('review 0.58.3', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
     lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[
       {id:'c1', name:'Sekk', open:true, items:[{id:'m1', text:'Brenner', done:true, autoDone:true}, {id:'s1', text:'Vindskjerm', done:true, sub:true}, {id:'x', text:'Kopp', done:false}, {id:'r1', text:'Pose', done:false, link:'b1'}]},
       {id:'b1', name:'Pose', bag:true, open:true, items:[{id:'p1', text:'Plaster', done:true}, {id:'p2', text:'Teip', done:false}]}]},
       {id:'B', name:'Hytte', notes:'', modes:{}, cats:[{id:'c9', name:'Kasse', open:true, items:[]}]}]}, extra || {});
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const row = (p, t) => p.locator('#main li.item', {hasText:t});
 
   test('counts go deep: the heading and «Slette kategorien?» count what lies in the bag', async ({browser}) => {
@@ -8438,16 +8357,12 @@ test.describe('review 0.58.3', () => {
 });
 
 test.describe('review 0.58.4', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:360, height:780}}, extra || {}));
   const many = Array.from({length:24}, (_, k) => ({id:'i' + k, text:'Ting ' + k, done:false}));
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
     lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:many.concat([{id:'last', text:'Siste', done:false}])}]}]}, extra || {});
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   // the free part of the screen above the keyboard: under the header, above the tab bar (or the visible screen)
   const clear = (p, sel) => p.evaluate(s => {
     const el = document.querySelector(s), r = el.getBoundingClientRect(), vv = window.visualViewport;
@@ -8536,18 +8451,14 @@ test.describe('review 0.58.5', () => {
     field:true, listLock:false, fieldList:false, lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Kjøkken', note:'', mode:null, bag:false, open:true,
       items:[it('a', 'Kokesett'), it('b', 'Gass', {sub:true}), it('c', 'Fyrstikker', {sub:true})]}]}]}, extra || {});
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-    await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
-  };
+  const start = startApp;
   const swipe = async (p, sel) => {
     const b = await p.locator(sel).first().boundingBox(), y = b.y + b.height / 2;
     await p.mouse.move(b.x + 20, y); await p.mouse.down(); await p.mouse.move(b.x + 80, y, {steps:5}); await p.mouse.up();
   };
 
   test('Utemodus: a swipe on a control does nothing, a clean tap works; sub-items get the big target', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, ST());
     const row = '#main [data-act="fieldList"]';
     await swipe(p, row);
@@ -8578,7 +8489,7 @@ test.describe('review 0.58.5', () => {
 
   test('no brand names, and English says Compass', async ({browser}) => {
     for (const w of ['Nalgene', 'EpiPen', 'epipen', 'Vipps', 'Velcro']) expect(HTML.includes(w), w).toBe(false);
-    const ctx = await browser.newContext({locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, {lists:[], introDone:true, lang:'en'});
     await p.locator('#tabbar [data-tab="guide"]').click();
     await p.locator('#main [data-gfold="nav"]').click();
@@ -8592,7 +8503,7 @@ test.describe('review 0.58.5', () => {
 /* ---------- the compass start button in Utemodus ---------- */
 test.describe('kompass 0.58.6', () => {
   test('«Start kompasset» keeps its text in the middle of its box in Utemodus', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
+    const ctx = await newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), p = await ctx.newPage(), err = watchErrors(p);
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({lists:[], introDone:true, lang:'no', field:true})); } catch(e){} }, KEY);
     await p.goto('./');
     await p.locator('#tabbar [data-tab="compass"]').click();
@@ -8610,9 +8521,9 @@ test.describe('kompass 0.58.6', () => {
 
 /* ---------- Drikkevann, Mat og vann, Vis i Guider, Utemodus uses and never changes ---------- */
 test.describe('vann 0.59.0', () => {
-  const ctxNo = b => b.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxNo = b => newContext(b, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const ST0 = (x) => Object.assign({lists:[], introDone:true, lang:'no'}, x || {});
-  const begin = async (p, st) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, st]); await p.goto('./'); };
+  const begin = seedGo;
 
   test('Drikkevann: carry it all with camp water, fill up on the way with every method', async ({browser}) => {
     const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -8716,8 +8627,8 @@ test.describe('se listen 0.59.1', () => {
   const ST = {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no', main:'L1',
     lists:[{id:'L1', name:'Tur', notes:'', modes:{}, cats:[{id:'k1', name:'K1', open:true, items:[{id:'a', text:'A', done:false}]}]},
            {id:'L2', name:'Fisketur', notes:'', modes:{}, cats:[{id:'k2', name:'Fiske', open:false, items:[{id:'b', text:'Stang', done:true}]}]}]};
-  const begin = async (p, st) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, st]); await p.goto('./'); };
-  const ctxNo = b => b.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const begin = seedGo;
+  const ctxNo = b => newContext(b, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
 
   test('the standard list and an own list can be seen, view only, and Back returns to Dine lister', async ({browser}) => {
     const ctx = await ctxNo(browser), p = await ctx.newPage(), err = watchErrors(p);
@@ -8781,8 +8692,7 @@ test.describe('se listen 0.59.1', () => {
    without errors; the old steady 2.6 kHz hiss layer is gone from the source. */
 test.describe('bål lyd 0.59.2', () => {
   test('the sound has a limiter and no steady hiss, and crackles without errors', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true}]);
     await p.goto('./');
     const b = await p.locator('#main .lt-btn[data-light="fire"]').first().boundingBox();
@@ -8808,8 +8718,7 @@ test.describe('bål lyd 0.59.2', () => {
    Planlegg are the same height in both languages, also with large text. */
 test.describe('vis i guider 0.59.3', () => {
   for (const lang of ['nb-NO', 'en-GB']) test(`every guide has Vis i Guider from outside Guider (${lang})`, async ({browser}) => {
-    const ctx = await browser.newContext({locale:lang, serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang, serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.addInitScript(() => { window.__vardeTest = {}; });
     await openApp(p);
     const groups = await p.evaluate(() => window.__vardeTest.groups);
@@ -8831,8 +8740,7 @@ test.describe('vis i guider 0.59.3', () => {
   });
 
   for (const [lang, scale] of [['en-GB', 1], ['nb-NO', 1], ['en-GB', 1.6]]) test(`the Planlegg cards are the same height (${lang}, text ×${scale})`, async ({browser}) => {
-    const ctx = await browser.newContext({locale:lang, serviceWorkers:'block', viewport:{width:360, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang, serviceWorkers:'block', viewport:{width:360, height:780}});
     await openApp(p);
     await p.evaluate(s => { document.documentElement.style.fontSize = (16 * s) + 'px'; }, scale);
     await goTab(p, 'plan');
@@ -8849,11 +8757,8 @@ test.describe('vis i guider 0.59.3', () => {
    the tab bar, whose tabs work; when it runs out the buttons are back over the tab bar. A tap on the sign only shows how to
    unlock; holding it 1 s unlocks. Rødt and Grønt nattlys and Bål work while locked, and in night light the bar has no blue. */
 test.describe('regnlås 0.60.0', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-  };
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const start = seedGo;
   const hold = async (p, sel, ms) => {
     const b = await p.locator(sel).boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up();
@@ -8939,7 +8844,7 @@ test.describe('regnlås 0.60.0', () => {
    and swipes a few hundred random spots on three pages, in normal colours and Rødt nattlys, and checks that nothing changed,
    nothing opened and the messages kept to the limit; then real holds still work. */
 test.describe('regnsikker 0.60.1', () => {
-  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxFor = browser => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const ST = {lists:[], introDone:true, lang:'no', field:true, rainLocked:true};
   const start = async (p, st) => {
     await p.addInitScript(([key, s]) => {
@@ -9086,9 +8991,8 @@ test.describe('regnsikker 0.60.1', () => {
    work, a mouse release off the button still ends the hold, and the sign's short-tap hint still comes. */
 test.describe('hold 0.60.2', () => {
   test('after language changes, Naviger and Lås opp still hold, and a release off the button ends a hold', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true, lang:'no', field:true, rainLocked:true})); } catch(e){} }, [KEY]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:'no', field:true, rainLocked:true});
     await p.clock.install();
     await p.goto('./');
     await expect(p.locator('body')).toHaveClass(/locked/);
@@ -9157,10 +9061,9 @@ test.describe('regnlås-kart 0.60.3', () => {
   });
 
   test('Kompass in Regnlås: Start, Hold and the position work with Naviger held, not without', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780},
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780},
       permissions:['geolocation'], geolocation:{latitude:58.97, longitude:5.73, accuracy:10}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({lists:[], introDone:true, lang:'no', field:true, rainLocked:true})); } catch(e){} }, [KEY]);
+    await seed(p, {lists:[], introDone:true, lang:'no', field:true, rainLocked:true});
     // as in 'kompass': answer the orientation permission as a user tapping Allow would
     await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted'}); } catch(e){} });
     await p.goto('./');
@@ -9208,7 +9111,7 @@ test.describe('fiks 0.60.4', () => {
   test.use({locale:'nb-NO'});
   test('the water bottle line opens Drikkevann, in both languages', async ({browser}) => {
     for (const [locale, cook, calc] of [['nb-NO', 'Matlaging', 'Drikkevann'], ['en-GB', 'Cooking', 'Drinking water']]){
-      const ctx = await browser.newContext({locale, serviceWorkers:'block', viewport:{width:390, height:780}}), page = await ctx.newPage(), errors = watchErrors(page);
+      const ctx = await newContext(browser, {locale, serviceWorkers:'block', viewport:{width:390, height:780}}), page = await ctx.newPage(), errors = watchErrors(page);
       await openApp(page);
       const head = page.locator('#main .cat-head').filter({hasText:cook}).first();
       if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
@@ -9286,8 +9189,8 @@ test.describe('lister 0.61', () => {
     cat('k1', 'Kjøkken', [it('b1', 'Kokesett'), it('b2', 'Mamma'), it('b3', 'Osteklokke', {sub:true, done:true}), it('b4', 'Kakeboks', {sub:true})]),
     cat('k2', 'Tøy', [it('c1', 'Lue', {done:true}), it('c2', 'Ullgenser'), it('c3', 'Toalettmappe', {link:'bg1'})]),
     cat('bg1', 'Toalettmappe', [it('d1', 'Tannbørste'), it('d2', 'Såpe')], {bag:true})]});
-  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-  const boot = async (p, lists, extra) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}, extra || {})]); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const ctxFor = (browser, lang) => newContext(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const boot = async (p, lists, extra) => { await seed(p, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}, extra || {})); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const shape = async (p, id) => (await stored(p)).lists.find(l => l.id === id).cats.filter(c => !c.bag).map(c => c.name + ':' + c.items.map(i => i.text + (i.sub ? '^' : '') + (i.done ? '✓' : '')).join(','));
   const rediger = async p => { await p.locator('#main [data-act="editMain"]').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
@@ -9454,8 +9357,8 @@ test.describe('rediger-dra 0.62', () => {
     cat('k0', '', [it('a1', 'Hyttenøkkel'), it('a2', 'Ved')]),
     cat('k1', 'Kjøkken', [it('b1', 'Kokesett'), it('b2', 'Krydderboks'), it('b3', 'Salt', {sub:true}), it('b4', 'Pepper', {sub:true, done:true}), it('b5', 'Kaffe')]),
     cat('k2', 'Tøy', [it('c1', 'Lue', {done:true}), it('c2', 'Ullgenser'), it('c3', 'Votter')])]});
-  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1500}});
-  const boot = async (p, lists) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}]); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const ctxFor = (browser, lang) => newContext(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1500}});
+  const boot = async (p, lists) => { await seed(p, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const shape = async p => (await stored(p)).lists[0].cats.map(c => (c.name || '·') + ':' + c.items.map(i => i.text + (i.sub ? '^' : '') + (i.done ? '✓' : '')).join(','));
   const rediger = async p => { await p.locator('#main [data-act="editMain"]').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
@@ -9575,8 +9478,8 @@ test.describe('lister 0.63', () => {
     cat('k1', 'Kjøkken', [it('b1', 'Kokesett'), it('b2', 'Krydderboks'), it('b3', 'Salt', {sub:true}), it('b4', 'Pepper', {sub:true, done:true}), it('b5', 'Kaffe')]),
     cat('k2', 'Tøy', [it('c1', 'Lue', {done:true}), it('c2', 'Ullgenser')])]});
   const F = () => ({id:'L2', name:'Fisketur', notes:'', modes:{}, cats:[cat('m1', 'Fiske', [it('e1', 'Stang')])]});
-  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
-  const boot = async (p, lists, extra) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}, extra || {})]); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const ctxFor = (browser, lang) => newContext(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+  const boot = async (p, lists, extra) => { await seed(p, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists, main:'L1'}, extra || {})); await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const shape = async (p, id = 'L1') => (await stored(p)).lists.find(l => l.id === id).cats.map(c => (c.name || '·') + ':' + c.items.map(i => i.text + (i.sub ? '^' : '') + (i.done ? '✓' : '')).join(','));
   const rediger = async p => { await p.locator('#main [data-act="editMain"]').click(); await expect(p.locator('#main .edit-bar')).toBeVisible(); };
@@ -9748,7 +9651,7 @@ test.describe('lister 0.63', () => {
 /* ---------- a hand-ticked main thing closes its group (B2), no «+ Legg til underpunkt» on a thing
    with sub-items (B3), the iPhone status-bar strip (D4) ---------- */
 test.describe('lister 0.64', () => {
-  const ctxFor = (browser, extra) => browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
+  const ctxFor = (browser, extra) => newContext(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, extra || {}));
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
   const ST = extra => Object.assign({v:2, introDone:true, lang:'no', headMig:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, noteOrder:1, main:'A', notes:[],
     lists:[{id:'A', name:'Hyttetur', notes:'', modes:{}, cats:[
@@ -9756,7 +9659,7 @@ test.describe('lister 0.64', () => {
       {id:'k2', name:'Tøy', note:'', mode:null, bag:false, open:true, items:[it('h', 'Vanter')]}]}]}, extra || {});
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     const head = p.locator('#main section[data-cat="k1"] .cat-head');
@@ -9883,10 +9786,9 @@ test.describe('turtyper 0.65', () => {
   const lists = () => [
     {id:'L1', name:'Hyttetur', notes:'', modes:{fiske:true}, tripType:false, cats:[cat('k1', 'Kjøkken', [it('b1', 'Kokesett')])]},
     {id:'L2', name:'Fisketur', notes:'', modes:{}, tripType:true, cats:[cat('m1', 'Fiske', [it('e1', 'Stang')])]}];
-  const boot = async (p, extra, lang) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
-    [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:lists(), main:'L1'}, lang ? {lang} : {}, extra || {})]);
+  const boot = async (p, extra, lang) => { await seed(p, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:lists(), main:'L1'}, lang ? {lang} : {}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
-  const ctxFor = (browser, lang) => browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+  const ctxFor = (browser, lang) => newContext(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
   const lists$ = async p => { await p.locator('#listBtn').click(); await expect(p.locator('#main [data-sel="stdtrips"]')).toBeVisible(); };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const chips = p => p.locator('#main .lb-open [data-mode]').evaluateAll(els => els.map(e => e.textContent));
@@ -9930,8 +9832,7 @@ test.describe('turtyper 0.65', () => {
   test('with no trip types left the Turtype line leaves the list box; the setting is stored (0.65)', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     const L = lists(); L[0].modes = {}; L[1].tripType = false;
-    await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
-      [KEY, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:L, main:'L1', stdTrips:false}]);
+    await seed(p, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:L, main:'L1', stdTrips:false});
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     await expect(p.locator('#main .list-box')).toBeVisible();
     await expect(p.locator('#main [data-act="modesToggle"], #main .lb-tt')).toHaveCount(0);
@@ -9968,8 +9869,7 @@ test.describe('turtyper 0.65', () => {
 test.describe('innstillinger 0.66', () => {
   const STAV = {lat:58.97, lon:5.73};
   const open = async (browser, at, extra, lang) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:1100}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:1100}});
     if (at) await p.clock.setFixedTime(new Date(at));
     await p.addInitScript(([key, s]) => {
       window.__wake = 0;
@@ -10063,10 +9963,8 @@ test.describe('innstillinger 0.66', () => {
    greyed while off; off and on again keeps the step. */
 test.describe('utemodus-seksjon 0.66.1', () => {
   const open = async (browser, extra, lang) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     await p.locator('#hdrSet').click();
     return {ctx, p, err};
@@ -10118,10 +10016,8 @@ test.describe('utemodus-seksjon 0.66.1', () => {
    for å endre» in Utemodus and change nothing. */
 test.describe('innstillinger-linjer 0.66.2', () => {
   const open = async (browser, extra, toSettings) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     if (toSettings) await p.locator('#hdrSet').click();
     return {ctx, p, err};
@@ -10161,10 +10057,8 @@ test.describe('innstillinger-linjer 0.66.2', () => {
    app is dark. Spar batteri shows the switch on and locked. Stored as a setting, not in the backup (Start på nytt puts it back). */
 test.describe('mørk modus 0.67', () => {
   const open = async (browser, scheme, extra, lang) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:1100}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:1100}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     if (!(extra && extra.field)) await p.locator('#hdrSet').click();
     return {ctx, p, err};
@@ -10260,10 +10154,8 @@ test.describe('mørk modus 0.67', () => {
    choice kept; a little room between the skins and Mørk modus. */
 test.describe('spar batteri mønster 0.67.1', () => {
   const open = async (browser, extra, lang) => {
-    const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:'light', serviceWorkers:'block', viewport:{width:390, height:1100}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:'light', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang: lang || 'no'}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     await p.locator('#hdrSet').click();
     return {ctx, p, err};
@@ -10299,10 +10191,8 @@ test.describe('spar batteri mønster 0.67.1', () => {
    with a sky line lets the line change height smoothly, carrying the Utemodus button, and the list box starts where it was. */
 test.describe('meldinger og morf 0.67.2', () => {
   const open = async (browser, extra, toSettings) => {
-    const ctx = await browser.newContext({locale:'nb-NO', colorScheme:'light', serviceWorkers:'block', viewport:{width:390, height:844}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', colorScheme:'light', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang:'no'}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     if (toSettings) await p.locator('#hdrSet').click();
     return {ctx, p, err};
@@ -10358,13 +10248,11 @@ test.describe('meldinger og morf 0.67.2', () => {
    reaches the handler: «Bruk en egen liste som hovedliste for å endre» in the Lås family, and nothing changes. The service
    worker answers an address with a query string from the saved file without it and never stores it. */
 test.describe('turtyper-lås og cache 0.67.3', () => {
-  const boot = async (p, lang) => { await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
-    [KEY, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:[], main:'std', stdTrips:false}, lang ? {lang} : {})]);
+  const boot = async (p, lang) => { await seed(p, Object.assign({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, lists:[], main:'std', stdTrips:false}, lang ? {lang} : {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
   for (const [lang, msg] of [['no', 'Bruk en egen liste som hovedliste for å endre'], ['en', 'Use one of your own lists as main list to change this']]){
     test(`Friluftsliv as main list: a tap on the locked switch says why and changes nothing (${lang})`, async ({browser}) => {
-      const ctx = await browser.newContext({locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
-      const p = await ctx.newPage(), err = watchErrors(p);
+      const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
       await boot(p, lang);
       await p.locator('#listBtn').click();
       const card = p.locator('#main [data-lid="stdtrips"]');
@@ -10381,12 +10269,10 @@ test.describe('turtyper-lås og cache 0.67.3', () => {
     });
   }
   test('an own main list: the switch is not locked and still turns the setting off', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:1100}});
     const it = {id:'b1', text:'Kokesett', done:false, sub:false, link:null, light:false};
-    await p.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); } catch(e){} },
-      [KEY, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, main:'L1',
-        lists:[{id:'L1', name:'Hyttetur', notes:'', modes:{}, tripType:false, cats:[{id:'k1', name:'Kjøkken', note:'', mode:null, bag:false, open:false, items:[it]}]}]}]);
+    await seed(p, {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, notesMoved:true, headMig:true, main:'L1',
+        lists:[{id:'L1', name:'Hyttetur', notes:'', modes:{}, tripType:false, cats:[{id:'k1', name:'Kjøkken', note:'', mode:null, bag:false, open:false, items:[it]}]}]});
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     await p.locator('#listBtn').click();
     const card = p.locator('#main [data-lid="stdtrips"]');
@@ -10419,8 +10305,7 @@ test.describe('turtyper-lås og cache 0.67.3', () => {
    and crackles without errors. */
 test.describe('bål lyd 0.68', () => {
   test('the measured sound: phone layer, fizz, crackles with a low body, no swell', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang:'no', field:true}]);
     await p.goto('./');
     const b = await p.locator('#main .lt-btn[data-light="fire"]').first().boundingBox();
@@ -10450,10 +10335,8 @@ test.describe('bevegelse 0.69', () => {
   const SKINS = ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand'];
   const open = async (browser, extra, opt) => {
     const o = opt || {};
-    const ctx = await browser.newContext(Object.assign({locale: o.lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme: o.scheme || 'light', serviceWorkers:'block', viewport:{width:390, height:900}}, o.rm ? {reducedMotion:'reduce'} : {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, st]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(st)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang: o.lang || 'no'}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, Object.assign({locale: o.lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme: o.scheme || 'light', serviceWorkers:'block', viewport:{width:390, height:900}}, o.rm ? {reducedMotion:'reduce'} : {}));
+    await seed(p, Object.assign({lists:[], introDone:true, lang: o.lang || 'no'}, extra || {}));
     await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
   };
@@ -10672,12 +10555,9 @@ test.describe('nødmodus 0.69.6', () => {
   // back from a guide opened in Nødmodus («‹ Nødmodus» or the phone's Back) returns to where its link was;
   // a fresh open (the hold, a reload) starts at the top; works in Regnlås
   const LINK = '#sos [data-sg="kantgrop"]'; // in «Hold varmen og vent», a lower section
-  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
+  const ctxFor = browser => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
     permissions:['geolocation'], geolocation:{latitude:59.91, longitude:10.75, accuracy:12}}); // the fresh position fetch succeeds, so the page keeps its height
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-  };
+  const start = seedGo;
   const hold = async p => {
     const b = await p.locator('#main [data-sos-hold]').first().boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -10761,12 +10641,9 @@ test.describe('nødmodus 0.69.7', () => {
   // in Regnlås «‹ Nødmodus» on a guide opened from Nødmodus works with a 1 s hold (its fill shows) and keeps the place;
   // a short tap or press leaves the guide where it is; with Naviger open a tap returns; outside Regnlås a tap, as before
   const LINK = '#sos [data-sg="kantgrop"]', RET = '#main [data-act="sosReturn"]';
-  const ctxFor = (browser, touch) => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640}, hasTouch:!!touch,
+  const ctxFor = (browser, touch) => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640}, hasTouch:!!touch,
     permissions:['geolocation'], geolocation:{latitude:59.91, longitude:10.75, accuracy:12}});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-  };
+  const start = seedGo;
   const press = async (p, sel, ms) => {
     const b = await p.locator(sel).first().boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -10863,12 +10740,9 @@ test.describe('nødmodus 0.69.8', () => {
   // kept place (in Regnlås with the 1 s hold); the phone's Back still steps one guide at a time; after the return Back from
   // Nødmodus does not reopen a guide
   const LINK = '#sos [data-sg="kantgrop"]', RET = '#main [data-act="sosReturn"]', WORD = '#main details[data-sec="site"] [data-guide="aval"]';
-  const ctxFor = browser => browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
+  const ctxFor = browser => newContext(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:640},
     permissions:['geolocation'], geolocation:{latitude:59.91, longitude:10.75, accuracy:12}});
-  const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
-    await p.goto('./');
-  };
+  const start = seedGo;
   const press = async (p, sel, ms) => {
     const b = await p.locator(sel).first().boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -11357,10 +11231,8 @@ test.describe('fiske 0.69.17', () => {
   });
   for (const L of LANGS) test(`the rules show on the page (${L.lang})`, async ({browser}) => {
     const t = T[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./');
     await goTab(p, 'guide');
     await openRow(p, 'fishing');
@@ -11397,10 +11269,8 @@ test.describe('himmelen 0.69.18', () => {
     expect(f()).toEqual({lev: 'annular', bodo: 'annular', trd: 'partial', tos: 'partial'});
   });
   for (const L of LANGS) test(`the eclipse line shows in Formørkelser (${L.lang})`, async ({browser}) => {
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./');
     await goTab(p, 'guide');
     await openRow(p, 'eclipses');
@@ -11429,10 +11299,8 @@ test.describe('himmelen 0.69.19', () => {
     for (const s of t.gone) expect(HTML, s).not.toContain(s);
   });
   for (const L of LANGS) test(`the Winter Hexagon and the new aurora lines show on the page (${L.lang})`, async ({browser}) => {
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     const open = async k => {
       await p.goto('./'); await goTab(p, 'guide'); await openRow(p, k);
       await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
@@ -11464,10 +11332,8 @@ test.describe('utstyr 0.69.20', () => {
   });
   for (const L of LANGS) test(`the Android warning shows in Mobilen på tur (${L.lang})`, async ({browser}) => {
     const t = T[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./'); await goTab(p, 'guide'); await openRow(p, t.guide);
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
     await expect(p.locator('#main')).toContainText(t.see);
@@ -11490,10 +11356,8 @@ test.describe('navigasjon 0.70.0', () => {
     expect(HTML).toContain('{--gnav:var(--ink);');
   });
   for (const L of LANGS) test(`the group opens with its four guides, the icon and the colour (${L.lang})`, async ({browser}) => {
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./'); await goTab(p, 'guide');
     const head = p.locator('#main [data-gfold="nav"]');
     await expect(head).toHaveAttribute('aria-expanded', 'false');
@@ -11523,17 +11387,13 @@ test.describe('gått deg bort 0.71.0', () => {
     en:{title:'Lost?', secs:['Stop at once', 'Why not to walk on', 'Find out where you are', 'Stay or go?', 'Be easy to find'],
       line:'Panic is the biggest danger', mc:'map and compass', em:'Emergency', emSec:'Call for help'},
   };
-  test('last in Navigasjon, and the APP_BUILD comment names the right cache', () => {
+  test('last in Navigasjon', () => {
     expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
-    const b = HTML.match(/const APP_BUILD = (\d+);[^\n]*'varde-b(\d+)'/);
-    expect(b && b[1]).toBe(b && b[2]);
   });
   for (const L of LANGS) test(`the guide opens from Navigasjon with its sections and word links (${L.lang})`, async ({browser}) => {
     const X = T[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./'); await goTab(p, 'guide');
     await p.locator('#main [data-gfold="nav"]').click();
     const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
@@ -11569,10 +11429,8 @@ test.describe('tåke og dårlig sikt 0.72.0', () => {
   });
   for (const L of LANGS) test(`the guide opens with its sections, word links and the fjellvettreglene (${L.lang})`, async ({browser}) => {
     const X = T[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./'); await goTab(p, 'guide');
     await p.locator('#main [data-gfold="nav"]').click();
     const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
@@ -11616,10 +11474,8 @@ test.describe('posisjon og koordinater 0.73.0', () => {
   });
   for (const L of LANGS) test(`the guide opens with its sections and word links (${L.lang})`, async ({browser}) => {
     const X = T[L.lang];
-    const ctx = await browser.newContext({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L.lang});
     await p.goto('./'); await goTab(p, 'guide');
     await p.locator('#main [data-gfold="nav"]').click();
     const rows = await p.locator('#main [data-open]:visible').evaluateAll(els => els.map(e => e.dataset.open));
@@ -11663,11 +11519,9 @@ test.describe('nødmodus 0.73.1', () => {
       guide:'both in decimal degrees and in degrees and decimal minutes'},
   };
   const open = async (browser, L, pos, geo) => {
-    const ctx = await browser.newContext(Object.assign({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}},
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:L.locale, timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}},
       geo ? {permissions:['geolocation'], geolocation:{latitude:pos.lat, longitude:pos.lon, accuracy:6}} : {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:L.lang, sosOpen:true, pos:Object.assign({t:Date.now(), acc:6}, pos)}]);
+    await seed(p, {lists:[], introDone:true, lang:L.lang, sosOpen:true, pos:Object.assign({t:Date.now(), acc:6}, pos)});
     await p.goto('./');
     await expect(p.locator('#sos')).toBeVisible();
     return {ctx, p, err};
@@ -11706,9 +11560,9 @@ test.describe('hold 0.73.2', () => {
   // early and nothing happens but the reminder; a quick tap (under 0.4 s) does the button's own tap, only Rødt and Grønt
   // have one; the reminder reads «hold til den er full». The tap limit is 0.2 s, and Rødt and Grønt show no text
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
-  const ctxFor = (browser, L) => browser.newContext({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+  const ctxFor = (browser, L) => newContext(browser, {locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
   const start = async (p, st) => {
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.clock.install();
     await p.goto('./');
   };
@@ -11787,7 +11641,7 @@ test.describe('hold 0.77.3', () => {
   // (off with reduced motion); a skin let go early shows «Hold for å se i fullskjerm» once in 10 s; a skin held full
   // gives a double pulse (navigator.vibrate([30, 60, 30]))
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, field:true, rainLocked:false}, extra || {});
-  const ctxFor = (browser, L, opts) => browser.newContext(Object.assign({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+  const ctxFor = (browser, L, opts) => newContext(browser, Object.assign({locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
   const start = async (p, st) => {
     await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
       window.__vib = []; try { navigator.vibrate = v => { window.__vib.push(v); return true; }; } catch(e){} }, [KEY, st]);
@@ -11845,9 +11699,8 @@ test.describe('utseende 0.74.0', () => {
   // the reminder shows; with Spar batteri a hold shows a message and opens nothing; reduced motion shows the still pattern
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
   const open = async (browser, lang, extra, opts) => {
-    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, ST(lang, extra)]);
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+    await seed(p, ST(lang, extra));
     await p.goto('./');
     await p.locator('#hdrSet').click();
     await expect(p.locator('#main .skin-btn[data-skin="fjord"]')).toBeVisible();
@@ -11923,8 +11776,7 @@ test.describe('skinlyd 0.75.0', () => {
   // and night without errors; the button is hidden in the other full-screen lights
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
   const open = async (browser, lang, extra, opts) => {
-    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
     await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, ST(lang, extra)]);
     await p.goto('./');
     await p.locator('#hdrSet').click();
@@ -12002,9 +11854,8 @@ test.describe('del appen 0.76.0', () => {
   // line, the QR sheet (black on white, the address, Kopier lenke), the QR sheet also where the phone has no share sheet;
   // Mønster i bakgrunnen right under the skins, before Mørk modus
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang, skin:'fjell'}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang, skin:'fjell'});
     await p.goto('./');
     await p.locator('#hdrSet').click();
     await expect(p.locator('#main .app-share')).toBeVisible();
@@ -12070,10 +11921,8 @@ test.describe('tekst og liste 0.77.0', () => {
   const NOTE = {id:'n1', t:Date.now() - 3600e3, title:'Fisketur', text:'Stang og snelle\n- Sluker\n- Ekstra sene\nVadere\nKniv'};
   const PROSE = {id:'n2', t:Date.now() - 7200e3, title:'Huskelapp', text:'Husk kart og kompass, og sjekk været før vi drar. Gassen er nesten tom.'};
   const open = async (browser, lang, extra) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[JSON.parse(JSON.stringify(LIST))], notes:[NOTE, PROSE], introDone:true, lang, headMig:1}, extra || {})]);   // headMig: lists of today, so a main thing stays a thing
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
+    await seed(p, Object.assign({lists:[JSON.parse(JSON.stringify(LIST))], notes:[NOTE, PROSE], introDone:true, lang, headMig:1}, extra || {}));   // headMig: lists of today, so a main thing stays a thing
     await p.goto('./');
     await p.evaluate(() => { window.__sh = null; navigator.canShare = d => !!(d && d.files); navigator.share = async d => { window.__sh = {title:d.title, name:d.files ? d.files[0].name : null, text:d.files ? await d.files[0].text() : d.text, url:d.url || null}; }; });
     return {ctx, p, err};
@@ -12210,10 +12059,8 @@ test.describe('førstehjelp 0.82.0', () => {
   // the emergency number by place, a word link to Medisiner › Allergi og stikk, a button from Nødsituasjon › Førstehjelp,
   // and search words for the terms that found nothing on 16 Dec (hypotermi now leads to Nedkjølt here)
   const open = async (browser, lang, pos) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang}, pos ? {pos} : {})]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang}, pos ? {pos} : {}));
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     return {ctx, p, err};
@@ -12303,9 +12150,8 @@ test.describe('listekort 0.81.0', () => {
   // button, and every skin's full name at the top of its full-screen view, fading with the controls
   const ST = lang => ({lists:[{id:'A', name:lang === 'en' ? 'Weekend trip' : 'Helgetur', cats:[{id:'c1', name:'', items:[{id:'i1', text:'Tursekk', done:true}]}]}], introDone:true, lang});
   const open = async (browser, lang, width) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:width || 390, height:900}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, ST(lang)]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:width || 390, height:900}});
+    await seed(p, ST(lang));
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -12388,9 +12234,8 @@ test.describe('skogbrann 0.80.0', () => {
   // Bål gets a «Skogbrann» / «Forest fire» section (five bullets), a dryness line in «Før du tenner», a new first
   // bullet in «Etterpå» (plenty of water, stir, feel, no sand instead of water), and search words that lead to the section
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     await p.locator('#main .gs-btn').click();
@@ -12439,9 +12284,8 @@ test.describe('søk 0.79.0', () => {
   // Søk i Guider ranks its hits: a search word's target first, with «Søkeord: … → …»; then one safety hit for
   // a safety word; then titles and headings where a word starts with the query; then text; matches inside a word last
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     await p.locator('#main .gs-btn').click();
@@ -12525,10 +12369,8 @@ test.describe('til notat 0.78.0', () => {
     CAT('d2', 'Mat', [IT('j4', 'Brenner', {head:true}), IT('j5', 'Gass', {sub:true}), IT('j6', 'Kopp', {done:true})])]};
   const NTXT = 'Klær\n☑ Lue\n☐ Votter\n\nKjøkken\nBrenner\n  ☑ Gass\n☐ Pose\n  ☐ Skje';
   const open = async (browser, lang, extra) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:JSON.parse(JSON.stringify([L1, L2])), notes:[], introDone:true, lang, headMig:1}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:JSON.parse(JSON.stringify([L1, L2])), notes:[], introDone:true, lang, headMig:1}, extra || {}));
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -12619,10 +12461,8 @@ test.describe('fargeraden svever 0.77.1', () => {
   // above the fade; with few notes the row stays after the last note; a colour that leaves few keeps it floating
   const N = (i, c) => ({id:'n' + i, t:Date.now() - i * 3600e3, title:'Notat ' + i, text:'x', c});
   const open = async (browser, notes, extra) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], notes, introDone:true, lang:'no', headMig:1}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[], notes, introDone:true, lang:'no', headMig:1}, extra || {}));
     await p.goto('./'); await p.locator('#tabbar [data-tab="notes"]').click();
     return {ctx, p, err};
   };
@@ -12683,10 +12523,8 @@ test.describe('sideleie 0.82.1', () => {
   // the stabilt sideleie figure with three steps in Førstehjelp › Svarer ikke; Hoggorm gains rings/watch off,
   // no ice, heat, tight bandage or tourniquet, and the pen line from Giftinformasjonen; Regnlås help mentions gloves
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
     await p.goto('./');
     return {ctx, p, err};
   };
@@ -12721,9 +12559,8 @@ test.describe('friluftsord 0.83.0', () => {
   // Friluftsord, a guide of 40 short entries alone in a new group last in Guider; an entry ranks right after a
   // search-word hit and before the pinned safety hit; when nothing is found, Søk videre offers SNL and Helsenorge as web links
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     return {ctx, p, err};
@@ -12809,9 +12646,8 @@ test.describe('søk 0.83.2', () => {
   // from the search-gap sweep of 17 Dec: search words to existing sections; a hyphen counts as a space; when a
   // search finds nothing it tries once more without a common ending (another form of the word)
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     await p.locator('#main .gs-btn').click();
@@ -12856,9 +12692,8 @@ test.describe('is og elv 0.84.0', () => {
   // the guide Is og elv / Ice and rivers in Vær og sikkerhet, right after Kantgrop: nine sourced sections,
   // varsom.no as web links, word links to Førstehjelp › Kaldt vann and Nedkjølt, and search words for ice and wading
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     return {ctx, p, err};
@@ -12907,9 +12742,8 @@ test.describe('søk og smått 0.84.1', () => {
   // × in the search field clears, then closes; Friluftsord's law entries say «Reglene gjelder i Norge» with a saved
   // position outside Norway; Kuling and Gapahuk in Friluftsord; Moskus last in Møte med dyr
   const open = async (browser, lang, extra) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({lists:[], introDone:true, lang}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang}, extra || {}));
     await p.goto('./');
     await p.locator('#tabbar [data-tab="guide"]').click();
     return {ctx, p, err};
@@ -12972,11 +12806,9 @@ test.describe('søk og smått 0.84.1', () => {
    opens in the last mode used; the help texts link the two sky pages and «Lys som beveger seg». Stavanger, 27 Dec 2026 22:00. */
 test.describe('kompass 0.85.0', () => {
   const open = async (browser, lang, extra) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}, extra || {})]);
+    await seed(p, Object.assign({lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}, extra || {}));
     await p.goto('./');
     await goTab(p, 'compass');
     return {ctx, p, err};
@@ -13072,11 +12904,9 @@ test.describe('kompass 0.85.0', () => {
    brightest stars; the stars highlight is stronger (other stars 1.35×, the three brightest 1.8×). */
 test.describe('kompass 0.85.1', () => {
   const open = async (browser, lang) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:{lat:58.97, lon:5.73, t:Date.now()}});
     await p.goto('./');
     await goTab(p, 'compass');
     return {ctx, p, err};
@@ -13113,8 +12943,7 @@ test.describe('kompass 0.85.1', () => {
    stars fade; the planets never twinkle; the three brightest stars twinkle faster (2.5 s). */
 test.describe('kompass 0.85.2', () => {
   const open = async (browser, extra) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await p.clock.install({time:new Date('2026-12-27T21:00:00Z')});
     await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
       try { DeviceOrientationEvent.requestPermission = async () => 'granted'; } catch(e){} },
@@ -13159,8 +12988,7 @@ test.describe('kompass 0.85.2', () => {
    from above. Stavanger, 27 Dec 2026 22:00. */
 test.describe('kompass 0.86.0', () => {
   const open = async (browser, extra, opts) => {
-    const ctx = await browser.newContext(Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
     await p.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
     await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){}
       try { DeviceOrientationEvent.requestPermission = async () => 'granted'; } catch(e){} },
@@ -13271,11 +13099,9 @@ test.describe('kompass 0.87.0', () => {
   const open = async (browser, o) => {
     o = o || {};
     const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z', at = o.at || STAV;
-    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, o.opts || {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, o.opts || {}));
     await p.clock.setFixedTime(new Date(when));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang, pos:{lat:at.lat, lon:at.lon, t:new Date(when).getTime()}}, o.extra || {})]);
+    await seed(p, Object.assign({lists:[], introDone:true, lang, pos:{lat:at.lat, lon:at.lon, t:new Date(when).getTime()}}, o.extra || {}));
     await p.goto('./');
     await goTab(p, 'compass');
     return {ctx, p, err};
@@ -13433,11 +13259,9 @@ test.describe('kompass 0.88.0', () => {
   const open = async (browser, o) => {
     o = o || {};
     const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z', at = o.at || STAV;
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     if (o.clock) await p.clock.install({time:new Date(when)}); else await p.clock.setFixedTime(new Date(when));
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang, pos:{lat:at.lat, lon:at.lon, t:new Date(when).getTime()}}]);
+    await seed(p, {lists:[], introDone:true, lang, pos:{lat:at.lat, lon:at.lon, t:new Date(when).getTime()}});
     await p.goto('./');
     await goTab(p, 'compass');
     return {ctx, p, err};
@@ -13581,12 +13405,11 @@ test.describe('jevndøgn-solverv 0.89.0', () => {
   };
   const OSLO = {lat:59.91, lon:10.75}, SYD = {lat:-33.87, lon:151.2};
   const open = async (browser, o) => {
-    const ctx = await browser.newContext({locale:o.lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:o.tz || 'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:o.lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:o.tz || 'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true});
     await p.clock.setFixedTime(new Date(o.at));
     const st = {lists:[], introDone:true, lang:o.lang || 'no', bkLast:Date.parse(o.at)};
     if (o.pos) st.pos = Object.assign({t:Date.parse(o.at)}, o.pos);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -13710,13 +13533,12 @@ test.describe('kompass 0.90.0', () => {
   const open = async (browser, o) => {
     o = o || {};
     const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z';
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:o.rm ? 'reduce' : 'no-preference'});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:o.rm ? 'reduce' : 'no-preference'});
     await p.clock.setFixedTime(new Date(when));
     const st = Object.assign({lists:[], introDone:true, lang}, o.st || {});
     const at = o.at || STAV;
     if (o.pos !== false) st.pos = {lat:at.lat, lon:at.lon, t:new Date(when).getTime()};
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
     await p.goto('./');
     if (!o.noTab) await goTab(p, 'compass');
@@ -13959,13 +13781,12 @@ test.describe('kompass 0.91.0', () => {
   const open = async (browser, o) => {
     o = o || {};
     const lang = o.lang || 'no', when = o.when || '2026-12-14T21:00:00Z';
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:o.rm ? 'reduce' : 'no-preference'});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:o.rm ? 'reduce' : 'no-preference'});
     await p.clock.setFixedTime(new Date(when));
     const st = Object.assign({lists:[], introDone:true, lang}, o.st || {});
     const at = o.at || STAV;
     st.pos = {lat:at.lat, lon:at.lon, t:new Date(when).getTime()};
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.addInitScript(() => { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: async () => 'granted', configurable: true}); } catch(e){} });
     await p.goto('./');
     await goTab(p, 'compass');
@@ -14139,8 +13960,7 @@ test.describe('solbue 0.92.0', () => {
   const open = async (browser, o) => {
     o = o || {};
     const lang = o.lang || 'no', when = o.when || '2026-12-20T11:30:00Z';
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:o.vp || {width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', timezoneId:'Europe/Oslo', serviceWorkers:'block', viewport:o.vp || {width:390, height:780}});
     if (o.install){
       await p.clock.install({time:new Date(when)});
       // the minute timer is setTimeout(fieldSunTick, …): keep count of the ones waiting (the app's own code is closed to the test)
@@ -14153,7 +13973,7 @@ test.describe('solbue 0.92.0', () => {
     } else await p.clock.setFixedTime(new Date(when));
     const st = Object.assign({lists:[], introDone:true, lang, field:true}, o.st || {});
     if (!o.noPos) st.pos = {lat:STAV.lat, lon:STAV.lon, t:new Date(when).getTime()};
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
+    await seed(p, st);
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -14285,9 +14105,8 @@ test.describe('tilbake igjen 0.92.1', () => {
   const open = async (browser, o) => {
     o = o || {};
     const lang = o.lang || 'no';
-    const ctx = await browser.newContext(Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, o.ua ? {userAgent:o.ua} : {}));
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, {lists:[], hidePacked:false, introDone:true, lang}]);
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, o.ua ? {userAgent:o.ua} : {}));
+    await seed(p, {lists:[], hidePacked:false, introDone:true, lang});
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -14432,10 +14251,8 @@ test.describe('små fikser 0.93.0', () => {
   const NOTE = {id:'n1', title:'Notat', text:'tekst', t:1};
   const open = async (browser, extra, lang) => {
     lang = lang || 'no';
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang}, extra || {}));
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -14626,10 +14443,8 @@ test.describe('rekkefølge og start på nytt 0.94.0', () => {
   const PRIV = {v:2, kdf:'pbkdf2-sha256', iter:600000, salt:'AAAAAAAAAAAAAAAAAAAAAA', iv:'AAAAAAAAAAAAAAAA', wrap:'AAAA'};
   const open = async (browser, extra, lang) => {
     lang = lang || 'no';
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true, lang}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
+    await seed(p, Object.assign({lists:[], introDone:true, lang}, extra || {}));
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -14772,10 +14587,8 @@ test.describe('rekkefølge og start på nytt 0.94.0', () => {
 /* ---------- a hold on a calculator's text lifts the card, never marks the text ---------- */
 test.describe('kalkulatorkort 0.94.1', () => {
   test('the calculator cards on Planlegg are never selected, name and short line included', async ({browser}) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, {lists:[], introDone:true, lang:'no'}]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:900}});
+    await seed(p, {lists:[], introDone:true, lang:'no'});
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     await goTab(p, 'plan');
@@ -14801,10 +14614,8 @@ test.describe('søk i listene og bruksanvisning 0.95.0', () => {
     {id:'i1', text:'Lommekniv', done:false}, {id:'i2', text:'Kniv og slire', done:false},
     {id:'i3', text:'Kjøkken', done:false, head:true}, {id:'i4', text:'Brødkniv', done:false, sub:true}]}]};
   const start = async (browser, lang, extra) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[own], introDone:true, lang}, extra || {})]);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, Object.assign({lists:[own], introDone:true, lang}, extra || {}));
     await p.goto('./');
     await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
     return {ctx, p, err};
@@ -14973,11 +14784,9 @@ test.describe('sikkerhetsskanning 0.95.1', () => {
   const zCode = obj => 'z' + zlib.deflateRawSync(Buffer.from(typeof obj === 'string' ? obj : JSON.stringify(obj))).toString('base64url');
   const jCode = obj => 'j' + Buffer.from(JSON.stringify(obj)).toString('base64url');
   const fresh = async (browser, lang, s, clock) => {
-    const ctx = await browser.newContext({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     if (clock) await p.clock.install();
-    await p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} },
-      [KEY, Object.assign({lists:[], introDone:true}, s || {})]);
+    await seed(p, Object.assign({lists:[], introDone:true}, s || {}));
     return {ctx, p, err};
   };
   const start = async (browser, lang, s, clock) => { const o = await fresh(browser, lang, s, clock); await o.p.goto('./'); await expect(o.p.locator('#tabbar [data-tab]')).toHaveCount(5); return o; };
@@ -15244,8 +15053,7 @@ test.describe('render path', () => {
     lists:[{id:'L1', name:'Stor', notes:'', modes:{}, cats:[0, 1, 2].map(c => ({id:'c' + c, icon:null, name:'Kat ' + c, note:'', mode:null, bag:false, lightOnly:false, open:false,
       items:Array.from({length:20}, (x, i) => ({id:`i${c}_${i}`, text:`Ting ${c}-${i}`, done:false, sub:false, head:false, link:null, light:false}))}))}], notes:[]});
   const open = async (browser, st, scheme) => {
-    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, colorScheme:scheme || 'light'});
-    const p = await ctx.newPage(), err = watchErrors(p);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, colorScheme:scheme || 'light'});
     await p.addInitScript(([key, s]) => {
       try { if (!sessionStorage.getItem('seeded')){ localStorage.setItem(key, JSON.stringify(s)); sessionStorage.setItem('seeded', '1'); } } catch(e){}
       const real = Storage.prototype.setItem; window.__writes = 0;
@@ -15309,6 +15117,98 @@ test.describe('render path', () => {
     await p.locator('#main .skin-btn[data-skin="bris"]').click();
     await expect(p.locator('body')).toHaveAttribute('data-skin', 'bris');
     await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+});
+
+/* ---------- test-hardening: hostile names, the backup password ---------- */
+test.describe('test-hardening', () => {
+  const zlib = require('zlib');
+  const zCode = obj => 'z' + zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toString('base64url');
+  const IMG = '<img src=x onerror="window.__ran=1">', SCR = '<script>window.__ran=2</script>';
+  const guard = async p => { const d = []; p.on('dialog', x => { d.push(x.message()); x.dismiss(); }); await p.addInitScript(() => { window.__ran = 0; }); return d; };
+  const ran = p => p.evaluate(() => window.__ran);
+  // every hostile name shows as text, and no element was made from it
+  const asText = async (p, where) => {
+    await expect(p.locator('#main'), where).toContainText(IMG);
+    await expect(p.locator('#main img[src="x"], #main script'), where).toHaveCount(0);
+  };
+
+  test('hostile names in a backup show as text on Pakkliste, in Rediger and Dine lister, and nothing runs', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const dialogs = await guard(p);
+    await startApp(p, {lists:[], introDone:true, lang:'no'});
+    const file = JSON.stringify({app:'trip-checklist', version:3, t:1,
+      lists:[{id:'x', name:IMG, notes:SCR, modes:{}, cats:[{id:'c', name:IMG, note:SCR, items:[{id:'i', text:IMG}, {id:'j', text:SCR}]}]}],
+      notes:[{id:'n', title:IMG, text:SCR, t:5}]});
+    await p.locator('#listBtn').click();
+    await p.locator('[data-la="backup"]').click();
+    await p.locator('#bkFileIn').setInputFiles({name:'b.json', mimeType:'application/json', buffer:Buffer.from(file)});
+    await expect(p.locator('#bkRStatus')).toBeVisible();
+    await p.locator('[data-s="cancel"]').click();
+    await asText(p, 'Dine lister');
+    // make it the main list, then Pakkliste with its category open, then Rediger
+    const card = p.locator('#main .lcard').filter({hasText:IMG}).first();
+    if (!(await card.locator('[data-role="main"]').count())) await card.locator('[data-sel]').first().click();
+    await card.locator('[data-role="main"]').click();
+    await goTab(p, 'list');
+    const head = p.locator('#main section.cat .cat-head').first();
+    if (await head.getAttribute('aria-expanded') !== 'true') await head.click();
+    await asText(p, 'Pakkliste');
+    await expect(p.locator('#main')).toContainText(SCR);
+    await p.locator('#listBtn').click();
+    await p.locator('#main .lcard').filter({hasText:IMG}).first().locator('[data-la="edit"]').click();
+    await expect(p.locator('#main li.item').first()).toBeVisible();
+    await asText(p, 'Rediger');
+    await goTab(p, 'notes');
+    await expect(p.locator('#main')).toContainText(IMG);
+    await expect(p.locator('#main img[src="x"], #main script')).toHaveCount(0);
+    expect(await ran(p)).toBe(0); expect(dialogs).toEqual([]);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('hostile names in a share link show as text when offered and on Pakkliste, and nothing runs', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    const dialogs = await guard(p);
+    await seed(p, {lists:[], introDone:true, lang:'no'});
+    await p.goto('./#share=' + zCode({v:2, n:IMG, o:SCR, c:[[IMG, '', SCR, 0, '', [[IMG, 0, -1], [SCR, 0, -1]]]]}));
+    await expect(p.locator('#panel [data-s="ok"]')).toBeVisible();
+    await expect(p.locator('#panel')).toContainText(IMG);
+    await expect(p.locator('#panel img[src="x"], #panel script')).toHaveCount(0);
+    await p.locator('#panel [data-s="ok"]').click();
+    await expect(p.locator('#main .lcard').filter({hasText:IMG}).first()).toBeVisible();
+    await asText(p, 'Dine lister');
+    const card = p.locator('#main .lcard').filter({hasText:IMG}).first();
+    if (!(await card.locator('[data-role="main"]').count())) await card.locator('[data-sel]').first().click();
+    await card.locator('[data-role="main"]').click();
+    await goTab(p, 'list');
+    const head = p.locator('#main section.cat .cat-head').first();
+    if (await head.getAttribute('aria-expanded') !== 'true') await head.click();
+    await asText(p, 'Pakkliste');
+    expect(await ran(p)).toBe(0); expect(dialogs).toEqual([]);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('the backup password: 7 characters are refused, 8 lock the copy', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await startApp(p, {lists:[{id:'L1', name:'Liste', notes:'', modes:{}, cats:[{id:'c1', name:'', open:false, items:[{id:'i1', text:'Kniv'}]}]}], introDone:true, lang:'no'});
+    await p.locator('#listBtn').click();
+    await p.locator('[data-la="backup"]').click();
+    const plain = await p.locator('#bkOut').inputValue();
+    expect(plain).toContain('Kniv');
+    await p.locator('#bkPwOn').check();
+    await p.locator('#bkPw1').fill('abcdefg'); await p.locator('#bkPw2').fill('abcdefg');
+    await p.locator('#bkPwLock').click();
+    await expect(p.locator('#bkPwSt')).toHaveText('Minst 8 tegn.');
+    expect(await p.locator('#bkOut').inputValue()).toBe(plain);
+    await p.locator('#bkPw1').fill('abcdefgh'); await p.locator('#bkPw2').fill('abcdefgh');
+    await p.locator('#bkPwLock').click();
+    await expect.poll(() => p.locator('#bkOut').inputValue(), {timeout:15000}).not.toBe(plain);
+    expect(await p.locator('#bkOut').inputValue()).not.toContain('Kniv');
+    await expect(p.locator('#bkPwSt')).toHaveText('');
     await p.waitForTimeout(300); expect(err).toEqual([]);
     await ctx.close();
   });

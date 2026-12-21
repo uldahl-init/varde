@@ -11,11 +11,14 @@ module.exports = defineConfig({
   // Build 84: every test in parallel (one file would otherwise run one test at a time); GitHub gives public repositories 4 cores.
   fullyParallel: true,
   workers: process.env.CI ? 4 : undefined,
-  reporter: process.env.CI ? [['list'], ['html', {open:'never'}]] : 'list',
+  // in CI also a JSON report, which tools/flaky-summary.js reads to list flaky tests in the job summary
+  reporter: process.env.CI ? [['list'], ['html', {open:'never'}], ['json', {outputFile:'smoke-results.json'}]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}/`,
     serviceWorkers: 'block',
     actionTimeout: 15000,
+    // every test in Norwegian time, whatever the runner's own zone (GitHub's runners use UTC)
+    timezoneId: 'Europe/Oslo',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },
