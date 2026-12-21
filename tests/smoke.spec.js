@@ -15234,3 +15234,170 @@ test.describe('søk 0.95.2', () => {
     await ctx.close();
   });
 });
+
+/* ---------- hold buttons by touch ----------
+   Every hold test above presses with the mouse; these press with a real finger (CDP touch events), the way the
+   phone does. For each hold: a 1.2 s hold acts, a quick tap does the tap where there is one, a 0.5 s press let go
+   early gives only the early answer, and a finger that moves 20 px or a cancelled touch does nothing. Written against
+   the four separate copies (skin buttons, Lys, Nødmodus, «‹ Nødmodus») and kept unchanged when they moved onto holdOn(). */
+test.describe('hold by touch', () => {
+  test('the «holding» class is added in one place only (holdOn), so no copy of the hold comes back', () => {
+    expect(HTML.split("classList.add('holding')").length - 1).toBe(1);
+    expect(HTML.split('function holdOn(').length - 1).toBe(1);
+  });
+  const ST = extra => Object.assign({lists:[], hidePacked:false, introDone:true, lang:'no', field:true, rainLocked:false}, extra || {});
+  const open = async (browser, st, opts) => {
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, hasTouch:true}, opts || {}));
+    await p.addInitScript(() => { window.__vib = []; try { navigator.vibrate = v => { window.__vib.push(v); return true; }; } catch(e){} });
+    await seedGo(p, st);
+    await expect(p.locator('#main')).toBeVisible();
+    return {ctx, p, err, cdp: await ctx.newCDPSession(p)};
+  };
+  const at = async (p, sel) => {
+    const b = p.locator(sel).first(); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox(); return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+  };
+  // one finger down for ms; o.move slides it that many px halfway through; o.cancel ends it with touchcancel halfway through
+  const touch = async ({p, cdp}, sel, ms, o = {}) => {
+    const pt = await at(p, sel);
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[pt]});
+    if (o.move || o.cancel){
+      await p.waitForTimeout(ms / 2);
+      if (o.cancel) await cdp.send('Input.dispatchTouchEvent', {type:'touchCancel', touchPoints:[]});
+      else await cdp.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x: pt.x, y: pt.y + o.move}]});
+      await p.waitForTimeout(ms / 2);
+    } else await p.waitForTimeout(ms);
+    if (!o.cancel) await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await p.waitForTimeout(150);
+  };
+
+  test('Nødmodus: a tap grows it, a short press never opens it, a slide or a cancel does nothing, a hold opens it', async ({browser}) => {
+    const T = await open(browser, ST()), {p} = T, SOS = '#main [data-sos-hold]';
+    await touch(T, SOS, 400, {move:20});
+    await expect(p.locator(SOS)).not.toHaveClass(/grow|holding/);
+    await touch(T, SOS, 1200, {move:20});
+    await touch(T, SOS, 1200, {cancel:true});
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(SOS)).not.toHaveClass(/grow|holding/);
+    await touch(T, SOS, 0);
+    await expect(p.locator(SOS)).toHaveClass(/grow/);
+    await touch(T, SOS, 500);
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(SOS)).toHaveClass(/grow/);
+    await touch(T, SOS, 1200);
+    await expect(p.locator('#sos')).toBeVisible();
+    await settle(p, T.err); await T.ctx.close();
+  });
+
+  test('Nødmodus in Regnlås: a tap grows it only with Naviger open, a hold always opens it', async ({browser}) => {
+    const T = await open(browser, ST({rainLocked:true})), {p} = T, SOS = '#main [data-sos-hold]';
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await touch(T, SOS, 0);
+    await expect(p.locator(SOS)).not.toHaveClass(/grow/);
+    await touch(T, '#navBtn', 1200);
+    await expect(p.locator('#rainlock')).toHaveClass(/open/);
+    await touch(T, SOS, 0);
+    await expect(p.locator(SOS)).toHaveClass(/grow/);
+    await touch(T, SOS, 1200);
+    await expect(p.locator('#sos')).toBeVisible();
+    await settle(p, T.err); await T.ctx.close();
+  });
+
+  test('«‹ Nødmodus» in Regnlås: a short press stays with the hint, a slide stays, a hold goes back', async ({browser}) => {
+    const T = await open(browser, ST({rainLocked:true, pos:{lat:59.91, lon:10.75, t:Date.now(), acc:12}}), {viewport:{width:390, height:640}});
+    const {p} = T, RET = '#main [data-act="sosReturn"]';
+    await touch(T, '#main [data-sos-hold]', 1200);
+    await expect(p.locator('#sos')).toBeVisible();
+    await p.locator('#sos [data-sg="kantgrop"]').evaluate(e => e.scrollIntoView({block:'center'}));
+    await p.locator('#sos [data-sg="kantgrop"]').click();
+    await expect(p.locator(RET)).toBeVisible();
+    await touch(T, RET, 200);
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator('#toast')).toContainText('Låst');
+    await touch(T, RET, 1200, {move:20});
+    await touch(T, RET, 1200, {cancel:true});
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator(RET)).not.toHaveClass(/holding/);
+    await touch(T, RET, 1200);
+    await expect(p.locator('#sos')).toBeVisible();
+    await settle(p, T.err); await T.ctx.close();
+  });
+
+  test('Lys: a quick tap switches Rødt, a short press runs the fill back, a slide or a cancel does nothing, two fingers no tap, a hold opens the light', async ({browser}) => {
+    const T = await open(browser, ST()), {p, cdp} = T, RED = '#main .lt-btn[data-light="red"]';
+    await touch(T, RED, 0);
+    await expect(p.locator('body')).toHaveClass(/night/);
+    await touch(T, RED, 0);
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    const pt = await at(p, RED);
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[pt]});
+    await p.waitForTimeout(350);
+    const anims = p.locator(RED).evaluate(b => new Promise(r => setTimeout(() => r(b.getAnimations({subtree:true}).length), 30)));
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    expect(await anims, 'the fill runs back and the button shakes').toBeGreaterThanOrEqual(2);
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    await expect(p.locator('#toast')).not.toBeVisible();
+    await touch(T, RED, 1200, {move:20});
+    await touch(T, RED, 1200, {cancel:true});
+    await expect(p.locator('#slight')).toBeHidden();
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    // two fingers on the screen: the tap on Rødt does nothing
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x: pt.x, y: pt.y, id:0}, {x: pt.x, y: pt.y - 250, id:1}]});
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await p.waitForTimeout(200);
+    await expect(p.locator('body')).not.toHaveClass(/night/);
+    await touch(T, RED, 1200);
+    await expect(p.locator('#slight')).toBeVisible();
+    await settle(p, T.err); await T.ctx.close();
+  });
+
+  test('skin buttons: a quick tap chooses, a short press reminds, a swipe scrolls, a hold shows it in full screen', async ({browser}) => {
+    const T = await open(browser, ST({field:false, skin:'fjell', pattern:false, patMove:false})), {p, cdp} = T;
+    const stored = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)).skin, KEY);
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .skin-btn[data-skin="sand"]')).toBeVisible();
+    await touch(T, '#main .skin-btn[data-skin="sand"]', 0);
+    await expect.poll(stored).toBe('sand');
+    await touch(T, '#main .skin-btn[data-skin="mose"]', 350);
+    await expect(p.locator('#toast')).toContainText('Hold for å se i fullskjerm');
+    await p.waitForTimeout(700);
+    expect(await stored(), 'a press let go early chooses nothing').toBe('sand');
+    await touch(T, '#main .skin-btn[data-skin="mose"]', 1200, {move:20});
+    await touch(T, '#main .skin-btn[data-skin="mose"]', 1200, {cancel:true});
+    await expect(p.locator('#slight')).toBeHidden();
+    expect(await stored()).toBe('sand');
+    // a swipe that starts on a skin button scrolls the page and opens nothing
+    await p.evaluate(() => scrollTo(0, 0));
+    const pt = await at(p, '#main .skin-btn[data-skin="fjord"]'), y0 = await p.evaluate(() => scrollY);
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[pt]});
+    for (let k = 1; k <= 10; k++){ await cdp.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x: pt.x, y: pt.y - k * 25}]}); await p.waitForTimeout(16); }
+    // the finger rests before it lifts, so the swipe ends with no fling: a touch during a fling only stops the scroll
+    // and starts no press, which made the hold below fail on some machines
+    await p.waitForTimeout(200);
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await expect.poll(() => p.evaluate(() => scrollY)).toBeGreaterThan(y0 + 50);
+    await p.waitForTimeout(1100);
+    // and the page has stopped moving before the next touch
+    await expect.poll(async () => { const a = await p.evaluate(() => scrollY); await p.waitForTimeout(250); return (await p.evaluate(() => scrollY)) === a; }).toBe(true);
+    await expect(p.locator('#slight')).toBeHidden();
+    expect(await p.evaluate(() => window.__vib.length)).toBe(0);
+    await touch(T, '#main .skin-btn[data-skin="fjord"]', 1200);
+    await expect(p.locator('#slight')).toBeVisible();
+    expect(await p.evaluate(() => window.__vib)).toEqual([[30, 60, 30]]);
+    expect(await stored(), 'a hold shows the skin without choosing it').toBe('sand');
+    await settle(p, T.err); await T.ctx.close();
+  });
+
+  test('Lås opp (holdButton): a short press reminds, a slide stays locked, a hold unlocks', async ({browser}) => {
+    const T = await open(browser, ST({rainLocked:true})), {p} = T;
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await touch(T, '#unlockBtn', 500);
+    await expect(p.locator('#toast')).toContainText('Lås opp');
+    await touch(T, '#unlockBtn', 1200, {move:20});
+    await touch(T, '#unlockBtn', 1200, {cancel:true});
+    await expect(p.locator('body')).toHaveClass(/locked/);
+    await touch(T, '#unlockBtn', 1200);
+    await expect(p.locator('body')).not.toHaveClass(/locked/);
+    await settle(p, T.err); await T.ctx.close();
+  });
+});
