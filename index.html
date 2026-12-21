@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6XfVWR7dBAORoaTxO2TDp4c8Zm0dLDxJvbknlywuIlU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lhn+swmhfsidZQaSTkCsTIkJo4nNFHj9/D5ZlRwqOWo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1229,10 +1229,17 @@ body.night .lt-btn{--lc:currentColor}
 .sos svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--s-sig);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sos button,.sos a.sos-call,.sos a.sos-act{color:var(--s-fg);background:transparent;border:2px solid var(--s-sig);border-radius:14px;font:inherit;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sos-hues{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}
-.sos-hues span{flex:none;color:var(--s-mut);font-size:.95rem;margin-right:2px}
-.sos .sos-hues button{flex:1 1 auto;min-height:44px;padding:0 8px;font-size:.95rem;font-weight:400;border-width:1px;border-color:var(--s-line)}
-.sos .sos-hues button[aria-pressed="true"]{border-width:2px;border-color:var(--s-sig);font-weight:600}
-.sos .sos-x{width:100%;min-height:56px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--s-calm);border-color:var(--s-calm);font-size:1.1rem}
+.sos-hues span{flex:none;color:var(--s-fg);font-size:.95rem;margin-right:2px}
+.sos-sec .sos-hues{margin:14px 0 4px}
+.sos .sos-hues button{flex:1 1 auto;min-height:44px;padding:0 8px;font-size:.95rem;font-weight:400;border-width:2px;border-color:var(--s-mut);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.sos .sos-hues button[aria-pressed="true"]{border-width:3px;border-color:var(--s-sig);background:var(--s-calm);font-weight:700}
+.sos-hues button[aria-pressed="true"]::before{content:"\2713";font-weight:700}
+.sos-dot{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35);background:#f2f2f2}
+.sos-hues [data-h="red"] .sos-dot{background:#ff2a2a}
+.sos-hues [data-h="green"] .sos-dot{background:#2bdc2b}
+.sos.h-red .sos-dot,.sos.h-green .sos-dot{display:none}
+.sos .sos-x{width:100%;min-height:56px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;border-color:var(--s-mut);font-size:1.1rem}
+.sos-x svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sos-x small{font-weight:400;font-size:.85rem;color:var(--s-mut)}
 .sos.h-red .sos-x small{color:var(--s-fg)}
 .sos-sec{border-top:1px solid var(--s-line);padding:14px 0 12px}
@@ -1250,7 +1257,7 @@ body.night .lt-btn{--lc:currentColor}
 .sos-pos{margin-top:2px!important;font-size:1.55rem!important;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25!important}
 .sos-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .sos-row > *{flex:1 1 150px;min-height:56px;padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
-.sos .sos-glink{display:block;width:100%;margin:8px 0 0;min-height:48px;padding:8px 14px;text-align:left;font-weight:400;border-width:1px;border-color:var(--s-line)}
+.sos .sos-glink{display:block;width:100%;margin:8px 0 0;min-height:48px;padding:8px 14px;text-align:left;font-weight:400;border-width:1px;border-color:var(--s-mut)}
 body.sosopen{overflow:hidden}
 .sos-btn{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:60px;margin:8px 0 12px;padding:8px 14px;border-radius:16px;border:2px solid #c62828;background:#161616;color:#fff;font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .sos-btn svg{width:24px;height:24px;flex:none;fill:none;stroke:#ff5a52;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1734,8 +1741,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.95.3';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 236;         // raised on every commit, together with CACHE ('varde-b236') in sw.js
+const APP_VERSION = '0.96.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 237;         // raised on every commit, together with CACHE ('varde-b237') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -12473,6 +12480,7 @@ holdOn(main, '.lt-btn', {
    Avslutt nødmodus (a normal tap) or Back closes it. If the app was closed while it was open, it opens again, with no time limit.
    Colours follow the night light (red or green), else a dark page with red; a button inside switches red and green.
    Numbers come from emPlace() like everywhere else. Calls and SMS go through the phone's own apps, only when you press. */
+const ICO_EXIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>';
 const ICO_SOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>';
 const sosEl = $('sos');
 let sosBack = false, sosBusy = false, sosFailed = false, sosTick = null;
@@ -12501,7 +12509,7 @@ function sosDDM(p){
 function sosBattery(){
   try {
     if (!navigator.getBattery) return;
-    navigator.getBattery().then(b => { const e = $('sosBat'); if (e) e.textContent = t().sos.batLvl(Math.round(b.level * 100)); }).catch(() => {});
+    navigator.getBattery().then(b => { const e = $('sosBat'); if (e){ e.textContent = t().sos.batLvl(Math.round(b.level * 100)); e.hidden = false; } }).catch(() => {});
   } catch(e){}
 }
 /* Nødmodus says plainly how fresh the position is: getting it, found (with time), old (with age) or uncertain */
@@ -12526,7 +12534,8 @@ function renderSos(){
   sosEl.className = 'sos' + (state.sosHue === 'red' ? ' h-red' : state.sosHue === 'green' ? ' h-green' : '');
   const call = (n, lbl) => `<a class="sos-call" href="tel:${n}"><b>${n}</b><span>${lbl}</span></a>`;
   const calls = pl === 'no' ? call('113', E.med) + call('112', E.police) + call('110', E.fire) : pl === 'eu' ? call('112', E.eu112) : `<p>${E.noteFar}</p>`;
-  const gl = (k, sec, lbl) => `<button class="sos-glink" data-sg="${k}"${sec ? ` data-ss="${sec}"` : ''}>${lbl} ›</button>`;
+  // a guide button names the section it opens (read from the guide, so it follows any change there): «Nødsituasjon › Signaler»
+  const gl = (k, sec, lbl) => { const s = sec && (G[k].secs || []).find(x => x[2] === sec); return `<button class="sos-glink" data-sg="${k}"${sec ? ` data-ss="${sec}"` : ''}>${lbl} ›${s ? ' ' + s[0] : ''}</button>`; };
   let pos;
   if (p && typeof p.lat === 'number'){
     const when = sosWhen(p);
@@ -12537,14 +12546,14 @@ function renderSos(){
   const y = sosEl.scrollTop; // a redraw (position found, colour) keeps the place
   sosEl.innerHTML = `<div class="sos-in">
     <div class="sos-top"><h1 id="sosTitle">${ICO_SOS}${S.title}</h1></div>
-    <button class="sos-x" data-sa="exit">${S.exit}<small>${S.tap}</small></button>
-    <div class="sos-hues" role="group" aria-label="${esc(S.hueLbl)}"><span>${S.hueLbl}</span>${[['', S.hueN], ['red', S.hueR], ['green', S.hueG]].map(([h, l]) => `<button data-sa="hue" data-h="${h}" aria-pressed="${(state.sosHue || '') === h}">${l}</button>`).join('')}</div>
+    <button class="sos-x" data-sa="exit">${ICO_EXIT}${S.exit}<small>${S.tap}</small></button>
     <section class="sos-sec"><h2>${S.call}</h2>${calls}<p class="s-mut">${S.aml}</p></section>
     <section class="sos-sec"><h2>${S.pos}</h2>${pos}</section>
-    <section class="sos-sec"><h2>${S.light}</h2><div class="sos-row"><button data-sa="white">${S.white}</button><button data-sa="six">${S.six}</button><button data-sa="sosl">${S.sosL}</button></div><p class="s-mut">${S.lightNote}</p></section>
+    <section class="sos-sec"><h2>${S.light}</h2><div class="sos-row"><button data-sa="white">${S.white}</button><button data-sa="six">${S.six}</button><button data-sa="sosl">${S.sosL}</button></div><p class="s-mut">${S.lightNote}</p>
+      <div class="sos-hues" role="group" aria-label="${esc(S.hueLbl)}"><span>${S.hueLbl}</span>${[['', S.hueN], ['red', S.hueR], ['green', S.hueG]].map(([h, l]) => `<button data-sa="hue" data-h="${h}" aria-pressed="${(state.sosHue || '') === h}"><i class="sos-dot" aria-hidden="true"></i>${l}</button>`).join('')}</div></section>
     <section class="sos-sec"><h2>${S.sig}</h2><p>${S.sigTxt}</p>${gl('emergency', 'signals', G.emergency.title)}</section>
     <section class="sos-sec"><h2>${S.warm}</h2><p>${S.warmTxt}</p>${gl('emergency', 'wait', G.emergency.title)}${gl('kantgrop', '', G.kantgrop.title)}</section>
-    <section class="sos-sec"><h2>${S.bat}</h2><p class="s-mut" id="sosBat"></p><p>${S.batTxt}</p>${gl('emergency', 'battery', G.emergency.title)}</section>
+    <section class="sos-sec"><h2>${S.bat}</h2><p class="s-mut" id="sosBat" hidden></p><p>${S.batTxt}</p>${gl('emergency', 'battery', G.emergency.title)}</section>
   </div>`;
   sosEl.scrollTop = y;
   sosBattery();
