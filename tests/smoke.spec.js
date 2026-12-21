@@ -78,6 +78,30 @@ test.describe('static', () => {
     const found = HTML.split('\n').flatMap((l, i) => (l.match(tag) || []).map(m => `line ${i + 1}: ${l.trim().slice(0, 80)}`));
     expect(found, 'comments that start with a build or version tag').toEqual([]);
   });
+
+  test('nothing in index.html is left unused: text keys, action handlers, style classes', () => {
+    // Leftovers pile up as features change; each name must still be used somewhere outside its own definition.
+    const script = [...HTML.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+    const style = [...HTML.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+    const markup = HTML.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<script[^>]*>[\s\S]*?<\/script>/g, '');
+    // text keys: the top level of UI.en (nested objects are read by name at run time; zone_* is built from the zone)
+    const a = HTML.indexOf('const UI = {'), b = HTML.indexOf('\n};', a) + 3;
+    const UI = new Function('APP_NAME', HTML.slice(a, b) + '\nreturn UI;')('Varde');
+    expect(Object.keys(UI.en).sort()).toEqual(Object.keys(UI.no).sort());
+    const rest = script.replace(HTML.slice(a, b), '');
+    const keys = Object.keys(UI.en).filter(k => !/^zone_/.test(k) && !new RegExp('[.\'"`\\[]' + k.replace(/\$/g, '\\$') + '\\b').test(rest));
+    expect(keys, 'text keys nothing shows').toEqual([]);
+    // action handlers: every act === 'x' needs an x that some button or code carries
+    const acts = [...new Set([...script.matchAll(/act === '([A-Za-z0-9]+)'/g)].map(m => m[1]))];
+    const lone = acts.filter(x => (HTML.match(new RegExp(`['"\`=]${x}['"\`]`, 'g')) || []).length <= (HTML.match(new RegExp(`act === '${x}'`, 'g')) || []).length);
+    expect(lone, 'action handlers no button uses').toEqual([]);
+    // style classes: used in the markup or the script; classes built from a prefix are listed here
+    const BUILT = [/^nc-\d$/, /^g-/, /^pc-/, /^lt-/, /^hl-/, /^l\d$/];
+    const cls = [...new Set([...style.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.([a-zA-Z_][\w-]*)/g)].map(m => m[1]))];
+    const out = script + '\n' + markup;
+    const unused = cls.filter(c => !BUILT.some(r => r.test(c)) && !new RegExp('(^|[^\\w-])' + c.replace(/-/g, '\\-') + '($|[^\\w-])').test(out));
+    expect(unused, 'style classes nothing uses').toEqual([]);
+  });
 });
 
 /* ---------- in the browser ---------- */
@@ -9098,16 +9122,16 @@ test.describe('hold 0.60.2', () => {
 test.describe('regnlås-kart 0.60.3', () => {
   const NAV = ['back', 'cCycle', 'cHold', 'cStars', 'cStart', 'editBag', 'fieldList', 'foldAll', 'gToc', 'getPos', 'gsHit', 'inGuides',
     'modesToggle', 'moonAnim', 'mwCompass', 'mwGetPos', 'mwLabels', 'mwMapLabels', 'mwPan', 'mwPlace', 'mwSky', 'mwSkyGo', 'openBag',
-    'openGuide', 'openLists', 'openNote', 'openPlan', 'openSettings', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',
+    'openGuide', 'openNote', 'openPlan', 'seeBag', 'seeList', 'sosReturn', 'stSort', 'toggleCat', 'toggleGrp',
     'lsHit', 'manOpen',   // Søk i listene's hits and the manual for lists and notes
     // sosReturn also takes a 1 s hold without Naviger
     'actKey',   // «Aktiv» only explains
     'fieldSun'];   // the sun arc on the Utemodus front page opens Kompass
   const LOCKED = ['addCat', 'addItem', 'addLink', 'autoRelock', 'bgPattern', 'blackDark', 'cRiseSet', 'cSkyNow', 'catOrder', 'delLink',
-    'delNote', 'deleteCat', 'deleteItem', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
-    'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'indentItem', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
-    'noteCNames', 'noteCancel', 'noteCat', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow', 'privRemove',
-    'privOpen', 'renameCat', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
+    'delNote', 'drinkNight', 'editCat', 'editGrp', 'editMain', 'editNote', 'fieldToggle', 'fireGuests', 'fuelDog',
+    'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
+    'noteCNames', 'noteCancel', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow', 'privRemove',
+    'privOpen', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
     'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // Velg (Rediger only)
     'shareApp', 'appQr',   // Del Varde (Innstillinger only, closed in Utemodus)
@@ -15211,5 +15235,81 @@ test.describe('sikkerhetsskanning 0.95.1', () => {
     await expect(hits.filter({hasText:'Teltlykt'}).first()).toBeVisible();
     await n.p.waitForTimeout(300); expect(n.err).toEqual([]);
     await n.ctx.close();
+  });
+});
+
+/* ---------- the render path: a redraw stores only a change of page; the header colour and the pattern ---------- */
+test.describe('render path', () => {
+  const big = () => ({v:2, introDone:true, lang:'no', hidePacked:false, main:'L1', lastNav:{tab:'list', view:null},
+    lists:[{id:'L1', name:'Stor', notes:'', modes:{}, cats:[0, 1, 2].map(c => ({id:'c' + c, icon:null, name:'Kat ' + c, note:'', mode:null, bag:false, lightOnly:false, open:false,
+      items:Array.from({length:20}, (x, i) => ({id:`i${c}_${i}`, text:`Ting ${c}-${i}`, done:false, sub:false, head:false, link:null, light:false}))}))}], notes:[]});
+  const open = async (browser, st, scheme) => {
+    const ctx = await browser.newContext({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, colorScheme:scheme || 'light'});
+    const p = await ctx.newPage(), err = watchErrors(p);
+    await p.addInitScript(([key, s]) => {
+      try { if (!sessionStorage.getItem('seeded')){ localStorage.setItem(key, JSON.stringify(s)); sessionStorage.setItem('seeded', '1'); } } catch(e){}
+      const real = Storage.prototype.setItem; window.__writes = 0;
+      Storage.prototype.setItem = function(k, v){ if (k === key) window.__writes++; return real.call(this, k, v); };
+    }, [KEY, st]);
+    await p.goto('./');
+    await expect(p.locator('#main section.cat').first()).toBeVisible();
+    return {ctx, p, err};
+  };
+  const writes = async (p, fn) => { await p.evaluate(() => { window.__writes = 0; }); await fn(); await p.waitForTimeout(300); return p.evaluate(() => window.__writes); };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  test('a tick writes the state once, a fold once, a new page once; each change is stored at once', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, big());
+    expect(await writes(p, () => p.locator('#main [data-act="toggleCat"]').first().click())).toBe(1);
+    expect(await writes(p, () => p.locator('#main li.item[data-item="i0_3"] [data-act="toggleItem"]').click())).toBe(1);
+    // stored without the page going to the background
+    let s = await stored(p);
+    expect(s.lists[0].cats[0].items[3].done).toBe(true);
+    expect(s.lists[0].cats[0].open).toBe(true);
+    expect(await writes(p, () => p.locator('#listBtn').click())).toBe(1);
+    s = await stored(p);
+    expect(s.lastNav).toEqual({tab:'list', view:'lists'});
+    // a new row in Rediger is stored at once, and the app reopens there
+    await p.locator('#main .lcard [data-la="edit"]').first().click();
+    const add = p.locator('#main input[data-add]').first();
+    await add.fill('Ny ting'); await add.press('Enter');
+    await expect(p.locator('#main li.item').filter({hasText:'Ny ting'})).toHaveCount(1);
+    s = await stored(p);
+    expect(JSON.stringify(s.lists[0])).toContain('Ny ting');
+    expect(s.lastNav.view).toBe('edit:L1');
+    await p.reload();
+    await expect(p.locator('#main li.item').filter({hasText:'Ny ting'})).toHaveCount(1);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('the phone\'s top bar follows a new skin and the phone\'s dark setting', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, big());
+    const top = () => p.evaluate(() => document.querySelector('meta[name="theme-color"]').getAttribute('content'));
+    const was = await top();
+    await p.locator('#hdrSet').click();
+    await p.locator('#main .skin-btn[data-skin="fjord"]').click();
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
+    await expect.poll(top).not.toBe(was);
+    const light = await top();
+    expect(light).toBe(await p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--hd').trim()));
+    await p.emulateMedia({colorScheme:'dark'});
+    await expect.poll(top).not.toBe(light);
+    expect(await top()).toBe(await p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--hd').trim()));
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+
+  test('the moving pattern starts when Bevegelse is turned on, and again after a skin change', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, Object.assign(big(), {pattern:true}));
+    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    await p.locator('#hdrSet').click();
+    await p.locator('#main [data-act="bgMove"]').click();
+    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await p.locator('#main .skin-btn[data-skin="bris"]').click();
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'bris');
+    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
   });
 });
