@@ -15751,3 +15751,37 @@ test.describe('kantgrop-figur 0.99.1', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('retning-figurer 0.99.2', () => {
+  // three figures: the shadow stick and the watch in Retning om dagen, the crescent line in Retning om natta
+  const open = async (browser, lang) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const F = [['daydir', 'shadow', 'shadow-stick.svg', 'ol + figure.sb-fig'], ['daydir', 'watch', 'watch-south.svg', 'ul + figure.sb-fig'], ['nightdir', 'moon', 'moon-line.svg', 'p + figure.sb-fig']];
+  const T = {
+    no:{shadow:['Første merke: vest', '10–15 minutter senere: øst', 'ser du mot nord'], watch:['Timeviseren mot sola', '12 på klokka', 'med sommertid midt mellom timeviseren og 1'], moon:['de to spissene på sigden', 'omtrent sør på nordlige halvkule']},
+    en:{shadow:['First mark: west', '10–15 minutes later: east', 'you face north'], watch:['The hour hand towards the sun', '12 on the dial', 'with summer time halfway between the hour hand and 1'], moon:['the two tips of the crescent', 'roughly south in the northern hemisphere']}
+  };
+  test('the three figure files exist and are listed for offline use', () => {
+    for (const [, , f] of F){
+      expect(SW).toContain(`'./guides/${f}'`);
+      expect(fs.existsSync(path.join(ROOT, 'guides', f))).toBe(true);
+    }
+  });
+  for (const L of ['no', 'en']) test(`Skyggestokken, Klokka and Grovt etter månesigden show their figures and lists (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    for (const [g, sec, file, sel] of F){
+      await goTab(p, 'guide'); await openRow(p, g);
+      const d = p.locator(`#main details[data-sec="${sec}"]`);
+      await d.locator('summary').click();
+      const fig = d.locator(sel);
+      await expect(fig.locator(`[data-svgsrc="guides/${file}"] svg`)).toHaveCount(1);
+      await expect(fig.locator('.fig-legend > li')).toHaveCount(T[L][sec].length);
+      for (const [i, t] of T[L][sec].entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    }
+    await settle(p, err); await ctx.close();
+  });
+});

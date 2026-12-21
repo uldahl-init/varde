@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Three direction figures, Phase 2 group D (build 242, 0.99.2)
+- **Retning om dagen › Skyggestokken** (`daydir#shadow`) has `guides/shadow-stick.svg` after the three steps: the ground from above, north up, the stick with a faint earlier and a clearer later shadow, a stone and a twig as the marks, the dashed west–east line and a red arrow north. **Klokka** (`daydir#watch`) has `guides/watch-south.svg` after its points: a dial with only «12» written, 4 o'clock, the hour hand towards the sun outside the dial, a red arrow halfway between the hour hand and 12. **Retning om natta › Grovt etter månesigden** (`nightdir#moon`) has `guides/moon-line.svg` after its first paragraph: a crescent high in the sky, the dashed line through its tips down to a red mark on the horizon. Each has a `.fig-legend` list in the guide's own words (3, 3 and 2 items).
+- Sources: US Army FM 3-25.26 (2001), pp. 9-7 to 9-10 (the shadow-tip and watch methods; its own figures not copied); the crescent line as standard sky geometry and a practical tip (build 188). The sections are written with double quotes in `GUIDE_TXT`, so the inserted figure markup escapes its quotes.
+- The files are in `ASSETS` and have rows in `figures.md`. Mockups approved 21 Dec; spec in the project notes, Phase 2 tab.
+
 ## The sun arc on the Utemodus front page (build 225, 0.92.0)
 Spec «Build 225 spec» in the project notes Doc (approved 20 Dec, mockup version A).
 - **Where:** only with Utemodus on, on Pakkliste's main view, right under the light row and its hint (`T.lampHint`), above the list box, which stays last. Drawn by `fieldSunHtml()` inside the Utemodus branch of the front page; nothing without a position (`state.pos`). Off with Utemodus off.
