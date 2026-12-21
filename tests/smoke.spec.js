@@ -11424,7 +11424,8 @@ test.describe('tåke og dårlig sikt 0.72.0', () => {
   };
   test('right after Gått deg bort?, with the two new section anchors', () => {
     expect(HTML).toContain("items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']");
-    expect((HTML.match(/<\/li><\/ul>', 'terrain'\]/g) || []).length).toBe(2);
+    // the anchor itself, whatever the section ends with (a list, or a figure after it)
+    expect((HTML.match(/<\/(ul|figure)>', 'terrain'\]/g) || []).length).toBe(2);
     expect((HTML.match(/<\/p>', 'color'\]/g) || []).length).toBe(2);
     expect((HTML.match(/\[\[web:https:\/\/www\.dnt\.no\/fjellvettreglene\/\|/g) || []).length).toBe(4);
   });
