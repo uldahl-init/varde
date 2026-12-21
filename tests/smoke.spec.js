@@ -12328,9 +12328,9 @@ test.describe('søk 0.79.0', () => {
     const {ctx, p, err} = await open(browser, 'no');
     for (const q of ['skred', 'tåke', 'flått', '113', 'førstehjelp']){
       await p.locator('#gsInput').fill(q);
-      // Friluftsord entries whose heading starts with the word may come first (three for «skred»); the safety hit is then right after them
-      const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => b.dataset.guide));
-      const k = ks.find(x => x !== 'ord');
+      // a Friluftsord entry for the word may come first; the safety hit is then right after it
+      const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.slice(0, 2).map(b => b.dataset.guide));
+      const k = ks[0] === 'ord' ? ks[1] : ks[0];
       expect(['emergency', 'firstaid', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
       await expect(p.locator('#main .gs-w')).toHaveCount(0);
     }
@@ -12612,14 +12612,14 @@ test.describe('friluftsord 0.83.0', () => {
     expect((await top('skavl'))[0]).toBe('ord|Skavl (cornice)');
     expect((await top('cornice'))[0]).toBe('ord|Skavl (cornice)');
     expect(await top('lavine')).toEqual(['aval|', 'ord|Skred (lavine; avalanche)']);
-    // «skred» starts three Friluftsord headings (Skred, Skredsøker, Skredterreng from build 238): all three come
-    // before the pinned safety hit, which is the first hit after them
+    // «skred»: the heading with the whole word, then the pinned safety hit, then the headings where «skred» only
+    // starts a longer word (Skredsøker, Skredterreng, from build 238)
     await p.locator('#gsInput').fill('skred');
     const all = await p.locator('#main .gs-hit').evaluateAll(hs => hs.map(h => h.dataset.guide + '|' + (h.dataset.sec || '')));
-    expect(all[0]).toBe('ord|Skred (lavine; avalanche)');
-    const k = all.findIndex(x => !x.startsWith('ord|'));
-    expect(all.slice(0, k).sort()).toEqual(['ord|Skred (lavine; avalanche)', 'ord|Skredsøker, søkestang og spade (avalanche transceiver, probe, shovel)', 'ord|Skredterreng (avalanche terrain)']);
-    expect(all[k]).toBe('aval|');
+    expect(all.slice(0, 4)).toEqual(['ord|Skred (lavine; avalanche)', 'aval|', 'ord|Skredsøker, søkestang og spade (avalanche transceiver, probe, shovel)', 'ord|Skredterreng (avalanche terrain)']);
+    // a whole-word heading is still first
+    expect((await top('flakskred'))[0]).toBe('ord|Flakskred (slab avalanche)');
+    expect((await top('kantgrop'))[0]).toBe('ord|Kantgrop (snow trench shelter)');
     // the whole explanation, not a snippet
     await p.locator('#gsInput').fill('skavl');
     await expect(p.locator('#main .gs-hit').first()).toContainText('ikke opphold deg under dem');

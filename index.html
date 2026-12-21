@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FNkDZNXWWQjc3QB2ELg86kgr6TDOW8Y/G6mSrbRp4aQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PZrekSRYr0yUGrGMS0VOnyfsWNBAoUv4neUIpPwqWI0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -4253,6 +4253,13 @@ function gsStarts(text, q){
   while (i >= 0){ if (i === 0 || !/[\p{L}\p{N}]/u.test(low[i - 1])) return true; i = low.indexOf(q, i + 1); }
   return false;
 }
+// is the query a whole word (or words) in the text: no letter or digit right before or after it?
+function gsWhole(text, q){
+  const low = gsLow(text), edge = c => !c || !/[\p{L}\p{N}]/u.test(c);
+  let i = low.indexOf(q);
+  while (i >= 0){ if (edge(low[i - 1]) && edge(low[i + q.length])) return true; i = low.indexOf(q, i + 1); }
+  return false;
+}
 // endings tried, longest first, when a search finds nothing (another form of the word)
 const GS_ENDS = ['ene', 'ane', 'er', 'en', 'et', 'es', 'e', 'r', 's'];
 // a search as typed; if it finds nothing, the same search for the word without one of those endings (hits.q = the stem)
@@ -4285,10 +4292,11 @@ function guideSearch(raw, again){
     // each section; the other language's section at the same place
     g.secs.forEach((s, i) => {
       if (has(s.t) || has(s.x)){
-        // a Friluftsord entry whose heading has a word starting with the query comes right after a search-word
-        // hit and before the pinned safety hit, with its whole explanation
+        // a Friluftsord entry whose heading has the query as a whole word comes right after a search-word hit and
+        // before the pinned safety hit (r 0.5); one where the query only starts a longer word in the heading comes
+        // right after the pinned safety hit (r 1.5), so «skred» keeps the safety hit second; both with the whole explanation
         const w = g.k === 'ord' && gsStarts(s.t, q);
-        hits.push({g, sec:s.t, snip: w ? gsMark(s.x, q) : gsSnip(s.x, q), r: w ? 0.5 : rank([s.t], s.x)}); return;
+        hits.push({g, sec:s.t, snip: w ? gsMark(s.x, q) : gsSnip(s.x, q), r: w ? (gsWhole(s.t, q) ? 0.5 : 1.5) : rank([s.t], s.x)}); return;
       }
       const os = o && o.secs[i];
       if (os && (has(os.t) || has(os.x))) hits.push({g, sec:s.t, lang:other, snip: has(os.x) ? gsSnip(os.x, q) : gsMark(os.t, q), r:rank([os.t], os.x)});
@@ -4318,8 +4326,9 @@ function guideSearch(raw, again){
   }
   // order: rank, then this language before the other at the same rank, then Guider's order
   rest.sort((a, b) => a.r - b.r || (a.lang ? 1 : 0) - (b.lang ? 1 : 0) || a.i - b.i);
-  // the calculators after the search-word hits and the pinned safety hit (and a Friluftsord heading), before the ordinary hits
-  const cut = rest.findIndex(h => h.r > 1), at = cut < 0 ? rest.length : cut;
+  // the calculators after the search-word hits, the pinned safety hit and the Friluftsord headings (r 0.5 and 1.5),
+  // before the ordinary hits (r 2 and up)
+  const cut = rest.findIndex(h => h.r >= 2), at = cut < 0 ? rest.length : cut;
   return top.concat(rest.slice(0, at), planSearch(q), rest.slice(at));
 }
 function gsShow(){
