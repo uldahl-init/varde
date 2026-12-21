@@ -86,6 +86,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
 ## `guides.md` – Guides, Bål, Nødmodus and health (16 KB)
+- A replaced search field never closes a new search (build 234, 0.95.2)
 - Search ✕, Friluftsord outside Norway, Kuling, Gapahuk, Moskus (build 215, 0.84.1)
 - Is og elv (build 214, 0.84.0)
 - Search finds more words (build 213, 0.83.2)
