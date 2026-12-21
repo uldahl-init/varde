@@ -81,7 +81,7 @@ Safety texts are checked against official or scientific sources (SNL, Miljødire
 ## Structure of index.html
 - `UI` holds all interface text in `en` and `no`, one object per language: check that a new key is not already in use (a guide called `winter` once overwrote the season label).
 - `friluftsliv(L)` – the template list as `[Norwegian, English]` pairs; prefixes: `> ` sub-item, `* ` in the light day-hike view, `@key ` links to a bag list; headings carry `head`. `MODES` (trip types), `CAT_ICONS`, `SKINS` (eight), `GUIDE_GROUPS` (the guides in Guider's order).
-- Data lives in `localStorage` under `KEY`; every write goes through `persist()` (`save()` = `bkTrack()` + `persist()`), never `localStorage.setItem(KEY, …)` directly. Unreadable data is kept under `KEY + '-rescue'` (see «Index.html structure in full»).
+- Data lives in `localStorage` under `KEY`; every data change calls `save()` (or `saveView()`) where it happens, since `render()` stores only a change of page (`lastNav`); every write goes through `persist()` (`save()` = `bkTrack()` + `persist()`), never `localStorage.setItem(KEY, …)` directly. Unreadable data is kept under `KEY + '-rescue'` (see «Index.html structure in full»).
 - `body` uses the classes `field`, `night`, `ngreen`, `locked`, `listlock`, `navopen`, `notlist`, `nc-float` (the floating colour row in Notater, build 201) and the attribute `data-skin`: never reuse these names elsewhere. `main.wrap` holds the bottom spacing for the tab bar: after any layout change, check that every page ends above it.
 
 ## Smoke test

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Vf+o8M1OaNPej/b5w2tP79H1AZKRpXzQajw1IuTUA4M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OJrozmS5dOH2VgQBbROxjajIqEgrdRE0shQoREMY70M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -97,8 +97,7 @@ body.field main.wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px)
 .cat.complete .count{color:var(--red);font-weight:600}
 .chev{width:18px;height:18px;stroke:var(--muted);transition:transform .2s ease}
 .cat:not(.closed) .chev{transform:rotate(180deg)} /* down when closed, up when open, as every other fold */
-.cat.closed .items,.cat.closed .cat-tools,.cat.closed .cat-note{display:none}
-.cat-tools{display:flex;gap:8px;margin:2px 0 8px}
+.cat.closed .items,.cat.closed .cat-note{display:none}
 /* Rediger, the lists update */
 .cat-head-row{display:flex;align-items:center;gap:4px}
 .cat-head-row .cat-head{flex:1;min-width:0}
@@ -300,19 +299,8 @@ body.notlist .list-switch svg{display:none}
 /* accent colours as text are mixed a little towards --ink so small text reaches 4.5 : 1 in every skin;
    the plain colour stays first for browsers without color-mix */
 .tabbar button[aria-current="page"] span{color:var(--red);color:color-mix(in srgb,var(--red) 70%,var(--ink))}
-.toolbar{display:flex;gap:8px;margin:14px -16px 0;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
-.toolbar::-webkit-scrollbar{display:none}
-.toolbar .chip{flex:none}
-.toolbar .chip{padding:9px 14px}
 .chip.field-on{background:var(--red);border-color:var(--red);color:var(--on-red,#fff)}
 .chip:disabled{opacity:.4;cursor:default}
-.modes-toggle{width:100%;display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600;text-align:left;cursor:pointer}
-.modes-toggle .mt-val{flex:1;min-width:0;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.modes-toggle .chev{flex:none}
-.modes-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.modes-toggle[aria-expanded="true"]{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
-.list-toggle[aria-expanded="true"]{border-radius:12px;border-bottom-color:var(--line)}
-.modes-open{margin-top:-1px;padding:2px 14px 14px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--surface)}
 .subhead{padding:14px 14px 4px;font-weight:600;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line)}
 .items > li.subhead:first-child{border-top:0}
 .subhead-note{padding:0 14px 8px;color:var(--lichen);font-size:.9rem}
@@ -325,7 +313,6 @@ body.notlist .list-switch svg{display:none}
 .note-full h2{margin:0;font-family:var(--head);font-weight:600;font-size:1.35rem}
 .note-date{margin:2px 0 10px;color:var(--muted);font-size:.85rem}
 .note-body{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
-.notes-ix .note-prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 /* every note card the same height: the title on one line, one line under it with date, colour name and shared/received */
 .notes-ix .ix-txt{min-width:0}
 .notes-ix .ix-t,.notes-ix .note-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -633,7 +620,6 @@ header .list-switch.plain h1{font-size:1.9rem}
 /* in Utemodus the list name is a plain heading, with a share button for lists that can be shared */
 .field-listhead{display:flex;align-items:center;gap:10px;margin-top:20px}
 .field-listhead h2{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:600;font-size:1.45rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.field-listhead + .list-toggle{margin-top:10px}
 /* the list box under Utemodus: the name, the packed count and «Turtype (n)» (Utemodus off, a tap
    opens the trip types below it), with the pencil (Utemodus off) or share (Utemodus on) at the right edge */
 .list-box{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
@@ -728,7 +714,7 @@ body.locked #hdrLock.holding .fill{width:100%;transition:width 1s linear}
 @media (prefers-reduced-motion: reduce){body.locked header.top #hdrLock{animation:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--rain,#74B4EA) 35%,transparent)}}
 /* the lights work in Regnlås, like Nødmodus: they only change what the screen shows */
 body.locked .lt-btn,body.locked .lt-btn *{pointer-events:auto}
-body.locked main,body.locked main *,body.locked header.top button,body.locked .toolbar{pointer-events:none}
+body.locked main,body.locked main *,body.locked header.top button{pointer-events:none}
 body.locked .tabbar{pointer-events:none}
 body.locked .tabbar button{opacity:.4}
 body.locked.navopen [data-nav],body.locked.navopen main summary{pointer-events:auto}
@@ -1174,9 +1160,6 @@ body.saver #mwMarks .mk-fade{animation:none}
 .ma-cap{text-align:center;margin:4px 0 10px}
 .ma-hz{border-top:2px solid var(--muted);margin:2px 6px 0}
 .ma-btn{margin:0 auto;display:block}
-.mwb{opacity:.8}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mwb{opacity:1}}
-:root[data-theme="dark"] .mwb{opacity:1}
 .c-msg{margin-top:14px;text-align:center;color:var(--muted);max-width:420px}
 .sheet-top{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-20px -16px 12px;padding:14px 12px 10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .sheet-top h3{margin:0}
@@ -1232,18 +1215,11 @@ body.night .lt-btn{--lc:currentColor}
 /* Utemodus and Nødmodus one size, the same gap; the Dine lister row in Utemodus */
 .field-btn{min-height:62px}
 .field-btn + .sos-btn{min-height:62px;margin:10px 0 0}
-.lists-row svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.lists-row .mt-val{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.lists-row + .list-toggle{margin-top:10px}
-.set-row{margin-top:28px}
 .pg-sec .lcard:first-of-type{margin-top:12px}
 .tool-sub + .pg-sec.first,.calc-warn + .pg-sec.first,.bk-banner + .pg-sec.first{margin-top:22px}
 .pg-sec .row-btns.lists-new{margin-top:12px}
-.set-row .mt-val{white-space:normal}
-.set-row svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .part-lbl{margin:40px 0 0;padding-top:18px;border-top:2px solid var(--line-strong);font-family:var(--head);font-weight:600;font-size:1.6rem;line-height:1.2;color:var(--ink)}
 .part-lbl + .pg-sec{margin-top:16px;padding-top:0;border-top:0}
-.fg-row .chip{flex:1 1 auto}
 .sos{position:fixed;inset:0;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0d0d0d;color:var(--s-fg);--s-fg:#f2f2f2;--s-mut:#b0b0b0;--s-sig:#eb3b33;--s-line:#3a3a3a;--s-calm:#2e2e2e;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
 .sos.h-red{background:#000;--s-fg:#ff0000;--s-mut:#ec0000;--s-sig:#ff0000;--s-line:#500000;--s-calm:#2a0000}
 .sos.h-green{background:#000;--s-fg:#00ff00;--s-mut:#00a000;--s-sig:#00ff00;--s-line:#004000;--s-calm:#002a00}
@@ -1589,7 +1565,6 @@ body.night.ngreen .knot-img.photo img{filter:grayscale(1) brightness(.55) sepia(
 .c-sky .chip.ico svg{width:30px;height:30px}
 .sky-lbl{display:inline-flex;align-items:center;gap:6px}
 .sky-lbl svg{width:18px;height:18px;flex:none}
-.c-sky-note{color:var(--muted);font-size:.9rem;text-align:center;margin:8px 0 0}
 /* the position button and line on Kompass */
 .c-sky .chip.c-pos{background:var(--surface);color:var(--ink)}
 .c-sky .chip.c-pos.old{border-color:var(--red);color:var(--red)}
@@ -1760,7 +1735,7 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
 const APP_VERSION = '0.95.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 232;         // raised on every commit, together with CACHE ('varde-b232') in sw.js
+const APP_BUILD = 233;         // raised on every commit, together with CACHE ('varde-b233') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1790,7 +1765,7 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 /* ---------- interface text ---------- */
 const UI = {
   en: {
-    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareHowQ:n=>`How do you want to share «${n}»?`, shareHowLink:`As a link to ${APP_NAME}`, shareHowLinkNote:`The receiver opens the note in ${APP_NAME}. It can be locked with a password.`, shareHowLinkList:`The receiver gets the list in ${APP_NAME}, with categories and sub-items.`, shareHowText:'As a text file', shareHowTextNote:'A plain .txt to save in OneDrive, Files or on the phone, and open in any text editor.', shareHowTextList:'A plain .txt with the categories as headings and ☐ / ☑ for what is packed.', textTitle:'Share as text', textIntro:'This is exactly what is sent:', textWarn:'The text is not locked. Check that it holds no personal details.', textPrivWarn:'Private note: the text is shared without a password.', toListPrivWarn:'Private note: the list is not locked. It is part of backups and can be shared like any other list.', textShare:'Share text', textCopy:'Copy the text', textCopied:'The text is copied', textSaved:'The file is saved in Downloads', toList:'To list', toNote:'To note', toNoteMade:n=>`The note «${n}» is made`, toListTitle:'Make a list from the note', toListNew:'New list', toListInto:'Add to a list', toListName:'List name', toListList:'List', toListCat:'Category', toListNewCat:n=>`New category: ${n}`, toListFromNote:'The categories from the note', toListPrev:(a,b)=>`The list will look like this (${a} ${a === 1 ? 'thing' : 'things'}${b ? `, ${b} sub-${b === 1 ? 'item' : 'items'}` : ''}):`, toListAddPrev:(a,b)=>`${a} ${a === 1 ? 'thing' : 'things'}${b ? ` and ${b} sub-${b === 1 ? 'item' : 'items'}` : ''} will be added. Things already in the category are not added twice.`, toListKeep:'The note stays as it is. Each line becomes a thing; a line starting with «-» or indented becomes a sub-item.', toListProse:'This looks like ordinary text. Each line becomes one thing.', toListSplit:'Split at commas and full stops', toListMake:'Make list', toListAdd:'Add', toListMade:n=>`The list «${n}» is made`, toListAdded:k=>`${k} ${k === 1 ? 'thing' : 'things'} added`, toListEmpty:'The note has no lines to make things from', toListNothing:'Everything is already in the list', shareApp:`Share ${APP_NAME}`, shareAppHint:'Tell a hiking friend about the app', shareAppText:`${APP_NAME} – packing list, compass and guides for trips. Free, no ads.`, appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
+    shareText:n=>`Packing list "${n}" from ${APP_NAME}`, shareFallback:'Copy the link and send it to the people you want to share the list with.', copyLink:'Copy link', shareHowQ:n=>`How do you want to share «${n}»?`, shareHowLink:`As a link to ${APP_NAME}`, shareHowLinkNote:`The receiver opens the note in ${APP_NAME}. It can be locked with a password.`, shareHowLinkList:`The receiver gets the list in ${APP_NAME}, with categories and sub-items.`, shareHowText:'As a text file', shareHowTextNote:'A plain .txt to save in OneDrive, Files or on the phone, and open in any text editor.', shareHowTextList:'A plain .txt with the categories as headings and ☐ / ☑ for what is packed.', textTitle:'Share as text', textIntro:'This is exactly what is sent:', textWarn:'The text is not locked. Check that it holds no personal details.', textPrivWarn:'Private note: the text is shared without a password.', toListPrivWarn:'Private note: the list is not locked. It is part of backups and can be shared like any other list.', textShare:'Share text', textCopied:'The text is copied', textSaved:'The file is saved in Downloads', toList:'To list', toNote:'To note', toNoteMade:n=>`The note «${n}» is made`, toListTitle:'Make a list from the note', toListNew:'New list', toListInto:'Add to a list', toListName:'List name', toListList:'List', toListCat:'Category', toListNewCat:n=>`New category: ${n}`, toListPrev:(a,b)=>`The list will look like this (${a} ${a === 1 ? 'thing' : 'things'}${b ? `, ${b} sub-${b === 1 ? 'item' : 'items'}` : ''}):`, toListAddPrev:(a,b)=>`${a} ${a === 1 ? 'thing' : 'things'}${b ? ` and ${b} sub-${b === 1 ? 'item' : 'items'}` : ''} will be added. Things already in the category are not added twice.`, toListKeep:'The note stays as it is. Each line becomes a thing; a line starting with «-» or indented becomes a sub-item.', toListProse:'This looks like ordinary text. Each line becomes one thing.', toListSplit:'Split at commas and full stops', toListMake:'Make list', toListAdd:'Add', toListMade:n=>`The list «${n}» is made`, toListAdded:k=>`${k} ${k === 1 ? 'thing' : 'things'} added`, toListEmpty:'The note has no lines to make things from', toListNothing:'Everything is already in the list', shareApp:`Share ${APP_NAME}`, shareAppHint:'Tell a hiking friend about the app', shareAppText:`${APP_NAME} – packing list, compass and guides for trips. Free, no ads.`, appQrBtn:'QR code', appQrHint:'The other person scans the code with the camera.', linkCopied:'Link copied.',
     shareBad:'This share link could not be read. Ask for a new link.', importQ:n=>`Add "${n}" to your lists?`, importMsg:n=>`Someone has shared a list with ${n} items with you. It is added under Shared lists, where you can use it as your main list or add it as a trip type.`, importOk:'Add list', introSkip:'Skip', introNext:'Next', introStart:'Get started', introLang:'Choose language',
     intro:[
       [`Welcome to ${APP_NAME}`,'A packing list and trip planner for day hikes and shorter trips with a tent. It works without coverage. At the bottom you also find Notes, Plan with calculators, Guides and Compass with the sun, moon and stars.'],
@@ -1861,20 +1836,19 @@ const UI = {
     adviceTitle:'About the advice', adviceTxt:`${APP_NAME} gives general advice and checklists for planning trips. The advice does not replace courses, local knowledge or your own judgement of weather, conditions and avalanche danger. Always check official forecasts and rules before the trip, and carry a map, compass and emergency beacon, not just your phone. The figures in Plan are estimates. You are responsible for your own choices on a trip.`,
     versionLine:(v,b)=>`Version ${v} (build ${b})`,
     bkBad:'That text is not a valid backup. Copy the whole backup and try again.',
-    editItemT:'Edit the item', nameLbl:'Name', headLbl:'Heading', headHint:'Only a heading for the items under it, not ticked', headTag:'heading', openInner:n => `Edit ${n}`, subLbl:'Sub-item', addSubBtn:'+ Add sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Make an own list first: copies go to your own lists.', addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
+    editItemT:'Edit the item', nameLbl:'Name', headLbl:'Heading', headHint:'Only a heading for the items under it, not ticked', headTag:'heading', openInner:n => `Edit ${n}`, subLbl:'Sub-item', addSubBtn:'+ Add sub-item', subHint:'Sits under the item above', subFirst:'The first item in a category cannot be a sub-item.', thisList:'this list', nowMark:'now', tripMark:'trip type', copiedX:(x, l, c) => `Copied: ${x} → ${l}${c ? ' · ' + c : ''}`, addUnder:x => `Add under ${x}`, addedN:n => `Added ${n} items`,
     mcBtn:'Move or copy …', mcT:n => `Move or copy “${n}”`, mcMove:'Move', mcCopy:'Copy', mcHint:'Tap a list for a category of its own, a category to put it inside, or + New list for a new list.', mcHintItem:'Tap a category to put it there.', tooDeep:'too deep', hereMark:'here now', selfMark:'itself', inMark:'inside it', bagIn:n => `Inside ${n}`, delBagQ:n => `Delete ${n} and everything in it?`, delBagMsg:(n, k) => `${k} items go with it. You can undo it straight afterwards, but not later.`,
     editListX:n => `Edit the list: ${n}`, tripTag:'trip type',
     editCatT:'Edit the category', noteLbl:'Note', catToList:'Make a list of this', newListX:x => `New list: ${x}`, nothingMoved:'Nothing was moved', nothingCopied:'Nothing was copied', copiedList:x => `Copied: ${x}`, catOrder:'Order', catOrderT:'Order of the categories', catOrderHint:'Drag by the grip, or use the arrows.', orderChanged:'The order is changed', upX:x => `Move ${x} up`, downX:x => `Move ${x} down`, looseHead:'Items', ungroup:'Ungroup', ungroupMsg:'The items are now in Items', tingHint:'Give it a name and it becomes an ordinary category.', toCat:'Make into a category', toCatMsg:x => `New category: ${x}`, stdEditMsg:"The standard list can't be changed. Make your own copy to change it.", actMsg:'Coloured lists are on Packing now', catUntitled:'(no heading)',
-    copyInto:'Copy to list', copyIntoT:'Copy into which list?', copyIntoX:x => `Copy “${x}” into …`, copyIntoHint:x => `The categories in ${x} are added to the list you tap. ${x} stays as it is.`, selChip:'Select', selN:n => `${n} selected`, nThings:n => n === 1 ? '1 item' : `${n} items`, selCatX:x => `Select everything in ${x}`, selDeleted:n => n === 1 ? '1 item deleted' : `${n} items deleted`, selDelQ:n => `Delete ${n === 1 ? '1 item' : n + ' items'} and everything in them?`, selDelMsg:k => `${k} items inside go with them. You can undo it straight afterwards, but not later.`, copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', renameCat:'Rename category', delCatQ:'Delete category?',
+    copyInto:'Copy to list', copyIntoX:x => `Copy “${x}” into …`, copyIntoHint:x => `The categories in ${x} are added to the list you tap. ${x} stays as it is.`, selChip:'Select', selN:n => `${n} selected`, nThings:n => n === 1 ? '1 item' : `${n} items`, selCatX:x => `Select everything in ${x}`, selDeleted:n => n === 1 ? '1 item deleted' : `${n} items deleted`, selDelQ:n => `Delete ${n === 1 ? '1 item' : n + ' items'} and everything in them?`, selDelMsg:k => `${k} items inside go with them. You can undo it straight afterwards, but not later.`, copiedInto:x => `Copied into ${x}`, noTarget:'There is no other own list to copy into yet.', renameItem:'Rename item', delCatQ:'Delete category?',
     delCatMsg:(n,c)=>`"${n}" and its ${c} items will be removed.`, newCat:'New category', category:'Category',
     resetQ:'Clear ticks?', resetMsg:n=>`All ticks in "${n}", including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`, resetMsgT:n=>`All ticks in "${n}" and in the trip types that are on, including what lies inside other things, will be cleared so the list is ready for the next trip. Your items stay.`,
-    resetOk:'Clear ticks', newItem:c=>`New item in ${c}`, renameX:x=>`Rename ${x}`, deleteX:x=>`Delete ${x}`,
-    catNote:'Note', editCatNote:'Category note', notesEmpty:'No notes yet. Write down lessons from your trips here.', indent:'Make sub-item', outdent:'Make main item',
-    medNote:'Read the package leaflet. Ask a doctor or pharmacist if you are unsure, take other medicines, are pregnant or have an illness.', tripType:'Trip type', lightDay:'Light day hike',
-appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP_NAME}`, setLink:`Settings and about ${APP_NAME}`, aboutApp:`About ${APP_NAME}`, fgHint:'How often someone drops by the fire.', fg:{off:'Off', rare:'Rarely', some:'Now and then', often:'Often'}, landTxt:'The landscape at the bottom shows Rondeslottet seen from Tron.', photosTitle:'The pictures', photosTxt:'The pictures in the app are real photos, and several drawings are made from photos. All are by the app\'s maker unless stated otherwise.', tabCompass:'Compass', cStart:'Start compass', cHold:'Hold reading', cRelease:'Release', cSkyNow:'Sun and moon now', cRiseSet:'Sunrise and sunset', cMoonRS:'Moonrise and moonset', mwDsoL:'Galaxies and meteor radiants', mwPatL:'Constellations and names in the sky', stHlL:{off:'Highlight: off', planets:'Highlight: planets', stars:'Highlight: stars'}, cSkyNoPos:'Needs your position: tap Get position further down.', cPosNone:ic => `No position. Tap ${ic} for sun, moon and true north.`, cPosAt:w => `Position from ${w}`, cPosToday:'today', cPosYday:'yesterday', cPosOld:(d, n) => `Position from ${d} · ${n} ${n === 1 ? 'day' : 'days'} old`, cFlat:'Held flat: shows the direction of the top of the phone', cUp:'Held upright: shows the direction you are looking',
+    resetOk:'Clear ticks', newItem:c=>`New item in ${c}`, deleteX:x=>`Delete ${x}`,
+    notesEmpty:'No notes yet. Write down lessons from your trips here.', medNote:'Read the package leaflet. Ask a doctor or pharmacist if you are unsure, take other medicines, are pregnant or have an illness.', tripType:'Trip type', lightDay:'Light day hike',
+appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP_NAME}`, aboutApp:`About ${APP_NAME}`, fg:{off:'Off', rare:'Rarely', some:'Now and then', often:'Often'}, landTxt:'The landscape at the bottom shows Rondeslottet seen from Tron.', photosTitle:'The pictures', photosTxt:'The pictures in the app are real photos, and several drawings are made from photos. All are by the app\'s maker unless stated otherwise.', tabCompass:'Compass', cStart:'Start compass', cHold:'Hold reading', cRelease:'Release', cSkyNow:'Sun and moon now', cRiseSet:'Sunrise and sunset', cMoonRS:'Moonrise and moonset', mwDsoL:'Galaxies and meteor radiants', mwPatL:'Constellations and names in the sky', stHlL:{off:'Highlight: off', planets:'Highlight: planets', stars:'Highlight: stars'}, cPosNone:ic => `No position. Tap ${ic} for sun, moon and true north.`, cPosAt:w => `Position from ${w}`, cPosToday:'today', cPosYday:'yesterday', cPosOld:(d, n) => `Position from ${d} · ${n} ${n === 1 ? 'day' : 'days'} old`, cFlat:'Held flat: shows the direction of the top of the phone', cUp:'Held upright: shows the direction you are looking',
     cTrue:d => `True north · declination ${d}`, cMagN:'Magnetic north · get your position for true north', cStars:'Stars and planets',
     stTitle:'Stars and planets', stNoPos:'The stars need your position. Get it on the Compass page, under The sky.', stDay:'The sun is up, so the stars cannot be seen. The ring still shows where they are.',
-    stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, skyMoonGuide:'The night sky: The Moon ›', dayDirBtn:'Directions by day ›', eclTitle:'Eclipses', eclBtn:'Eclipses ›', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonTonight:(a, b, m, k) => `Lunar eclipse tonight, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Compass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Compass first: eclipses and moonrise depend on where you are.', icsCal:`${APP_NAME} – the sky`, icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:`${APP_NAME}: the sky tomorrow`, icsSoon:`${APP_NAME}: in an hour`, seaN:['Spring equinox', 'Summer solstice', 'Autumn equinox', 'Winter solstice'], seaM:['March equinox', 'June solstice', 'September equinox', 'December solstice'], seaToday:(w, h) => `${w} at ${h}.`, seaAt:h => `Exact time: ${h}.`, seaTxt:{eq:'The sun rises due east and sets due west everywhere on Earth, and day and night are about the same length.', win:'The sun stands at its lowest in the sky, and the day is the shortest of the year. From here the days get longer.', sum:'The sun stands at its highest in the sky, and the day is the longest of the year. From here the days get shorter.', dec:'In the northern hemisphere the day is the shortest of the year, in the southern the longest.', jun:'In the northern hemisphere the day is the longest of the year, in the southern the shortest.'}, icsPlace:'For where you were when the file was made.', icsSec:'The sky in your calendar', icsSecTxt:'Supermoons, the biggest meteor showers and eclipses where you are, up to 2040, with a reminder the day before and an hour before, and the equinoxes and solstices as all-day events. The times come from the saved position, so download again after a long trip.', icsFar:'You\'re far from where the calendar file was made. Download again.', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars and galaxies', stGrpMW:'Milky Way', stGrpMet:'Shooting stars', metNext:(n, a, b) => `Next: ${n}, the night of ${a}–${b}`, metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', mcNote:'Galaxy · companion of the Milky Way · needs a dark sky', starS:{m31:'Andromeda', lmc:'Large Magellanic', smc:'Small Magellanic'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stNone:'None of these are above the horizon right now.',
+    stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, eclTitle:'Eclipses', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonTonight:(a, b, m, k) => `Lunar eclipse tonight, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Compass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Compass first: eclipses and moonrise depend on where you are.', icsCal:`${APP_NAME} – the sky`, icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:`${APP_NAME}: the sky tomorrow`, icsSoon:`${APP_NAME}: in an hour`, seaN:['Spring equinox', 'Summer solstice', 'Autumn equinox', 'Winter solstice'], seaM:['March equinox', 'June solstice', 'September equinox', 'December solstice'], seaToday:(w, h) => `${w} at ${h}.`, seaAt:h => `Exact time: ${h}.`, seaTxt:{eq:'The sun rises due east and sets due west everywhere on Earth, and day and night are about the same length.', win:'The sun stands at its lowest in the sky, and the day is the shortest of the year. From here the days get longer.', sum:'The sun stands at its highest in the sky, and the day is the longest of the year. From here the days get shorter.', dec:'In the northern hemisphere the day is the shortest of the year, in the southern the longest.', jun:'In the northern hemisphere the day is the longest of the year, in the southern the shortest.'}, icsPlace:'For where you were when the file was made.', icsSecTxt:'Supermoons, the biggest meteor showers and eclipses where you are, up to 2040, with a reminder the day before and an hour before, and the equinoxes and solstices as all-day events. The times come from the saved position, so download again after a long trip.', icsFar:'You\'re far from where the calendar file was made. Download again.', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars and galaxies', stGrpMet:'Shooting stars', metNext:(n, a, b) => `Next: ${n}, the night of ${a}–${b}`, metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', mcNote:'Galaxy · companion of the Milky Way · needs a dark sky', starS:{m31:'Andromeda', lmc:'Large Magellanic', smc:'Small Magellanic'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stNone:'None of these are above the horizon right now.',
     stLow:'low on the horizon', stHigh:'nearly overhead', stAlt:(h, f) => `${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`,
     mwName:'Milky Way', mwFrom:(a, b) => `from ${a} to ${b}`, gcName:'Centre of the Milky Way (Sagittarius)', gcBelow:'below the horizon now', gcHighest:(h, d) => `highest ${h}° up in the ${d}`, gcBarely:h => `only just clears the horizon here (highest ${h}°)`, gcNever:'never rises above the horizon here', mwTop:(d, h, f) => `highest in the ${d} · ${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`, mwTopHigh:'highest nearly overhead', mwLow:'The Milky Way lies low along the horizon now, and is hard to see.', mwMoon:'The moon is bright now, so the Milky Way is hard to see.',
     stNote:'<p>Directions are from true north. Start the compass, and tap the number to hold the direction; tap again to release. The sky turns about 15° an hour, and the page updates every minute. A fist at arm\'s length covers about 10°: count fists up from the horizon.</p><p>The ring shows only what is above the horizon, and only directions; heights are in the list. The moon in the middle shows its phase right now. Polaris has its own box above the list while it is above the horizon. The «Centre» mark on the ring is the centre of the [[g:milkyway|Milky Way]], when it is above the horizon; the band itself is on [[g:@mwsky|the Milky Way now]].</p><p>The round buttons: on the left, <b>Highlight</b> (planet and star) makes the planets or the stars stand out (the three brightest stars twinkle slowly), then turns off again; it always starts off. On the right, <b>Moonrise and moonset</b> (half moon with arrows) marks where the moon rises (arrow up) and sets (arrow down) on the chosen date, as the sun\'s marks on Compass; on from the start.</p><p>A light that is not on the ring may be a satellite or an aircraft: see [[g:nightsky#moving|Lights that move]].</p><p>Planets move slowly against [[g:nightsky|the stars]], so they are not on fixed star charts.</p>',
@@ -1890,24 +1864,24 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       cruNever:'The Southern Cross never rises above the horizon here.', cruUp:'The Southern Cross never sets here.', cruAlt:h => `The Southern Cross reaches at most ${h}° above the horizon.`,
       darkGap:(p, lat, a, b) => `From ${p} (${lat}) it never gets fully dark from ${a} to ${b}: the sun does not go 18° below the horizon. The rest of the year it gets fully dark in the middle of the night. Change the place under The whole band.`,
       darkAll:(p, lat) => `From ${p} (${lat}) it gets fully dark in the middle of the night all year. Change the place under The whole band.`, darkNone:(p, lat) => `From ${p} (${lat}) it never gets fully dark.`,
-      stGuide:'About the Milky Way ›', toc:'Contents'},
+      toc:'Contents'},
     cNoSensor:'No compass sensor found. It may be blocked in this preview, or the phone has no magnetometer. It will work in the installed app on your phone.', cDenied:'Access to motion sensors was not allowed. You can allow it in the browser settings.',
     cDirs:['N','NE','E','SE','S','SW','W','NW'],
     cInfo:[['How to use the compass','<p>Hold the phone <b>flat</b> like a normal compass, or <b>upright</b> in front of you and point it at a peak on the horizon. Tap <b>the number</b> to hold the direction and read it calmly: a frame draws itself around it. Tap again to release.</p><p>The round buttons under the number: the one in the middle gets or updates your position. The two beside it switch these on and off. <b>Sun and moon now</b> (sun and moon symbol) shows where the sun and the moon are right now; faded means below the horizon. <b>Sunrise and sunset</b> (half sun with arrows, the same symbol as in Sun and moon) marks the directions where the sun rises (arrow up) and sets (arrow down) on the chosen date, with a short line at the edge for the exact direction. Both need your position, and both are on from the start.</p><p>The arrow at the top or a tap on the dial switches to Stars and planets and the Milky Way now.</p>'],
       ['True north and accuracy','<p>With your position saved, the compass shows <b>true north</b>, the north of maps and of the sky, so the sun, the moon and the stars line up with the dial. A phone measures magnetic north, so the app adds the declination where you are, calculated on the phone with the World Magnetic Model 2025. The line under the direction says which north you see and gives the declination. Without a position the compass shows magnetic north, like a baseplate compass.</p><p>In Norway the declination is about 3–5° east in the south and up to 15–18° east in Finnmark (2026). It changes slowly from year to year.</p><p>A phone compass is typically accurate to within 5–10 degrees: good for telling which peak is which, <b>not for navigation</b>. Use [[g:mapcompass|map and compass]] for that. Metal, magnets in phone cases and electronics nearby disturb it. If it seems off, move the phone in a figure-of-eight a few times to recalibrate.</p>']],
     notePriv:'Make private', notePrivS:'Private', notePinS:'Pin', noteTapPh:'Tap to write', notePubl:'Remove private', privNote:'Private note', privNewT:'Create a password for private notes', privNewMsg:'One password opens all your private notes. They are encrypted on the phone, and the password is not stored anywhere.', privNewWarn:`Save the password in your password manager now. If you forget it, no one can open the private notes – not even ${APP_NAME}.`, privCreate:'Create password',
-    pwLbl:'Password', pwAgain:'Type it again', pwShow:'Show', pwShort:'At least 8 characters.', pwWeak:'Weak: easy to guess. Three or four ordinary words that don’t belong together are stronger and easier to remember.', pwFair:'Fair. One more word makes it much stronger.', pwStrong:'Strong.', pwMeterL:'Password strength', pwTip:'Tip: three or four ordinary words that don’t belong together are strong and easy to remember.', pwShortN:n=>`Too short: ${n} of 8 characters.`, pwDiff:'The passwords do not match.', pwWrong:'Wrong password.', pwBusy:'Unlocking …', pwWait:x=>`Too many wrong tries. Try again in ${x}.`, waitS:n=>`${n} seconds`, waitM:n=>`${n} minute${n === 1 ? '' : 's'}`,
+    pwLbl:'Password', pwAgain:'Type it again', pwShow:'Show', pwShort:'At least 8 characters.', pwWeak:'Weak: easy to guess. Three or four ordinary words that don’t belong together are stronger and easier to remember.', pwFair:'Fair. One more word makes it much stronger.', pwStrong:'Strong.', pwTip:'Tip: three or four ordinary words that don’t belong together are strong and easy to remember.', pwShortN:n=>`Too short: ${n} of 8 characters.`, pwDiff:'The passwords do not match.', pwWrong:'Wrong password.', pwBusy:'Unlocking …', pwWait:x=>`Too many wrong tries. Try again in ${x}.`, waitS:n=>`${n} seconds`, waitM:n=>`${n} minute${n === 1 ? '' : 's'}`,
     privUnlockT:'Unlock private notes', privUnlock:'Unlock', pwForgot:'Forgot the password?', pwForgotT:'Forgot the password?', pwForgotMsg:'The password cannot be recovered. You can delete the private notes and start again. Ordinary notes and lists are not affected.', privDelAll:'Delete private notes', privDeleted:'Private notes deleted', privField:'Private notes open outside Outdoor mode.', privMade:'The note is private and encrypted.',
     privSec:'Private notes', privIsOpen:'Private notes are open.', privIsLocked:'Private notes are locked.', privOpenNote:'Private note, open', noteDelQ:'Delete the note?', noteDelMsg:'You can undo it straight afterwards, but not later.', privDelQ:'Delete the private note?', privDelMsg:'It can only be brought back from a backup.', privLockNow:'Lock now', privChange:'Change password', privNone:'No notes are private now, but the password has not been removed.', privRemove:'Remove password', privRemoveQ:'Remove the password?', privRemoveMsg:'There are no private notes now. If you make a note private later, you create a new password. Older backups with private notes still open with the old one.', privRemoved:'Password removed', privSecHint:'Locks again after 5 minutes without use, and after a minute in the background.', privChanged:'The password has been changed. Older backups still open with the old password.', noteShareLocked:`A locked note from ${APP_NAME}`, bkPrivAsk:'The backup holds private notes. Type their password to include them.', noteImportPriv:'Add as a private note', noteImportPrivHint:'The note was locked with a password. As a private note it stays encrypted on this phone too.',
     shPw:'Password for the link (optional)', shPwHint:'Give the password another way than the link, for example in person.', shPwReq:'Password for the link', shPwReqHint:'A private note is only shared with a password.', lnkLockedT:'This note is locked with a password', lnkLockedMsg:'Type the password you got from the sender.', lnkOpen:'Open',
     bkPwOn:'Protect the backup with a password (optional)', bkPwHint:'The backup cannot be restored without the password. Private notes are always encrypted in the backup.', bkPwLock:'Lock the backup', bkPwDone:'The backup is locked with a password. Share, save or copy it now.', bkPwFirst:'Tap Lock the backup first, or turn the password off.',
     bkLockedMsg:'The backup is locked with a password', bkPrivOther:'The backup holds private notes with a different password. Type that password to include them.', bkSkipPriv:'Skip private ones', bkRPwOk:'Unlock and add', privAdded:n=>`${n} private note${n === 1 ? '' : 's'} added.`, privSkipped:'The private notes were not added.', privOwnPw:'The notes from the backup are open. Now choose your own password for private notes on this phone, not the one from the backup.', bkBig:n=>n === 1 ? '1 list was too large and was not added.' : `${n} lists were too large and were not added.`, shareBig:'The list in this link is too large to open.',
-    tabList:'Packing', listRow:'Packing list', tabNotes:'Notes', newNote:'New note', noteTitlePh:'Title', noteTextPh:'Write your note here', untitled:'Untitled', noteEdit:'Edit', noteDel:'Delete', saved:'Saved', noteDiscarded:'Changes discarded', noteColor:'Colour', noColor:'No colour', colorN:n=>`Colour ${n}`, nameColors:'Name colours', ncFilterL:'Show the notes of one colour', ncShown:n => `Showing ${n} only. Tap to choose another colour`, nameColorsTitle:'Name the colours', nameColorsHint:'Give a colour a name, for example Fishing or Trip plans. The name shows on the notes, also in Nattlys.', notePin:'Pin to top', noteUnpin:'Unpin', notePinned:'Pinned', noteShare:'Share', noteShareTitle:'Share note', noteShareIntro:'This is exactly what will be sent:',
+    tabList:'Packing', tabNotes:'Notes', newNote:'New note', noteTitlePh:'Title', noteTextPh:'Write your note here', untitled:'Untitled', noteDel:'Delete', saved:'Saved', noteDiscarded:'Changes discarded', noteColor:'Colour', noColor:'No colour', colorN:n=>`Colour ${n}`, nameColors:'Name colours', ncFilterL:'Show the notes of one colour', ncShown:n => `Showing ${n} only. Tap to choose another colour`, nameColorsTitle:'Name the colours', nameColorsHint:'Give a colour a name, for example Fishing or Trip plans. The name shows on the notes, also in Nattlys.', notePin:'Pin to top', noteUnpin:'Unpin', notePinned:'Pinned', noteShare:'Share', noteShareTitle:'Share note', noteShareIntro:'This is exactly what will be sent:',
     noteShareWarn:'Check that the note contains no personal information (phone numbers, addresses, position, codes).', noteShareName:'Your name (optional)', noteShareNameHint:'Shown to the person who gets the note. Leave it empty to send no name.',
     noteShareEdit:'Edit first', noteShareText:n=>`Note "${n}" from ${APP_NAME}`, noteShareFallback:'Copy the link and send it to the person you want to share the note with.',
     backAgain:'Press back again to close', noteImportQ:'Add to your notes?', noteImportFrom:n=>`${n} has shared a note with you.`, noteImportAnon:'Someone has shared a note with you.', noteImportOk:'Add note', noteHave:'You already have this note.', noteBad:'This note link could not be read. Ask for a new link.',
     tagFrom:(n, d)=>`Shared by ${n} · ${d}`, tagRcv:d=>`Received ${d}`, tagShared:d=>`Shared ${d}`, tagSharedN:n=>n > 1 ? `Shared ${n}×` : 'Shared', tagRcv0:'Received', fieldEnd:'End outdoor mode', fieldMenu:'Outdoor mode is on. Tap to end it', mainSec:'Main list', bkSec:'Backup', bkBtn:'Back up or restore', shareThis:n=>`Share ${n}`, noteDeleted:'Note deleted.', notesField:'Outdoor mode is on: notes can be read, not changed.', backNotes:'Notes', tabPlan:'Plan', tabGuide:'Guides', gsLabel:'Search the guides', gsClose:'Close search', gsClearX:'Clear the search', ordNorway:'These rules apply in Norway', gsWord:(w, to)=>`Search word: ${w} → ${to}`, gsCount:n => n === 1 ? '1 result' : n + ' results', gsNone:'No results. Try a shorter word or part of a word.', gsOn:'Search on in Norwegian sources (in Norwegian):', gsMore:n => 'Showing the first ' + n + '. Type more to narrow it down.',
-    sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdMsg:'Hold Emergency mode until it\'s full to open it', holdGrow:'Hold until it\'s full to open',
+    sos:{title:'Emergency mode', exit:'Exit emergency mode', tap:'tap', six:'6 a minute', hueG:'Green', hueR:'Red', hueN:'Normal', hueLbl:'Colours', holdGrow:'Hold until it\'s full to open',
       call:'Call for help', aml:'Most newer phones send your position automatically when you call.',
       pos:'Position', posNone:'No position saved. Tap Get position, or find the coordinates in your phone’s map app.', sms:'Send position by SMS',
       smsNote:'Your messages app opens with the text written. It is sent only when you press send.', smsText:(c, d, w) => `My position: ${c} (${d}), WGS84, measured ${w}`, fmtDD:'Decimal degrees', fmtDDM:'Degrees and decimal minutes',
@@ -1918,7 +1892,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       sig:'Signals', sigTxt:'Six signals a minute with a whistle, light or shouts, then a minute’s pause. The answer is three a minute. To a helicopter: both arms up means «yes, we need help», one up and one down means «no». Use the whistle in your pack; it carries much further than the phone.',
       warm:'Keep warm and wait', warmTxt:'Find shelter and insulate yourself from the ground. In shelter: change into dry clothes. Without shelter: put them on over the wet ones. If you have brought a reflective vest or a headlamp, use them.',
       bat:'Save battery', batLvl:p => `Battery: ${p} %`, batTxt:'Use the phone only for what is needed, keep it warm, and turn on low power mode. Follow the advice from the emergency centre.'},
-    field:'Outdoor mode', lockScreen:'Rain lock', fieldSign:'Outdoor mode is on', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', skinSlide:'Slide to close', skinSound:'Sound', skinHint:'Hold a skin to see it in full screen.', skinHoldMsg:'Hold to see it in full screen', skinSaverMsg:'Turn off Battery saver to see this', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern, different for each look. Motion lets it move slowly.', patMove:'Motion', patMoveFirst:'Turn on the pattern first', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', saverLockMsg:'Turn off Battery saver to change this', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold until it\'s full', navHoldMsg:'Hold Navigate until the button is full',
+    field:'Outdoor mode', lockScreen:'Rain lock', nightRed:'Red night light', nightGreen:'Green night light', campfire:'Campfire', lampHint:'Hold to use the screen as a light', lampSlide:'Slide to unlock', skinSlide:'Slide to close', skinSound:'Sound', skinHint:'Hold a skin to see it in full screen.', skinHoldMsg:'Hold to see it in full screen', skinSaverMsg:'Turn off Battery saver to see this', lampNote:'Set the brightness on the phone.', fireWood:'Hold the screen to add wood.', lampHoldMsg:'Hold Campfire to light it.', lockBlocked:'Locked · hold Navigate to change page', lockNavOnly:'Locked · only navigation is open', lockField:'Unlock Rain lock to turn off Outdoor mode', lockLightTap:'Locked · hold Navigate to change colour', lockSignHint:'Hold Rain lock or Unlock to unlock', holdWord:'hold', patternOn:'Background pattern', patternHint:'A faint pattern, different for each look. Motion lets it move slowly.', patMove:'Motion', patMoveFirst:'Turn on the pattern first', blackOn:'True black in dark mode', darkOn:'Dark mode', darkPhone:'Like the phone', darkFollow:'Follows the phone now.', darkFixOn:'The app is dark whatever the phone is set to.', darkFixOff:'The app is light whatever the phone is set to.', darkSaver:'Dark while Battery saver is on.', blackSaver:'Black while Battery saver is on.', patternSaver:'Off while Battery saver is on.', saverLockMsg:'Turn off Battery saver to change this', blackHint:'A black background when the app is dark. On OLED screens it can save a little power, most when the brightness is high.', relockOn:'Lock again by itself', relockHint:'After Unlock, Rain lock comes back on after 30 seconds without a touch. Only in Outdoor mode.', relockToast:'Rain lock comes back after 30 seconds without a touch', navHold:'Navigate', unlockTxt:'Unlock', holdShort:'hold until it\'s full', navHoldMsg:'Hold Navigate until the button is full',
     startOver:'Start over', startOverHint:'Puts the app back as it was when new: ticks, trip types and settings. Lists, notes and everything else you have made stay.', startOverQ:'Start the app over?', startOverMsg:'All ticks are cleared, trip types are switched off, the standard list becomes the main list and all categories are folded. Appearance, The sky, Outdoor mode, the night light and emergency colours, Trip types, the order in Plan and the choices on Compass go back to how the app started. Nothing is deleted: lists, notes, private notes and the password, links, Pack weight, the figures in Plan, your position and the language stay.', startOverOk:'Start over', startOverDone:'The app has started over',
     resetDone:'Ticks cleared', catDeleted:'Category deleted', itemDeleted:'Item deleted', moveX:n=>`Move ${n}`, moveHint:'Drag to move. Arrow up or down moves one step.', movedX:(x, l, c) => `Moved to ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Moved: ${x}`, listDeleted:'List deleted', undo:'Undo',
     phoneTool:'Your phone outdoors', phoneShort:'Rain, cold and gloves',
@@ -2011,7 +1985,6 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     fBasis:(d,p,r)=>`${d} day${d===1?'':'s'}, ${p} ${p===1?'person':'people'}${r?', including 1 reserve day':''}`,
     season:'Season', summer:'Summer', winter:'Winter', fullDay:'One full trip day',
     kOats:'Oats (kcal per 100 g)', kLunch:'Lunch (kcal)', kDinner:'Trail meal (kcal)', kSnack:'Energy snack (kcal)',
-    packTitle:'Packing food',
     pack:[
       ['Day rations','Pack each day\'s breakfast, lunch and snacks together in one bag, and mark it with the day number. You take one bag per day, it is easy to see that you have enough, and nothing gets eaten too early.'],
       ['Oats dry and tight','Measure out each breakfast at home in its own zip or freezer bag, with sugar and extras added. Squeeze out the air and close it well. Put all the bags inside a larger bag or a dry bag, so a hole in one bag does not spread oats through the backpack.'],
@@ -2027,7 +2000,6 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     canisters:'Canisters', bottles:(n,b)=>`${n} bottle${n>1?'s':''} of ${b} l`,
     warnGasCold:'Ordinary gas canisters work poorly below freezing. Use a winter mix with propane, keep the canister warm (e.g. in your sleeping bag), or choose petrol / multifuel.',
     warnSpiritSnow:'Methylated spirit is slow in the cold and poorly suited for melting a lot of snow. Consider petrol / multifuel for winter trips.',
-    manualTitle:'About the fuel types',
     manGas:['Gas','The simplest and cleanest: screw on and light. Best for summer and shorter trips. Ordinary canisters work poorly below freezing, so in winter use a winter mix and keep the canister warm. Empty canisters must be carried home.'],
     manPetrol:['Petrol / multifuel','The most reliable choice in cold weather and high mountains, and fuel is available almost everywhere. Needs priming and some maintenance, and can soot. The first choice for winter trips and melting snow.'],
     manSpirit:['Methylated spirit','A simple, reliable burner with no moving parts: quiet and cheap. Gives less heat per litre than gas and petrol, so you need more, and it is slow in the cold. The flame is almost invisible in daylight.'],
@@ -2062,7 +2034,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     langNote:'The standard list follows the language chosen here. Your own lists keep the language they were made in.'
   },
   no: {
-    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareHowQ:n=>`Hvordan vil du dele «${n}»?`, shareHowLink:`Som lenke til ${APP_NAME}`, shareHowLinkNote:`Mottakeren åpner notatet i ${APP_NAME}. Kan låses med passord.`, shareHowLinkList:`Mottakeren får lista i ${APP_NAME}, med kategorier og underpunkter.`, shareHowText:'Som tekstfil', shareHowTextNote:'En vanlig .txt som kan lagres i OneDrive, Filer eller på telefonen og åpnes i alle tekstprogram.', shareHowTextList:'En vanlig .txt med kategoriene som overskrifter og ☐ / ☑ for det som er pakket.', textTitle:'Del som tekst', textIntro:'Dette er nøyaktig det som sendes:', textWarn:'Teksten er ikke låst. Sjekk at den ikke inneholder personlige opplysninger.', textPrivWarn:'Privat notat: teksten deles uten passord.', toListPrivWarn:'Privat notat: lista blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.', textShare:'Del tekst', textCopy:'Kopier teksten', textCopied:'Teksten er kopiert', textSaved:'Fila er lagret i Nedlastinger', toList:'Til liste', toNote:'Til notat', toNoteMade:n=>`Notatet «${n}» er laget`, toListTitle:'Lag liste av notatet', toListNew:'Ny liste', toListInto:'Legg i en liste', toListName:'Navn på lista', toListList:'Liste', toListCat:'Kategori', toListNewCat:n=>`Ny kategori: ${n}`, toListFromNote:'Kategoriene fra notatet', toListPrev:(a,b)=>`Slik blir lista (${a} ting${b ? `, ${b} underpunkt${b === 1 ? '' : 'er'}` : ''}):`, toListAddPrev:(a,b)=>`${a} ting${b ? ` og ${b} underpunkt${b === 1 ? '' : 'er'}` : ''} legges til. Ting som alt finnes i kategorien, legges ikke inn to ganger.`, toListKeep:'Notatet blir liggende som det er. Hver linje blir en ting; en linje som starter med «-» eller er rykket inn, blir et underpunkt.', toListProse:'Dette ser ut som vanlig tekst. Hver linje blir én ting.', toListSplit:'Del opp ved komma og punktum', toListMake:'Lag liste', toListAdd:'Legg til', toListMade:n=>`Lista «${n}» er laget`, toListAdded:k=>`${k} ting lagt til`, toListEmpty:'Notatet har ingen linjer å lage ting av', toListNothing:'Alt finnes alt i lista', shareApp:`Del ${APP_NAME}`, shareAppHint:'Tips en turvenn om appen', shareAppText:`${APP_NAME} – pakkliste, kompass og guider for tur. Gratis, uten reklame.`, appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
+    shareText:n=>`Pakkliste «${n}» fra ${APP_NAME}`, shareFallback:'Kopier lenken og send den til dem du vil dele listen med.', copyLink:'Kopier lenke', shareHowQ:n=>`Hvordan vil du dele «${n}»?`, shareHowLink:`Som lenke til ${APP_NAME}`, shareHowLinkNote:`Mottakeren åpner notatet i ${APP_NAME}. Kan låses med passord.`, shareHowLinkList:`Mottakeren får lista i ${APP_NAME}, med kategorier og underpunkter.`, shareHowText:'Som tekstfil', shareHowTextNote:'En vanlig .txt som kan lagres i OneDrive, Filer eller på telefonen og åpnes i alle tekstprogram.', shareHowTextList:'En vanlig .txt med kategoriene som overskrifter og ☐ / ☑ for det som er pakket.', textTitle:'Del som tekst', textIntro:'Dette er nøyaktig det som sendes:', textWarn:'Teksten er ikke låst. Sjekk at den ikke inneholder personlige opplysninger.', textPrivWarn:'Privat notat: teksten deles uten passord.', toListPrivWarn:'Privat notat: lista blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.', textShare:'Del tekst', textCopied:'Teksten er kopiert', textSaved:'Fila er lagret i Nedlastinger', toList:'Til liste', toNote:'Til notat', toNoteMade:n=>`Notatet «${n}» er laget`, toListTitle:'Lag liste av notatet', toListNew:'Ny liste', toListInto:'Legg i en liste', toListName:'Navn på lista', toListList:'Liste', toListCat:'Kategori', toListNewCat:n=>`Ny kategori: ${n}`, toListPrev:(a,b)=>`Slik blir lista (${a} ting${b ? `, ${b} underpunkt${b === 1 ? '' : 'er'}` : ''}):`, toListAddPrev:(a,b)=>`${a} ting${b ? ` og ${b} underpunkt${b === 1 ? '' : 'er'}` : ''} legges til. Ting som alt finnes i kategorien, legges ikke inn to ganger.`, toListKeep:'Notatet blir liggende som det er. Hver linje blir en ting; en linje som starter med «-» eller er rykket inn, blir et underpunkt.', toListProse:'Dette ser ut som vanlig tekst. Hver linje blir én ting.', toListSplit:'Del opp ved komma og punktum', toListMake:'Lag liste', toListAdd:'Legg til', toListMade:n=>`Lista «${n}» er laget`, toListAdded:k=>`${k} ting lagt til`, toListEmpty:'Notatet har ingen linjer å lage ting av', toListNothing:'Alt finnes alt i lista', shareApp:`Del ${APP_NAME}`, shareAppHint:'Tips en turvenn om appen', shareAppText:`${APP_NAME} – pakkliste, kompass og guider for tur. Gratis, uten reklame.`, appQrBtn:'QR-kode', appQrHint:'Den andre skanner koden med kameraet.', linkCopied:'Lenken er kopiert.',
     shareBad:'Denne delingslenken kunne ikke leses. Be om en ny lenke.', importQ:n=>`Legge til «${n}» i dine lister?`, importMsg:n=>`Noen har delt en liste med ${n} ting med deg. Den legges under Delte lister, der du kan bruke den som hovedliste eller legge den til i turtype.`, importOk:'Legg til liste', introSkip:'Hopp over', introNext:'Neste', introStart:'Kom i gang', introLang:'Velg språk',
     intro:[
       [`Velkommen til ${APP_NAME}`,'En pakkliste og turplanlegger for dagsturer og kortere turer med telt. Den virker uten dekning. Nederst finner du også Notater, Planlegg med kalkulatorer, Guider og Kompass med sol, måne og stjerner.'],
@@ -2133,20 +2105,19 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     adviceTitle:'Om rådene', adviceTxt:`${APP_NAME} gir generelle råd og huskelister for å planlegge turer. Rådene erstatter ikke kurs, lokalkunnskap eller din egen vurdering av vær, føre og skredfare. Sjekk alltid offisielle varsler og regler før turen, og ha kart, kompass og nødsender, ikke bare mobilen. Utregningene i Planlegg er anslag. Du er selv ansvarlig for valgene dine på tur.`,
     versionLine:(v,b)=>`Versjon ${v} (bygg ${b})`,
     bkBad:'Teksten er ikke en gyldig sikkerhetskopi. Kopier hele sikkerhetskopien og prøv igjen.',
-    editItemT:'Endre tingen', nameLbl:'Navn', headLbl:'Overskrift', headHint:'Bare en overskrift for tingene under, uten avkryssing', headTag:'overskrift', openInner:n => `Rediger ${n}`, subLbl:'Underpunkt', addSubBtn:'+ Legg til underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, noOtherList:'Lag en egen liste først: kopier går til dine egne lister.', addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
+    editItemT:'Endre tingen', nameLbl:'Navn', headLbl:'Overskrift', headHint:'Bare en overskrift for tingene under, uten avkryssing', headTag:'overskrift', openInner:n => `Rediger ${n}`, subLbl:'Underpunkt', addSubBtn:'+ Legg til underpunkt', subHint:'Står under tingen over', subFirst:'Den første tingen i en kategori kan ikke være et underpunkt.', thisList:'denne', nowMark:'nå', tripMark:'turtype', copiedX:(x, l, c) => `Kopiert: ${x} → ${l}${c ? ' · ' + c : ''}`, addUnder:x => `Legg til under ${x}`, addedN:n => `Lagt til ${n} ting`,
     mcBtn:'Flytt eller kopier …', mcT:n => `Flytt eller kopier «${n}»`, mcMove:'Flytt', mcCopy:'Kopier', mcHint:'Trykk på en liste for egen kategori, på en kategori for å legge den inni, eller på + Ny liste for en ny liste.', mcHintItem:'Trykk på en kategori for å legge den der.', tooDeep:'for dypt', hereMark:'er her nå', selfMark:'seg selv', inMark:'ligger inni', bagIn:n => `Ligger i ${n}`, delBagQ:n => `Slette ${n} og alt i den?`, delBagMsg:(n, k) => `${k} ting går med. Du kan angre rett etterpå, men ikke senere.`,
     editListX:n => `Rediger listen: ${n}`, tripTag:'turtype',
     editCatT:'Endre kategorien', noteLbl:'Notat', catToList:'Lag egen liste av denne', newListX:x => `Ny liste: ${x}`, nothingMoved:'Ingenting er flyttet', nothingCopied:'Ingenting er kopiert', copiedList:x => `Kopiert: ${x}`, catOrder:'Rekkefølge', catOrderT:'Rekkefølge på kategoriene', catOrderHint:'Dra i grepet, eller bruk pilene.', orderChanged:'Rekkefølgen er endret', upX:x => `Flytt ${x} opp`, downX:x => `Flytt ${x} ned`, looseHead:'Ting', ungroup:'Løs opp kategorien', ungroupMsg:'Tingene ligger nå i Ting', tingHint:'Gi den et navn, så blir den en vanlig kategori.', toCat:'Gjør til kategori', toCatMsg:x => `Ny kategori: ${x}`, stdEditMsg:'Standardlisten kan ikke endres. Lag en egen kopi for å endre den.', actMsg:'Fargede lister er på Pakkliste nå', catUntitled:'(uten overskrift)',
-    copyInto:'Kopier til liste', copyIntoT:'Kopier inn i hvilken liste?', copyIntoX:x => `Kopier «${x}» inn i …`, copyIntoHint:x => `Kategoriene i ${x} legges til i listen du trykker på. ${x} blir som den er.`, selChip:'Velg', selN:n => `${n} valgt`, nThings:n => `${n} ting`, selCatX:x => `Velg alt i ${x}`, selDeleted:n => `${n} ting slettet`, selDelQ:n => `Slette ${n} ting og alt i dem?`, selDelMsg:k => `${k} ting inni går med. Du kan angre rett etterpå, men ikke senere.`, copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', renameCat:'Gi kategorien nytt navn', delCatQ:'Slette kategorien?',
+    copyInto:'Kopier til liste', copyIntoX:x => `Kopier «${x}» inn i …`, copyIntoHint:x => `Kategoriene i ${x} legges til i listen du trykker på. ${x} blir som den er.`, selChip:'Velg', selN:n => `${n} valgt`, nThings:n => `${n} ting`, selCatX:x => `Velg alt i ${x}`, selDeleted:n => `${n} ting slettet`, selDelQ:n => `Slette ${n} ting og alt i dem?`, selDelMsg:k => `${k} ting inni går med. Du kan angre rett etterpå, men ikke senere.`, copiedInto:x => `Kopiert inn i ${x}`, noTarget:'Det finnes ingen annen egen liste å kopiere inn i ennå.', renameItem:'Gi tingen nytt navn', delCatQ:'Slette kategorien?',
     delCatMsg:(n,c)=>`«${n}» og ${c} ting i den blir fjernet.`, newCat:'Ny kategori', category:'Kategori',
     resetQ:'Fjerne alle kryss?', resetMsg:n=>`Alle kryss i «${n}», også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`, resetMsgT:n=>`Alle kryss i «${n}» og i turtypene som er slått på, også det som ligger inni andre ting, fjernes, så listen er klar til neste tur. Tingene blir værende.`,
-    resetOk:'Fjern kryss', newItem:c=>`Ny ting i ${c}`, renameX:x=>`Gi ${x} nytt navn`, deleteX:x=>`Slett ${x}`,
-    catNote:'Notat', editCatNote:'Notat til kategorien', notesEmpty:'Ingen notater ennå. Skriv ned erfaringer fra turene her.', indent:'Gjør til underpunkt', outdent:'Gjør til hovedpunkt',
-    medNote:'Les pakningsvedlegget. Spør lege eller apotek hvis du er usikker, bruker andre medisiner, er gravid eller har en sykdom.', tripType:'Turtype', lightDay:'Lett dagstur',
-appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om ${APP_NAME}`, setLink:`Innstillinger og om ${APP_NAME}`, aboutApp:`Om ${APP_NAME}`, fgHint:'Hvor ofte noen kommer innom bålet.', fg:{off:'Av', rare:'Sjelden', some:'Av og til', often:'Ofte'}, photosTitle:'Bildene', landTxt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.', photosTxt:'Bildene i appen er ekte foto, og flere av tegningene er laget etter foto. Alle er tatt av utvikleren av appen, om ikke annet er oppgitt.', tabCompass:'Kompass', cStart:'Start kompasset', cHold:'Hold retningen', cRelease:'Slipp', cSkyNow:'Sol og måne nå', cRiseSet:'Soloppgang og solnedgang', cMoonRS:'Måneoppgang og månenedgang', mwDsoL:'Galakser og radianter for stjerneskudd', mwPatL:'Stjernebilder og navn på himmelen', stHlL:{off:'Fremhev: av', planets:'Fremhev: planetene', stars:'Fremhev: stjernene'}, cSkyNoPos:'Trenger posisjonen din: trykk Hent posisjon lenger ned.', cPosNone:ic => `Ingen posisjon. Trykk ${ic} for sol, måne og sann nord.`, cPosAt:w => `Posisjon hentet ${w}`, cPosToday:'i dag', cPosYday:'i går', cPosOld:(d, n) => `Posisjon fra ${d} · ${n} døgn gammel`, cFlat:'Holdt flatt: viser retningen til toppen av mobilen', cUp:'Holdt oppreist: viser retningen du ser',
+    resetOk:'Fjern kryss', newItem:c=>`Ny ting i ${c}`, deleteX:x=>`Slett ${x}`,
+    notesEmpty:'Ingen notater ennå. Skriv ned erfaringer fra turene her.', medNote:'Les pakningsvedlegget. Spør lege eller apotek hvis du er usikker, bruker andre medisiner, er gravid eller har en sykdom.', tripType:'Turtype', lightDay:'Lett dagstur',
+appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om ${APP_NAME}`, aboutApp:`Om ${APP_NAME}`, fg:{off:'Av', rare:'Sjelden', some:'Av og til', often:'Ofte'}, photosTitle:'Bildene', landTxt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.', photosTxt:'Bildene i appen er ekte foto, og flere av tegningene er laget etter foto. Alle er tatt av utvikleren av appen, om ikke annet er oppgitt.', tabCompass:'Kompass', cStart:'Start kompasset', cHold:'Hold retningen', cRelease:'Slipp', cSkyNow:'Sol og måne nå', cRiseSet:'Soloppgang og solnedgang', cMoonRS:'Måneoppgang og månenedgang', mwDsoL:'Galakser og radianter for stjerneskudd', mwPatL:'Stjernebilder og navn på himmelen', stHlL:{off:'Fremhev: av', planets:'Fremhev: planetene', stars:'Fremhev: stjernene'}, cPosNone:ic => `Ingen posisjon. Trykk ${ic} for sol, måne og sann nord.`, cPosAt:w => `Posisjon hentet ${w}`, cPosToday:'i dag', cPosYday:'i går', cPosOld:(d, n) => `Posisjon fra ${d} · ${n} døgn gammel`, cFlat:'Holdt flatt: viser retningen til toppen av mobilen', cUp:'Holdt oppreist: viser retningen du ser',
     cTrue:d => `Sann nord · misvisning ${d}`, cMagN:'Magnetisk nord · hent posisjonen for sann nord', cStars:'Stjerner og planeter',
     stTitle:'Stjerner og planeter', stNoPos:'Stjernene trenger posisjonen din. Hent den på Kompass-siden, under Himmelen.', stDay:'Sola er oppe, så stjernene synes ikke. Ringen viser likevel hvor de står.',
-    stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, skyMoonGuide:'Nattehimmelen: Månen ›', dayDirBtn:'Retning om dagen ›', eclTitle:'Formørkelser', eclBtn:'Formørkelser ›', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonTonight:(a, b, m, k) => `Måneformørkelse i natt, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på telefonen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:`${APP_NAME} – himmelen`, icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:`${APP_NAME}: himmelen i morgen`, icsSoon:`${APP_NAME}: om en time`, seaN:['Vårjevndøgn', 'Sommersolverv', 'Høstjevndøgn', 'Vintersolverv'], seaM:['Jevndøgn i mars', 'Solverv i juni', 'Jevndøgn i september', 'Solverv i desember'], seaToday:(w, h) => `${w} kl. ${h}.`, seaAt:h => `Nøyaktig tid: kl. ${h}.`, seaTxt:{eq:'Sola står opp rett i øst og går ned rett i vest overalt på jorda, og dag og natt er omtrent like lange.', win:'Sola står lavest på himmelen, og dagen er årets korteste. Herfra blir dagene lengre.', sum:'Sola står høyest på himmelen, og dagen er årets lengste. Herfra blir dagene kortere.', dec:'På den nordlige halvkula er dagen årets korteste, på den sørlige årets lengste.', jun:'På den nordlige halvkula er dagen årets lengste, på den sørlige årets korteste.'}, icsPlace:'Gjelder der du var da filen ble laget.', icsSec:'Himmelen i kalenderen', icsSecTxt:'Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040, med påminnelse dagen før og en time før, og jevndøgn og solverv som heldagshendelser. Tidene regnes fra den lagrede posisjonen, så last ned på nytt etter en lang reise.', icsFar:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner og galakser', stGrpMW:'Melkeveien', stGrpMet:'Stjerneskudd', metNext:(n, a, b) => `Neste: ${n}, natt til ${b}`, metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', mcNote:'Galakse · følgegalakse til Melkeveien · trenger mørk himmel', starS:{m31:'Andromeda', lmc:'Store magellanske', smc:'Lille magellanske'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stNone:'Ingen av disse står over horisonten akkurat nå.',
+    stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, eclTitle:'Formørkelser', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonTonight:(a, b, m, k) => `Måneformørkelse i natt, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på telefonen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:`${APP_NAME} – himmelen`, icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:`${APP_NAME}: himmelen i morgen`, icsSoon:`${APP_NAME}: om en time`, seaN:['Vårjevndøgn', 'Sommersolverv', 'Høstjevndøgn', 'Vintersolverv'], seaM:['Jevndøgn i mars', 'Solverv i juni', 'Jevndøgn i september', 'Solverv i desember'], seaToday:(w, h) => `${w} kl. ${h}.`, seaAt:h => `Nøyaktig tid: kl. ${h}.`, seaTxt:{eq:'Sola står opp rett i øst og går ned rett i vest overalt på jorda, og dag og natt er omtrent like lange.', win:'Sola står lavest på himmelen, og dagen er årets korteste. Herfra blir dagene lengre.', sum:'Sola står høyest på himmelen, og dagen er årets lengste. Herfra blir dagene kortere.', dec:'På den nordlige halvkula er dagen årets korteste, på den sørlige årets lengste.', jun:'På den nordlige halvkula er dagen årets lengste, på den sørlige årets korteste.'}, icsPlace:'Gjelder der du var da filen ble laget.', icsSecTxt:'Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040, med påminnelse dagen før og en time før, og jevndøgn og solverv som heldagshendelser. Tidene regnes fra den lagrede posisjonen, så last ned på nytt etter en lang reise.', icsFar:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner og galakser', stGrpMet:'Stjerneskudd', metNext:(n, a, b) => `Neste: ${n}, natt til ${b}`, metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', mcNote:'Galakse · følgegalakse til Melkeveien · trenger mørk himmel', starS:{m31:'Andromeda', lmc:'Store magellanske', smc:'Lille magellanske'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stNone:'Ingen av disse står over horisonten akkurat nå.',
     stLow:'lavt over horisonten', stHigh:'nesten rett over deg', stAlt:(h, f) => `${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`,
     mwName:'Melkeveien', mwFrom:(a, b) => `fra ${a} til ${b}`, gcName:'Melkeveiens sentrum (Skytten)', gcBelow:'under horisonten nå', gcHighest:(h, d) => `høyest ${h}° opp i ${d}`, gcBarely:h => `kommer bare så vidt over horisonten her (høyest ${h}°)`, gcNever:'kommer aldri over horisonten her', mwTop:(d, h, f) => `høyest i ${d} · ${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`, mwTopHigh:'høyest nesten rett over deg', mwLow:'Melkeveien ligger lavt langs horisonten nå, og er vanskelig å se.', mwMoon:'Månen er lys nå, så Melkeveien er vanskelig å se.',
     stNote:'<p>Retningene er fra sant nord. Start kompasset, og trykk på tallet for å holde retningen; trykk igjen for å slippe. Himmelen dreier omtrent 15° i timen, og siden oppdateres hvert minutt. En knyttneve på strak arm dekker omtrent 10°: tell knyttnever opp fra horisonten.</p><p>Ringen viser bare det som står over horisonten, og bare retningene; høyden står i listen. Månen i midten viser fasen akkurat nå. Polarstjernen står i egen boks over listen så lenge den er over horisonten. Merket «Sentrum» på ringen er sentrum i [[g:milkyway|Melkeveien]], når det står over horisonten; selve båndet er i [[g:@mwsky|Melkeveien nå]].</p><p>De runde knappene: til venstre gjør <b>Fremhev</b> (planet og stjerne) planetene eller stjernene tydeligere (de tre klareste stjernene blinker sakte), og slår seg av igjen; den starter alltid av. Til høyre markerer <b>Måneoppgang og månenedgang</b> (halv måne med piler) hvor månen står opp (pil opp) og går ned (pil ned) på valgt dato, som solas merker på Kompass; den er på fra start.</p><p>Et lys som ikke står på ringen, kan være en satellitt eller et fly: se [[g:nightsky#moving|Lys som beveger seg]].</p><p>Planetene flytter seg sakte mellom [[g:nightsky|stjernene]], så de finnes ikke på faste stjernekart.</p>',
@@ -2162,24 +2133,24 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       cruNever:'Sørkorset kommer aldri over horisonten herfra.', cruUp:'Sørkorset går aldri ned herfra.', cruAlt:h => `Sørkorset står høyst ${h}° over horisonten.`,
       darkGap:(p, lat, a, b) => `Fra ${p} (${lat}) blir det aldri helt mørkt fra ${a} til ${b}: sola kommer ikke 18° under horisonten. Resten av året blir det helt mørkt midt på natta. Bytt sted under Hele båndet.`,
       darkAll:(p, lat) => `Fra ${p} (${lat}) blir det helt mørkt midt på natta hele året. Bytt sted under Hele båndet.`, darkNone:(p, lat) => `Fra ${p} (${lat}) blir det aldri helt mørkt.`,
-      stGuide:'Om Melkeveien ›', toc:'Innhold'},
+      toc:'Innhold'},
     cNoSensor:'Fant ingen kompassensor. Den kan være blokkert i denne forhåndsvisningen, eller mobilen mangler magnetometer. Den vil virke i den installerte appen på mobilen.', cDenied:'Tilgang til bevegelsessensorer ble ikke tillatt. Du kan tillate det i nettleserens innstillinger.',
     cDirs:['N','NØ','Ø','SØ','S','SV','V','NV'],
     cInfo:[['Slik bruker du kompasset','<p>Hold mobilen <b>flatt</b> som et vanlig kompass, eller <b>oppreist</b> foran deg og pek mot en topp i horisonten. Trykk på <b>tallet</b> for å holde retningen og lese den i ro: en ramme tegner seg rundt den. Trykk igjen for å slippe.</p><p>De runde knappene under tallet: den i midten henter eller oppdaterer posisjonen din. De to ved siden av slår dette av og på. <b>Sol og måne nå</b> (symbol med sol og måne) viser hvor sola og månen står akkurat nå; blek betyr under horisonten. <b>Soloppgang og solnedgang</b> (halv sol med piler, samme symbol som i Sol og måne) markerer retningen der sola står opp (pil opp) og går ned (pil ned) på valgt dato, med en kort strek ytterst for nøyaktig retning. Begge trenger posisjonen din, og begge er på fra start.</p><p>Pilen øverst eller et trykk på skiva bytter til Stjerner og planeter og Melkeveien nå.</p>'],
       ['Sann nord og nøyaktighet','<p>Med posisjonen lagret viser kompasset <b>sann nord</b>, nord på kartet og på himmelen, så sola, månen og stjernene stemmer med skiva. Mobilen måler magnetisk nord, så appen legger til misvisningen der du er, regnet ut på mobilen med verdens magnetiske modell (World Magnetic Model 2025). Linja under retningen sier hvilket nord du ser, og viser misvisningen. Uten posisjon viser kompasset magnetisk nord, som et vanlig kompass.</p><p>I Norge er misvisningen omtrent 3–5° østlig i sør og opptil 15–18° østlig i Finnmark (2026). Den endrer seg sakte fra år til år.</p><p>Et mobilkompass er typisk nøyaktig innenfor 5–10 grader: godt nok til å se hvilken topp som er hvilken, <b>ikke til navigasjon</b>. Bruk [[g:mapcompass|kart og kompass]] til det. Metall, magneter i mobiletuier og elektronikk i nærheten forstyrrer det. Virker det feil, beveg mobilen i et åttetall noen ganger for å kalibrere.</p>']],
     notePriv:'Gjør privat', notePrivS:'Privat', notePinS:'Fest', noteTapPh:'Trykk for å skrive', notePubl:'Fjern privat', privNote:'Privat notat', privNewT:'Lag passord for private notater', privNewMsg:'Ett passord åpner alle de private notatene. De krypteres på telefonen, og passordet lagres ikke noe sted.', privNewWarn:`Skriv passordet inn i passordbehandleren din nå. Glemmer du det, kan ingen åpne de private notatene – heller ikke ${APP_NAME}.`, privCreate:'Lag passord',
-    pwLbl:'Passord', pwAgain:'Skriv det igjen', pwShow:'Vis', pwShort:'Minst 8 tegn.', pwWeak:'Svakt: lett å gjette. Tre eller fire vanlige ord som ikke hører sammen, er sterkere og lettere å huske.', pwFair:'Middels. Ett ord til gjør det mye sterkere.', pwStrong:'Sterkt.', pwMeterL:'Passordstyrke', pwTip:'Tips: tre eller fire vanlige ord som ikke hører sammen, er sterke og lette å huske.', pwShortN:n=>`For kort: ${n} av 8 tegn.`, pwDiff:'Passordene er ikke like.', pwWrong:'Feil passord.', pwBusy:'Låser opp …', pwWait:x=>`For mange feil forsøk. Prøv igjen om ${x}.`, waitS:n=>`${n} sekunder`, waitM:n=>`${n} ${n === 1 ? 'minutt' : 'minutter'}`,
+    pwLbl:'Passord', pwAgain:'Skriv det igjen', pwShow:'Vis', pwShort:'Minst 8 tegn.', pwWeak:'Svakt: lett å gjette. Tre eller fire vanlige ord som ikke hører sammen, er sterkere og lettere å huske.', pwFair:'Middels. Ett ord til gjør det mye sterkere.', pwStrong:'Sterkt.', pwTip:'Tips: tre eller fire vanlige ord som ikke hører sammen, er sterke og lette å huske.', pwShortN:n=>`For kort: ${n} av 8 tegn.`, pwDiff:'Passordene er ikke like.', pwWrong:'Feil passord.', pwBusy:'Låser opp …', pwWait:x=>`For mange feil forsøk. Prøv igjen om ${x}.`, waitS:n=>`${n} sekunder`, waitM:n=>`${n} ${n === 1 ? 'minutt' : 'minutter'}`,
     privUnlockT:'Lås opp private notater', privUnlock:'Lås opp', pwForgot:'Glemt passordet?', pwForgotT:'Glemt passordet?', pwForgotMsg:'Passordet kan ikke hentes fram. Du kan slette de private notatene og begynne på nytt. Vanlige notater og lister berøres ikke.', privDelAll:'Slett private notater', privDeleted:'Private notater slettet', privField:'Private notater åpnes utenfor Utemodus.', privMade:'Notatet er privat og kryptert.',
     privSec:'Private notater', privIsOpen:'Private notater er åpne.', privIsLocked:'Private notater er låst.', privOpenNote:'Privat notat, åpent', noteDelQ:'Slette notatet?', noteDelMsg:'Du kan angre rett etterpå, men ikke senere.', privDelQ:'Slette det private notatet?', privDelMsg:'Det kan bare hentes tilbake fra en sikkerhetskopi.', privLockNow:'Lås nå', privChange:'Bytt passord', privNone:'Ingen notater er private nå, men passordet er ikke fjernet.', privRemove:'Fjern passordet', privRemoveQ:'Fjerne passordet?', privRemoveMsg:'Det finnes ingen private notater nå. Gjør du et notat privat senere, lager du et nytt passord. Eldre sikkerhetskopier med private notater åpnes fortsatt med det gamle.', privRemoved:'Passordet er fjernet', privSecHint:'Låses igjen etter 5 minutter uten bruk, og når appen har vært i bakgrunnen et minutt.', privChanged:'Passordet er byttet. Eldre sikkerhetskopier åpnes fortsatt med det gamle passordet.', noteShareLocked:`Et låst notat fra ${APP_NAME}`, bkPrivAsk:'Kopien har private notater. Skriv passordet deres for å ta dem med.', noteImportPriv:'Legg til som privat notat', noteImportPrivHint:'Notatet var låst med passord. Som privat notat blir det kryptert på denne telefonen også.',
     shPw:'Passord for lenken (valgfritt)', shPwHint:'Gi passordet på en annen måte enn lenken, for eksempel muntlig.', shPwReq:'Passord for lenken', shPwReqHint:'Et privat notat deles bare med passord.', lnkLockedT:'Notatet er låst med passord', lnkLockedMsg:'Skriv passordet du fikk fra avsenderen.', lnkOpen:'Åpne',
     bkPwOn:'Beskytt sikkerhetskopien med passord (valgfritt)', bkPwHint:'Uten passordet kan ikke kopien gjenopprettes. Private notater er alltid kryptert i kopien.', bkPwLock:'Lås kopien', bkPwDone:'Kopien er låst med passord. Del, lagre eller kopier den nå.', bkPwFirst:'Trykk Lås kopien først, eller slå av passordet.',
     bkLockedMsg:'Sikkerhetskopien er låst med passord', bkPrivOther:'Kopien har private notater med et annet passord. Skriv det passordet for å ta dem med.', bkSkipPriv:'Hopp over private', bkRPwOk:'Lås opp og legg til', privAdded:n=>`${n} ${n === 1 ? 'privat notat' : 'private notater'} lagt til.`, privSkipped:'De private notatene ble ikke lagt til.', privOwnPw:'Notatene fra kopien er åpnet. Velg nå ditt eget passord for private notater på denne telefonen, ikke passordet fra kopien.', bkBig:n=>n === 1 ? '1 liste var for stor og ble ikke lagt til.' : `${n} lister var for store og ble ikke lagt til.`, shareBig:'Listen i lenken er for stor til å åpnes.',
-    tabList:'Pakkliste', listRow:'Pakkliste', tabNotes:'Notater', newNote:'Nytt notat', noteTitlePh:'Tittel', noteTextPh:'Skriv notatet her', untitled:'Uten tittel', noteEdit:'Rediger', noteDel:'Slett', saved:'Lagret', noteDiscarded:'Endringene er forkastet', noteColor:'Farge', noColor:'Ingen farge', colorN:n=>`Farge ${n}`, nameColors:'Navngi farger', ncFilterL:'Vis notatene med én farge', ncShown:n => `Viser bare ${n}. Trykk for å velge en annen farge`, nameColorsTitle:'Navngi fargene', nameColorsHint:'Gi en farge et navn, for eksempel Fiske eller Turplaner. Navnet vises på notatene, også i nattlys.', notePin:'Fest øverst', noteUnpin:'Løsne', notePinned:'Festet', noteShare:'Del', noteShareTitle:'Del notat', noteShareIntro:'Dette er nøyaktig det som sendes:',
+    tabList:'Pakkliste', tabNotes:'Notater', newNote:'Nytt notat', noteTitlePh:'Tittel', noteTextPh:'Skriv notatet her', untitled:'Uten tittel', noteDel:'Slett', saved:'Lagret', noteDiscarded:'Endringene er forkastet', noteColor:'Farge', noColor:'Ingen farge', colorN:n=>`Farge ${n}`, nameColors:'Navngi farger', ncFilterL:'Vis notatene med én farge', ncShown:n => `Viser bare ${n}. Trykk for å velge en annen farge`, nameColorsTitle:'Navngi fargene', nameColorsHint:'Gi en farge et navn, for eksempel Fiske eller Turplaner. Navnet vises på notatene, også i nattlys.', notePin:'Fest øverst', noteUnpin:'Løsne', notePinned:'Festet', noteShare:'Del', noteShareTitle:'Del notat', noteShareIntro:'Dette er nøyaktig det som sendes:',
     noteShareWarn:'Sjekk at notatet ikke inneholder personlige opplysninger (telefonnummer, adresser, posisjon, koder).', noteShareName:'Navnet ditt (valgfritt)', noteShareNameHint:'Vises for den som får notatet. La feltet stå tomt for å sende uten navn.',
     noteShareEdit:'Rediger først', noteShareText:n=>`Notat «${n}» fra ${APP_NAME}`, noteShareFallback:'Kopier lenken og send den til den du vil dele notatet med.',
     backAgain:'Trykk tilbake igjen for å lukke', noteImportQ:'Legg til i notatene dine?', noteImportFrom:n=>`${n} har delt et notat med deg.`, noteImportAnon:'Noen har delt et notat med deg.', noteImportOk:'Legg til notat', noteHave:'Du har allerede dette notatet.', noteBad:'Denne notatlenken kunne ikke leses. Be om en ny lenke.',
     tagFrom:(n, d)=>`Delt fra ${n} · ${d}`, tagRcv:d=>`Mottatt ${d}`, tagShared:d=>`Delt ${d}`, tagSharedN:n=>n > 1 ? `Delt ${n}×` : 'Delt', tagRcv0:'Mottatt', fieldEnd:'Avslutt utemodus', fieldMenu:'Utemodus er på. Trykk for å avslutte', mainSec:'Hovedliste', bkSec:'Sikkerhetskopi', bkBtn:'Ta kopi eller gjenopprett', shareThis:n=>`Del ${n}`, noteDeleted:'Notatet er slettet.', notesField:'Utemodus er på: notatene kan leses, men ikke endres.', backNotes:'Notater', tabPlan:'Planlegg', tabGuide:'Guider', gsLabel:'Søk i guidene', gsClose:'Lukk søket', gsClearX:'Tøm søket', ordNorway:'Reglene gjelder i Norge', gsWord:(w, to)=>`Søkeord: ${w} → ${to}`, gsCount:n => n + ' treff', gsNone:'Ingen treff. Prøv et kortere ord eller en del av et ord.', gsOn:'Søk videre i norske kilder:', gsMore:n => 'Viser de ' + n + ' første. Skriv mer for å snevre inn.',
-    sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdMsg:'Hold Nødmodus til den er full for å åpne', holdGrow:'Hold til den er full for å åpne',
+    sos:{title:'Nødmodus', exit:'Avslutt nødmodus', tap:'trykk', six:'6 i minuttet', hueG:'Grønt', hueR:'Rødt', hueN:'Vanlig', hueLbl:'Farger', holdGrow:'Hold til den er full for å åpne',
       call:'Ring etter hjelp', aml:'De fleste nyere mobiler sender posisjonen din automatisk når du ringer.',
       pos:'Posisjon', posNone:'Ingen posisjon lagret. Trykk Hent posisjon, eller finn koordinatene i kartappen på mobilen.', sms:'Send posisjon på SMS',
       smsNote:'Meldingsappen åpnes med teksten skrevet. Den sendes bare når du selv trykker send.', smsText:(c, d, w) => `Min posisjon: ${c} (${d}), WGS84, målt ${w}`, fmtDD:'Desimalgrader', fmtDDM:'Grader og desimalminutter',
@@ -2190,7 +2161,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       sig:'Signaler', sigTxt:'Seks signaler i minuttet med fløyte, lys eller rop, så ett minutt pause. Svaret er tre i minuttet. Mot helikopter: begge armene opp betyr «ja, vi trenger hjelp», én opp og én ned betyr «nei». Bruk fløyta i sekken; den høres mye lenger enn mobilen.',
       warm:'Hold varmen og vent', warmTxt:'Søk ly og isoler deg mot bakken. I ly: skift til tørre klær. Uten ly: ta dem utenpå de våte. Har du med refleksvest eller hodelykt, bruk dem.',
       bat:'Spar batteri', batLvl:p => `Batteri: ${p} %`, batTxt:'Bruk mobilen bare til det som trengs, hold den varm, og slå på strømsparemodus. Følg rådene fra nødsentralen.'},
-    field:'Utemodus', lockScreen:'Regnlås', fieldSign:'Utemodus er på', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', skinSlide:'Dra for å lukke', skinSound:'Lyd', skinHint:'Hold på et utseende for å se det i fullskjerm.', skinHoldMsg:'Hold for å se i fullskjerm', skinSaverMsg:'Slå av Spar batteri for å se', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.', patMove:'Bevegelse', patMoveFirst:'Slå på mønsteret først', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold til den er full', navHoldMsg:'Hold Naviger til knappen er full',
+    field:'Utemodus', lockScreen:'Regnlås', nightRed:'Rødt nattlys', nightGreen:'Grønt nattlys', campfire:'Bål', lampHint:'Hold for å bruke skjermen som lys', lampSlide:'Dra for å låse opp', skinSlide:'Dra for å lukke', skinSound:'Lyd', skinHint:'Hold på et utseende for å se det i fullskjerm.', skinHoldMsg:'Hold for å se i fullskjerm', skinSaverMsg:'Slå av Spar batteri for å se', lampNote:'Lysstyrken stiller du på mobilen.', fireWood:'Hold på skjermen for å legge på ved.', lampHoldMsg:'Hold Bål inne for å tenne lyset.', lockBlocked:'Låst · hold Naviger for å bytte side', lockNavOnly:'Låst · bare navigering er åpen', lockField:'Lås opp Regnlås for å slå av Utemodus', lockLightTap:'Låst · hold Naviger for å bytte farge', lockSignHint:'Hold Regnlås eller Lås opp for å låse opp', holdWord:'hold', patternOn:'Mønster i bakgrunnen', patternHint:'Et svakt mønster, ulikt for hvert utseende. Bevegelse lar det leve sakte.', patMove:'Bevegelse', patMoveFirst:'Slå på mønsteret først', blackOn:'Helsvart i mørk modus', darkOn:'Mørk modus', darkPhone:'Som telefonen', darkFollow:'Følger telefonen nå.', darkFixOn:'Appen er mørk uansett hva telefonen står på.', darkFixOff:'Appen er lys uansett hva telefonen står på.', darkSaver:'Mørk så lenge Spar batteri er på.', blackSaver:'Svart så lenge Spar batteri er på.', patternSaver:'Av så lenge Spar batteri er på.', saverLockMsg:'Slå av Spar batteri for å endre', blackHint:'Svart bakgrunn når appen er mørk. På OLED-skjermer kan det spare litt strøm, mest når lysstyrken står høyt.', relockOn:'Lås igjen av seg selv', relockHint:'Etter Lås opp slås Regnlås på igjen etter 30 sekunder uten berøring. Bare i Utemodus.', relockToast:'Regnlås kommer tilbake etter 30 sekunder uten berøring', navHold:'Naviger', unlockTxt:'Lås opp', holdShort:'hold til den er full', navHoldMsg:'Hold Naviger til knappen er full',
     startOver:'Start på nytt', startOverHint:'Setter appen tilbake slik den var da den var ny: avkrysninger, turtyper og innstillinger. Lister, notater og annet du har laget, blir værende.', startOverQ:'Starte appen på nytt?', startOverMsg:'Alle avkrysninger fjernes, turtypene slås av, standardlisten blir hovedliste og alle kategorier lukkes. Utseende, Himmelen, Utemodus, nattlys- og nødfarger, Turtyper, rekkefølgen i Planlegg og valgene på Kompass går tilbake til det appen startet med. Ingenting slettes: lister, notater, private notater og passordet, lenker, Sekkvekt, tallene i Planlegg, posisjonen og språket blir værende.', startOverOk:'Start på nytt', startOverDone:'Appen er startet på nytt',
     resetDone:'Kryss fjernet', catDeleted:'Kategori slettet', itemDeleted:'Ting slettet', moveX:n=>`Flytt ${n}`, moveHint:'Dra for å flytte. Pil opp eller ned flytter ett steg.', movedX:(x, l, c) => `Flyttet til ${l}${c ? ' · ' + c : ''}: ${x}`, movedOne:x => `Flyttet: ${x}`, listDeleted:'Liste slettet', undo:'Angre',
     phoneTool:'Mobilen på tur', phoneShort:'Regn, kulde og hansker',
@@ -2283,7 +2254,6 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     fBasis:(d,p,r)=>`${d} dag${d===1?'':'er'}, ${p} person${p===1?'':'er'}${r?', inkludert 1 reservedøgn':''}`,
     season:'Årstid', summer:'Sommer', winter:'Vinter', fullDay:'En full turdag',
     kOats:'Havregryn (kcal per 100 g)', kLunch:'Lunsj (kcal)', kDinner:'Turmat (kcal)', kSnack:'Energisnack (kcal)',
-    packTitle:'Pakking av mat',
     pack:[
       ['Dagsrasjoner','Pakk frokost, lunsj og snacks for hver dag sammen i én pose, og merk den med dagnummer. Du tar én pose per dag, det er lett å se at maten holder, og ingenting blir spist for tidlig.'],
       ['Havre tørr og tett','Mål opp hver frokost hjemme i sin egen zip- eller frysepose, med sukker og tilbehør. Klem ut luften og lukk godt. Legg alle posene i en større pose eller en drybag, så et hull i én pose ikke sprer havre i hele sekken.'],
@@ -2299,7 +2269,6 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     canisters:'Gassbokser', bottles:(n,b)=>`${n} flaske${n>1?'r':''} à ${b} l`,
     warnGasCold:'Vanlige gassbokser fungerer dårlig under frysepunktet. Bruk vintergass med propan, hold boksen varm (f.eks. i soveposen), eller velg bensin / multifuel.',
     warnSpiritSnow:'Rødsprit er treg i kulde og lite egnet til å smelte mye snø. Vurder bensin / multifuel på vinterturer.',
-    manualTitle:'Om drivstofftypene',
     manGas:['Gass','Enklest og renest: skru på og tenn. Best om sommeren og på kortere turer. Vanlige bokser fungerer dårlig under frysepunktet, så om vinteren bør du bruke vintergass og holde boksen varm. Tomme bokser må bæres hjem.'],
     manPetrol:['Bensin / multifuel','Det mest driftssikre valget i kulde og høyfjell, og drivstoffet finnes nesten overalt. Krever forvarming og litt vedlikehold, og kan sote. Førstevalget på vinterturer og til snøsmelting.'],
     manSpirit:['Rødsprit','En enkel og driftssikker brenner uten bevegelige deler: stille og billig. Gir mindre varme per liter enn gass og bensin, så du trenger mer, og den er treg i kulde. Flammen er nesten usynlig i dagslys.'],
@@ -2816,6 +2785,7 @@ let cGrace = null;
 let modesOpen = false;
 let rainLocked = !!(state.field && state.rainLocked);
 const t = () => UI[state.lang] || UI.en;
+const locTag = () => state.lang === 'no' ? 'nb-NO' : 'en-GB';   // the locale for dates and numbers
 const modeName = k => { if (k.indexOf('L:') === 0){ const L = ownList(k.slice(2)); return L ? L.name : k; } return (MODES[k] && (MODES[k][state.lang] || MODES[k].en)) || k; };   // no «+ » on own trip types
 
 const $ = id => document.getElementById(id);
@@ -3107,6 +3077,7 @@ function renderTabs(){
 const SKINS = { fjell:{no:'Fjell', en:'Mountain', c:['#1F3532','#E9ECEA','#C8372D']}, mose:{no:'Mose', en:'Moss', c:['#3D4F2E','#EFEBE2','#B9730C']}, fjord:{no:'Fjord', en:'Fjord', c:['#1D3A4F','#E8EEF2','#E0651B']}, eng:{no:'Sommereng', en:'Meadow', fn:{en:'Summer meadow'}, c:['#6B4A73','#F4EFF2','#C93D78']}, berg:{no:'Berg', en:'Rock', c:['#26272A','#D3D0CA','#A84A24']}, bris:{no:'Lett bris', en:'Soft breeze', c:['#A9D6F2','#FBF3D9','#2E6FA3']}, sno:{no:'Snø', en:'Snow', c:['#1C1C1E','#F2F2F4','#1F63C6']}, sand:{no:'Sand', en:'Sand', c:['#E3D3B4','#F3ECDF','#2A6F6D']} }; // Snø, neutral; Sand
 var pmSyncFn = null;   // set by the moving pattern (pmSyncFn below), called after the classes change
 let skinView = null;   // the skin shown in full screen (held in Utseende), or null
+let metaKey = '';   // what the theme-color meta was last read for (bodyClasses)
 function bodyClasses(){
   document.body.setAttribute('data-skin', SKINS[state.skin] ? state.skin : 'fjell');
   document.body.classList.toggle('notlist', tab !== 'list');
@@ -3124,7 +3095,13 @@ function bodyClasses(){
   if (skinView){ document.body.setAttribute('data-skin', skinView); document.body.classList.add('pattern'); document.body.classList.remove('night', 'ngreen', 'black'); }
   const night = state.field && state.night;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', night ? '#000000' : getComputedStyle(document.body).getPropertyValue('--hd').trim() || '#1F3532');
+  // The header colour is read only when the look can have changed: reading a style makes the browser
+  // restyle the whole page, which on a big list costs more than the rest of the redraw.
+  if (meta){
+    let dk = false; try { dk = matchMedia('(prefers-color-scheme: dark)').matches; } catch(e){}
+    const mk = night ? 'night' : [document.body.getAttribute('data-skin'), document.documentElement.getAttribute('data-theme'), dk, document.body.className].join('|');
+    if (mk !== metaKey){ metaKey = mk; meta.setAttribute('content', night ? '#000000' : getComputedStyle(document.body).getPropertyValue('--hd').trim() || '#1F3532'); }
+  }
   if (pmSyncFn) pmSyncFn();
 }
 /* ---------- morphs (see «Morphing» in the notes). A thing that changes in place morphs: about half a second,
@@ -3194,10 +3171,12 @@ function rowsMorph(fn, tapped){
 /* one drawing counts each bag once and builds each list's maps once (dcScope); the page to
    reopen (lastNav) is stored only after the page is drawn, so a drawing that never finishes is not reopened by a reload
    or a relaunch within RETURN_MS */
+// Data changes are stored by save() where they happen; a redraw stores only a change of page (lastNav),
+// so a redraw never writes the whole state just to remember where you are.
 function render(){
   dcScope(renderPage);
-  state.lastNav = {tab, view};
-  persist();
+  const ln = state.lastNav;
+  if (!ln || ln.tab !== tab || ln.view !== view){ state.lastNav = {tab, view}; persist(); }
 }
 function renderPage(){
   titleWas = titleNow; titleNow = false;
@@ -3643,10 +3622,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fieldPopShow
 window.addEventListener('popstate', () => fieldPopShow(false));
 let titleWas = false, titleNow = false, breathAt = 0, tabSeen = null, listsGlow = false, listsSeen = false;   // breathAt: when the breath started (Utemodus heading)
 document.addEventListener('animationend', e => { if (e.animationName === 'breathe') e.target.classList.remove('breathe'); });
-function breatheTitle(){
-  if (tab !== 'list' || view || state.field) return;   // in Utemodus the heading on the page breathes (render)
-  breatheHdr();
-}
 function breatheHdr(){
   const h = $('listName');
   if (!h) return;
@@ -3743,7 +3718,7 @@ function listCard(L){
   return h + '</div>';
 }
 // the Sikkerhetskopi section, the same on Dine lister and in Innstillinger
-function bkLastTxt(){ const T = t(); return state.bkLast ? new Date(state.bkLast).toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric'}) : T.bkNever; }
+function bkLastTxt(){ const T = t(); return state.bkLast ? new Date(state.bkLast).toLocaleDateString(locTag(), {day:'numeric', month:'short', year:'numeric'}) : T.bkNever; }
 // a backup is overdue after 14 days with changes not backed up, whether or not the reminder was put off
 function bkOverdue(){ return !state.field && bkDirty() && !!state.bkDirtyT && Date.now() - state.bkDirtyT > bkDueMs(); }
 function bkSecBody(){
@@ -3802,16 +3777,7 @@ function lsLists(){
 function listSearch(raw, again){
   const q = gsLow(String(raw).trim().replace(/\s+/g, ' ')), hits = [];
   if (q.length < GS_MIN) return hits;
-  if (!again){
-    const found = listSearch(raw, true);
-    if (found.length) return found;
-    for (const e of GS_ENDS){
-      if (!q.endsWith(e) || q.length - e.length < 4) continue;
-      const stem = q.slice(0, -e.length), more = listSearch(stem, true);
-      if (more.length){ more.q = stem; return more; }
-    }
-    return found;
-  }
+  if (!again) return stemRetry(q, raw, x => listSearch(x, true));
   return dcScope(() => lsFind(q, hits));
 }
 // the standard list in the other language, by category id, at the same places as in stdList() (the template
@@ -4277,19 +4243,21 @@ function gsStarts(text, q){
 }
 // endings tried, longest first, when a search finds nothing (another form of the word)
 const GS_ENDS = ['ene', 'ane', 'er', 'en', 'et', 'es', 'e', 'r', 's'];
+// a search as typed; if it finds nothing, the same search for the word without one of those endings (hits.q = the stem)
+function stemRetry(q, raw, find){
+  const found = find(raw);
+  if (found.length) return found;
+  for (const e of GS_ENDS){
+    if (!q.endsWith(e) || q.length - e.length < 4) continue;
+    const stem = q.slice(0, -e.length), more = find(stem);
+    if (more.length){ more.q = stem; return more; }
+  }
+  return found;
+}
 function guideSearch(raw, again){
   const q = gsLow(raw.trim().replace(/\s+/g, ' ')), hits = [];
   if (q.length < GS_MIN) return hits;
-  if (!again){
-    const found = guideSearch(raw, true);
-    if (found.length) return found;
-    for (const e of GS_ENDS){
-      if (!q.endsWith(e) || q.length - e.length < 4) continue;
-      const stem = q.slice(0, -e.length), more = guideSearch(stem, true);
-      if (more.length){ more.q = stem; return more; }
-    }
-    return found;
-  }
+  if (!again) return stemRetry(q, raw, x => guideSearch(x, true));
   const lang = state.lang, other = lang === 'no' ? 'en' : 'no';
   const cur = guideIndex(), alt = guideIndex(other);
   const has = x => gsLow(x).includes(q);
@@ -5145,7 +5113,7 @@ function noteChanged(ed){
   return ed.title.trim() !== o.title || ed.text !== o.text || (ed.c || 0) !== (n.c || 0);
 }
 function noteToast(msg, undo, ok){ toastShow(msg, undo, 7000, ok); }
-const noteDate = ms => { try { return new Date(ms).toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric'}); } catch(e){ return ''; } };
+const noteDate = ms => { try { return new Date(ms).toLocaleDateString(locTag(), {day:'numeric', month:'short', year:'numeric'}); } catch(e){ return ''; } };
 /* edit in place (noteEdit, never stored), Fest øverst (n.pin), Del (n.shT = when you shared it; n.rcv = {n:name, t} on a received note) */
 let noteEdit = null;
 // the colour row under the notes shows one colour only (0 = all); kept while the app is open, never saved
@@ -6001,7 +5969,7 @@ function renderCompassMain(){
   skyTimer = setInterval(() => { const g = $('skyNow'); if (g){ g.innerHTML = skyNowMarks(); uprightMarks(); } else { clearInterval(skyTimer); skyTimer = null; } }, 60000);
 }
 function headingFrom(alpha, beta, gamma){
-  const r = Math.PI / 180, cA = Math.cos(alpha * r), sA = Math.sin(alpha * r), cB = Math.cos(beta * r), sB = Math.sin(beta * r), cG = Math.cos(gamma * r), sG = Math.sin(gamma * r);
+  const r = RAD, cA = Math.cos(alpha * r), sA = Math.sin(alpha * r), cB = Math.cos(beta * r), sB = Math.sin(beta * r), cG = Math.cos(gamma * r), sG = Math.sin(gamma * r);
   const upright = Math.abs(beta) > 45;
   let e, n;
   if (upright){ e = -(cA * sG + sA * sB * cG); n = -(sA * sG - cA * sB * cG); }
@@ -6647,9 +6615,9 @@ function sunTransit(t, lon, target){
   }
   return t;
 }
-const hm = d => d ? d.toLocaleTimeString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {hour:'2-digit', minute:'2-digit'}) : '–';
+const hm = d => d ? d.toLocaleTimeString(locTag(), {hour:'2-digit', minute:'2-digit'}) : '–';
 const dur = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return !h ? `${m} min` : state.lang === 'no' ? `${h} t ${m % 60} min` : `${h} h ${m % 60} min`; };   // under an hour only the minutes («59 min», not «0 t 59 min»)
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const today = () => ymdOf(Date.now());
 function sunData(){ if (!state.pos) return null; return sunDay(sunDate || today(), state.pos.lat, state.pos.lon); }
 /* ---------- sun and moon on the compass rose ----------
    Rise and set: a half sun on a short horizon with an arrow (up = rise, down = set) inside the letter ring,
@@ -7009,7 +6977,7 @@ function maBuild(el){
 }
 function maDraw(a, f, r){
   const T = t(), fr = a.frames[f % a.frames.length], cols = moonCols(), rows = a.el.querySelectorAll('.ma-row'), caps = a.el.querySelectorAll('.ma-cap');
-  const loc = state.lang === 'no' ? 'nb-NO' : 'en-GB';
+  const loc = locTag();
   a.keys.forEach((k, i) => {
     const [la, lo] = MA_PLACES[k], o = moonOrient(new Date(fr.at[i]), la, lo), c = rows[r].querySelectorAll('.ma-cell')[i];
     const cv = c.querySelector('canvas'); moonPaint(cv, o, cols);
@@ -7188,7 +7156,7 @@ function skyEvents(from, to){
 }
 // a meteor shower's active days, «4.» and «20. des.» (one month) or «28. des.» and «12. jan.»; in English «4» and «20 Dec»
 function spanDays(a, b){
-  const loc = state.lang === 'no' ? 'nb-NO' : 'en-GB', A = new Date(a), B = new Date(b), same = A.getMonth() === B.getMonth();
+  const loc = locTag(), A = new Date(a), B = new Date(b), same = A.getMonth() === B.getMonth();
   const dm = d => d.toLocaleDateString(loc, {day:'numeric', month:'short'}).replace(/ /g, '\u00a0');   // «20. des.», «17. juli», «20 Dec»
   const d = x => state.lang === 'no' ? x.getDate() + '.' : String(x.getDate());
   return [same ? d(A) : dm(A), dm(B)];
@@ -7311,7 +7279,7 @@ function eclHere(after){
   if (!eclCache || eclCache.key !== key) eclCache = {key, list: eclList(p.lat, p.lon, after, moonAlt)};
   return eclCache.list;
 }
-const eclDate = ms => new Date(ms).toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric'});
+const eclDate = ms => new Date(ms).toLocaleDateString(locTag(), {day:'numeric', month:'short', year:'numeric'});
 const eclPct = e => Math.max(1, Math.round(e.cover * 100));
 function eclDetail(e){
   const T = t(), span = hm(new Date(e.from)) + '–' + hm(new Date(e.to));
@@ -7635,7 +7603,7 @@ function mwSee(lat){
 function mwDarkShow(){
   const el = main.querySelector('[data-mwdark]'); if (!el) return;
   const T = t().mwg, pl = mwPlaceNow(), r = mwNoDark(pl.lat, new Date().getFullYear());
-  const loc = state.lang === 'no' ? 'nb-NO' : 'en-GB', d = x => x.toLocaleDateString(loc, {day: 'numeric', month: 'long', timeZone: 'UTC'});
+  const loc = locTag(), d = x => x.toLocaleDateString(loc, {day: 'numeric', month: 'long', timeZone: 'UTC'});
   el.textContent = r.none ? T.darkAll(pl.name, mwLatTxt(pl.lat)) : r.all ? T.darkNone(pl.name, mwLatTxt(pl.lat)) : T.darkGap(pl.name, mwLatTxt(pl.lat), d(r.from), d(r.to));
   el.dataset.from = r.from ? r.from.toISOString().slice(0, 10) : '';
   el.dataset.to = r.to ? r.to.toISOString().slice(0, 10) : '';
@@ -7662,7 +7630,7 @@ function mwPanoLoad(){
   });
 }
 function mwSkyPaint(date, lat, lon, N){
-  const P = mwPano, R = Math.PI / 180, c = document.createElement('canvas'); c.width = c.height = N;
+  const P = mwPano, R = RAD, c = document.createElement('canvas'); c.width = c.height = N;
   const g = c.getContext('2d'), out = g.createImageData(N, N), o = out.data;
   const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0, lst = ((280.46061837 + 360.98564736629 * n + lon) % 360) * R;
   const sp = Math.sin(lat * R), cp = Math.cos(lat * R), sl = Math.sin(lst), cl = Math.cos(lst), G = MW_EQ2GAL;
@@ -7693,7 +7661,7 @@ function renderMwSky(){
   $('listName').textContent = M.skyTitle;
   document.title = M.skyTitle + ' · ' + T.app;
   const p = state.pos && isFinite(state.pos.lat) ? state.pos : null, now = new Date();
-  const loc = state.lang === 'no' ? 'nb-NO' : 'en-GB';
+  const loc = locTag();
   const when = now.toLocaleDateString(loc, {day: 'numeric', month: 'short', year: 'numeric'}) + ' ' + now.toLocaleTimeString(loc, {hour: '2-digit', minute: '2-digit'});
   const where = p ? M.skyWhere(Math.abs(p.lat).toFixed(1).replace('.', state.lang === 'no' ? ',' : '.') + '° ' + (p.lat >= 0 ? 'N' : 'S'), Math.abs(p.lon).toFixed(1).replace('.', state.lang === 'no' ? ',' : '.') + '° ' + (p.lon >= 0 ? (state.lang === 'no' ? 'Ø' : 'E') : (state.lang === 'no' ? 'V' : 'W'))) : '';
   main.innerHTML = `${cNav(backBtn(T.stTitle))}
@@ -8080,7 +8048,7 @@ function meteorSeen(sh, w, lat, lon){
   return false;
 }
 function meteorRow(o){
-  const T = t(), loc = state.lang === 'no' ? 'nb-NO' : 'en-GB', pk = new Date(o.w.peak);
+  const T = t(), loc = locTag(), pk = new Date(o.w.peak);
   const h = new Date(Math.round(o.w.peak / 3600000) * 3600000);
   const when = T.metPeak(pk.toLocaleDateString(loc, {day:'numeric', month:'short'}), hm(h));
   const mp = Math.round(moonIllum(pk).fraction * 100), moon = mp < 3 ? T.metNoMoon : T.metMoon(mp);
@@ -8219,7 +8187,7 @@ const polBox = objs => { const pol = objs.find(o => o.kind === 'star' && o.k ===
 function metNext(now){
   const ms = now.getTime(), ev = skyEvents(ms, ms + 400 * 86400000).find(e => e.kind === 'meteor' && e.at > ms);
   if (!ev) return '';
-  const T = t(), loc = state.lang === 'no' ? 'nb-NO' : 'en-GB', n0 = meteorNight(ev.w), a = new Date(n0 + H12), b = new Date(n0 + 36 * 3600000);
+  const T = t(), loc = locTag(), n0 = meteorNight(ev.w), a = new Date(n0 + H12), b = new Date(n0 + 36 * 3600000);
   const dm = d => d.toLocaleDateString(loc, {day:'numeric', month:'long'});
   return T.metNext(T.starN['m_' + ev.sh.k], a.getMonth() === b.getMonth() ? String(a.getDate()) : dm(a), dm(b));   // «natt til 4. januar», «the night of 3–4 January»
 }
@@ -8477,7 +8445,7 @@ function sunHtml(){
   // 3. settings
   const pt = new Date(p.t), dec = x => x.toFixed(2).replace('.', state.lang === 'no' ? ',' : '.');
   const coord = `${dec(Math.abs(p.lat))}° ${p.lat >= 0 ? 'N' : 'S'}, ${dec(Math.abs(p.lon))}° ${p.lon >= 0 ? (state.lang === 'no' ? 'Ø' : 'E') : (state.lang === 'no' ? 'V' : 'W')}`;
-  const when = pt.toLocaleDateString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short'}) + ' ' + hm(pt);
+  const when = pt.toLocaleDateString(locTag(), {day:'numeric', month:'short'}) + ' ' + hm(pt);
   h += `<details class="fold" data-fold="pos"><summary>${T.dateAndPos}</summary><div class="fold-in">
     <div class="calc"><label class="cfield"><span>${T.date}</span><input type="date" data-sundate value="${date}"></label>
       <div class="cfield"><span>${T.posLbl}</span><button class="btn" data-nav data-act="getPos">${posBusy ? T.posWait : T.updPos}</button></div></div>
@@ -8517,7 +8485,7 @@ function posLine(){
   const T = t(), p = state.pos;
   if (posBusy) return esc(T.posWait);
   if (!p) return T.cPosNone(`<span class="ico-in">${ICO_POS}</span>`);
-  const d = new Date(p.t || 0), loc = state.lang === 'no' ? 'nb-NO' : 'en-GB';
+  const d = new Date(p.t || 0), loc = locTag();
   if (posOld()) return esc(T.cPosOld(d.toLocaleDateString(loc, {day:'numeric', month:'short'}), Math.floor((Date.now() - d) / 864e5)));
   const y = new Date(); y.setDate(y.getDate() - 1);
   const day = d.toDateString() === new Date().toDateString() ? T.cPosToday : d.toDateString() === y.toDateString() ? T.cPosYday : d.toLocaleDateString(loc, {day:'numeric', month:'short'});
@@ -8587,8 +8555,8 @@ main.addEventListener('change', e => {
   if (e.target.matches && e.target.matches('[data-sundate]')){ sunDate = e.target.value || null; renderCompass(); }
 });
 const num = v => parseFloat(String(v).replace(',', '.').trim());
-const fmt = n => (Math.round(n * 10) / 10).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {maximumFractionDigits:1});
-const fmt2 = n => (Math.round(n * 100) / 100).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {maximumFractionDigits:2});
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString(locTag(), {maximumFractionDigits:1});
+const fmt2 = n => (Math.round(n * 100) / 100).toLocaleString(locTag(), {maximumFractionDigits:2});
 /* ---------- Vindkjøling / wind chill (v26) ---------- */
 // NWS and Environment Canada wind chill index (2001): T in °C, V in km/h at 10 m (forecast mean wind).
 // Valid at 10 °C or colder and from 4.8 km/h (about 1.3 m/s).
@@ -8643,7 +8611,7 @@ function updateWind(){
     return;
   }
   const r = Math.round(wc), [txt, hi] = windRisk(r);
-  out.innerHTML = `<span class="wind-big">${r.toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB')} °C</span><span class="wind-lbl">${T.windOut}</span><p class="wind-risk${hi ? ' hi' : ''}">${txt}</p>${w.v * 3.6 > 50 ? `<p class="calc-basis">${T.windStrong}</p>` : ''}${basis}`;
+  out.innerHTML = `<span class="wind-big">${r.toLocaleString(locTag())} °C</span><span class="wind-lbl">${T.windOut}</span><p class="wind-risk${hi ? ' hi' : ''}">${txt}</p>${w.v * 3.6 > 50 ? `<p class="calc-basis">${T.windStrong}</p>` : ''}${basis}`;
 }
 main.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.wind;
@@ -8771,7 +8739,7 @@ function updateFuel(){
     pack = `${T.canisters}: ${bestCans(total)}`;
   } else {
     const l = total / 1000;
-    big = `${(Math.ceil(l * 100) / 100).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {maximumFractionDigits:2})} l ${name}`;
+    big = `${(Math.ceil(l * 100) / 100).toLocaleString(locTag(), {maximumFractionDigits:2})} l ${name}`;
     const b = f.bottle[f.fuel];
     if (b > 0){ const cnt = Math.max(1, Math.ceil(l / b - 1e-9)); pack = T.bottles(cnt, fmt(b)); }
   }
@@ -8914,12 +8882,12 @@ function updateFood(){
     </ul><p class="calc-basis">${T.fBasis(d, p, !!f.reserve)}</p>`;
   if (!kOut) return;
   const meal = {oats: f.oats * f.kOats / 100, lunchN: f.lunchN * f.kLunch, dinnerN: f.dinnerN * f.kDinner, snacks: f.snacks * f.kSnack};
-  main.querySelectorAll('[data-mk]').forEach(el => { el.textContent = ` ≈ ${Math.round(meal[el.dataset.mk]).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB')} kcal`; });
+  main.querySelectorAll('[data-mk]').forEach(el => { el.textContent = ` ≈ ${Math.round(meal[el.dataset.mk]).toLocaleString(locTag())} kcal`; });
   const day = meal.oats + meal.lunchN + meal.dinnerN + meal.snacks;
   const [r, y, max] = KZONES[f.season === 'winter' ? 'winter' : 'summer'];
   const zone = day < r ? 'red' : day < y ? 'yellow' : 'green';
   const pos = Math.min(100, day / max * 100);
-  const n0 = v => Math.round(v).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB');
+  const n0 = v => Math.round(v).toLocaleString(locTag());
   kOut.innerHTML = `<div class="kcal-head"><span>${T.fullDay}</span><span class="q">${n0(day)} kcal</span></div>
     <div class="gauge" role="img" aria-label="${n0(day)} kcal">
       <i class="z red" style="width:${r / max * 100}%"></i><i class="z yellow" style="width:${(y - r) / max * 100}%"></i><i class="z green" style="width:${100 - y / max * 100}%"></i>
@@ -9364,7 +9332,7 @@ function backupSheet(){
       <p class="pw-st" id="bkRPwSt" role="alert"></p>
       <div class="row" style="justify-content:flex-start"><button class="btn primary" id="bkRPwOk">${T.bkRPwOk}</button><button class="btn" id="bkRPwSkip" hidden>${T.bkSkipPriv}</button></div></div>
     ${rl.length ? `<div class="section-label">${T.rescueLbl}</div><p class="bk-covers">${T.rescueNote}</p>` + rl.map((r, n) => `
-    ${r.at ? `<p class="bk-covers rs-when">${esc(T.rescueFrom(new Date(r.at).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'})))}</p>` : ''}
+    ${r.at ? `<p class="bk-covers rs-when">${esc(T.rescueFrom(new Date(r.at).toLocaleString(locTag(), {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'})))}</p>` : ''}
     <details class="bk-text"><summary>${T.bkShow}</summary><textarea id="rsOut${n}" readonly>${esc(r.raw)}</textarea></details>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="rsCopy${n}">${T.bkCopy}</button>${r.live ? `<button class="btn" id="rsFresh" disabled>${T.rescueFresh}</button>` : `<button class="btn" id="rsDel${n}">${T.rescueDel}</button>`}</div>`).join('') : ''}
     <div class="row"><button class="btn" data-s="cancel">${T.close}</button></div>`);
@@ -9756,8 +9724,6 @@ main.addEventListener('click', async e => {
     return;
   }
   if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
-  if (act === 'openLists'){ selList = null; go('list', 'lists'); return; }
-  if (act === 'openSettings'){ if (!state.field) go(tab, 'settings'); return; }
   if ((act === 'fireGuests' || act === 'fireOn') && state.field){ lockToast(t().fieldEditMsg, true); return; }   // Utemodus guard, as on the other switches (note from the #113 review)
   if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0 && fireGuests() !== 'off'){ state.fireGuests = b.dataset.v; if (b.dataset.v !== 'off') state.fgLast = b.dataset.v; save(); render(); } return; }
   if (act === 'fireOn'){ const g = fireGuests(); if (g === 'off') state.fireGuests = fgLast(); else { state.fgLast = g; state.fireGuests = 'off'; } save(); render(); return; }
@@ -9939,23 +9905,10 @@ main.addEventListener('click', async e => {
     if (state.field && !tapOk()) return;
     rowsMorph(() => { setDone(cat, item, !item.done); tickFollow(cat, item); save(); render(); }, item.id);
   }
-  else if (act === 'indentItem'){ item.sub = !item.sub; save(); render(); }
-  else if (act === 'noteCat'){
-    await askEdit(T.editCatNote, cat.note || '', T.save, true, v => { cat.note = v; save(); render(); });
-  }
   else if (act === 'renameItem'){ await editItemSheet(cur(), cat, item); }   // «Endre tingen»
   else if (act === 'editCat'){ await editCatSheet(cur(), cat); }   // «Endre kategorien»
   else if (act === 'catOrder'){ await catOrderSheet(cur()); }
-  else if (act === 'deleteItem'){ withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i.id !== item.id); }); }
   else if (act === 'addItem'){ const inp = b.parentNode.querySelector('[data-add]'); if (inp) addItem(inp.dataset.add); }
-  else if (act === 'renameCat'){
-    await askEdit(T.renameCat, cat.name, T.save, false, v => { cat.name = v; bagNameSync(cur(), cat); save(); render(); });
-  }
-  else if (act === 'deleteCat'){
-    if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, deepCount(cat, cur()).t), T.delCat)){
-      withUndo(T.catDeleted, () => { cur().cats = cur().cats.filter(c => c.id !== cat.id); if (view === cat.id) view = null; });
-    }
-  }
   else if (act === 'addCat'){
     await askEdit(T.newCat, '', T.addCat, false, v => {
       const nc = {id:uid(), name:v, note:'', mode:null, bag:false, open:false, items:[]};
@@ -11638,7 +11591,7 @@ function drawTroll(c, p, side, t){
   c.beginPath(); c.moveTo(-.07, -.73); c.lineTo(-.15, -.84); c.lineTo(.0, -.77); c.fill();
   // shaggy hair: thick locks that puff up from the crown and hang down, longest over the back
   [[62, .1], [80, .14], [98, .18], [116, .22], [134, .28], [150, .33], [166, .38], [182, .36], [198, .3]].forEach(([deg, len], i) => {
-    const th = deg * Math.PI / 180, nx = Math.cos(th), ny = -Math.sin(th), tx = -ny, ty = nx, w = .05;
+    const th = deg * RAD, nx = Math.cos(th), ny = -Math.sin(th), tx = -ny, ty = nx, w = .05;
     const rx = -.05 + nx * .13, ry = -.69 + ny * .13, puff = .13 + .05 * (i % 2);
     const tipx = rx + nx * puff - .1 - .06 * (i % 3), tipy = ry + Math.max(.03, ny * puff + len);
     c.beginPath(); c.moveTo(rx - tx * w, ry - ty * w);
@@ -11801,7 +11754,7 @@ function drawCouple(c, p, side, t){
   const mx = -.18, my = -.6, mrx = .13, mry = .11;
   c.beginPath(); c.ellipse(mx, my, mrx, mry, -.15, 0, 6.283); c.fill();
   for (let k = 0; k < 17; k++){
-    const th = (-35 + k * 11) * Math.PI / 180, nx = Math.cos(th), ny = -Math.sin(th), px = -ny, py = nx;
+    const th = (-35 + k * 11) * RAD, nx = Math.cos(th), ny = -Math.sin(th), px = -ny, py = nx;
     const len = [.05, .08, .06, .1, .07, .09, .05, .08][k % 8] * (th > 1.9 ? .7 : 1.4), w = .03 + .01 * (k % 2);
     const ex = mx + nx * mrx * .85, ey = my + ny * mry * .85, tx = ex + nx * len + .015 * (k % 3 - 1), ty = ey + ny * len + .02;
     const bend = (k % 2 ? .4 : -.4) * len;
@@ -12559,7 +12512,7 @@ function sosBattery(){
   } catch(e){}
 }
 /* Nødmodus says plainly how fresh the position is: getting it, found (with time), old (with age) or uncertain */
-function sosWhen(p){ return new Date(p.t || Date.now()).toLocaleString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }
+function sosWhen(p){ return new Date(p.t || Date.now()).toLocaleString(locTag(), {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }
 function sosAge(ms){
   const A = t().sos.ago, m = Math.max(1, Math.round(ms / 60000));
   return m < 60 ? A.min(m) : m < 48 * 60 ? A.h(Math.round(m / 60)) : A.d(Math.round(m / 1440));
@@ -12570,7 +12523,7 @@ function sosStat(){
   if (!p || typeof p.lat !== 'number') return h;
   const age = Date.now() - (p.t || 0);
   if (age > SOS_OLD_MS) return h + `<p class="sos-st sos-warn">${S.posOld(sosAge(age))}</p>`;
-  if (!sosBusy && !sosFailed) h += `<p class="sos-st sos-ok">${S.posFound(new Date(p.t).toLocaleTimeString(state.lang === 'no' ? 'nb-NO' : 'en-GB', {hour:'2-digit', minute:'2-digit'}))}</p>`;
+  if (!sosBusy && !sosFailed) h += `<p class="sos-st sos-ok">${S.posFound(new Date(p.t).toLocaleTimeString(locTag(), {hour:'2-digit', minute:'2-digit'}))}</p>`;
   if (p.acc && p.acc > SOS_ROUGH_M) h += `<p class="sos-st sos-warn">${S.posRough(Math.round(p.acc))}</p>`;
   return h;
 }
@@ -13029,7 +12982,7 @@ function glints(kind){
 function crystal(r, rot){
   let s = '';
   for (let k = 0; k < 6; k++){
-    const a = (rot + 60 * k) * Math.PI / 180; s += `M0,0L${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
+    const a = (rot + 60 * k) * RAD; s += `M0,0L${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
     for (const sd of [-1, 1]){ const bx = .55 * r * Math.cos(a), by = .55 * r * Math.sin(a), b = a + sd * Math.PI / 4; s += `M${bx.toFixed(1)},${by.toFixed(1)}L${(bx + .32 * r * Math.cos(b)).toFixed(1)},${(by + .32 * r * Math.sin(b)).toFixed(1)}`; }
   }
   return s;
@@ -13134,13 +13087,13 @@ const T0 = performance.now();
 function wind(t){
   const dir = -48 + 36 * Math.sin(2 * Math.PI * t / 32 + .7) + 14 * Math.sin(2 * Math.PI * t / 11);
   const sp = 20 * Math.max(.18, .75 + .45 * Math.sin(2 * Math.PI * t / 19 + 1.1) + .2 * Math.sin(2 * Math.PI * t / 7));
-  const a = dir * Math.PI / 180; return [Math.cos(a) * sp, Math.sin(a) * sp];
+  const a = dir * RAD; return [Math.cos(a) * sp, Math.sin(a) * sp];
 }
 // the meadow drawn as shapes (same motif as the still pattern), so single dandelions can sway on their stems
 function dandelionD(cx, cy, r, stem){
   let dd = `M${cx},${cy + 2}Q${cx - 4},${cy + stem * .5} ${cx + 2},${cy + stem}`, dots = '';
   for (let k = 0; k < 18; k++){
-    const a = k * 20 * Math.PI / 180, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    const a = k * 20 * RAD, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
     dd += `M${(cx + 2.2 * Math.cos(a)).toFixed(1)},${(cy + 2.2 * Math.sin(a)).toFixed(1)}L${x.toFixed(1)},${y.toFixed(1)}`;
     dots += `M${x.toFixed(1)},${y.toFixed(1)}h0`;
   }
@@ -13201,6 +13154,7 @@ function startEng(){
 function sync(){
   if (!document.body) return;
   const go = moving(), sk = document.body.getAttribute('data-skin');
+  if (!go && key === '') return;   // not moving before or now: nothing to stop, and no need to measure the header
   W = innerWidth; H = innerHeight; HH = hdr.getBoundingClientRect().height; dark = isDark();
   const k = go ? [sk, dark, W, H, Math.round(HH)].join('|') : '';
   if (k === key) return;
