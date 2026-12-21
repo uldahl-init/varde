@@ -182,8 +182,9 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Workflow before build 125
 - Lessons learned in full
 
-## `review-2026-12.md` – Full review, December 2026, and the clean-up builds after it (37 KB)
+## `review-2026-12.md` – Full review, December 2026, and the clean-up builds after it (40 KB)
 - Full review, December 2026 (build 141, 0.58.1)
 - Clean-up (a): comments without build tags (build 232)
 - Optimisation review and the render path, clean-up (c) (build 233)
 - Clean-up (b) and test-hardening (tests and the smoke workflow only, after build 233)
+- Clean-up (d): every hold through holdOn() (build 235)
