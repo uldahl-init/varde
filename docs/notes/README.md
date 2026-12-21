@@ -85,7 +85,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial there and back, lined up (build 113, 0.39.0)
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
-## `guides.md` – Guides, Bål, Nødmodus and health (79 KB)
+## `guides.md` – Guides, Bål, Nødmodus and health (81 KB)
+- Is og elv: two figures, Phase 2 group A (build 239, 0.98.0)
 - Friluftsord: twenty new words and Ekvidistanse (build 238, 0.97.0)
 - A clearer Nødmodus (build 237, 0.96.0)
 - A replaced search field never closes a new search (build 234, 0.95.2)

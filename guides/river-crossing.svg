@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="A river seen from above, running into a lake, with the best place to cross and the dangerous places marked">
+  <style>
+    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .deep{fill:var(--sb-strap,#3F7A8C)}
+    .flow{stroke:var(--sb-surface,#fff);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+    .ring{stroke:var(--sb-accent,#C8372D);fill:none;stroke-width:1.6;stroke-dasharray:3 3}
+    .good{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6}
+    .way{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  </style>
+  <defs><clipPath id="rcRiver"><path d="M46 0C50 16 54 26 60 34C72 48 100 52 150 52C200 52 236 70 240 104C244 128 266 152 298 174L152 174C192 154 214 132 214 108C210 86 188 74 150 74C110 74 62 66 52 36C44 28 40 18 36 0Z"/></clipPath></defs>
+  <!-- the lake at the bottom, and the river: narrow at the top, a bend to the right, wide and shallow where it runs into the lake -->
+  <g opacity=".38"><path style="fill:var(--sb-strap,#3F7A8C)" d="M0 200V192C50 184 110 176 152 174L298 174C306 174 314 175 320 176V200Z"/>
+  <path style="fill:var(--sb-strap,#3F7A8C)" d="M46 0C50 16 54 26 60 34C72 48 100 52 150 52C200 52 236 70 240 104C244 128 266 152 298 174L152 174C192 154 214 132 214 108C210 86 188 74 150 74C110 74 62 66 52 36C44 28 40 18 36 0Z"/></g>
+  <!-- deep, fast water: the narrow stretch at the top, and the outside of the bend -->
+  <g clip-path="url(#rcRiver)">
+    <path class="deep" d="M30 0H70V40L56 44Z"/>
+    <path class="deep" d="M190 40C230 50 252 76 252 110C252 118 254 124 256 130L240 122C236 104 232 90 216 80C208 72 198 66 188 62Z"/>
+  </g>
+  <!-- banks and shore -->
+  <path class="ink" d="M46 0C50 16 54 26 60 34C72 48 100 52 150 52C200 52 236 70 240 104C244 128 266 152 298 174C306 174 314 175 320 176"/>
+  <path class="ink" d="M36 0C40 18 44 28 52 36C62 66 110 74 150 74C188 74 210 86 214 108C214 132 192 154 152 174C110 176 50 184 0 192"/>
+  <!-- which way the water flows -->
+  <path class="flow" d="M104 58l8 5-8 5"/>
+  <path class="flow" d="M222 112l5 8 5-8"/>
+  <!-- 1: wide and shallow where the river runs into the lake; the arrow crosses at an angle upstream -->
+  <circle class="good" cx="230" cy="152" r="30"/>
+  <path class="way" d="M206 164L252 140" stroke-dasharray="4 3"/>
+  <path class="way" d="M245 138l7 2-3 7"/>
+  <!-- 2: the outside of the bend, where the current is strongest; 3: narrow and deep -->
+  <circle class="ring" cx="237" cy="94" r="15"/>
+  <circle class="ring" cx="48" cy="18" r="15"/>
+  <g class="num">
+    <circle cx="184" cy="132" r="8"/><text x="184" y="132">1</text>
+    <circle cx="263" cy="84" r="8"/><text x="263" y="84">2</text>
+    <circle cx="74" cy="12" r="8"/><text x="74" y="12">3</text>
+  </g>
+</svg>

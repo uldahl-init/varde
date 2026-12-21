@@ -15657,3 +15657,38 @@ test.describe('figurliste', () => {
     expect(rows.length, 'one row per file').toBe(new Set(rows).size);
   });
 });
+
+test.describe('is og elv-figurer 0.98.0', () => {
+  // two figures in Is og elv: the dangerous places on lake ice (six, numbered) and where to cross a river (three, numbered)
+  const open = async (browser, lang) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const T = {
+    no:{danger:['Innløp og utløp', 'Trange sund', 'Odder', 'Råker', 'Bruer', 'Siv'], wade:['kryss her, skrått oppover mot strømmen', 'Yttersvingen', 'Smalt og dypt']},
+    en:{danger:['Inlets and outlets', 'Narrow straits', 'Points', 'Open leads', 'Bridges', 'Reeds'], wade:['cross here, at an angle upstream', 'The outside of the bend', 'Narrow and deep']}
+  };
+  test('both figure files exist and are listed for offline use', () => {
+    for (const f of ['ice-danger.svg', 'river-crossing.svg']){
+      expect(SW).toContain(`'./guides/${f}'`);
+      expect(fs.existsSync(path.join(ROOT, 'guides', f))).toBe(true);
+    }
+  });
+  for (const L of ['no', 'en']) test(`Farlige steder and Velg stedet og vad show their figures and lists (${L})`, async ({browser}) => {
+    const X = T[L], {ctx, p, err} = await open(browser, L);
+    await goTab(p, 'guide'); await openRow(p, 'ice');
+    for (const [sec, file, items] of [['danger', 'ice-danger.svg', X.danger], ['wade', 'river-crossing.svg', X.wade]]){
+      const d = p.locator(`#main details[data-sec="${sec}"]`);
+      await d.locator('summary').click();
+      const fig = d.locator('figure.sb-fig');
+      await expect(fig.locator(`[data-svgsrc="guides/${file}"] svg`)).toHaveCount(1);
+      await expect(fig.locator('.fig-legend > li')).toHaveCount(items.length);
+      for (const [i, t] of items.entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    }
+    // the river figure stands between the section's two paragraphs
+    await expect(p.locator('#main details[data-sec="wade"] p + figure.sb-fig + p')).toHaveCount(1);
+    await settle(p, err); await ctx.close();
+  });
+});
