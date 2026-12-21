@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lhn+swmhfsidZQaSTkCsTIkJo4nNFHj9/D5ZlRwqOWo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PZrekSRYr0yUGrGMS0VOnyfsWNBAoUv4neUIpPwqWI0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1741,8 +1741,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.96.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 237;         // raised on every commit, together with CACHE ('varde-b237') in sw.js
+const APP_VERSION = '0.97.0';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 238;         // raised on every commit, together with CACHE ('varde-b238') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -4210,8 +4210,11 @@ const GS_WORDS = [
   // Vindsekk og fjellduk (stored place 42); the brand word is shown only when someone types it
   {no:['jervenduk', 'jerven'], en:[], k:'ord', s:42, to:{no:'fjellduk', en:'mountain tarp'}},
   {no:[], en:['bivy'], k:'ord', s:42, to:{no:'vindsekk', en:'bivvy bag'}},
+  // Isvett and Randonné (stored places 50 and 48); «isvett» moved here from the Is og elv line, since the entry is the word itself
+  {no:['islagt vann', 'isvett'], en:[], k:'ord', s:50, to:{no:'isvett', en:'ice sense'}},
+  {no:['randonee', 'rando'], en:[], k:'ord', s:48, to:{no:'randonné', en:'alpine touring'}},
   // Is og elv (sections: 0 Før du går ut, 1 Tykkelse og istyper, 2 Våris, 3 Farlige steder, 4 Utstyr og følge, 5 Går du gjennom, 6 Hjelpe andre, 7 Elv: før du krysser, 8 Velg stedet og vad)
-  {no:['isdekke', 'istykkelse', 'is på vann', 'isvett'], en:['ice thickness', 'lake ice'], k:'ice', s:1, to:{no:'tykkelse', en:'thickness'}},
+  {no:['isdekke', 'istykkelse', 'is på vann'], en:['ice thickness', 'lake ice'], k:'ice', s:1, to:{no:'tykkelse', en:'thickness'}},
   {no:['vadested', 'vading', 'krysse elv', 'kryssing'], en:['ford', 'wading', 'river crossing', 'crossing a river'], k:'ice', s:8, to:{no:'vad', en:'wade'}}
 ];
 /* the six calculators in Søk i Guider. A calculator matches on its own name in both languages and on these
@@ -4250,6 +4253,13 @@ function gsStarts(text, q){
   while (i >= 0){ if (i === 0 || !/[\p{L}\p{N}]/u.test(low[i - 1])) return true; i = low.indexOf(q, i + 1); }
   return false;
 }
+// is the query a whole word (or words) in the text: no letter or digit right before or after it?
+function gsWhole(text, q){
+  const low = gsLow(text), edge = c => !c || !/[\p{L}\p{N}]/u.test(c);
+  let i = low.indexOf(q);
+  while (i >= 0){ if (edge(low[i - 1]) && edge(low[i + q.length])) return true; i = low.indexOf(q, i + 1); }
+  return false;
+}
 // endings tried, longest first, when a search finds nothing (another form of the word)
 const GS_ENDS = ['ene', 'ane', 'er', 'en', 'et', 'es', 'e', 'r', 's'];
 // a search as typed; if it finds nothing, the same search for the word without one of those endings (hits.q = the stem)
@@ -4282,10 +4292,11 @@ function guideSearch(raw, again){
     // each section; the other language's section at the same place
     g.secs.forEach((s, i) => {
       if (has(s.t) || has(s.x)){
-        // a Friluftsord entry whose heading has a word starting with the query comes right after a search-word
-        // hit and before the pinned safety hit, with its whole explanation
+        // a Friluftsord entry whose heading has the query as a whole word comes right after a search-word hit and
+        // before the pinned safety hit (r 0.5); one where the query only starts a longer word in the heading comes
+        // right after the pinned safety hit (r 1.5), so «skred» keeps the safety hit second; both with the whole explanation
         const w = g.k === 'ord' && gsStarts(s.t, q);
-        hits.push({g, sec:s.t, snip: w ? gsMark(s.x, q) : gsSnip(s.x, q), r: w ? 0.5 : rank([s.t], s.x)}); return;
+        hits.push({g, sec:s.t, snip: w ? gsMark(s.x, q) : gsSnip(s.x, q), r: w ? (gsWhole(s.t, q) ? 0.5 : 1.5) : rank([s.t], s.x)}); return;
       }
       const os = o && o.secs[i];
       if (os && (has(os.t) || has(os.x))) hits.push({g, sec:s.t, lang:other, snip: has(os.x) ? gsSnip(os.x, q) : gsMark(os.t, q), r:rank([os.t], os.x)});
@@ -4315,8 +4326,9 @@ function guideSearch(raw, again){
   }
   // order: rank, then this language before the other at the same rank, then Guider's order
   rest.sort((a, b) => a.r - b.r || (a.lang ? 1 : 0) - (b.lang ? 1 : 0) || a.i - b.i);
-  // the calculators after the search-word hits and the pinned safety hit (and a Friluftsord heading), before the ordinary hits
-  const cut = rest.findIndex(h => h.r > 1), at = cut < 0 ? rest.length : cut;
+  // the calculators after the search-word hits, the pinned safety hit and the Friluftsord headings (r 0.5 and 1.5),
+  // before the ordinary hits (r 2 and up)
+  const cut = rest.findIndex(h => h.r >= 2), at = cut < 0 ? rest.length : cut;
   return top.concat(rest.slice(0, at), planSearch(q), rest.slice(at));
 }
 function gsShow(){
@@ -4788,7 +4800,7 @@ const GUIDE_TXT = {
     ["Flått (tick)", "<p>[[g:animals#ticks|Skogflått]] er vanlig langs kysten fra Østfold til Nordland og er aktiv fra april til november. Den kan overføre borreliose og TBE.</p>", "flatt"],
     ["Hoggorm (huggorm; adder)", "<p>Norges eneste [[g:animals#adder|giftige slange]]. Den kryper som regel unna, men biter hvis den blir tråkket på eller du kommer for nær. Hoggormen er fredet.</p>", "hoggorm"],
     ["Høstingsretten (right to pick)", "<p>I Norge kan du plukke bær, sopp, ville blomster og planter i utmark, og spise ville nøtter på stedet. I Nordland, Troms og Finnmark kan eieren forby plukking av multer på multebærland, men du kan alltid spise multer på stedet.</p>", "hosting"],
-    ["Høydekurve (contour line)", "<p>En [[g:mapcompass#maps|linje på kartet]] gjennom punkter med samme høyde. På turkart i 1:50 000 er det 20 meter mellom kurvene.</p>", "hoydekurve"],
+    ["Høydekurve (contour line)", "<p>En [[g:mapcompass#maps|linje på kartet]] gjennom punkter med samme høyde. Høydeforskjellen mellom to kurver heter ekvidistanse; på turkart i 1:50 000 er den 20 meter.</p>", "hoydekurve"],
     ["Kantgrop (snow trench shelter)", "<p>Et [[g:kantgrop#why|ly gravd inn i en snøkant]], med tak av snøblokker. Raskere å lage enn en snøhule, og tryggere, fordi det er lite snø over deg.</p>", "kantgrop"],
     ["Kompasskurs (bearing)", "<p>Retningen du [[g:mapcompass#steps|tar ut på kartet med kompasset]] og så går etter: kurspila peker dit du skal når den røde nåla ligger i kompasshuspila.</p>", "kurs"],
     ["Kullos (carbon monoxide)", "<p>En giftig gass uten lukt og farge som dannes når noe brenner ufullstendig. Med en gryte over flammen [[g:kantgrop#stove|lager en brenner mye mer kullos]], så sørg for rikelig lufting i telt og snøly.</p>", "kullos"],
@@ -4818,7 +4830,27 @@ const GUIDE_TXT = {
     ["Vindavkjøling (wind chill)", "<p>Vind gjør det [[p:wind|kaldere på bar hud]] enn termometeret viser.</p>", "vind"],
     ["Kuling (gale)", "<p>Sterk vind i værmeldingen: liten kuling er 10,8–13,8 m/s, stiv kuling 13,9–17,1 m/s og sterk kuling 17,2–20,7 m/s. Fra liten kuling og oppover bør folk flest ikke legge ut på tur over snaufjellet.</p>", "kuling"],
     ["Gapahuk (lean-to)", "<p>Et enkelt ly mot vær og vind, med to vegger og et skrått tak som går fra bakken. Framsiden er helt åpen, mot [[g:fire|bålet]].</p>", "gapahuk"],
-    ["Vindsekk og fjellduk (bivvy bag, mountain tarp)", "<p>En vindsekk er en stor, lett pose av vindtett stoff, rundt 1,5 × 2 meter, med plass til to voksne og et barn. Den gir ly mot vind og vær i pausen, når du skifter klær, eller når snøen er for grunn til å grave seg ned, og kan settes opp som vindskjerm mellom to ski eller staver. Den hører med på enhver vintertur i fjellet, og er lurt å ha med om sommeren også, for uværet kan komme brått. [[g:tarp|Fjellduker]] finnes i flere størrelser, noen med glidelås. Skal du sove ute, gir sovepose og liggeunderlag bedre ly; i en vindsekk blir det fort kaldt.</p>", "vindsekk"]
+    ["Vindsekk og fjellduk (bivvy bag, mountain tarp)", "<p>En vindsekk er en stor, lett pose av vindtett stoff, rundt 1,5 × 2 meter, med plass til to voksne og et barn. Den gir ly mot vind og vær i pausen, når du skifter klær, eller når snøen er for grunn til å grave seg ned, og kan settes opp som vindskjerm mellom to ski eller staver. Den hører med på enhver vintertur i fjellet, og er lurt å ha med om sommeren også, for uværet kan komme brått. [[g:tarp|Fjellduker]] finnes i flere størrelser, noen med glidelås. Skal du sove ute, gir sovepose og liggeunderlag bedre ly; i en vindsekk blir det fort kaldt.</p>", "vindsekk"],
+    ["Topptur (ski touring)", "<p>En skitur opp til en fjelltopp med [[g:ski#skins|feller]] under skiene, og så ned igjen på ski. Turen går ofte i bratt terreng der skred kan løsne, så sjekk [[g:aval|skredvarselet]] og ha med skredutstyr.</p>", "topptur"],
+    ["Skredsøker, søkestang og spade (avalanche transceiver, probe, shovel)", "<p>Utstyret hver person bør ha i skredterreng. Blir noen tatt, finner skredsøkeren dem, søkestanga viser nøyaktig hvor de ligger, og spaden graver dem fram; gravingen tar lengst tid. Øv jevnlig, og [[g:aval|test skredsøkerne]] før dere går.</p>", "skredsoker"],
+    ["Faregrad (avalanche danger level)", "<p>Skredvarselets skala fra 1 til 5: liten, moderat, betydelig, stor og meget stor. Sjansen for skred dobles for hver grad, og de fleste ulykker skjer på faregrad 2 og 3. Ved faregrad 5 frarådes all ferdsel. [[g:aval|Sjekk varselet]] samme dag.</p>", "faregrad"],
+    ["Feller (climbing skins)", "<p>Strimler som limes under skisålen og gir feste i motbakkene, i stedet for festesmøring. Kortfeller er vanlige på fjellski; langfeller dekker hele sålen og brukes på topptur. Ta dem av før utforkjøringen. [[g:ski#skins|Stell og oppbevaring]].</p>", "feller"],
+    ["Fjellski (backcountry skis)", "<p>Brede, solide turski for ulendt terreng, ofte med stålkant. Feste får du med festesmøring eller [[g:ski#skins|kortfeller]].</p>", "fjellski"],
+    ["Randonné (alpine touring)", "<p>Alpint skiutstyr brukt til å ferdes i bratt fjellterreng: opp med [[g:ski#skins|feller]] og støvler med egen gåfunksjon, ned med alpin- eller telemarksteknikk. Ofte det samme som topptur, og olympisk gren fra 2026.</p>", "randonne"],
+    ["Snøhule (snow cave)", "<p>Et ly gravd vannrett inn i en dyp snøfonn, med kuldelås ved inngangen og lufthull. Den er varm, men tar mange timer å lage; en [[g:kantgrop#why|kantgrop]] er raskere og tryggere.</p>", "snohule"],
+    ["Isvett (ice sense)", "<p>Å vite når isen bærer. [[g:ice#before|Sjekk isvarselet]] på varsom.no og spør lokalkjente; det anbefales minst 10 cm klar stålis. Hold deg unna innløp, utløp og trange sund, og ha ispigger rundt halsen og kasteline.</p>", "isvett"],
+    ["Vadested (ford)", "<p>Et grunt sted i en elv eller bekk der du kan vade over. [[g:ice#wade|Velg et sted]] der elva er bred og grunn, og vad ikke i strømmende vann dypere enn til knærne.</p>", "vadested"],
+    ["Skalltøy og membran (shell clothing, membrane)", "<p>Skalltøy er det ytterste, vind- og vanntette laget i [[g:winter#layers|lag-på-lag]]. Mange skallplagg har en membran, en tynn hinne i stoffet som holder regnet ute og slipper fukt fra kroppen ut. Plagget puster dårligere når ytterstoffet slutter å perle, så [[g:shell|vask og impregner]] det da.</p>", "skalltoy"],
+    ["Skredterreng (avalanche terrain)", "<p>Der snøskred kan løsne og der de kan nå: heng på 30 grader og brattere, og [[g:aval#terrain|utløpsområdet]] nedenfor, også når du selv står i slakere terreng.</p>", "skredterreng"],
+    ["Knusk og tyri (tinder fungus, fatwood)", "<p>Gammelt tennmateriale til [[g:fire|bål]]. Knusk er den tørkede innsiden av knuskkjuka, en sopp som er vanlig på bjørk; den tar lett fyr og ble brukt med stål og flint. Tyri er død furuved full av harpiks; den brenner lett og er god opptenningsved, tørr småved å tenne opp med. La gamle furustubber stå: tyrien i dem kan være flere hundre år gammel og verdifull for naturmangfoldet.</p>", "knusk"],
+    ["Vidde (mountain plateau)", "<p>Et vidt, nokså flatt og åpent landskap høyt til fjells, over skoggrensen.</p>", "vidde"],
+    ["Ur (scree, talus)", "<p>En haug eller skråning av store og små steiner, som har kommet fra isbreer eller fra forvitring og ras.</p>", "ur"],
+    ["Bardun (guy line)", "<p>Et tau som strammer og avstiver et telt eller en tarp, festet til en plugg i bakken. [[g:tarp#guy|Kveil bardunene]] hver for seg før du pakker, så de ikke floker seg.</p>", "bardun"],
+    ["Innertelt og yttertelt (inner tent, flysheet)", "<p>I et telt med dobbel duk er ytterteltet det vanntette ytterste laget, og innerteltet rommet innenfor, der du sover. [[g:tent|Sjekk begge]] før sesongens første tur.</p>", "innertelt"],
+    ["Terrengfelle (terrain trap)", "<p>Terreng som gjør et skred farligere: [[g:aval#terrain|bekkedaler, renner, stup, skavler, steiner og skog]]. Der kan selv et lite skred begrave deg dypt, føre deg utfor en kant eller slå deg mot noe.</p>", "terrengfelle"],
+    ["Fokksnø (wind-drifted snow)", "<p>Snø som vinden har blåst med seg og lagt igjen i le av rygger og fjellsider. Der fokksnøen ligger, kan det være [[g:aval#signs|fare for skred]], og flakskred løsner ofte med et lag fersk fokksnø øverst.</p>", "fokksno"],
+    ["Gnagsår (blister)", "<p>Et sår som kommer av gnaging, oftest fra sko eller klær, som en blemme på hælen. [[g:firstaid#blister|Slik steller du det]].</p>", "gnagsar"],
+    ["Tregrense (tree line)", "<p>Den øverste grensen for spredte trær over to meter. I Norge er det oftest bjørka som danner den; midt i Sør-Norge går den gjerne over 1200 meter, mens den på Magerøya i Finnmark nesten når havet. En [[g:tarp|tarp]] alene er best under tregrensen.</p>", "tregrense"]
   ]};
   GUIDE_TXT.en.ord = {title:'Outdoor words', short:'Short explanations of outdoor words', sub:'Short explanations of words you meet outdoors, with a link to the guide that says more.', secs:[
     ["Right to roam (allemannsretten)", "<p>In Norway: everyone’s right to move through, stay in and pick from nature, whoever owns the land. It applies to everyone, visitors too, and comes with a duty to show consideration.</p>", "allemann"],
@@ -4833,7 +4865,7 @@ const GUIDE_TXT = {
     ["Tick (flått)", "<p>The [[g:animals#ticks|tick]] is common along the coast from Østfold to Nordland and is active from April to November. It can pass on Lyme disease and TBE.</p>", "flatt"],
     ["Adder (hoggorm, huggorm)", "<p>Norway’s only [[g:animals#adder|venomous snake]]. It usually slithers away, but bites if trodden on or if you come too close. The adder is protected.</p>", "hoggorm"],
     ["Right to pick (høstingsretten)", "<p>In Norway you may pick berries, mushrooms, wild flowers and plants in outfield, and eat wild nuts on the spot. In Nordland, Troms and Finnmark an owner may ban picking cloudberries on cloudberry land, but you may always eat them on the spot.</p>", "hosting"],
-    ["Contour line (høydekurve)", "<p>A [[g:mapcompass#maps|line on the map]] through points at the same height. On 1:50 000 hiking maps there are 20 metres between the lines.</p>", "hoydekurve"],
+    ["Contour line (høydekurve)", "<p>A [[g:mapcompass#maps|line on the map]] through points at the same height. The height difference between two lines is the contour interval (ekvidistanse); on 1:50 000 hiking maps it is 20 metres.</p>", "hoydekurve"],
     ["Snow trench shelter (kantgrop)", "<p>A [[g:kantgrop#why|shelter dug into a snow edge]], roofed with snow blocks. Quicker to make than a snow cave, and safer, since there is little snow above you.</p>", "kantgrop"],
     ["Bearing (kompasskurs)", "<p>The direction you [[g:mapcompass#steps|take from the map with the compass]] and then walk by: the direction arrow points where you are going when the red needle sits in the orienting arrow.</p>", "kurs"],
     ["Carbon monoxide (kullos)", "<p>A poisonous gas with no smell or colour, formed when something burns incompletely. With a pot over the flame [[g:kantgrop#stove|a stove makes far more carbon monoxide]], so keep plenty of air flowing in a tent or snow shelter.</p>", "kullos"],
@@ -4863,7 +4895,27 @@ const GUIDE_TXT = {
     ["Wind chill (vindavkjøling)", "<p>Wind makes it feel [[p:wind|colder on bare skin]] than the thermometer shows.</p>", "vind"],
     ["Gale (kuling)", "<p>Strong wind in Norwegian forecasts: liten kuling is 10.8–13.8 m/s, stiv kuling 13.9–17.1 m/s and sterk kuling 17.2–20.7 m/s. From liten kuling and up, most people should not set out across the bare mountain.</p>", "kuling"],
     ["Lean-to (gapahuk)", "<p>A simple shelter from wind and weather, with two walls and a sloping roof that runs from the ground. The front is fully open, towards the [[g:fire|fire]].</p>", "gapahuk"],
-    ["Bivvy bag and mountain tarp (vindsekk, fjellduk)", "<p>A bivvy bag is a large, light bag of windproof fabric, about 1.5 × 2 metres, with room for two adults and a child. It gives shelter from wind and weather during breaks, when you change clothes, or when the snow is too shallow to dig into, and can be set up as a windbreak between two skis or poles. It belongs on every winter trip in the mountains, and is wise to bring in summer too, since bad weather can come suddenly. [[g:tarp|Mountain tarps]] come in several sizes, some with zips. If you sleep out, a sleeping bag and pad give better shelter; in a bivvy bag you soon get cold.</p>", "vindsekk"]
+    ["Bivvy bag and mountain tarp (vindsekk, fjellduk)", "<p>A bivvy bag is a large, light bag of windproof fabric, about 1.5 × 2 metres, with room for two adults and a child. It gives shelter from wind and weather during breaks, when you change clothes, or when the snow is too shallow to dig into, and can be set up as a windbreak between two skis or poles. It belongs on every winter trip in the mountains, and is wise to bring in summer too, since bad weather can come suddenly. [[g:tarp|Mountain tarps]] come in several sizes, some with zips. If you sleep out, a sleeping bag and pad give better shelter; in a bivvy bag you soon get cold.</p>", "vindsekk"],
+    ["Ski touring (topptur)", "<p>A ski trip up a mountain top with [[g:ski#skins|skins]] under the skis, then skiing back down. It often goes through steep terrain where avalanches can release, so check the [[g:aval|avalanche forecast]] and carry avalanche gear.</p>", "topptur"],
+    ["Avalanche transceiver, probe and shovel (skredsøker, søkestang og spade)", "<p>The gear each person should carry in avalanche terrain. If someone is caught, the transceiver finds them, the probe pinpoints where they lie, and the shovel digs them out; the digging takes longest. Practise regularly, and [[g:aval|test the transceivers]] before you set off.</p>", "skredsoker"],
+    ["Avalanche danger level (faregrad)", "<p>The avalanche forecast’s scale from 1 to 5: low, moderate, considerable, high and very high. The chance of an avalanche doubles with each level, and most accidents happen at levels 2 and 3. At level 5 all travel is advised against. [[g:aval|Check the forecast]] the same day.</p>", "faregrad"],
+    ["Climbing skins (feller)", "<p>Strips glued under the ski base that grip on the climbs, instead of grip wax. Short skins are common on fjellski; long skins cover the whole base and are used for ski touring. Take them off before the descent. [[g:ski#skins|Care and storage]].</p>", "feller"],
+    ["Backcountry skis (fjellski)", "<p>Wide, sturdy touring skis for rough terrain, often with steel edges. Grip comes from grip wax or [[g:ski#skins|short skins]].</p>", "fjellski"],
+    ["Alpine touring (randonné)", "<p>Alpine ski gear used to travel in steep mountain terrain: up with [[g:ski#skins|skins]] and boots with their own walk mode, down with alpine or telemark technique. Often the same as ski touring, and an Olympic event from 2026.</p>", "randonne"],
+    ["Snow cave (snøhule)", "<p>A shelter dug straight into a deep snowdrift, with a cold trap at the entrance and an air hole. It is warm but takes many hours to make; a [[g:kantgrop#why|snow trench shelter]] is quicker and safer.</p>", "snohule"],
+    ["Ice sense (isvett)", "<p>Knowing when the ice will hold. [[g:ice#before|Check the ice forecast]] on varsom.no and ask locals; at least 10 cm of clear black ice is recommended. Keep away from inlets, outlets and narrow straits, and carry ice picks round your neck and a throw line.</p>", "isvett"],
+    ["Ford (vadested)", "<p>A shallow place in a river or stream where you can wade across. [[g:ice#wade|Choose a place]] where the river is wide and shallow, and don’t wade in flowing water deeper than your knees.</p>", "vadested"],
+    ["Shell clothing and membrane (skalltøy og membran)", "<p>Shell clothing is the outer, wind- and waterproof layer in [[g:winter#layers|layering]]. Many shell garments have a membrane, a thin film in the fabric that keeps rain out and lets moisture from the body escape. The garment breathes less well when the outer fabric stops beading, so [[g:shell|wash and reproof]] it then.</p>", "skalltoy"],
+    ["Avalanche terrain (skredterreng)", "<p>Where avalanches can release and where they can reach: slopes of 30 degrees and steeper, and the [[g:aval#terrain|runout zone]] below them, even where you stand on gentler ground.</p>", "skredterreng"],
+    ["Tinder fungus and fatwood (knusk og tyri)", "<p>Old fire-lighting materials for a [[g:fire|campfire]]. Tinder fungus is the dried inside of the hoof fungus, common on birch; it catches easily and was used with steel and flint. Fatwood is dead pine soaked with resin; it burns easily and makes good kindling (opptenningsved), dry small wood to light a fire with. Leave old pine stumps alone: their fatwood can be hundreds of years old and valuable for biodiversity.</p>", "knusk"],
+    ["Mountain plateau (vidde)", "<p>A wide, fairly flat, open landscape high in the mountains, above the tree line.</p>", "vidde"],
+    ["Scree, talus (ur)", "<p>A heap or slope of large and small stones, left by glaciers or by weathering and rockfall.</p>", "ur"],
+    ["Guy line (bardun)", "<p>A line that tightens and braces a tent or a tarp, fixed to a peg in the ground. [[g:tarp#guy|Coil the guy lines]] one by one before you pack, so they don’t tangle.</p>", "bardun"],
+    ["Inner tent and flysheet (innertelt og yttertelt)", "<p>In a double-walled tent the flysheet is the waterproof outer layer, and the inner tent is the room inside, where you sleep. [[g:tent|Check both]] before the season’s first trip.</p>", "innertelt"],
+    ["Terrain trap (terrengfelle)", "<p>Terrain that makes an avalanche more dangerous: [[g:aval#terrain|stream beds, gullies, cliffs, cornices, rocks and forest]]. There even a small avalanche can bury you deep, carry you over an edge or throw you against something.</p>", "terrengfelle"],
+    ["Wind-drifted snow (fokksnø)", "<p>Snow that the wind has carried and dropped in the lee of ridges and mountainsides. Where it lies there can be a [[g:aval#signs|risk of avalanches]], and slab avalanches often release with a layer of fresh drifted snow on top.</p>", "fokksno"],
+    ["Blister (gnagsår)", "<p>A sore caused by rubbing, usually from boots or clothing, such as a blister on the heel. [[g:firstaid#blister|How to treat it]].</p>", "gnagsar"],
+    ["Tree line (tregrense)", "<p>The upper limit for scattered trees over two metres. In Norway it is most often formed by birch; in the central mountains of southern Norway it usually lies above 1,200 metres, while on Magerøya in Finnmark it almost reaches the sea. A [[g:tarp|tarp]] on its own is best below the tree line.</p>", "tregrense"]
   ]};
   GUIDE_TXT.no.drinkwater = {title:'Vann på tur', short:'Hvor mye, hvor du finner det, og hvordan du renser det', sub:'Hvor mye du trenger, hvor du finner det, og hvordan du renser det.', secs:[
     ['Hvor mye du trenger', '<p>En voksen trenger omtrent 2–2,5 liter vann om dagen fra mat og drikke på en vanlig dag. På tur kommer svetten i tillegg: fra en halv til flere liter i timen, mest i varme og bratte stigninger.</p><p>Drikk jevnlig i små slurker, drikk godt før en lang stigning og igjen på toppen. Kulde demper tørsten, så drikk mer enn tørsten tilsier om vinteren. Hvor mye du bør bære, avhenger av timene til neste vannkilde: [[p:drinking|regn det ut]].</p>', 'amount'],
