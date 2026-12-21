@@ -15692,3 +15692,32 @@ test.describe('is og elv-figurer 0.98.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('skredterreng-figur 0.99.0', () => {
+  // the avalanche terrain figure in Topptur og skred › Terreng: four numbered places, no measured runout
+  const open = async (browser, lang) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const T = {
+    no:['Brattere enn 30 grader', 'Utløpssonen: omtrent tre ganger', 'Terrengfelle, som en bekkedal', 'hold god avstand til kanten og skavlen'],
+    en:['Steeper than 30 degrees', 'The runout zone: about three times', 'A terrain trap, such as a stream bed', 'keep well back from the edge and the cornice']
+  };
+  test('the figure file exists and is listed for offline use', () => {
+    expect(SW).toContain("'./guides/avalanche-terrain.svg'");
+    expect(fs.existsSync(path.join(ROOT, 'guides', 'avalanche-terrain.svg'))).toBe(true);
+  });
+  for (const L of ['no', 'en']) test(`Terreng shows the avalanche terrain figure and its list (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await goTab(p, 'guide'); await openRow(p, 'aval');
+    const d = p.locator('#main details[data-sec="terrain"]');
+    await d.locator('summary').click();
+    const fig = d.locator('ul + figure.sb-fig');
+    await expect(fig.locator('[data-svgsrc="guides/avalanche-terrain.svg"] svg')).toHaveCount(1);
+    await expect(fig.locator('.fig-legend > li')).toHaveCount(4);
+    for (const [i, t] of T[L].entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    await settle(p, err); await ctx.close();
+  });
+});

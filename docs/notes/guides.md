@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Topptur og skred: the avalanche terrain figure, Phase 2 group B (build 240, 0.99.0)
+- **Terreng** (`aval#terrain`) has `guides/avalanche-terrain.svg` after its three points: the terrain from the side, a ridge with a cornice and a skier well back from it (4), a slope steeper than 30° shaded red with the angle marked «>30°» (1), the runout zone shaded blue far out on the flat ground (2), and a stream bed in it ringed in red as a terrain trap (3), with a `.fig-legend` list in the guide's own words.
+- **No measured runout:** the draft had a height arrow and a scale of three equal steps out from the foot of the slope. Neither Varsom's Skredterreng page nor the skredkort («utløpsområde (≈3x høyden av henget)») says how the three times is measured, so Svein Atle chose to leave both out (21 Dec); the list text carries the three times, as the guide does.
+- Sources: Varsom, Skredterreng (snoskredskolen): 30 degrees and steeper, the runout zone where an avalanche stops, a stream valley as a terrain trap; Varsom skredkort. Varsom's own illustrations are not copied. The «>30°» mark is digits and symbols, no words, as the numbers in the other figures.
+- The file is in `ASSETS` and has a row in `figures.md`. Mockup on the real app (Vanlig, dark, Rødt, Grønt, English) approved 21 Dec; spec in the project notes, Phase 2 tab.
+
 ## Is og elv: two figures, Phase 2 group A (build 239, 0.98.0)
 - **Farlige steder** (`ice#danger`) has `guides/ice-danger.svg` after its paragraph: a frozen lake from above, the six places from the text ringed in red dashes with numbers, and a `.fig-legend` list under it (Innløp og utløp, Trange sund, Odder, Råker, Bruer, Siv / Inlets and outlets, Narrow straits, Points, Open leads, Bridges, Reeds). Source: NVE, Isskolen (varsom.no/is/isskolen), the same list.
 - **Velg stedet og vad** (`ice#wade`) has `guides/river-crossing.svg` between its two paragraphs: a river from above running into a lake, shallow water light (`--sb-strap` at .38, the river and the lake in one group so they show no seam) and deep water dark (`--sb-strap`). 1 the wide, shallow stretch at the mouth, ringed in solid ink as the good place, with a dashed arrow at an angle upstream; 2 the outside of the bend and 3 the narrow, deep stretch, ringed in red dashes. Source: Metsähallitus, «Crossing watercourses» (luontoon.fi): widest and shallowest, often where a stream flows into a lake; current strongest on outside bends; narrower and deeper more dangerous; cross diagonally upstream.
