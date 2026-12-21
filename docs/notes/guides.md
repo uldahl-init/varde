@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Is og elv: two figures, Phase 2 group A (build 239, 0.98.0)
+- **Farlige steder** (`ice#danger`) has `guides/ice-danger.svg` after its paragraph: a frozen lake from above, the six places from the text ringed in red dashes with numbers, and a `.fig-legend` list under it (Innløp og utløp, Trange sund, Odder, Råker, Bruer, Siv / Inlets and outlets, Narrow straits, Points, Open leads, Bridges, Reeds). Source: NVE, Isskolen (varsom.no/is/isskolen), the same list.
+- **Velg stedet og vad** (`ice#wade`) has `guides/river-crossing.svg` between its two paragraphs: a river from above running into a lake, shallow water light (`--sb-strap` at .38, the river and the lake in one group so they show no seam) and deep water dark (`--sb-strap`). 1 the wide, shallow stretch at the mouth, ringed in solid ink as the good place, with a dashed arrow at an angle upstream; 2 the outside of the bend and 3 the narrow, deep stretch, ringed in red dashes. Source: Metsähallitus, «Crossing watercourses» (luontoon.fi): widest and shallowest, often where a stream flows into a lake; current strongest on outside bends; narrower and deeper more dangerous; cross diagonally upstream.
+- The list texts only repeat the guide's words. Both drawings use the `--sb-*` variables, so they follow dark mode and Nattlys; in Rødt and Grønt nattlys the deep water stands out less and the small white flow arrows almost vanish, accepted by Svein Atle (the rings and numbers carry the meaning). Numbers are digits in red discs inside the SVG, as in `compass-parts.svg`; no words in the drawings.
+- Both files are in `ASSETS` and have rows in `figures.md`. Mockups on the real app (Vanlig, dark, Rødt, Grønt, English) approved 21 Dec; spec in the project notes, Phase 2 tab.
+
 ## Friluftsord: twenty new words and Ekvidistanse (build 238, 0.97.0)
 Spec approved by Svein Atle on 21 Dec; every text and its source row are in the project notes (none in the app).
 
