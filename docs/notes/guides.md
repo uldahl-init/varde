@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Friluftsord: twenty new words and Ekvidistanse (build 238, 0.97.0)
+Spec approved by Svein Atle on 21 Dec; every text and its source row are in the project notes (none in the app).
+
+- **Twenty new entries** in `GUIDE_TXT.no.ord` and `GUIDE_TXT.en.ord`, after the 43, in the same order in both languages so search keeps pairing them by place (stored places 43–62): `topptur`, `skredsoker`, `faregrad`, `feller`, `fjellski`, `randonne`, `snohule`, `isvett`, `vadested`, `skalltoy`, `skredterreng`, `knusk`, `vidde`, `ur`, `bardun`, `innertelt`, `terrengfelle`, `fokksno`, `gnagsar`, `tregrense`. The screen sorts them per language as before. Friluftsord has 63 entries.
+- **Word links** (20, through the existing `[[g:…]]` markers): Ski › Feller (`ski#skins`), Topptur og skred (`aval`, `aval#terrain`, `aval#signs`), Kantgrop (`kantgrop#why`), Is og elv (`ice#before`, `ice#wade`), Vinter (`winter#layers`), Skalltøy, Bål, Tarp (`tarp`, `tarp#guy`), Telt, Førstehjelp (`firstaid#blister`). Vidde and Ur have none. All anchors were checked on main before the build.
+- **Høydekurve / Contour line** (`hoydekurve`, link unchanged) now names the interval: «Høydeforskjellen mellom to kurver heter ekvidistanse; på turkart i 1:50 000 er den 20 meter» / «… the contour interval (ekvidistanse); on 1:50 000 hiking maps it is 20 metres».
+- **Search words** (`GS_WORDS`, by stored place): «islagt vann» and «isvett» → Isvett (50); «randonee» and «rando» → Randonné (48), since search does not fold accents. «isvett» was removed from the Is og elv › Tykkelse line, so the word finds its own entry first; «vadested» still points to Is og elv › Velg stedet og vad (the entry is found by its heading right after).
+- **Search ranking, as designed:** a Friluftsord heading that starts with the query ranks before the pinned safety hit, so «skred» now shows Skred, Skredsøker and Skredterreng before Topptur og skred; English «tree-line» / «tree line» finds the Tree line entry first («treeline» stays a search word to Tarp › Bruk).
+
 ## A clearer Nødmodus (build 237, 0.96.0)
 From a short review of Nødmodus (Svein Atle, 21 Dec; it had stayed much the same while the rest of the app changed). Mockups on the real app in Vanlig, Rødt and Grønt; Svein Atle chose B (the colours by Lys) over A (the colours at the top). Only the look and the order change; every button does what it did.
 

@@ -12328,9 +12328,9 @@ test.describe('søk 0.79.0', () => {
     const {ctx, p, err} = await open(browser, 'no');
     for (const q of ['skred', 'tåke', 'flått', '113', 'førstehjelp']){
       await p.locator('#gsInput').fill(q);
-      // a Friluftsord entry for the word may come first; the safety hit is then right after it
-      const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.slice(0, 2).map(b => b.dataset.guide));
-      const k = ks[0] === 'ord' ? ks[1] : ks[0];
+      // Friluftsord entries whose heading starts with the word may come first (three for «skred»); the safety hit is then right after them
+      const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.map(b => b.dataset.guide));
+      const k = ks.find(x => x !== 'ord');
       expect(['emergency', 'firstaid', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
       await expect(p.locator('#main .gs-w')).toHaveCount(0);
     }
@@ -12567,13 +12567,13 @@ test.describe('friluftsord 0.83.0', () => {
     return {ctx, p, err};
   };
   const T = {no:{title:'Friluftsord', back:'Friluftsord'}, en:{title:'Outdoor words', back:'Outdoor words'}};
-  for (const L of ['no', 'en']) test(`the page is last in Guider with 43 entries, and every word link opens its section (${L})`, async ({browser}) => {
+  for (const L of ['no', 'en']) test(`the page is last in Guider with 63 entries, and every word link opens its section (${L})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, L);
     const groups = await p.locator('#main [data-gfold]').evaluateAll(bs => bs.map(b => b.dataset.gfold));
     expect(groups[groups.length - 1]).toBe('words');
     await openRow(p, 'ord');
     await expect(p.locator('#listName')).toHaveText(T[L].title);
-    await expect(p.locator('#main details')).toHaveCount(43);   // Kuling and Gapahuk; Vindsekk og fjellduk
+    await expect(p.locator('#main details')).toHaveCount(63);   // Kuling and Gapahuk; Vindsekk og fjellduk; the twenty of build 238
     const n = await p.locator('#main .wlink').count();
     expect(n).toBeGreaterThan(25);
     for (let i = 0; i < n; i++){
@@ -12586,16 +12586,16 @@ test.describe('friluftsord 0.83.0', () => {
     }
     await settle(p, err); await ctx.close();
   });
-  test('the same 43 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
+  test('the same 63 entries in both languages, each shown in its own alphabetical order', async ({browser}) => {
     // sorted on screen by the heading in the reader's language
     const a = await open(browser, 'no'), b = await open(browser, 'en');
     for (const x of [a, b]) await openRow(x.p, 'ord');
     const ids = async p => p.locator('#main details').evaluateAll(ds => ds.map(d => d.dataset.sec));
     const heads = async p => p.locator('#main details > summary').allInnerTexts();
     const no = await ids(a.p), en = await ids(b.p);
-    expect(no).toHaveLength(43);
+    expect(no).toHaveLength(63);
     expect([...en].sort()).toEqual([...no].sort());
-    expect(new Set(no).size).toBe(43);
+    expect(new Set(no).size).toBe(63);
     const hn = (await heads(a.p)).map(x => x.trim()), he = (await heads(b.p)).map(x => x.trim());
     expect(hn).toEqual([...hn].sort((x, y) => x.localeCompare(y, 'nb')));
     expect(he).toEqual([...he].sort((x, y) => x.localeCompare(y, 'en')));
@@ -12612,7 +12612,14 @@ test.describe('friluftsord 0.83.0', () => {
     expect((await top('skavl'))[0]).toBe('ord|Skavl (cornice)');
     expect((await top('cornice'))[0]).toBe('ord|Skavl (cornice)');
     expect(await top('lavine')).toEqual(['aval|', 'ord|Skred (lavine; avalanche)']);
-    expect(await top('skred')).toEqual(['ord|Skred (lavine; avalanche)', 'aval|']);
+    // «skred» starts three Friluftsord headings (Skred, Skredsøker, Skredterreng from build 238): all three come
+    // before the pinned safety hit, which is the first hit after them
+    await p.locator('#gsInput').fill('skred');
+    const all = await p.locator('#main .gs-hit').evaluateAll(hs => hs.map(h => h.dataset.guide + '|' + (h.dataset.sec || '')));
+    expect(all[0]).toBe('ord|Skred (lavine; avalanche)');
+    const k = all.findIndex(x => !x.startsWith('ord|'));
+    expect(all.slice(0, k).sort()).toEqual(['ord|Skred (lavine; avalanche)', 'ord|Skredsøker, søkestang og spade (avalanche transceiver, probe, shovel)', 'ord|Skredterreng (avalanche terrain)']);
+    expect(all[k]).toBe('aval|');
     // the whole explanation, not a snippet
     await p.locator('#gsInput').fill('skavl');
     await expect(p.locator('#main .gs-hit').first()).toContainText('ikke opphold deg under dem');
@@ -12663,7 +12670,7 @@ test.describe('søk 0.83.2', () => {
         ['høydekurver', 'ord', 'Høydekurve'], ['lag på lag', 'ord', 'Lag-på-lag'], ['hjerte lunge redning', 'firstaid', 'Svarer ikke']],
     en:[['drinking water', 'drinkwater', null], ['water filter', 'drinkwater', 'Filter'], ['chlorine tablets', 'drinkwater', 'Chemical treatment'],
         ['heatwave', 'firstaid', 'Heat and fluids'], ['trip plan', 'ord', 'Mountain code'], ['ski wax', 'ski', null], ['base layer', 'winter', 'Dress in layers'],
-        ['treeline', 'tarp', 'Uses'], ['tree-line', 'tarp', 'Uses'], ['contours', 'ord', 'Contour line']]
+        ['treeline', 'tarp', 'Uses'], ['tree-line', 'ord', 'Tree line'], ['contours', 'ord', 'Contour line']]   // «tree line» is a Friluftsord heading from build 238
   };
   for (const L of ['no', 'en']) test(`the sweep's words find their sections (${L})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, L);
@@ -15563,6 +15570,69 @@ test.describe('nødmodus 0.96.0', () => {
   test('no battery level: no empty battery line', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {noBattery:true});
     expect(await p.locator('#sosBat').evaluate(e => e.hidden), 'the battery line is hidden, not an empty gap').toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+test.describe('friluftsord 0.97.0', () => {
+  // twenty new entries after the 43 in both languages, in the same order (search pairs the languages by place),
+  // Høydekurve with ekvidistanse, and search words for Isvett and Randonné
+  const NEW = ['topptur', 'skredsoker', 'faregrad', 'feller', 'fjellski', 'randonne', 'snohule', 'isvett', 'vadested', 'skalltoy',
+    'skredterreng', 'knusk', 'vidde', 'ur', 'bardun', 'innertelt', 'terrengfelle', 'fokksno', 'gnagsar', 'tregrense'];
+  // the stored order, read from the source
+  const stored = L => {
+    const block = (HTML.match(new RegExp(`GUIDE_TXT\\.${L}\\.ord = \\{[\\s\\S]*?\\n  \\]\\};`)) || [''])[0];
+    return [...block.matchAll(/", "([a-z]+)"\],?\n/g)].map(m => m[1]);
+  };
+  const open = async (browser, lang) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await startApp(p, {lists:[], introDone:true, lang});
+    await goTab(p, 'guide');
+    return {ctx, p, err};
+  };
+  test('63 sections in both languages, the same ids in the same order, the twenty new last and each once', () => {
+    const no = stored('no'), en = stored('en');
+    expect(no).toHaveLength(63);
+    expect(en).toEqual(no);
+    expect(no.slice(43)).toEqual(NEW);
+    for (const id of NEW) for (const [L, ids] of [['no', no], ['en', en]]) expect(ids.filter(x => x === id), `${L} ${id}`).toHaveLength(1);
+  });
+  for (const L of ['no', 'en']) test(`the new entries show once each, their word links open their sections, and Høydekurve names the contour interval (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await openRow(p, 'ord');
+    await expect(p.locator('#main details')).toHaveCount(63);
+    for (const id of NEW) await expect(p.locator(`#main details[data-sec="${id}"]`), id).toHaveCount(1);
+    const hk = p.locator('#main details[data-sec="hoydekurve"]');
+    await hk.locator('summary').click();
+    await expect(hk).toContainText(L === 'no' ? 'ekvidistanse' : 'contour interval');
+    await expect(hk.locator('.wlink[data-guide="mapcompass"]')).toHaveCount(1);
+    // every word link in the new entries
+    const sel = NEW.map(id => `#main details[data-sec="${id}"] .wlink`).join(', ');
+    await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+    const n = await p.locator(sel).count();
+    expect(n).toBe(20);
+    for (let i = 0; i < n; i++){
+      await goTab(p, 'guide'); await openRow(p, 'ord');
+      await p.locator('#main details').evaluateAll(ds => ds.forEach(d => d.open = true));
+      const l = p.locator(sel).nth(i), g = await l.getAttribute('data-guide'), sec = await l.getAttribute('data-sec');
+      await l.click();
+      await expect(p.locator('#listName'), `${g}#${sec}`).not.toHaveText(L === 'no' ? 'Friluftsord' : 'Outdoor words');
+      if (sec) await expect(p.locator(`#main details[data-sec="${sec}"]`), `${g}#${sec}`).toHaveAttribute('open', '');
+    }
+    await settle(p, err); await ctx.close();
+  });
+  test('search: «randonee», «skredsøker», «tregrensen» and «islagt vann» find their entries', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    const hits = async q => { await p.locator('#gsInput').fill(q); await expect(p.locator('#main .gs-hit').first()).toBeVisible(); return p.locator('#main .gs-hit').evaluateAll(hs => hs.map(h => h.dataset.guide + '|' + (h.dataset.sec || ''))); };
+    // the search words put their entry first, with the «Søkeord» line
+    for (const [q, head] of [['randonee', 'Randonné (alpine touring)'], ['rando', 'Randonné (alpine touring)'], ['islagt vann', 'Isvett (ice sense)'], ['isvett', 'Isvett (ice sense)']]){
+      expect((await hits(q))[0], q).toBe('ord|' + head);
+      await expect(p.locator('#main .gs-hit').first().locator('.gs-w'), q).toBeVisible();
+    }
+    expect((await hits('skredsøker'))[0]).toBe('ord|Skredsøker, søkestang og spade (avalanche transceiver, probe, shovel)');
+    expect(await hits('tregrensen')).toContain('ord|Tregrense (tree line)');
     await settle(p, err); await ctx.close();
   });
 });
