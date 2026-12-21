@@ -15480,3 +15480,89 @@ test.describe('tilbake i regnlås 0.95.3', () => {
     expect(err).toEqual([]); await ctx.close();
   });
 });
+
+/* ---------- a clearer Nødmodus ----------
+   The colour row stands at the end of Lys, so Ring etter hjelp comes straight under Avslutt; the colour buttons have a
+   2 px border, a colour dot in Vanlig (none in Rødt and Grønt) and a ✓ with a fill on the chosen one; Avslutt has an
+   outline and an exit icon, no fill; the guide buttons name their section; no empty battery line without a battery
+   level. Every button inside stays a plain tap. */
+test.describe('nødmodus 0.96.0', () => {
+  const open = async (browser, o = {}) => {
+    const {ctx, p, err} = await phone(browser, {locale:o.lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    if (o.noBattery) await p.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, 'getBattery', {value:undefined, configurable:true}); } catch(e){} });
+    await seedGo(p, {lists:[], introDone:true, lang:o.lang || 'no', field:true, sosOpen:true, sosHue:o.hue || null});
+    await expect(p.locator('#sos')).toBeVisible();
+    return {ctx, p, err};
+  };
+  const before = (p, a, b) => p.evaluate(([a, b]) => !!(document.querySelector(a).compareDocumentPosition(document.querySelector(b)) & Node.DOCUMENT_POSITION_FOLLOWING), [a, b]);
+
+  test('the colour row sits at the end of Lys; Ring etter hjelp comes straight after Avslutt', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const lys = p.locator('#sos .sos-sec').filter({has: p.locator('[data-sa="six"]')});
+    await expect(lys.locator('.sos-hues')).toHaveCount(1);
+    expect(await lys.evaluate(s => s.lastElementChild.classList.contains('sos-hues'))).toBe(true);
+    expect(await p.locator('#sos .sos-x').evaluate(x => x.nextElementSibling.classList.contains('sos-sec') && !!x.nextElementSibling.querySelector('a.sos-call'))).toBe(true);
+    expect(await before(p, '#sos a.sos-call', '#sos .sos-hues')).toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('colour buttons: 2 px border, dots in Vanlig, the chosen one with ✓ and fill; choosing another moves them', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const btn = h => p.locator(`#sos [data-sa="hue"][data-h="${h}"]`);
+    for (const h of ['', 'red', 'green']){
+      await expect(btn(h).locator('.sos-dot')).toBeVisible();
+      expect(await btn(h).evaluate(b => parseFloat(getComputedStyle(b).borderTopWidth))).toBeGreaterThanOrEqual(2);
+    }
+    const mark = h => btn(h).evaluate(b => getComputedStyle(b, '::before').content);
+    const fill = h => btn(h).evaluate(b => getComputedStyle(b).backgroundColor);
+    expect(await mark('')).toContain('✓');
+    expect(await mark('red')).toBe('none');
+    expect(await fill('')).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await fill('red')).toBe('rgba(0, 0, 0, 0)');
+    await btn('green').click();
+    await expect(p.locator('#sos')).toHaveClass(/h-green/);
+    await expect(btn('green')).toHaveAttribute('aria-pressed', 'true');
+    expect(await mark('green')).toContain('✓');
+    expect(await mark('')).toBe('none');
+    await expect(btn('').locator('.sos-dot')).toBeHidden();   // no dots in the night colours
+    await settle(p, err); await ctx.close();
+  });
+
+  test('Rødt: no dots, and the chosen button still stands out', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {hue:'red'});
+    await expect(p.locator('#sos .sos-dot')).toHaveCount(3);
+    await expect(p.locator('#sos .sos-dot').first()).toBeHidden();
+    const w = h => p.locator(`#sos [data-sa="hue"][data-h="${h}"]`).evaluate(b => parseFloat(getComputedStyle(b).borderTopWidth));
+    expect(await w('red')).toBeGreaterThan(await w('green'));
+    await settle(p, err); await ctx.close();
+  });
+
+  test('Avslutt: an outline and an exit icon, no fill, and a tap still closes Nødmodus', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const x = p.locator('#sos .sos-x');
+    await expect(x.locator('svg')).toHaveCount(1);
+    expect(await x.evaluate(b => getComputedStyle(b).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(await x.evaluate(b => parseFloat(getComputedStyle(b).borderTopWidth))).toBeGreaterThanOrEqual(2);
+    await x.click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const L of ['no', 'en']) test(`the guide buttons name their section, and open it (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:L});
+    const want = L === 'no'
+      ? {signals:'Nødsituasjon › Signaler', wait:'Nødsituasjon › Hold varmen og vent', battery:'Nødsituasjon › Spar batteri'}
+      : {signals:'Emergency › Signals', wait:'Emergency › Keep warm and wait', battery:'Emergency › Save battery'};
+    for (const [k, txt] of Object.entries(want)) await expect(p.locator(`#sos .sos-glink[data-sg="emergency"][data-ss="${k}"]`)).toHaveText(txt);
+    await p.locator('#sos .sos-glink[data-ss="battery"]').click();
+    await expect(p.locator('#sos')).toBeHidden();
+    await expect(p.locator('#main details[data-sec="battery"]')).toHaveAttribute('open', '');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('no battery level: no empty battery line', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {noBattery:true});
+    expect(await p.locator('#sosBat').evaluate(e => e.hidden), 'the battery line is hidden, not an empty gap').toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+});
