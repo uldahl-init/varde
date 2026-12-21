@@ -191,3 +191,6 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Optimisation review and the render path, clean-up (c) (build 233)
 - Clean-up (b) and test-hardening (tests and the smoke workflow only, after build 233)
 - Clean-up (d): every hold through holdOn() (build 235)
+
+## `figures.md` – Every figure and photo in the app: where it is shown and how it was made (12 KB)
+- The figure list, with its smoke test (after build 238, docs and tests only)

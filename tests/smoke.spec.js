@@ -15636,3 +15636,24 @@ test.describe('friluftsord 0.97.0', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+// The figure list: every picture file the app shows has a row in docs/notes/figures.md, so the record of where
+// each figure is used and how it was made stays complete. Static, no browser.
+test.describe('figurliste', () => {
+  test('every image under guides/ and knots/ has a row in docs/notes/figures.md, and every row names a file that exists', () => {
+    const IMG = /\.(svg|webp|jpe?g|png|gif|avif)$/i;
+    const files = ['guides', 'knots'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => IMG.test(f)).map(f => `${d}/${f}`));
+    expect(files.length).toBeGreaterThan(30);
+    // a table row whose first cell is a file name belongs to the folder named at the end of the heading above it
+    const md = fs.readFileSync(path.join(ROOT, 'docs', 'notes', 'figures.md'), 'utf8');
+    let dir = null; const rows = [];
+    for (const l of md.split('\n')){
+      if (/^#{1,6} /.test(l)){ const h = l.match(/\b(guides|knots)\/\s*$/); dir = h ? h[1] : null; continue; }
+      const r = l.match(/^\|\s*([A-Za-z0-9._-]+)\s*\|/);
+      if (dir && r && IMG.test(r[1])) rows.push(`${dir}/${r[1]}`);
+    }
+    expect(files.filter(f => !rows.includes(f)), 'picture files with no row in docs/notes/figures.md').toEqual([]);
+    expect(rows.filter(f => !files.includes(f)), 'rows in docs/notes/figures.md naming a file that is gone').toEqual([]);
+    expect(rows.length, 'one row per file').toBe(new Set(rows).size);
+  });
+});
