@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OJrozmS5dOH2VgQBbROxjajIqEgrdRE0shQoREMY70M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sPsyaJfRTtPVeki6UZOsR6RNG0e/F3J+CEf5wISpMZU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1734,8 +1734,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.95.1';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 233;         // raised on every commit, together with CACHE ('varde-b233') in sw.js
+const APP_VERSION = '0.95.2';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 234;         // raised on every commit, together with CACHE ('varde-b234') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3843,8 +3843,9 @@ function lsAfter(){
   inp.addEventListener('input', () => { lSearch.q = inp.value; lsShow(); if (gx) gx.setAttribute('aria-label', lSearch.q ? T.gsClearX : T.gsClose); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
   inp.addEventListener('blur', () => setTimeout(() => {
-    // an empty field closes by itself when you tap elsewhere, as in Guider
-    if (lSearch.open && !lSearch.q.trim() && document.activeElement !== inp && tab === 'list' && view === 'lists') gsMorph(false, () => { lsReset(); render(); });
+    // an empty field closes by itself when you tap elsewhere, as in Guider; a field a redraw has replaced
+    // never closes the search opened after it (its timer may still be waiting)
+    if (inp.isConnected && lSearch.open && !lSearch.q.trim() && document.activeElement !== inp && tab === 'list' && view === 'lists') gsMorph(false, () => { lsReset(); render(); });
   }, 150));
   if (lSearch.focus){ lSearch.focus = false; inp.focus(); }
 }
@@ -4069,8 +4070,9 @@ function renderIndex(){
     inp.addEventListener('input', () => { gSearch.q = inp.value; gsShow(); if (gx) gx.setAttribute('aria-label', gSearch.q ? T.gsClearX : T.gsClose); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
     inp.addEventListener('blur', () => setTimeout(() => {
-      // an empty field closes by itself when you tap elsewhere
-      if (gSearch.open && !gSearch.q.trim() && document.activeElement !== inp && tab === 'guide' && !view) gsMorph(false, () => { gSearch.open = false; gSearch.q = ''; render(); });
+      // an empty field closes by itself when you tap elsewhere; a field a redraw has replaced never closes
+      // the search opened after it (tap the Guider tab, then the magnifier at once)
+      if (inp.isConnected && gSearch.open && !gSearch.q.trim() && document.activeElement !== inp && tab === 'guide' && !view) gsMorph(false, () => { gSearch.open = false; gSearch.q = ''; render(); });
     }, 150));
     if (gSearch.focus){ gSearch.focus = false; inp.focus(); }
   }

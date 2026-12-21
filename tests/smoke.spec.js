@@ -6069,6 +6069,7 @@ test.describe('lister 0.45', () => {
     await boot(p, [L1()]); await rediger(p, 'L1');
     await expect(p.locator('#main .cat-tools')).toHaveCount(0);
     await p.locator('#main section[data-cat="k2"] [data-act="editCat"]').click();
+    await expect(p.locator('#askInput')).toBeFocused();   // the sheet's first field has focus before anything is typed
     await p.locator('#askInput').fill('Klær'); await p.locator('#ecNote').fill('Ull er best');
     await p.locator('#panel [data-s="ok"]').click();
     await expect.poll(async () => (await list(p, 'L1')).cats[1]).toMatchObject({name:'Klær', note:'Ull er best'});
@@ -15209,6 +15210,26 @@ test.describe('test-hardening', () => {
     await expect.poll(() => p.locator('#bkOut').inputValue(), {timeout:15000}).not.toBe(plain);
     expect(await p.locator('#bkOut').inputValue()).not.toContain('Kniv');
     await expect(p.locator('#bkPwSt')).toHaveText('');
+    await p.waitForTimeout(300); expect(err).toEqual([]);
+    await ctx.close();
+  });
+});
+
+/* ---------- a leftover timer from a replaced search field never closes a new search ---------- */
+test.describe('søk 0.95.2', () => {
+  test('Søk i Guider: tap the Guider tab and the magnifier at once, and the new search stays open', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await startApp(p, {lists:[], introDone:true, lang:'no'});
+    await goTab(p, 'guide');
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    await p.locator('#gsInput').fill('telt');
+    await expect(p.locator('#main .gs-count')).toBeVisible();
+    // the field loses focus (its timer starts), the tab resets the search and the magnifier opens a new one, well within the timer
+    await p.evaluate(() => { document.activeElement.blur(); document.querySelector('#tabbar [data-tab="guide"]').click(); document.querySelector('#main .gs-btn').click(); });
+    await p.waitForTimeout(500);
+    await expect(p.locator('#gsInput')).toBeFocused();
+    await expect(p.locator('#gsInput')).toHaveValue('');
     await p.waitForTimeout(300); expect(err).toEqual([]);
     await ctx.close();
   });
