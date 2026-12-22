@@ -53,6 +53,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Long notes while editing (build 110, 0.36.1)
 
 ## `sky-compass.md` – Kompass, Himmelen and the sky guides (99 KB)
+- The compass held sideways (build 249, 0.99.9)
 - The corners glint first on all three modes (build 248, 0.99.8)
 - The next full and new moon in the Moon text (build 247, 0.99.7)
 - The galaxy from above, the winter stars and the solar cycle (build 246, 0.99.6)
