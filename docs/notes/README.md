@@ -52,7 +52,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Notes save themselves (build 81, 0.22.1)
 - Long notes while editing (build 110, 0.36.1)
 
-## `sky-compass.md` – Kompass, Himmelen and the sky guides (95 KB)
+## `sky-compass.md` – Kompass, Himmelen and the sky guides (97 KB)
+- The moon phases figure, figure class names and the night colours, Phase 2 group F (build 244, 0.99.4)
 - Three direction figures, Phase 2 group D (build 242, 0.99.2)
 - The sun arc on the Utemodus front page (build 225, 0.92.0)
 - Compass polish from the build 223 phone check (build 224, 0.91.0)

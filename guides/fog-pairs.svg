@@ -8,39 +8,39 @@
     </linearGradient>
   </defs>
   <style>
-    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .ground{fill:var(--sb-board,#E3D3B5);fill-opacity:.45}
-    .line{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-dasharray:5 4;stroke-linecap:round}
-    .body{fill:var(--sb-strap,#3F7A8C);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1}
-    .head{fill:var(--sb-ink,#1D2B2A)}
-    .arm{stroke:var(--sb-strap,#3F7A8C);stroke-width:4;stroke-linecap:round}
-    .ghost{fill:none;stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-dasharray:3 3;opacity:.6}
-    .wave{stroke:var(--sb-accent,#C8372D);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .walk{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .stone{fill:var(--sb-alu,#C9D0D3);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1}
-    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .fp-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .fp-ground{fill:var(--sb-board,#E3D3B5);fill-opacity:.45}
+    .fp-line{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-dasharray:5 4;stroke-linecap:round}
+    .fp-body{fill:var(--sb-strap,#3F7A8C);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1}
+    .fp-head{fill:var(--sb-ink,#1D2B2A)}
+    .fp-arm{stroke:var(--sb-strap,#3F7A8C);stroke-width:4;stroke-linecap:round}
+    .fp-ghost{fill:none;stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-dasharray:3 3;opacity:.6}
+    .fp-wave{stroke:var(--sb-accent,#C8372D);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .fp-walk{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .fp-stone{fill:var(--sb-alu,#C9D0D3);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1}
+    .fp-num circle{fill:var(--sb-accent,#C8372D)} .fp-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
   </style>
   <!-- the ground seen from above; the bearing runs straight up the picture -->
-  <rect class="ground" x="10" y="10" width="280" height="180" rx="10"/>
-  <path class="line" d="M150 174V22"/>
+  <rect class="fp-ground" x="10" y="10" width="280" height="180" rx="10"/>
+  <path class="fp-line" d="M150 174V22"/>
   <!-- a known point ahead: a cairn, hardly seen in the fog -->
-  <ellipse class="stone" cx="150" cy="34" rx="11" ry="8"/>
-  <ellipse class="stone" cx="150" cy="31" rx="6" ry="4.5"/>
+  <ellipse class="fp-stone" cx="150" cy="34" rx="11" ry="8"/>
+  <ellipse class="fp-stone" cx="150" cy="31" rx="6" ry="4.5"/>
   <!-- the first stopped a little off the line; where they should stand, dashed -->
-  <ellipse class="ghost" cx="150" cy="92" rx="10" ry="6"/>
-  <ellipse class="body" cx="184" cy="92" rx="10" ry="6"/>
-  <circle class="head" cx="184" cy="92" r="4"/>
+  <ellipse class="fp-ghost" cx="150" cy="92" rx="10" ry="6"/>
+  <ellipse class="fp-body" cx="184" cy="92" rx="10" ry="6"/>
+  <circle class="fp-head" cx="184" cy="92" r="4"/>
   <!-- the fog thickens ahead -->
   <rect x="10" y="10" width="280" height="180" rx="10" fill="url(#fpFog)"/>
   <!-- waved left onto the line -->
-  <path class="wave" d="M172 92H160M164 87l-5 5 5 5"/>
+  <path class="fp-wave" d="M172 92H160M164 87l-5 5 5 5"/>
   <!-- the one at the back sights along the bearing and signals with the left arm -->
-  <path class="arm" d="M141 158L120 150"/>
-  <ellipse class="body" cx="150" cy="160" rx="10" ry="6"/>
-  <circle class="head" cx="150" cy="160" r="4"/>
+  <path class="fp-arm" d="M141 158L120 150"/>
+  <ellipse class="fp-body" cx="150" cy="160" rx="10" ry="6"/>
+  <circle class="fp-head" cx="150" cy="160" r="4"/>
   <!-- then the one at the back walks up -->
-  <path class="walk" d="M126 136V108M120 115l6-7 6 7"/>
-  <g class="num">
+  <path class="fp-walk" d="M126 136V108M120 115l6-7 6 7"/>
+  <g class="fp-num">
     <circle cx="172" cy="166" r="8"/><text x="172" y="166">1</text>
     <circle cx="206" cy="92" r="8"/><text x="206" y="92">2</text>
     <circle cx="166" cy="74" r="8"/><text x="166" y="74">3</text>

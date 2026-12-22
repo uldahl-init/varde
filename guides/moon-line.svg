@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" role="img" aria-label="A crescent Moon high in the sky: the line through its two tips, extended down to the horizon, points roughly south">
   <style>
-    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .sky{fill:var(--sb-strap,#3F7A8C);fill-opacity:.18}
-    .land{fill:var(--sb-alu,#C9D0D3)}
-    .moon{fill:var(--sb-board,#E3D3B5);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4;stroke-linejoin:round}
-    .line{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-dasharray:5 4;stroke-linecap:round}
-    .mark{stroke:var(--sb-accent,#C8372D);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .ml-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .ml-sky{fill:var(--sb-strap,#3F7A8C);fill-opacity:.18}
+    .ml-land{fill:var(--sb-alu,#C9D0D3)}
+    .ml-moon{fill:var(--sb-board,#E3D3B5);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4;stroke-linejoin:round}
+    .ml-line{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-dasharray:5 4;stroke-linecap:round}
+    .ml-mark{stroke:var(--sb-accent,#C8372D);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ml-num circle{fill:var(--sb-accent,#C8372D)} .ml-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
   </style>
   <!-- the night sky and the land below the horizon -->
-  <rect class="sky" x="10" y="8" width="280" height="132" rx="10"/>
-  <path class="land" d="M10 140H290V162H10Z"/>
-  <path class="ink" d="M10 140H290"/>
+  <rect class="ml-sky" x="10" y="8" width="280" height="132" rx="10"/>
+  <path class="ml-land" d="M10 140H290V162H10Z"/>
+  <path class="ml-ink" d="M10 140H290"/>
   <!-- a crescent Moon high in the sky; its tips are at (176,26) and (196,64) -->
-  <path class="moon" d="M176 26A22 22 0 1 1 196 64A17 17 0 1 0 176 26Z"/>
+  <path class="ml-moon" d="M176 26A22 22 0 1 1 196 64A17 17 0 1 0 176 26Z"/>
   <!-- the line through the two tips, extended down to the horizon -->
-  <path class="line" d="M170 14L236 140"/>
-  <path class="mark" d="M236 132V148M226 140H246"/>
-  <g class="num">
+  <path class="ml-line" d="M170 14L236 140"/>
+  <path class="ml-mark" d="M236 132V148M226 140H246"/>
+  <g class="ml-num">
     <circle cx="160" cy="44" r="8"/><text x="160" y="44">1</text>
     <circle cx="256" cy="124" r="8"/><text x="256" y="124">2</text>
   </g>

@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" role="img" aria-label="The watch method: the hour hand points at the sun, and south lies halfway between the hour hand and 12">
   <style>
-    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .tick{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-linecap:round}
-    .face{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:2}
-    .hand{stroke:var(--sb-ink,#1D2B2A);stroke-width:4;stroke-linecap:round}
-    .sun{fill:var(--sb-board,#E3D3B5);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4}
-    .ray{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4;stroke-linecap:round}
-    .half{stroke:var(--sb-accent,#C8372D);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .aim{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.2;stroke-dasharray:3 3}
-    .arc{stroke:var(--sb-accent,#C8372D);stroke-width:1.2;fill:none;stroke-dasharray:2 3}
-    .twelve{fill:var(--sb-ink,#1D2B2A);font:700 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
-    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .ws-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .ws-tick{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.6;stroke-linecap:round}
+    .ws-face{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:2}
+    .ws-hand{stroke:var(--sb-ink,#1D2B2A);stroke-width:4;stroke-linecap:round}
+    .ws-sun{fill:var(--sb-board,#E3D3B5);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4}
+    .ws-ray{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4;stroke-linecap:round}
+    .ws-half{stroke:var(--sb-accent,#C8372D);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ws-aim{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.2;stroke-dasharray:3 3}
+    .ws-arc{stroke:var(--sb-accent,#C8372D);stroke-width:1.2;fill:none;stroke-dasharray:2 3}
+    .ws-twelve{fill:var(--sb-ink,#1D2B2A);font:700 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .ws-num circle{fill:var(--sb-accent,#C8372D)} .ws-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
   </style>
   <!-- the watch, held flat; the time is 4 o'clock -->
-  <circle class="face" cx="140" cy="86" r="60"/>
-  <g class="tick">
+  <circle class="ws-face" cx="140" cy="86" r="60"/>
+  <g class="ws-tick">
     <path d="M140 30v8"/><path d="M168 37.5l-4 6.9"/><path d="M188.5 58l-6.9 4"/><path d="M196 86h-8"/><path d="M188.5 114l-6.9-4"/><path d="M168 134.5l-4-6.9"/><path d="M140 142v-8"/><path d="M112 134.5l4-6.9"/><path d="M91.5 114l6.9-4"/><path d="M84 86h8"/><path d="M91.5 58l6.9 4"/><path d="M112 37.5l4 6.9"/>
   </g>
-  <text class="twelve" x="140" y="48">12</text>
+  <text class="ws-twelve" x="140" y="48">12</text>
   <!-- the hour hand points at the sun -->
-  <path class="hand" d="M140 86L174 105.6"/>
-  <path class="aim" d="M176 107L232 139"/>
-  <circle class="sun" cx="246" cy="147" r="11"/>
-  <g class="ray"><path d="M246 129v-5"/><path d="M264 147h5"/><path d="M259 134l3.5-3.5"/><path d="M228 147h-5"/><path d="M233 134l-3.5-3.5"/></g>
+  <path class="ws-hand" d="M140 86L174 105.6"/>
+  <path class="ws-aim" d="M176 107L232 139"/>
+  <circle class="ws-sun" cx="246" cy="147" r="11"/>
+  <g class="ws-ray"><path d="M246 129v-5"/><path d="M264 147h5"/><path d="M259 134l3.5-3.5"/><path d="M228 147h-5"/><path d="M233 134l-3.5-3.5"/></g>
   <!-- the angle between the hour hand and 12, and south halfway -->
-  <path class="arc" d="M140 56A30 30 0 0 1 166 101"/>
-  <path class="half" d="M140 86L186 59.4M177 58.2l9 1.2-3.4 8.4"/>
+  <path class="ws-arc" d="M140 56A30 30 0 0 1 166 101"/>
+  <path class="ws-half" d="M140 86L186 59.4M177 58.2l9 1.2-3.4 8.4"/>
   <circle cx="140" cy="86" r="3.5" style="fill:var(--sb-ink,#1D2B2A)"/>
-  <g class="num">
+  <g class="ws-num">
     <circle cx="196" cy="98" r="8"/><text x="196" y="98">1</text>
     <circle cx="116" cy="40" r="8"/><text x="116" y="40">2</text>
     <circle cx="204" cy="46" r="8"/><text x="204" y="46">3</text>
