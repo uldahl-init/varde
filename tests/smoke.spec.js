@@ -15917,3 +15917,39 @@ test.describe('fire figurer 0.99.5', () => {
     expect(bad).toEqual([]);
   });
 });
+
+test.describe('galaksen ovenfra 0.99.6', () => {
+  // the galaxy from above in Melkeveien › Hva båndet er, with the winter stars and the distance to the centre
+  const T = {
+    no:{li:['Sola, i Orion-armen', /27.000 lysår/, 'Skytten-armen', 'Perseus-armen', 'Høstkvelder på den nordlige halvkule', 'Vinterkvelder på den nordlige halvkule'], stars:['Hvorfor vinterstjernene er så klare', 'Sirius er rundt 9 lysår unna og Procyon rundt 11', 'flere hundre lysår'], sun:'Siste topp var i oktober 2024'},
+    en:{li:['The Sun, in the Orion Arm', /27,000 light-years/, 'The Sagittarius Arm', 'The Perseus Arm', 'Autumn evenings in the northern hemisphere', 'Winter evenings in the northern hemisphere'], stars:['Why the winter stars are so bright', 'Sirius is about 9 light-years away and Procyon about 11', 'several hundred light-years'], sun:'The last peak was in October 2024'}
+  };
+  test('the figure file is there for offline use, and the old distance and «now» are gone', () => {
+    expect(SW).toContain("'./guides/galaxy-above.svg'");
+    expect(fs.existsSync(path.join(ROOT, 'guides', 'galaxy-above.svg'))).toBe(true);
+    expect(HTML).not.toMatch(/26.000 lysår|26,000 light-years|Aktiviteten avtar nå|Activity is now declining/);
+  });
+  for (const L of ['no', 'en']) test(`Hva båndet er shows the figure, its list and the winter stars, and Nordlys the last peak (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L});
+    await p.goto('./');
+    await goTab(p, 'guide'); await openRow(p, 'milkyway');
+    const d = p.locator('#main details[data-sec="what"]');
+    if (!await d.evaluate(e => e.open)) await d.locator('summary').click();
+    const fig = d.locator('ul + figure.sb-fig');
+    await expect(fig.locator('[data-svgsrc="guides/galaxy-above.svg"] svg')).toHaveCount(1);
+    await expect(fig.locator('.fig-legend > li')).toHaveCount(6);
+    for (const [i, t] of T[L].li.entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    for (const t of T[L].stars) await expect(d.locator('ul').first()).toContainText(t);
+    await goTab(p, 'guide'); await openRow(p, 'aurora');
+    const w = p.locator('#main details[data-sec="when"]');
+    if (!await w.evaluate(e => e.open)) await w.locator('summary').click();
+    await expect(w).toContainText(T[L].sun);
+    // the watch method is reversed south of the equator, and the guide says so
+    await goTab(p, 'guide'); await openRow(p, 'daydir');
+    const c = p.locator('#main details[data-sec="watch"]');
+    if (!await c.evaluate(e => e.open)) await c.locator('summary').click();
+    await expect(c).toContainText(L === 'no' ? 'nord ligger midt mellom 12 og timeviseren' : 'north lies halfway between the 12 and the hour hand');
+    await settle(p, err); await ctx.close();
+  });
+});

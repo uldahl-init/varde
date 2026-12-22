@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The galaxy from above, the winter stars and the solar cycle (build 246, 0.99.6)
+- **Melkeveien › Hva båndet er** (`milkyway#what`) has `guides/galaxy-above.svg` after its list: seen from the north side, centre above, Sun below, Cygnus (longitude 90) to the left, as on NASA's annotated map (used only to check the layout). The arms are log-periodic spirals from Reid et al. 2019, ApJ 885, 131, Table 2 (R0 8.15 kpc; every value checked against the paper), dark over the fitted range and pale where the curve is only continued; the bar is schematic. 1 kpc = 8.6 units, so the Sun's dot is about 1,700 light-years in radius and holds all the bright winter stars.
+- **Arrows:** autumn evenings towards longitude 80 (Cygnus), winter evenings towards 172 (Auriga, near the anticentre). The seasons are the northern ones, and the texts say so: in the southern hemisphere winter evenings look towards the centre (Svein Atle asked, 22 Dec).
+- **New bullet «Hvorfor vinterstjernene er så klare»:** Sirius 8.60 and Procyon 11.4 light-years (ESA, Hipparcos, The 20 Closest Stars); Betelgeuse about 500–600 (SNL; Joyce et al. 2020: 168 pc) and Rigel about 770, 66,000 times the Sun's light (lex.dk), so the text says «flere hundre lysår» and gives no single figure.
+- **Distance to the centre** «rundt 27 000 lysår» in place of 26 000: Reid et al. give 8.15 kpc (26,600), GRAVITY 8.178 kpc (26,700).
+- **Nordlys › Hvor og når:** «Siste topp var i oktober 2024» (SIDC/SILSO: smoothed maximum 161 in October 2024) in place of «2024–25», and no «avtar nå», which would go out of date. Look at it again at the next peak, in the 2030s.
+- **Retning om dagen › Klokka:** a new point, «Gjelder på den nordlige halvkule», with the southern method (12 towards the sun, north halfway between 12 and the hour hand; 1 for 12 with summer time), and the hemisphere in item 3 of the figure's list. Source: US Army FM 44-48, appendix C (globalsecurity.org). The guide gave the northern method without saying so. The shadow stick holds in both hemispheres.
+- The other numbers in the sky guides were worked out again on 22 Dec and hold.
+- Mockup approved 22 Dec; spec in the project notes, Phase 2 tab.
+
 ## The moon phases figure, figure class names and the night colours, Phase 2 group F (build 244, 0.99.4)
 - **Nattehimmelen › Månen** (`nightsky#moon`) has `guides/moon-phases.svg` after its list of points, before «Legg i kalenderen»: the Moon's path from above (north side, so it runs counter-clockwise), sunlight from the right. Inner ring: eight Moons, each lit on the half facing the Sun. Outer ring: the same eight as seen from Norway, the lit part (1 − cos angle) / 2, on the right while waxing and on the left while waning. The numbered list keeps to the guide's words. Sizes and distances are not to scale.
 - **`--sb-moon`** is a new figure colour for the lit side: pale cream, a darker cream in dark mode, `--ink` in Rødt and Grønt.
