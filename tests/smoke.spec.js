@@ -16074,3 +16074,100 @@ test.describe('hjørnene først 0.99.8', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+/* ---------- the compass with the phone held sideways ----------
+   The sensor's angles follow the phone, so the app has to know how far the screen has turned. pose() gives the angles
+   a phone sends when you face `face` with the screen turned `turn` and tilted `tilt` (0 lying flat, 90 held up, more
+   than 90 leaning back over you). */
+test.describe('kompass sidelengs 0.99.9', () => {
+  const D = Math.PI / 180;
+  const pose = (face, turn, tilt) => {
+    const f = [Math.sin(face * D), Math.cos(face * D), 0], right = [f[1], -f[0], 0], ct = Math.cos(tilt * D), st = Math.sin(tilt * D);
+    const up = [f[0] * ct, f[1] * ct, st], Z = [-f[0] * st, -f[1] * st, ct], s = Math.sin(turn * D), c = Math.cos(turn * D);
+    const X = up.map((u, i) => c * right[i] + s * u), Y = up.map((u, i) => c * u - s * right[i]);
+    const b = Math.asin(Math.max(-1, Math.min(1, Y[2]))) / D;
+    return Z[2] >= 0 ? {alpha:(Math.atan2(-Y[0], Y[1]) / D + 360) % 360, beta:b, gamma:Math.atan2(-X[2], Z[2]) / D}
+      : {alpha:(Math.atan2(Y[0], -Y[1]) / D + 360) % 360, beta:(b >= 0 ? 180 : -180) - b, gamma:Math.atan2(X[2], -Z[2]) / D};
+  };
+  const off = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const src = HTML.slice(HTML.indexOf('function screenTurn('), HTML.indexOf('function onOrient('));
+  const code = win => new Function('RAD', 'window', 'screen', src + '\nreturn {screenTurn, headingFrom};')(D, win, win.screen);
+
+  test('the direction is right at every turn and tilt', () => {
+    const {headingFrom} = code({});
+    for (const turn of [0, 90, 180, 270]) for (const tilt of [0, 20, 40, 50, 70, 85, 95, 110]) for (let face = 0; face < 360; face += 15) {
+      const q = pose(face, turn, tilt), h = headingFrom(q.alpha, q.beta, q.gamma, turn), what = `turn ${turn}, tilt ${tilt}, facing ${face}`;
+      expect(off(Math.atan2(h.e, h.n) / D, face), what).toBeLessThan(.01);
+      expect(h.upright, what).toBe(tilt > 45 && tilt < 135);
+    }
+  });
+  test('the turn is read from the screen, or from window.orientation on older iPhones', () => {
+    const turn = win => code(win).screenTurn();
+    expect(turn({screen:{orientation:{angle:270}}, orientation:0})).toBe(270);
+    expect(turn({screen:{}, orientation:-90})).toBe(270);
+    expect(turn({screen:{}, orientation:90})).toBe(90);
+    expect(turn({screen:{}})).toBe(0);
+  });
+  for (const mode of [0, 1, 2]) test(`the reading stays when the phone is turned (${['Kompass', 'Stjerner og planeter', 'Melkeveien nå'][mode]})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await p.addInitScript(() => {
+      if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = async () => 'granted';
+      window.turnNow = 0;
+      Object.defineProperty(screen.orientation, 'angle', {get:() => window.turnNow, configurable:true});
+    });
+    await startApp(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await goTab(p, 'compass');
+    for (let k = 0; k < mode; k++) await p.locator('#main .c-nav .fwd').click();
+    await settled(p);
+    await p.locator('#main [data-act="cStart"]').click();
+    // 40 readings, as a phone sends them, so the smoothing has settled
+    const read = async (face, turn, tilt, size) => {
+      await p.setViewportSize(size);
+      await p.evaluate(([q, t]) => { window.turnNow = t; for (let i = 0; i < 40; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {...q, absolute:true})); }, [pose(face, turn, tilt), turn]);
+      await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      return parseInt(await p.locator('#cDeg').textContent(), 10);
+    };
+    for (const face of [0, 90, 180, 270]) for (const turn of [0, 90, 180, 270]) for (const tilt of [0, 80, 100]) {
+      const got = await read(face, turn, tilt, turn % 180 ? {width:780, height:390} : {width:390, height:780});
+      expect(off(got, face + 3), `facing ${face}, screen turned ${turn}, tilt ${tilt}: ${got}°`).toBeLessThan(1.5);   // 3° declination in Stavanger
+    }
+    // one reading is enough after a turn: the dial does not swing round from the old one
+    await read(90, 0, 0, {width:390, height:780});
+    const first = await p.evaluate(async q => {
+      window.turnNow = 90; window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {...q, absolute:true}));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return parseInt(document.getElementById('cDeg').textContent, 10);
+    }, pose(200, 90, 0));
+    expect(off(first, 203)).toBeLessThan(1.5);
+    await settle(p, err); await ctx.close();
+  });
+  test('sideways, the tab bar and the Regnlås bar keep clear of the notch', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:780, height:390}});
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets:{left:59, right:59, top:0, bottom:21}});
+    await startApp(p, {lists:[], introDone:true, lang:'no', field:true});
+    const side = sel => p.evaluate(s => { const b = [...document.querySelectorAll(s)].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map(e => e.getBoundingClientRect()); return [Math.min(...b.map(r => r.left)), innerWidth - Math.max(...b.map(r => r.right))]; }, sel);
+    for (const x of await side('#tabbar button')) expect(x).toBeGreaterThanOrEqual(59);
+    // polled, since the bar's padding moves over half a second
+    const pads = () => p.locator('#rainlock').evaluate(e => { e.hidden = false; const c = getComputedStyle(e); return c.paddingLeft + ' ' + c.paddingRight; });
+    await expect.poll(pads).toBe('59px 59px');
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets:{left:0, right:0, top:0, bottom:0}});
+    await expect.poll(pads).toBe('14px 14px');
+    expect(Math.max(...await side('#tabbar button'))).toBeLessThanOrEqual(1);
+    await settle(p, err); await ctx.close();
+  });
+  test('Lås listen has the app\'s own lock, in the colour of its text also in Rødt nattlys', async ({browser}) => {
+    expect(HTML).not.toContain('🔒');
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await startApp(p, {lists:[], introDone:true, lang:'no', listLock:true});
+    const b = p.locator('#main [data-act="lockToggle"]').first();
+    await expect(b.locator('svg.lock-ic')).toBeVisible();
+    await expect(b).toHaveText('Lås listen');
+    const same = () => b.evaluate(e => getComputedStyle(e.querySelector('svg')).stroke === getComputedStyle(e).color);
+    expect(await same()).toBe(true);
+    await p.evaluate(() => document.body.classList.add('night'));
+    expect(await same()).toBe(true);
+    await b.click();
+    await expect(b.locator('svg.lock-ic')).toHaveCount(0);
+    await settle(p, err); await ctx.close();
+  });
+});

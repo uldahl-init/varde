@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dWyiWu8yvQ7Niy3jZ3eeEI4X6yq7wMDi/lat57Sk6SU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iMgAC+8i7lS4R3uD6oW05GcN8h1rG7+zp8zXFMijCOk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -292,7 +292,7 @@ main details.knot > summary::after{top:28px}
 .lc-track i{position:absolute;top:2px;bottom:2px;border-radius:4px;background:var(--ink)}
 body.notlist .progress{display:none}
 body.notlist .list-switch svg{display:none}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:grid;grid-template-columns:repeat(5,1fr)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;border:0;background:none;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer}
 .tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-current="page"]{color:var(--red)}
@@ -371,6 +371,7 @@ body.nc-float #main .notes-ix{margin-bottom:84px;-webkit-mask-image:linear-gradi
 .lock-ic{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-2px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .note-full.priv-locked h2{color:var(--muted)}
 .btn .lock-ic{width:17px;height:17px;margin-right:6px;stroke:currentColor}
+.chip .lock-ic{width:16px;height:16px;margin-right:5px;stroke:currentColor}
 .priv-status{display:flex;align-items:center;margin:0 0 4px;font-weight:600}
 .pw-show{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0 0;font-weight:600;cursor:pointer}
 .pw-show input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
@@ -581,7 +582,7 @@ body.undo-lit .runlight::before,body.undo-lit .runlight::after,body.undo-lit .c-
 body.undo-lit .c-box > .c-go{animation-play-state:paused;background:var(--red)}
 /* Regnlås sits in the tab bar's place (the tabs can't be used while locked), as tall as the tab bar;
    held Naviger folds the two buttons into the countdown line above the tab bar, and they grow back when it runs out */
-.rainlock{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-direction:column;justify-content:center;min-height:var(--tbh,70px);padding:0 14px env(safe-area-inset-bottom,0px);background:var(--surface);pointer-events:auto;transition:bottom .45s cubic-bezier(.4,0,.2,1),min-height .45s cubic-bezier(.4,0,.2,1),padding .45s cubic-bezier(.4,0,.2,1)}
+.rainlock{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-direction:column;justify-content:center;min-height:var(--tbh,70px);padding:0 max(14px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(14px,env(safe-area-inset-left,0px));background:var(--surface);pointer-events:auto;transition:bottom .45s cubic-bezier(.4,0,.2,1),min-height .45s cubic-bezier(.4,0,.2,1),padding .45s cubic-bezier(.4,0,.2,1)}
 .rainlock.open{bottom:var(--tbh,70px);min-height:0;padding:0;pointer-events:none;background:none}
 .lock-btns{display:flex;gap:10px;max-width:520px;width:100%;margin:0 auto;padding:8px 0;max-height:200px;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1),padding .45s cubic-bezier(.4,0,.2,1),opacity .3s ease}
 .rainlock.open .lock-btns{max-height:0;padding:0;opacity:0}
@@ -1745,8 +1746,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.8';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 248;         // raised on every commit, together with CACHE ('varde-b248') in sw.js
+const APP_VERSION = '0.99.9';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 249;         // raised on every commit, together with CACHE ('varde-b249') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -3337,7 +3338,7 @@ function renderPage(){
     // the bag page's tools in the same grid as Pakkliste's
     if (!sp){ html += '<div class="sub-tools">';
     if (hasLight(bag)) html += `<button class="chip small${state.listLock ? ' lk' : ''}" data-act="lightToggle" aria-pressed="${!!bag.lightOnly}">${T.lightDay}</button>`;
-    html += `<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`; }
+    html += `<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? LOCK_IC : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`; }
   } else {
     // supermoons and eclipses the day before and on the day, in both modes
     html += skyNotesHtml();
@@ -3383,7 +3384,7 @@ function renderPage(){
     const grps = grpIds(l, cats);   // trip-type groups fold too
     const nFold = folds.length + grps.length;
     const allOpen = nFold > 1 && folds.every(c => c.open) && grps.every(g => grpIsOpen(l, g));
-    html += `<div class="sub-tools">${nFold > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? '🔒 ' : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
+    html += `<div class="sub-tools">${nFold > 1 ? `<button class="chip small" data-nav data-act="foldAll" aria-expanded="${allOpen}">${allOpen ? T.foldAll : T.openAll}</button>` : ''}<button class="chip small" data-act="lockToggle" aria-pressed="${!!state.listLock}">${state.listLock ? LOCK_IC : ''}${T.lockList}</button><button class="chip small" data-act="hideToggle" aria-pressed="${!!state.hidePacked}">${T.hide}</button></div>`;
   }
   if (tot && d === tot && !editing && !seeing){
     html += `<div class="done-banner">${T_MARK}<span>${T.allDone}</span></div>`;
@@ -5816,7 +5817,7 @@ function renderPhone(){
 }
 /* ---------- compass ---------- */
 let skyTimer = null;
-let cOn = false, cHeld = false, cGot = false, cVec = null, cHeading = null, cUpright = false, cRaf = null, cTimer = null;
+let cOn = false, cHeld = false, cGot = false, cVec = null, cTurn = 0, cHeading = null, cUpright = false, cRaf = null, cTimer = null;
 /* true north. The phone gives magnetic north (Android's deviceorientationabsolute and iPhone's
    webkitCompassHeading both do), so with a saved position the declination from magDecl() is added. Cached per
    position and day. Without a position the compass stays magnetic, and the line under the direction says so. */
@@ -6033,12 +6034,21 @@ function renderCompassMain(){
   clearInterval(skyTimer);
   skyTimer = setInterval(() => { const g = $('skyNow'); if (g){ g.innerHTML = skyNowMarks(); uprightMarks(); } else { clearInterval(skyTimer); skyTimer = null; } }, 60000);
 }
-function headingFrom(alpha, beta, gamma){
+// how far the screen has turned from the phone's own upright position: 0, 90, 180 or 270 (older iPhones only have window.orientation)
+function screenTurn(){
+  const o = window.screen && screen.orientation, a = o && typeof o.angle === 'number' ? o.angle : +window.orientation || 0;
+  return (a % 360 + 360) % 360;
+}
+/* the direction shown, as east and north. The sensor's angles follow the phone, not the screen, so the edge that is up on
+   the screen (ux, uy, uz: east, north, up) is worked out from the screen's turn. Lying flatter than 45° that edge points the
+   way; held up, the back camera does. Adding the turn to the finished heading would be wrong for a phone held up sideways. */
+function headingFrom(alpha, beta, gamma, turn){
   const r = RAD, cA = Math.cos(alpha * r), sA = Math.sin(alpha * r), cB = Math.cos(beta * r), sB = Math.sin(beta * r), cG = Math.cos(gamma * r), sG = Math.sin(gamma * r);
-  const upright = Math.abs(beta) > 45;
-  let e, n;
+  const cT = Math.cos((turn || 0) * r), sT = Math.sin((turn || 0) * r);
+  const ux = sT * (cA * cG - sA * sB * sG) - cT * sA * cB, uy = sT * (sA * cG + cA * sB * sG) + cT * cA * cB, uz = cT * sB - sT * cB * sG;
+  const upright = Math.abs(uz) > Math.SQRT1_2;
+  let e = ux, n = uy;
   if (upright){ e = -(cA * sG + sA * sB * cG); n = -(sA * sG - cA * sB * cG); }
-  else { e = -sA * cB; n = cA * cB; }
   return {e, n, upright};
 }
 function onOrient(ev){
@@ -6048,7 +6058,9 @@ function onOrient(ev){
   if (alpha === null || ev.beta === null || ev.gamma === null) return;
   cGot = true;
   if (cHeld) return;
-  const h = headingFrom(alpha, ev.beta, ev.gamma);
+  const turn = screenTurn();
+  if (turn !== cTurn){ cTurn = turn; cVec = null; }   // the screen has turned: start the smoothing afresh, so the dial does not swing round
+  const h = headingFrom(alpha, ev.beta, ev.gamma, turn);
   const len = Math.hypot(h.e, h.n) || 1, e = h.e / len, n = h.n / len;
   cVec = cVec ? {e: cVec.e * 0.75 + e * 0.25, n: cVec.n * 0.75 + n * 0.25} : {e, n};
   cHeading = (Math.atan2(cVec.e, cVec.n) * 180 / Math.PI + (declNow() || 0) + 720) % 360;

@@ -3,7 +3,7 @@
 Part of the Varde notes; index in `docs/notes/README.md`. Moved word for word out of `CLAUDE.md` on 5 Dec 2026 (second trim); `CLAUDE.md` keeps the short rule and points here. The whole `CLAUDE.md` as it stood before this trim is in git history: `git show 8a87b6d:CLAUDE.md`.
 
 ## Files and assets in full
-- `index.html` – the whole app (HTML, CSS and JavaScript in one file). No build step, no external dependencies apart from Google Fonts.
+- `index.html` – the whole app (HTML, CSS and JavaScript in one file). No build step, no external dependencies (the fonts are bundled in `fonts/`).
 - `sw.js` – service worker that makes the app work offline. Contains the cache name `CACHE` with the build number (`varde-b33` and so on).
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` (browser tab) – installation on the phone; all built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/milkyway-hjerkinn.webp` – the owner's own photo of the Milky Way for the Melkeveien guide (from build 95; 1200 × 1500, WebP, about 240 KB, in `ASSETS`).

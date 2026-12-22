@@ -21,7 +21,7 @@ The app makes no requests to other sites. Your position is only fetched when you
 
 ## Updates
 
-The app is published from `main` with GitHub Pages. Installed apps update the next time they open with a connection. The version and build number are shown under Hjelp on Dine lister.
+The app is published from `main` with GitHub Pages. Installed apps update the next time they open with a connection. The version and build number are shown at the bottom of Innstillinger, under Om Varde.
 
 ## Development
 

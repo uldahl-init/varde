@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The compass held sideways (build 249, 0.99.9)
+- **The fault** (finding D6 in `review-2026-12.md`, never planned then): the sensor's angles follow the phone, and the reading always followed the phone's top edge. With auto-rotate on and the phone on its side, that edge points left or right, so all three modes were 90° off with no warning.
+- **The fix:** `screenTurn()` reads how far the screen has turned (`screen.orientation.angle`, else `window.orientation` on older iPhones), and `headingFrom()` works out the edge that is up on the screen. Lying flatter than 45° that edge points the way; held up, the back camera does, as before. Upright readings are unchanged. Adding the turn to the finished heading is not enough: held up sideways and leaning past vertical, the sensor's angles flip and the old reading was already right there.
+- **At the turn** the smoothing starts afresh (`cTurn`, `cVec = null`), so the dial does not swing round from the old reading.
+- **Not chosen:** locking the app to upright in the manifest; it would take the sideways view away from Bål and the skins.
+- **iPhone not confirmed:** it reports `webkitCompassHeading`, which may count from another edge when the phone is sideways (finding D7). To check with a tester.
+- **Also in this build:** the tab bar and the Regnlås bar keep clear of the notch sideways (D12; the header and the pages are already narrower than the screen there); `LOCK_IC` in place of the lock emoji on Lås listen, which kept its own colours in Nattlys (C11); lines in CLAUDE.md and README.md (G1, G2).
+
 ## The corners glint first on all three modes (build 248, 0.99.8)
 - **What** (Svein Atle, 22 Dec): in Stjerner og planeter the reading's corners came last (2.2 s), after the planets and stars; on Kompass and Melkeveien nå they come at 0.6 s. Now they come at 0.6 s on all three (`C_GLINT`; `C_GLINT_ARR` is gone), and the planets and stars follow.
 - **Times while the compass runs:** corners 0.6–1.2 s; planets from 1.0 s, brightest at about 1.7 s, ending at 2.6 s; the three brightest stars from 1.8 s, brightest at about 2.5 s, ending at 3.0 s. The planets start as the corners fade. Lengths, strength and the step between planets and stars are unchanged: the class `hl-wait` on the dial only moves both 0.7 s later (`--hl-w`). `hl-hint` and `hl-wait` are kept 3.3 s.
