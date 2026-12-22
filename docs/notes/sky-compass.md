@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The corners glint first on all three modes (build 248, 0.99.8)
+- **What** (Svein Atle, 22 Dec): in Stjerner og planeter the reading's corners came last (2.2 s), after the planets and stars; on Kompass and Melkeveien nå they come at 0.6 s. Now they come at 0.6 s on all three (`C_GLINT`; `C_GLINT_ARR` is gone), and the planets and stars follow.
+- **Times while the compass runs:** corners 0.6–1.2 s; planets from 1.0 s, brightest at about 1.7 s, ending at 2.6 s; the three brightest stars from 1.8 s, brightest at about 2.5 s, ending at 3.0 s. The planets start as the corners fade. Lengths, strength and the step between planets and stars are unchanged: the class `hl-wait` on the dial only moves both 0.7 s later (`--hl-w`). `hl-hint` and `hl-wait` are kept 3.3 s.
+- **Before Start** the box shows Start kompasset and no corners, so nothing waits: planets from 0.3 s and stars from 1.1 s, `hl-hint` kept 2.6 s, as in build 224.
+
 ## The next full and new moon in the Moon text (build 247, 0.99.7)
 - **Kompass › Himmelen**, under «Månen er oppe»: «Neste fullmåne: tor. 24. des. · supermåne» and «Neste nymåne: tor. 7. jan.», nearest first (`nextTxt` in `sunHtml()`, `.mn-next`). Version A of two mockups; B put them as rows in the Sol og måne fold. Approved 22 Dec.
 - **From the day shown** (`sunDate`): `moonNext(day0)` counts from local midnight, so the day of a full or new moon still shows it, and the day after moves on. Also shown without a position, since the time is the same everywhere; the date is the phone's own.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rG1aiJmIOcy/4XFCNLM2NedW0CQGkcXHxnYxl/vf4W8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dWyiWu8yvQ7Niy3jZ3eeEI4X6yq7wMDi/lat57Sk6SU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1687,11 +1687,13 @@ body.night .c-sky .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--
 .rose.hl-stars #skyStars circle.st-top{filter:drop-shadow(0 0 5px var(--ink)) drop-shadow(0 0 12px var(--ink));transform:scale(1.8);animation:st-tw 2.5s ease-in-out infinite}
 .rose.hl-stars #skyStars circle[fill="var(--sun)"]{opacity:.65}
 @keyframes st-tw{0%,100%{opacity:1}50%{opacity:.4;filter:drop-shadow(0 0 1px var(--ink));transform:scale(1.3)}}   /* deeper and livelier */
-/* entering Stjerner og planeter, the planets glow up once as a reminder of the highlight */
-.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:pl-hint 1.6s ease-in-out .3s 1;transform-box:fill-box;transform-origin:center}   /* from 0.3 s, brightest at about 1.0 s, ending at 1.9 s */
+/* entering Stjerner og planeter, the planets glow up once as a reminder of the highlight. While the compass runs the reading's
+   corners come first, at 0.6 s as on every mode, and .hl-wait moves the planets and stars 0.7 s later (--hl-w), to follow them */
+.rose.hl-wait{--hl-w:.7s}
+.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:pl-hint 1.6s ease-in-out calc(.3s + var(--hl-w, 0s)) 1;transform-box:fill-box;transform-origin:center}   /* from 0.3 s, brightest at about 1.0 s, ending at 1.9 s (1.0, 1.7 and 2.6 s after the corners) */
 @keyframes pl-hint{0%,100%{filter:none;transform:none}44%{filter:drop-shadow(0 0 3px var(--sun)) drop-shadow(0 0 7px var(--sun)) brightness(1.2);transform:scale(1.35)}}   /* at its peak as Fremhev's planets */
 /* about 0.2 s after the planets, the three brightest stars glint once, shorter and cooler (--st-gl); the delay beats the twinkle's own */
-.rose.hl-hint #skyStars circle.st-top{animation:st-hint 1.2s ease-in-out 1;animation-delay:1.1s!important;transform-box:fill-box;transform-origin:center}   /* from 1.1 s, brightest at about 1.8 s, ending at 2.3 s (the reading's corners follow at 2.2 s) */
+.rose.hl-hint #skyStars circle.st-top{animation:st-hint 1.2s ease-in-out 1;animation-delay:calc(1.1s + var(--hl-w, 0s))!important;transform-box:fill-box;transform-origin:center}   /* from 1.1 s, brightest at about 1.8 s, ending at 2.3 s (1.8, 2.5 and 3.0 s after the corners) */
 @keyframes st-hint{0%,100%{filter:none;transform:none}58%{filter:drop-shadow(0 0 5px var(--ink)) drop-shadow(0 0 12px var(--ink));transform:scale(1.8)}}   /* at its peak as Fremhev's three brightest stars */
 @media (prefers-reduced-motion: reduce){.rose.hl-hint #skyStars circle,.rose.hl-stars #skyStars circle.st-top,.rose.hl-hint #skyStars circle.st-top,.rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:none}}   /* the planets' rule named too, it outweighed the plain one */
 body.saver .rose.hl-hint #skyStars circle,body.saver .rose.hl-stars #skyStars circle.st-top,body.saver .rose.hl-hint #skyStars circle.st-top,body.saver .rose.hl-hint #skyStars circle[fill="var(--sun)"]{animation:none}
@@ -1743,8 +1745,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.7';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 247;         // raised on every commit, together with CACHE ('varde-b247') in sw.js
+const APP_VERSION = '0.99.8';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 248;         // raised on every commit, together with CACHE ('varde-b248') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -5849,10 +5851,10 @@ const cNav = (left, rLabel, rAct) => `<div class="c-nav">${left || '<span></span
    changes as the number changes. cMorphIn / cMorphOut make the next render morph Start into the reading or back (cReadFx). */
 let cMorphIn = false, cMorphOut = false;
 /* the corners glint once per visit to a mode, when the reading shows (not Start): cGlintV is the mode they glinted on,
-   cleared when the mode changes or the compass tab is left; in Stjerner og planeter on arrival they follow the planets and stars
-   (2.2 s), otherwise they come about 0.6 s in, after the morph */
+   cleared when the mode changes or the compass tab is left. They come 0.6 s in on every mode, after the morph; in Stjerner og
+   planeter the planets and stars follow them (.hl-wait) */
 let cGlintV = null;
-const C_GLINT_ARR = 2.2, C_GLINT = 0.6;
+const C_GLINT = 0.6;
 const cBl = '<i class="c-bl"></i>';   // a zero-size mark on the baseline, measured by cReadFit()
 const cLine = (deg, dir) => `<span class="c-line"><span class="c-deg"${deg === null ? '' : ' id="cDeg"'}>${deg || ''}</span><span class="c-dir"${deg === null ? '' : ' id="cDir"'}>${dir || ''}</span>${cBl}</span>`;
 function cReadHtml(){
@@ -5861,13 +5863,12 @@ function cReadHtml(){
   cMorphIn = cMorphOut = false;
   const gl = cOn && fx && cGlintV !== vw;
   if (cOn) cGlintV = vw;
-  const gd = view === 'stars' && cViewSeen !== 'stars' && stHlNow === 'off' ? C_GLINT_ARR : C_GLINT;
   const sz = `<span class="c-sz" aria-hidden="true">${T.cDirs.map(d => `<span class="c-szr"><span class="c-deg">359°</span><span class="c-dir">${d}</span></span>`).join('')}<span class="c-sz-go">${T.cStart}</span></span>`;
   const goT = `<span class="c-go-t">${T.cStart}${cBl}</span>`;
   const box = cOn
     ? `<button class="c-val" data-nav data-act="cHold" aria-pressed="${cHeld}" aria-label="${cHeld ? T.cRelease : T.cHold}"><span class="c-tint"></span><svg class="c-trace" aria-hidden="true"><rect/></svg><span class="c-crn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${cLine('–', '&nbsp;')}</button>${inn ? `<span class="c-ghost" aria-hidden="true">${goT}</span>` : ''}`
     : `<button class="chip field-on c-go" data-nav data-act="cStart">${goT}</button>`;
-  return `<div class="c-read"><div class="c-box${inn ? ' c-in' : ''}${out ? ' c-out' : ''}${gl ? ' c-glint' : ''}" id="cBox"${gl ? ` style="--c-gd:${gd}s" data-gd="${gd}"` : ''}>${sz}${box}</div><div class="c-north" id="cNorth">${northLine()}</div></div>`;
+  return `<div class="c-read"><div class="c-box${inn ? ' c-in' : ''}${out ? ' c-out' : ''}${gl ? ' c-glint' : ''}" id="cBox"${gl ? ` style="--c-gd:${C_GLINT}s" data-gd="${C_GLINT}"` : ''}>${sz}${box}</div><div class="c-north" id="cNorth">${northLine()}</div></div>`;
 }
 // the digits' ink above the baseline (all ten, so the line keeps its place whatever the number), and a text's own ink
 const cInk = (el, txt) => { const c = cInk.c || (cInk.c = document.createElement('canvas').getContext('2d')), s = getComputedStyle(el);
@@ -8356,9 +8357,10 @@ function renderStars(){
   document.title = T.stTitle + ' · ' + T.app;
   const now = new Date(), objs = state.pos ? skyVisible(now) : [], say = state.pos ? starSay(now) : '';
   const hint = cViewSeen !== 'stars' && stHlNow === 'off';   // the planets glow once on arrival; then the three brightest stars, also in Utemodus
+  const wait = hint && cOn;   // the reading's corners glint first, as on the other modes; before Start there are none to wait for
   main.innerHTML = `${cNav(backBtn(T.tabCompass), T.mwg.skyTitle, 'mwSky')}
     <div class="compass stars">
-      <svg class="rose big hl-${stHlNow}${hint ? ' hl-hint' : ''}" viewBox="-55 -55 430 430" aria-hidden="true" data-nav data-act="mwSky">
+      <svg class="rose big hl-${stHlNow}${hint ? ' hl-hint' : ''}${wait ? ' hl-wait' : ''}" viewBox="-55 -55 430 430" aria-hidden="true" data-nav data-act="mwSky">
         <g class="st-sky"><circle cx="160" cy="160" r="181" fill="none" stroke="var(--line)" stroke-width="62" opacity=".35"/>
         <circle cx="160" cy="160" r="211" fill="none" stroke="var(--line-strong)" stroke-width="1"/>
         <line x1="160" y1="-50" x2="160" y2="8" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 5"/></g>
@@ -8378,7 +8380,7 @@ function renderStars(){
     <section class="pg-sec manual"><h2 class="sec-lbl">${T.stUp}</h2>${state.pos ? stSortBtns() : ''}<div id="stList">${state.pos ? starList(objs, now) : ''}</div></section>
     <section class="pg-sec"><h2 class="sec-lbl">${T.stAbout}</h2><div class="manual guide"><details><summary>${T.howRead}</summary>${gLinks(T.stNote)}</details></div></section>`;   // the help folds as on Kompass   // Om kompasset's «Stjerner og planeter» is not repeated here: this text already says it (two facts added)
   paintCompass(); placeStarLabels();   // the dial is turned before the names are measured (getBBox), so a rebuilt dial never spins in from north
-  if (hint) setTimeout(() => { const r = document.querySelector('#main svg.rose.hl-hint'); if (r) r.classList.remove('hl-hint'); }, 2600);   // 2.6 s, just past the stars' end at 2.3 s; once only, not on the minute redraws
+  if (hint) setTimeout(() => { const r = document.querySelector('#main svg.rose.hl-hint'); if (r) r.classList.remove('hl-hint', 'hl-wait'); }, wait ? 3300 : 2600);   // just past the stars' end at 2.3 s (3.0 s after the corners); once only, not on the minute redraws
   clearInterval(skyTimer);
   skyTimer = setInterval(() => {
     const g = $('skyStars');
