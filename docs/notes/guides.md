@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Four figures and no hidden records, Phase 2 group G (build 245, 0.99.5)
+- **Four figures**, each with a numbered list after it: `pinhole-projector.svg` in Formørkelser › Hullkamera (`eclipses#pinhole`), `distress-signal.svg` in Nødsituasjon › Signaler (`emergency#signals`, after the first paragraph, so it also shows from Nødmodus), `ski-grip.svg` in Ski › Feller (`ski#skins`) and `layers.svg` in Vinterråd › Kle deg i lag (`winter#layers`).
+- **Beyond the guide text:** «midt på skia» for the grip zone (Hindér et al. 2024, Tribology Letters 72(2): 44, p. 2: grip wax in the middle of a classic ski, between the two glide zones); the short skin in the same place with its fitting in front (Svein Atle's experience, no official source found); the Sun's image «opp ned» (the rays cross in the hole).
+- In `distress-signal.svg` the answer is drawn in `--sb-ink`, not `--sb-strap`, which was too dim in Nattlys for an emergency figure.
+- **`renderWinter()`** now calls `loadSvgs()`: Vinterråd has its own renderer, and had no figures before.
+- **C2PA records removed:** 18 SVGs (15 in `guides/`, 3 in `knots/`) carried a signed content record from the tool that saved them, about 140 KB in all, never read by the app; five no longer matched after the class renaming in build 244. The drawings are unchanged. How each figure was made is in `figures.md`, the knot licences in `knots/LICENSE.md`.
+- Mockup (light and dark phone in Nattlys) approved 22 Dec; spec in the project notes, Phase 2 tab.
+
 ## Tåke og dårlig sikt: the fog in pairs figure, Phase 2 group E (build 243, 0.99.3)
 - **To og to** (`fog#pairs`) has `guides/fog-pairs.svg` after its last paragraph: two people seen from above, the bearing as a dashed line up the picture, the fog thickening ahead (a gradient of `--sb-surface`, so it follows dark mode and Nattlys). 1 the one at the back, on the line, one arm out to the side as a signal; 2 the first, stopped a little to the right of the line, still clearly seen; 3 a red arrow onto the line, with the right spot dashed; 4 the walk up; 5 a cairn faint in the fog as the known point.
 - The list repeats the guide's own words (Begge setter samme kurs; Den første går foran og stopper før hen blir borte i tåka; Den bakerste sikter langs kursen og vinker …; Så går den bakerste fram; Gjenta til dere ser et kjent punkt), so it needs no new sources: the text was checked in build 193 (Ordnance Survey, BMC, US Army FM 44-48 and FM 3-25.26, Soldier 2025). The wave arrow and the numbers are drawn above the fog layer, so they keep full colour.
