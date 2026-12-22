@@ -13912,7 +13912,7 @@ test.describe('kompass 0.91.0', () => {
     await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
     await p.locator('#main [data-act="cSkyNow"]').click();
     await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
-    // a new visit: Stjerner og planeter, after the planets and stars
+    // a new visit: Stjerner og planeter, the corners first as on the other modes, then the planets and the stars
     await p.locator('#main .c-nav .fwd').click();
     await expect(p.locator('#cBox')).toHaveClass(/c-glint/);
     const order = await p.evaluate(() => {
@@ -13921,10 +13921,10 @@ test.describe('kompass 0.91.0', () => {
       const at = (sel, name) => { const c = getComputedStyle(document.querySelector(sel)); return {start:parseFloat(c.animationDelay), peak:parseFloat(c.animationDelay) + kf(name) * parseFloat(c.animationDuration), end:parseFloat(c.animationDelay) + parseFloat(c.animationDuration)}; };
       return {pl:at('#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]', 'pl-hint'), st:at('#main svg.rose.hl-hint #skyStars circle.st-top', 'st-hint'), cr:at('#cBox .c-crn i', 'c-glint')};
     });
-    expect(order.pl.start).toBeCloseTo(0.3, 2); expect(order.pl.peak).toBeCloseTo(1.0, 1); expect(order.pl.end).toBeCloseTo(1.9, 2);
-    expect(order.st.start).toBeCloseTo(1.1, 2); expect(order.st.peak).toBeCloseTo(1.8, 1); expect(order.st.end).toBeCloseTo(2.3, 2);
-    expect(order.cr.start).toBeCloseTo(2.2, 2); expect(order.cr.end).toBeCloseTo(2.8, 2);
-    expect(order.pl.peak).toBeLessThan(order.st.peak); expect(order.st.peak).toBeLessThan(order.cr.start);
+    expect(order.cr.start).toBeCloseTo(0.6, 2); expect(order.cr.end).toBeCloseTo(1.2, 2);
+    expect(order.pl.start).toBeCloseTo(1.0, 2); expect(order.pl.peak).toBeCloseTo(1.7, 1); expect(order.pl.end).toBeCloseTo(2.6, 2);
+    expect(order.st.start).toBeCloseTo(1.8, 2); expect(order.st.peak).toBeCloseTo(2.5, 1); expect(order.st.end).toBeCloseTo(3.0, 2);
+    expect(order.cr.peak).toBeLessThan(order.pl.start); expect(order.cr.end).toBeLessThan(order.pl.peak); expect(order.pl.peak).toBeLessThan(order.st.peak);
     await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/, {timeout:5000});
     await p.locator('#main [data-act="moonRS"]').click();                    // a redraw of the mode: no glint
     await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
@@ -16035,6 +16035,42 @@ test.describe('neste fullmåne og nymåne 0.99.7', () => {
       await day('2027-02-10', [T[L].feb, /8\. mars|8 Mar/]);
       await day('2027-03-10', [T[L].mar, /./]);   // an ordinary full moon has no tag
     }
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- the reading's corners glint at the same time on all three compass modes; the planets and stars follow ---------- */
+test.describe('hjørnene først 0.99.8', () => {
+  const open = async (browser, extra) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await p.addInitScript(() => { if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = async () => 'granted'; });
+    await seed(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}, ...extra});
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    return {ctx, p, err};
+  };
+  const fwd = p => p.locator('#main .c-nav .fwd').click();
+  const delay = (p, sel) => p.locator(sel).first().evaluate(e => getComputedStyle(e).animationDelay);
+  const PL = '#main svg.rose.hl-hint #skyStars circle[fill="var(--sun)"]', ST = '#main svg.rose.hl-hint #skyStars circle.st-top', CR = '#cBox.c-glint .c-crn i';
+  for (const field of [false, true]) test(`the corners at 0.6 s on every mode while the compass runs (Utemodus ${field ? 'on' : 'off'})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {field});
+    await p.locator('#main [data-act="cStart"]').click();
+    expect(await delay(p, CR), 'Kompass').toBe('0.6s');
+    await fwd(p);
+    const d = await p.evaluate(s => s.map(x => getComputedStyle(document.querySelector(x)).animationDelay), [CR, PL, ST]);
+    expect(d, 'Stjerner og planeter').toEqual(['0.6s', '1s', '1.8s']);
+    await expect(p.locator('#main svg.rose:not(.c-was)')).not.toHaveClass(/hl-hint|hl-wait/, {timeout:6000});
+    await fwd(p);
+    expect(await delay(p, CR), 'Melkeveien nå').toBe('0.6s');
+    await settle(p, err); await ctx.close();
+  });
+  test('before Start there are no corners, so the planets and stars do not wait', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await fwd(p);
+    const d = await p.evaluate(s => s.map(x => getComputedStyle(document.querySelector(x)).animationDelay), [PL, ST]);
+    expect(d).toEqual(['0.3s', '1.1s']);
+    await expect(p.locator('#cBox')).not.toHaveClass(/c-glint/);
+    await expect(p.locator('#main svg.rose:not(.c-was)')).not.toHaveClass(/hl-wait/);
     await settle(p, err); await ctx.close();
   });
 });
