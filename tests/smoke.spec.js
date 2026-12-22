@@ -15953,3 +15953,88 @@ test.describe('galaksen ovenfra 0.99.6', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('neste fullmåne og nymåne 0.99.7', () => {
+  // the dates in the Moon text on Kompass; times (UTC) from the US Naval Observatory, aa.usno.navy.mil
+  const FULL = ['2026-12-24T01:28Z', '2027-01-22T12:17Z', '2027-02-20T23:23Z', '2027-03-22T10:43Z'];
+  const NEW = ['2027-01-07T20:24Z', '2027-02-06T15:56Z', '2027-03-08T09:30Z'];
+  test('the times are within half an hour, the nearest comes first, and the day itself counts', () => {
+    const a = HTML.indexOf('/* ---------- moon (calculated on the phone'), b = HTML.indexOf('/* ---------- end of the Moon as it stands');
+    const next = new Function(HTML.slice(a, b) + '\nreturn moonNext;')();
+    for (const [full, list] of [[true, FULL], [false, NEW]]) for (const s of list) {
+      const u = Date.parse(s), day = Math.floor(u / 86400000) * 86400000;
+      for (const from of [day, day - 10 * 86400000]) {
+        const r = next(from);
+        expect(Math.abs(r.find(m => m.full === full).at - u)).toBeLessThan(1800000);
+        expect(r[0].at).toBeLessThan(r[1].at);
+      }
+      expect(next(day + 86400000).find(m => m.full === full).at - u).toBeGreaterThan(28 * 86400000);
+    }
+  });
+  test('a date the app cannot read is ignored, and an invalid time does not hang the app', async ({browser}) => {
+    const a = HTML.indexOf('/* ---------- moon (calculated on the phone'), b = HTML.indexOf('/* ---------- end of the Moon as it stands');
+    expect(HTML).toContain('if (!isFinite(t)) return [];');   // checked first: without it the next line never ends
+    expect(new Function(HTML.slice(a, b) + '\nreturn moonEvents;')()(0.5, NaN, 2)).toEqual([]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const f = p.locator('#main input[data-sundate]'), rows = p.locator('#main section.sky .moon-row .mn-next');
+    const set = v => f.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('change', {bubbles:true})); return e.value; }, v);
+    await set('2026-12-24');
+    await expect(rows.first()).toHaveText('Neste fullmåne: tor. 24. des. · supermåne');
+    expect(await set('12026-12-24')).toBe('12026-12-24');   // the field itself takes a five-digit year
+    await expect(f).toHaveValue('2026-12-24');
+    await expect(rows.first()).toHaveText('Neste fullmåne: tor. 24. des. · supermåne');
+    await set('');   // cleared: today again
+    await expect(f).not.toHaveValue('2026-12-24');
+    await expect(rows).toHaveCount(2);
+    await settle(p, err); await ctx.close();
+  });
+  test('the folds on Kompass stay open when the date changes', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    await p.locator('#main details[data-fold="pos"] > summary').click();
+    const foOpen = () => p.evaluate(k => !!(JSON.parse(localStorage.getItem(k)).fo || {})['compass//pos'], KEY);
+    await expect.poll(foOpen).toBe(true);
+    for (const d of ['2026-12-24', '2026-12-25']) {
+      await p.locator('#main input[data-sundate]').fill(d);
+      await expect(p.locator('#main details[data-fold="pos"]')).toHaveAttribute('open', '');
+      await expect(p.locator('#main details[data-fold="sky"]')).not.toHaveAttribute('open', '');
+      await expect(p.locator('#main input[data-sundate]')).toHaveValue(d);
+    }
+    // a fold closed after a redraw is remembered as closed
+    await p.locator('#main details[data-fold="pos"] > summary').click();
+    await expect.poll(foOpen).toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+  const T = {no:{now:['Neste fullmåne: tor. 24. des. · supermåne', 'Neste nymåne: tor. 7. jan.'], later:['Neste nymåne: tor. 7. jan.', 'Neste fullmåne: fre. 22. jan. · supermåne'], feb:'Neste fullmåne: søn. 21. feb. · supermåne', mar:'Neste fullmåne: man. 22. mars'},
+    en:{now:['Next full moon: Thu 24 Dec · supermoon', 'Next new moon: Thu 7 Jan'], later:['Next new moon: Thu 7 Jan', 'Next full moon: Fri 22 Jan · supermoon'], feb:'Next full moon: Sun 21 Feb · supermoon', mar:'Next full moon: Mon 22 Mar'}};
+  for (const L of ['no', 'en']) for (const pos of [true, false]) test(`the Moon text shows both dates (${L}, ${pos ? 'with' : 'without'} a position)`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await p.clock.setFixedTime(new Date('2026-12-22T17:00:00Z'));
+    await seed(p, {lists:[], introDone:true, lang:L, ...(pos ? {pos:{lat:58.97, lon:5.73, t:Date.now()}} : {})});
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const rows = p.locator('#main section.sky .moon-row .mn-next');
+    await expect(rows).toHaveText(T[L].now);
+    if (pos) {
+      await openSky(p);
+      // the app remembers an open fold a moment after the tap; a new date sooner than that would draw it closed
+      await expect.poll(() => p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('outdoor-lists-v1')).fo || {}).length)).toBeGreaterThan(1);
+      const day = async (d, want) => {
+        await p.locator('#main input[data-sundate]').fill(d);
+        await p.locator('#main input[data-sundate]').dispatchEvent('change');
+        await expect(rows).toHaveText(want);
+      };
+      await day('2026-12-24', T[L].now);     // the day itself
+      await day('2026-12-25', T[L].later);   // the day after: the nearest first
+      // 20 Feb 23:23 UTC is 21 Feb in Norway: the date is the phone's own
+      await day('2027-02-10', [T[L].feb, /8\. mars|8 Mar/]);
+      await day('2027-03-10', [T[L].mar, /./]);   // an ordinary full moon has no tag
+    }
+    await settle(p, err); await ctx.close();
+  });
+});
