@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The next full and new moon in the Moon text (build 247, 0.99.7)
+- **Kompass › Himmelen**, under «Månen er oppe»: «Neste fullmåne: tor. 24. des. · supermåne» and «Neste nymåne: tor. 7. jan.», nearest first (`nextTxt` in `sunHtml()`, `.mn-next`). Version A of two mockups; B put them as rows in the Sol og måne fold. Approved 22 Dec.
+- **From the day shown** (`sunDate`): `moonNext(day0)` counts from local midnight, so the day of a full or new moon still shows it, and the day after moves on. Also shown without a position, since the time is the same everywhere; the date is the phone's own.
+- **Exact time:** `moonEvents()` alone is up to about 4 hours off, so the date goes through `moonPhaseAt(t, target)`, the old `fullMoonAt()` made to take new moons too (`fullMoonAt(t)` = target 0.5). Within 20 minutes of the US Naval Observatory's times for four full and three new moons, Dec 2026 – Mar 2027 (https://aa.usno.navy.mil/calculated/moon/phases?year=2027). A moon within minutes of midnight could show a day off.
+- **Not in the calendar or the notifications:** those keep the rare events only (decided 25 Nov).
+- **Fix:** picking a date (or a new position, or a sun or moon button) closed the open folds on Kompass, since `renderCompass()` redraws without `render()`, where `foldsApply()` was queued. It now queues it itself.
+
 ## The galaxy from above, the winter stars and the solar cycle (build 246, 0.99.6)
 - **Melkeveien › Hva båndet er** (`milkyway#what`) has `guides/galaxy-above.svg` after its list: seen from the north side, centre above, Sun below, Cygnus (longitude 90) to the left, as on NASA's annotated map (used only to check the layout). The arms are log-periodic spirals from Reid et al. 2019, ApJ 885, 131, Table 2 (R0 8.15 kpc; every value checked against the paper), dark over the fitted range and pale where the curve is only continued; the bar is schematic. 1 kpc = 8.6 units, so the Sun's dot is about 1,700 light-years in radius and holds all the bright winter stars.
 - **Arrows:** autumn evenings towards longitude 80 (Cygnus), winter evenings towards 172 (Auriga, near the anticentre). The seasons are the northern ones, and the texts say so: in the southern hemisphere winter evenings look towards the centre (Svein Atle asked, 22 Dec).

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LHtj8EUdv9vW/1YqvkN9p2/bRvOYqnT/DVW0aSG0uGw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IfMDzet8HBm+lSVTrDuJGXlrndnzWtTVeHfahxVegqI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1545,6 +1545,7 @@ h3.grp,h2.grp{margin:22px 0 4px;font-family:var(--head);font-weight:600;font-siz
 .moon-row{display:flex;align-items:center;gap:12px;margin-top:10px}
 .moon-row b{display:block}
 .moon-row span{color:var(--muted);font-size:.9rem}
+.moon-row .mn-next{display:block}
 .moon-ic{flex:none}
 :root{--moon:#E3D08A;--sun:#C77B0A}
 /* the small Moon: a whiter lit side, and a night side with a faint tint of the Moon; Nattlys keeps its own colours */
@@ -1742,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.6';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 246;         // raised on every commit, together with CACHE ('varde-b246') in sw.js
+const APP_VERSION = '0.99.7';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 247;         // raised on every commit, together with CACHE ('varde-b247') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1802,7 +1803,7 @@ const UI = {
       ['Do not spread disease','<p>Dry or disinfect fishing gear, waders and boat before using them in another watercourse. Gut and wash fish where you caught them. Never move fish, alive or dead, to another watercourse or another part of the same one, and never use fish from one watercourse as bait in another. Never use live fish as bait.</p>']],
       links:[['Buy a fishing licence','https://www.inatur.no'],['Recreational sea fishing','https://www.fiskeridir.no/Fritidsfiske'],['Fishing fee (salmon, sea trout, sea char)','https://www.miljodirektoratet.no/ansvarsomrader/arter-naturtyper/fiske/nar-kan-jeg-fiske-laks-sjoorret-og-sjoroye/betale-fiskeravgift/']]},
     linksTitle:'Weather and warnings', linksNote:'Opens in the browser and needs a connection.', yrLink:'Weather forecast (worldwide)', varsomLink:'Avalanche, flood and landslide warnings',
-    skyTitle:'The sky', moonTitle:'Moon', moonUp:'The moon is up', moonDown:'The moon is below the horizon', moonrise:'Moonrise', moonset:'Moonset', phaseLbl:'Phase', litLbl:'Lit', noneToday:'not this day',
+    skyTitle:'The sky', moonTitle:'Moon', moonUp:'The moon is up', moonDown:'The moon is below the horizon', nextFull:'Next full moon', nextNew:'Next new moon', moonrise:'Moonrise', moonset:'Moonset', phaseLbl:'Phase', litLbl:'Lit', noneToday:'not this day',
     phases:['New moon','Waxing crescent','First quarter','Waxing moon','Full moon','Waning moon','Last quarter','Waning crescent'], lit:n=>`${n} % lit`,
     dateAndPos:'Date and position', posLbl:'Position', linksNoPos:'They match where you are once you have fetched your position.', avalancheLocal:'Check the local avalanche service where you are.', avalancheWord:'avalanche forecast',
     addLink:'Add your own link', addLinkHint:'Add an aurora forecast, ski conditions or anything else you check before a trip.', openAll:'Expand all', foldAll:'Fold all', skyFold:'Sun and moon', privacy:'Privacy', privacyTxt:`${APP_NAME} has no account, no server and no tracking. Lists, notes and position stay on your phone and are only shared when you choose to (Share or backup). Before a note is shared, you see exactly what is sent. Private notes are encrypted on the phone with your password, and no one can open them without it. Share through Signal or similar if the content is private. The code is open, so anyone can check what the app does:`, privacyLink:`${APP_NAME} on GitHub`, linkName:'Name of the link', linkUrl:'Address', linkNotAdded:'The link was not added, the address is missing', linkBad:'The address must start with https://', linkDeleted:'Link removed', delLinkQ:'Delete the link?', delLinkMsg:n => `The link «${n}» is removed from Your links`,
@@ -2071,7 +2072,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       ['Ikke spre smitte','<p>Tørk eller desinfiser fiskeutstyr, vadere og båt før du bruker dem i et annet vassdrag. Sløy og vask fisken der du fanget den. Flytt aldri fisk, levende eller død, til et annet vassdrag eller en annen del av samme vassdrag, og bruk ikke fisk fra ett vassdrag som agn i et annet. Bruk aldri levende fisk som agn.</p>']],
       links:[['Kjøp fiskekort','https://www.inatur.no'],['Fritidsfiske i sjøen','https://www.fiskeridir.no/Fritidsfiske'],['Fiskeravgift (laks, sjøørret, sjørøye)','https://www.miljodirektoratet.no/ansvarsomrader/arter-naturtyper/fiske/nar-kan-jeg-fiske-laks-sjoorret-og-sjoroye/betale-fiskeravgift/']]},
     linksTitle:'Vær og varsler', linksNote:'Åpnes i nettleseren og krever nett.', yrLink:'Værmelding', varsomLink:'Snøskred-, flom- og jordskredvarsel',
-    skyTitle:'Himmelen', moonTitle:'Måne', moonUp:'Månen er oppe', moonDown:'Månen er under horisonten', moonrise:'Måneoppgang', moonset:'Månenedgang', phaseLbl:'Fase', litLbl:'Opplyst', noneToday:'ikke denne dagen',
+    skyTitle:'Himmelen', moonTitle:'Måne', moonUp:'Månen er oppe', moonDown:'Månen er under horisonten', nextFull:'Neste fullmåne', nextNew:'Neste nymåne', moonrise:'Måneoppgang', moonset:'Månenedgang', phaseLbl:'Fase', litLbl:'Opplyst', noneToday:'ikke denne dagen',
     phases:['Nymåne','Voksende månesigd','Første kvarter','Voksende måne','Fullmåne','Minkende måne','Siste kvarter','Minkende månesigd'], lit:n=>`${n} % opplyst`,
     dateAndPos:'Dato og posisjon', posLbl:'Posisjon', linksNoPos:'De tilpasses der du er når du har hentet posisjon.', avalancheLocal:'Sjekk den lokale skredvarslingen der du er.', avalancheWord:'snøskredvarsel',
     addLink:'Legg til egen lenke', addLinkHint:'Legg til nordlysvarsel, skiføre eller annet du sjekker før turen.', openAll:'Åpne alle', foldAll:'Lukk alle', skyFold:'Sol og måne', privacy:'Personvern', privacyTxt:`${APP_NAME} har ingen konto, ingen server og ingen sporing. Lister, notater og posisjon blir liggende på mobilen din, og deles bare når du selv velger det (Del eller sikkerhetskopi). Før et notat deles, ser du nøyaktig hva som sendes. Private notater krypteres på telefonen med passordet ditt, og ingen kan åpne dem uten det. Del via Signal eller lignende hvis innholdet er privat. Koden er åpen, så alle kan sjekke hva appen gjør:`, privacyLink:`${APP_NAME} på GitHub`, linkName:'Navn på lenken', linkUrl:'Adresse', linkNotAdded:'Lenken er ikke lagt til, adressen mangler', linkBad:'Adressen må starte med https://', linkDeleted:'Lenke fjernet', delLinkQ:'Slette lenken?', delLinkMsg:n => `Lenken «${n}» fjernes fra Dine lenker`,
@@ -5925,6 +5926,7 @@ const cSkyRow = sky => { const T = t();
       </div>
       <p class="c-pos-line${posOld() && !posBusy ? ' old' : ''}" id="cPosLine">${posLine()}</p>`; };
 function renderCompass(){
+  queueMicrotask(foldsApply);   // also on the compass's own redraws (a new date, a new position), so open folds stay open
   if (cViewSeen !== view) cGlintV = null;   // a new visit to a mode, so its corners may glint once
   if (view !== 'stars') stHlNow = 'off';
   if (view !== 'mwsky') mwDsoNow = mwPatNow = false;   // off every time Melkeveien nå opens
@@ -6816,15 +6818,20 @@ function moonPeri(t){
   }
   return per && apo ? (apo.r - r(t)) / (apo.r - per.r) : 0.5;
 }
-// a full moon time from moonEvents (the short Moon, a few hours off) made exact to within minutes: the fuller Moon
-// (moonEcl) stands opposite the Sun
-function fullMoonAt(t){
+// a full (0.5) or new (0) moon time from moonEvents (the short Moon, a few hours off) made exact to within about 20
+// minutes: the fuller Moon (moonEcl) stands opposite the Sun, or in the same direction
+function moonPhaseAt(t, target){
   const f = ms => { const d = toDays(new Date(ms)), M = RAD * (357.529 + 0.98560028 * d);
     const sun = RAD * (280.459 + 0.98564736 * d + 1.915 * Math.sin(M) + 0.020 * Math.sin(2 * M));
-    const e = moonEcl(d).lam - sun - Math.PI; return Math.atan2(Math.sin(e), Math.cos(e)); };
+    const e = moonEcl(d).lam - sun - target * 2 * Math.PI; return Math.atan2(Math.sin(e), Math.cos(e)); };
   let lo = t - 12 * 3600000, hi = t + 12 * 3600000;
   for (let k = 0; k < 30; k++){ const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
   return hi;
+}
+function fullMoonAt(t){ return moonPhaseAt(t, 0.5); }
+// the next full and new moon from t (ms, the start of a day, so the day itself counts to its end), nearest first
+function moonNext(t){
+  return [0.5, 0].map(q => ({full:q === 0.5, at:moonEvents(q, t - 86400000, 2).map(x => moonPhaseAt(x, q)).find(x => x >= t)})).sort((a, b) => a.at - b.at);
 }
 function fullMoonKind(t){ const q = moonPeri(fullMoonAt(t)); return q >= 0.9 ? 'super' : q <= 0.1 ? 'micro' : ''; }
 // full moon names, in English in both languages (decided 24 Nov), by the Old Farmer's Almanac's rules
@@ -8461,9 +8468,13 @@ function sunHtml(){
   // and to Formørkelser
   // no button row: the moon line, Sola høyest and the first eclipse row are word links (Månen, Retning om dagen, Formørkelser)
   const moonLink = wordLink('nightsky', 'moon', phaseTxt);
+  // the next full and new moon from the day shown; the same everywhere on Earth, so also without a position
+  const day0 = new Date(date + 'T00:00:00').getTime();
+  const nextTxt = moonNext(day0).map(m => { const k = m.full ? fullMoonKind(m.at) : '';
+    return `<span class="mn-next">${m.full ? T.nextFull : T.nextNew}: ${new Date(m.at).toLocaleDateString(locTag(), {weekday:'short', day:'numeric', month:'short'})}${k ? ' · ' + T.fmKind[k] : ''}</span>`; }).join('');
   let h = `<section class="pg-sec manual sky"><h2 class="sec-lbl">${T.skyTitle}</h2>`;
   if (!state.pos){
-    h += `<div class="moon-row">${moonIcon(ph.phase, 44, false)}<div><b>${moonLink}</b></div></div>
+    h += `<div class="moon-row">${moonIcon(ph.phase, 44, false)}<div><b>${moonLink}</b>${nextTxt}</div></div>
       <p class="tool-sub">${T.posNote}</p><div class="row-btns"><button class="btn primary" data-nav data-act="getPos">${posBusy ? T.posWait : T.getPos}</button></div>`;
     if (posMsg) h += `<p class="calc-warn">${posMsg}</p>`;
     return h + '</section>';
@@ -8475,12 +8486,12 @@ function sunHtml(){
   h += sunArc(sd, isToday);
   if (big) h += `<p class="sun-big">${big}</p>`;
   // the next solar and lunar eclipse seen here, and a line on the day itself
-  const day0 = new Date(date + 'T00:00:00').getTime(), ecl = eclHere(day0);
+  const ecl = eclHere(day0);
   const eSun = ecl.find(e => e.sun), eMoon = ecl.find(e => !e.sun);
   if (eSun && eSun.max < day0 + 86400000) h += `<p class="sun-big ecl-day">${T.eclSunToday(hm(new Date(eSun.from)), hm(new Date(eSun.to)), hm(new Date(eSun.max)), eclPct(eSun))}</p><p class="calc-warn">${T.eclSafe}</p>`;
   if (eMoon && eMoon.max >= day0 + 43200000 && eMoon.max < day0 + 129600000) h += `<p class="sun-big ecl-day">${T.eclMoonTonight(hm(new Date(eMoon.from)), hm(new Date(eMoon.to)), hm(new Date(eMoon.max)), T.eclTypes[eMoon.type])}</p>`;
   h += `<p class="calc-basis">${T.sunCaveat}</p>`;
-  h += `<div class="moon-row">${moonIcon(ph.phase, 44, south)}<div><b>${moonLink}</b>${up === null ? '' : `<span>${up ? T.moonUp : T.moonDown}</span>`}</div></div>`;
+  h += `<div class="moon-row">${moonIcon(ph.phase, 44, south)}<div><b>${moonLink}</b>${up === null ? '' : `<span>${up ? T.moonUp : T.moonDown}</span>`}${nextTxt}</div></div>`;
   // 2. details
   const dirOf = az => az === null ? '' : ` · ${T.cDirs[Math.round(az / 45) % 8]} ${Math.round(az)}°`;
   const rows = [];
