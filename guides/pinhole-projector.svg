@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 186" role="img" aria-label="A person with their back to a partly eclipsed Sun holds up a card with a small hole; the light through it makes a small, upside-down image of the Sun on a sheet on the ground">
+  <style>
+    .ph-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+    .ph-sun{fill:var(--sb-moon,#EFE6C8)}
+    .ph-bite{fill:var(--sb-heavy,#4F5A58)}
+    .ph-ray{stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-dasharray:4 4;opacity:.55}
+    .ph-man{stroke:var(--sb-strap,#3F7A8C);fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+    .ph-head{fill:var(--sb-strap,#3F7A8C)}
+    .ph-card{stroke:var(--sb-ink,#1D2B2A);stroke-width:4;stroke-linecap:butt}
+    .ph-sheet{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.2;stroke-linejoin:round}
+    .ph-snow{fill:var(--sb-alu,#C9D0D3);fill-opacity:.45}
+    .ph-num circle{fill:var(--sb-accent,#C8372D)} .ph-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  </style>
+  <rect class="ph-snow" x="10" y="158" width="310" height="22" rx="4"/>
+  <!-- the Sun, with the bite the Moon has taken -->
+  <clipPath id="phSunClip"><circle cx="60" cy="24" r="15"/></clipPath>
+  <circle class="ph-sun" cx="60" cy="24" r="15"/>
+  <circle class="ph-bite" cx="68" cy="15" r="14.2" clip-path="url(#phSunClip)"/>
+  <circle class="ph-ink" cx="60" cy="24" r="15"/>
+  <!-- the light crosses in the hole, so the image is upside down -->
+  <path class="ph-ray" d="M68.7 11.8L246 168M51.3 36.2L292 168"/>
+  <!-- a person with their back to the Sun, holding the card -->
+  <circle class="ph-head" cx="118" cy="88" r="9"/><path class="ph-man" d="M117 106V134M117 134L111 162M117 134L124 162"/><path class="ph-man" d="M118 109L148 119L176 112" style="stroke-width:6"/>
+  <path class="ph-card" d="M157 82L168.8 98.5M171.2 101.8L183 118"/>
+  <path class="ph-sheet" d="M232 160H306L318 177H222Z"/>
+  <ellipse class="ph-sun" cx="269" cy="168" rx="20" ry="5"/><ellipse class="ph-ink" cx="269" cy="168" rx="20" ry="5"/>
+  <!-- the image enlarged -->
+  <path class="ph-ink" d="M253 165L241 86M285 165L297 86" style="opacity:.45;stroke-width:1"/>
+  <circle class="ph-sheet" cx="269" cy="66" r="34"/>
+  <clipPath id="phImgClip"><circle cx="269" cy="66" r="23"/></clipPath>
+  <circle class="ph-sun" cx="269" cy="66" r="23"/>
+  <circle class="ph-bite" cx="257" cy="80" r="21.8" clip-path="url(#phImgClip)"/>
+  <circle class="ph-ink" cx="269" cy="66" r="23"/>
+  <g class="ph-num"><circle cx="92" cy="112" r="8"/><text x="92" y="112">1</text><circle cx="196" cy="92" r="8"/><text x="196" y="92">2</text><circle cx="312" cy="38" r="8"/><text x="312" y="38">3</text></g>
+</svg>

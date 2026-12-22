@@ -15883,3 +15883,37 @@ test.describe('figurklasser 0.99.4', () => {
     expect(bare).toEqual([]);
   });
 });
+
+test.describe('fire figurer 0.99.5', () => {
+  // pinhole projector, distress signal, grip zone and skins, layers: each in its guide section, with its list
+  const F = [
+    {g:'eclipses', sec:'pinhole', f:'pinhole-projector', no:['Stå med ryggen mot sola', 'Papp med et lite hull', 'aldri gjennom hullet'], en:['Stand with your back to the Sun', 'Card with a small hole', 'never through the hole']},
+    {g:'emergency', sec:'signals', f:'distress-signal', no:['Seks signaler i minuttet', 'Vent ett minutt', 'Gjenta', 'tre signaler i minuttet'], en:['Six signals a minute', 'Wait one minute', 'Repeat', 'three signals a minute']},
+    {g:'ski', sec:'skins', f:'ski-grip', no:['midt på skia', 'Kortfell', 'Langfell, dekker hele sålen'], en:['in the middle of the ski', 'Short skin', 'Long skin, covers the whole base']},
+    {g:'winter', sec:'layers', f:'layers', no:['Ull innerst', 'Et løsere mellomlag', 'Et romslig ytterlag', 'Luften mellom lagene'], en:['Wool closest to the skin', 'A looser mid layer', 'A roomy shell', 'Air between the layers']}
+  ];
+  test('the figure files exist and are listed for offline use', () => {
+    for (const {f} of F){
+      expect(SW).toContain(`'./guides/${f}.svg'`);
+      expect(fs.existsSync(path.join(ROOT, 'guides', f + '.svg'))).toBe(true);
+    }
+  });
+  for (const L of ['no', 'en']) for (const x of F) test(`${x.g} › ${x.sec} shows its figure and list (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:L === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:L});
+    await p.goto('./');
+    await goTab(p, 'guide'); await openRow(p, x.g);
+    const d = p.locator(`#main details[data-sec="${x.sec}"]`);
+    if (!await d.evaluate(e => e.open)) await d.locator('summary').click();
+    const fig = d.locator(`figure.sb-fig:has([data-svgsrc="guides/${x.f}.svg"])`);
+    await expect(fig.locator('[data-svgsrc] svg')).toHaveCount(1);
+    await expect(fig.locator('.fig-legend > li')).toHaveCount(x[L].length);
+    for (const [i, t] of x[L].entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    await settle(p, err); await ctx.close();
+  });
+  test('no figure carries a hidden metadata record (C2PA and the like)', () => {
+    const bad = ['guides', 'knots'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.svg')).map(f => `${d}/${f}`))
+      .filter(f => /c2pa|<metadata/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    expect(bad).toEqual([]);
+  });
+});

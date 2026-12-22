@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 184" role="img" aria-label="An arm cut across, with three layers of clothing: wool closest to the skin, a looser mid layer, and a roomy shell that keeps out wind and water, with air between the layers">
+  <style>
+    .la-skin{fill:var(--sb-board,#E3D3B5);stroke:var(--sb-ink,#1D2B2A);stroke-width:1}
+    .la-wool{fill:var(--sb-foam,#9DB58A);stroke:var(--sb-ink,#1D2B2A);stroke-width:1}
+    .la-mid{fill:var(--sb-strap,#3F7A8C);stroke:var(--sb-ink,#1D2B2A);stroke-width:1}
+    .la-shell{fill:var(--sb-heavy,#4F5A58);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.2}
+    .la-air{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:1}
+    .la-wind{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;opacity:.6;stroke-linecap:round;stroke-linejoin:round}
+    .la-drop{fill:var(--sb-strap,#3F7A8C)}
+    .la-lead{stroke:var(--sb-ink,#1D2B2A);stroke-width:1}
+    .la-num circle{fill:var(--sb-accent,#C8372D)} .la-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  </style>
+  <!-- from the outside in: shell, air, mid layer, air, wool, arm -->
+  <circle class="la-shell" cx="150" cy="92" r="80"/>
+  <circle class="la-air" cx="150" cy="92" r="74"/>
+  <circle class="la-mid" cx="150" cy="92" r="63"/>
+  <circle class="la-air" cx="150" cy="92" r="49"/>
+  <circle class="la-wool" cx="150" cy="92" r="41"/>
+  <circle class="la-skin" cx="150" cy="92" r="30"/>
+  <!-- wind and rain stop at the shell -->
+  <path class="la-wind" d="M10 74H46c15 0 17-19 4-19c-8 0-9 10-2 11M20 92H60M10 110H46c15 0 17 19 4 19c-8 0-9-10-2-11"/>
+  <path class="la-drop" d="M92 6q5 7 0 10q-5-3 0-10ZM74 20q5 7 0 10q-5-3 0-10ZM112 -1q5 7 0 10q-5-3 0-10Z" transform="translate(-14 4)"/>
+  <!-- lines from the numbers to the layers -->
+  <path class="la-lead" d="M280 92H186M270 50L204 74M260 24L212 45M270 136L211.5 122"/>
+  <g class="la-num"><circle cx="288" cy="92" r="8"/><text x="288" y="92">1</text><circle cx="278" cy="48" r="8"/><text x="278" y="48">2</text><circle cx="268" cy="21" r="8"/><text x="268" y="21">3</text><circle cx="278" cy="139" r="8"/><text x="278" y="139">4</text></g>
+</svg>

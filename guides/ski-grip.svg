@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 150" role="img" aria-label="Three skis seen from below: grip wax in the middle of the ski, a short skin in the middle, and a long skin over the whole base">
+  <style>
+    .sk-ski{fill:var(--sb-board,#E3D3B5);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.4;stroke-linejoin:round}
+    .sk-wax{fill:var(--sb-accent,#C8372D);fill-opacity:.35}
+    .sk-skin{fill:var(--sb-strap,#3F7A8C);stroke:var(--sb-ink,#1D2B2A);stroke-width:1}
+    .sk-nap{stroke:var(--sb-surface,#fff);fill:none;stroke-width:1;opacity:.7;stroke-linejoin:round}
+    .sk-fit{stroke:var(--sb-ink,#1D2B2A);stroke-width:3;stroke-linecap:round}
+    .sk-num circle{fill:var(--sb-accent,#C8372D)} .sk-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  </style>
+  <!-- grip wax in the middle, between the two glide zones -->
+  <path class="sk-ski" d="M16 26Q90 25 160 27T278 24Q300 25 314 34Q300 43 278 44Q230 41 160 41T16 42Q12 34 16 26Z"/><rect class="sk-wax" x="116" y="27.6" width="92" height="12.8"/>
+  <!-- a short skin in the same place, held by its fitting at the front -->
+  <path class="sk-ski" d="M16 74Q90 73 160 75T278 72Q300 73 314 82Q300 91 278 92Q230 89 160 89T16 90Q12 82 16 74Z"/><rect class="sk-skin" x="116" y="76.5" width="92" height="11" rx="2"/><path class="sk-nap" d="M121 78l5 4l-5 4M128 78l5 4l-5 4M135 78l5 4l-5 4M142 78l5 4l-5 4M149 78l5 4l-5 4M156 78l5 4l-5 4M163 78l5 4l-5 4M170 78l5 4l-5 4M177 78l5 4l-5 4M184 78l5 4l-5 4M191 78l5 4l-5 4M198 78l5 4l-5 4"/><path class="sk-fit" d="M211 78V86"/>
+  <!-- a long skin over the whole base -->
+  <path class="sk-ski" d="M16 122Q90 121 160 123T278 120Q300 121 314 130Q300 139 278 140Q230 137 160 137T16 138Q12 130 16 122Z"/><path class="sk-skin" d="M20 124Q90 123 160 124.500T276 122.500Q296 124 306 130Q296 136 276 137.500Q230 135.500 160 135.500T20 136Z"/><path class="sk-nap" d="M26 126l5 4l-5 4M33 126l5 4l-5 4M40 126l5 4l-5 4M47 126l5 4l-5 4M54 126l5 4l-5 4M61 126l5 4l-5 4M68 126l5 4l-5 4M75 126l5 4l-5 4M82 126l5 4l-5 4M89 126l5 4l-5 4M96 126l5 4l-5 4M103 126l5 4l-5 4M110 126l5 4l-5 4M117 126l5 4l-5 4M124 126l5 4l-5 4M131 126l5 4l-5 4M138 126l5 4l-5 4M145 126l5 4l-5 4M152 126l5 4l-5 4M159 126l5 4l-5 4M166 126l5 4l-5 4M173 126l5 4l-5 4M180 126l5 4l-5 4M187 126l5 4l-5 4M194 126l5 4l-5 4M201 126l5 4l-5 4M208 126l5 4l-5 4M215 126l5 4l-5 4M222 126l5 4l-5 4M229 126l5 4l-5 4M236 126l5 4l-5 4M243 126l5 4l-5 4M250 126l5 4l-5 4M257 126l5 4l-5 4M264 126l5 4l-5 4M271 126l5 4l-5 4M278 126l5 4l-5 4M285 126l5 4l-5 4M292 126l5 4l-5 4"/>
+  <g class="sk-num"><circle cx="162" cy="14" r="8"/><text x="162" y="14">1</text><circle cx="162" cy="62" r="8"/><text x="162" y="62">2</text><circle cx="162" cy="110" r="8"/><text x="162" y="110">3</text></g>
+</svg>
