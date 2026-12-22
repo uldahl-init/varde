@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Field use and consistency (build 252, 0.99.12)
+Findings P10 to P17 from the whole-app review of 22 Dec 2026 («Phase 3 – review» in the project notes). Approved 22 Dec 2026. The only text changed is the last line of Is og elv › Går du gjennom (the sentence only held links).
+- **Tap areas:** `.back` is about 49 px high (53 in Utemodus); its margins take back what the padding adds, so nothing moves. The calculator links, «+ Legg til i Dine lenker», the small buttons in guides and the emergency numbers (31 px before) reach about 48 px with an invisible `::after`, as the word links do. Web links in running text get the word links' 9 px above and below, not more, since they stand close to the next fold.
+- **Guide cards:** text, numbered lists, web links, buttons, the Moon and the Milky Way pictures share one margin (14 px), with the same space below when they stand last. A figure has no frame of its own inside a card (`.guide details > .sb-fig`): the card is the frame. Figures outside the cards keep theirs.
+- **A link standing alone** is a word link everywhere except in Nødsituasjon, where the buttons stay. `renderPhone()` now runs `gLinks()` for this (part of C5).
+- **Punctuation after a link:** `gLinks()` wraps the link and the mark after it in `.wl-end` (no line break inside, while the link itself may still wrap). A word joiner (U+2060) was tried first and had no effect in Chrome, since the link is a button. Before this, 21 of 462 ended up alone on the next line.
+- **Calculator links** stand right under the result: on top in Drivstoff and Drikkevann, last on the page in Mat, where the packing result stands.
+- **Dropped:** P18 and C3 (heading classes outside the three levels): each has a clear job, and tidying them changes nothing a user sees.
+
 ## Night lights and large text (build 251, 0.99.11)
 Findings P1, P2, P3, P6, P7, P8 and P9 from the whole-app review of 22 Dec 2026 («Phase 3 – review» in the project notes), and one fault found on the way. Approved 22 Dec 2026. Styles only, no text changed.
 - **One colour in the night lights:** the browser's own date field was white, plain web links in running text were browser blue, and the energy meter in Mat kept its red, yellow and green. The date field is now an ordinary field (`appearance:none`, its calendar icon drawn as a mask in `--ink`); the calendar that opens belongs to the phone and only follows `color-scheme`. Links take `--link`, through `:where(main) a:not([class])` so that every rule with a class still wins (the photo credits keep their quiet colour). The meter's zones are one colour in three strengths.
