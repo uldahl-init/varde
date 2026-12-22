@@ -5071,10 +5071,10 @@ test.describe('fra testing 0.28.1', () => {
    verdict in bold, the buttons to Kart og kompass and Retning om dagen and back from Retning om dagen (under
    Skyggestokken). And the calendar file's text escape: a semicolon becomes \; as RFC 5545 asks. */
 test.describe('tegn i naturen 0.33', () => {
-  const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen ›',
+  const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen›',
       secs:['Snøen som smelter', 'Gamle kirker', 'Maurtua', 'Mose på trærne', 'Ring rundt sola eller månen', 'Fra fortellingene'],
       verdicts:['Ganske sikkert.', 'Ofte, men ikke alltid.', 'Delvis.', 'Lite sikkert.', 'Et værtegn, ikke et retningstegn.'], q:'maurtua'},
-    en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature ›',
+    en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature›',
       secs:['Melting snow', 'Old churches', 'The ant mound', 'Moss on trees', 'A ring around the sun or moon', 'From the stories'],
       verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits in Navigasjon (build 191)', () => {
@@ -5101,7 +5101,7 @@ test.describe('tegn i naturen 0.33', () => {
     await expect(p.locator('#listName')).toHaveText(X.day);
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
     const back = p.locator('#main [data-act="openGuide"][data-guide="signs"]');
-    await expect(back).toHaveText(X.back);
+    await expect(back).toHaveText(X.back);   // a word link too (build 252)
     await back.click();
     await expect(p.locator('#listName')).toHaveText(X.title);
     expect(err).toEqual([]);
