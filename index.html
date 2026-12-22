@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ynFlgQCU24U984J2w2qkbi9TPC0Xe8OMi0QSYSNwPwY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HBtiAA/ZsrUTnsdozIJCEzwXK+C/6lptq5Lr8RogJqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -214,8 +214,9 @@ main.seeing .check.see .mark{display:none}
 body.field .in-guides{min-height:48px;padding:8px 16px;border-width:2px}
 .back{display:inline-flex;align-items:center;gap:4px;margin-top:14px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:6px 0}
 .tool-sub{color:var(--muted);margin:6px 0 0}
-.calc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;align-items:end}
-.cfield{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted);font-weight:600}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(6.6rem,calc(50% - 6px))),1fr));gap:12px;margin-top:16px;align-items:end}
+.cfield .btn{white-space:normal;min-height:48px;padding:8px 10px;line-height:1.25}
+.cfield{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted);font-weight:600}
 .lk-fields{display:flex;flex-direction:column;gap:14px}   /* the name field kept clear of the «Adresse» label */
 .cfield input{font-size:1.15rem;font-variant-numeric:tabular-nums}
 .calc-result{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -253,6 +254,7 @@ main details:not(.bk-text) > summary::after{content:"";position:absolute;right:1
 main details[open]:not(.bk-text) > summary::after{transform:rotate(180deg)}
 main details.knot > summary::after{top:28px}
 @media (prefers-reduced-motion: reduce){main details > summary::after{transition:none}}
+:where(main) a:not([class]){color:var(--link)}   /* a plain link in running text */
 .manual details p{margin:0;padding:0 14px 14px;line-height:1.55}
 .sky details.fold{margin-top:14px}
 .sky .fold-in{padding:0 14px 14px}
@@ -262,7 +264,7 @@ main details.knot > summary::after{top:28px}
 .btn.add-link{border:1.5px dashed var(--line-strong);background:transparent;gap:6px}
 .btn.add-link span{font-size:1.2em;line-height:1;font-weight:600;margin-right:6px}
 .food-out{list-style:none;margin:0;padding:0}
-.food-out li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.food-out li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
 .food-out li:first-child{border-top:0}
 .food-out .q{font-family:var(--head);font-weight:600;font-size:1.35rem;color:var(--red);white-space:nowrap;font-variant-numeric:tabular-nums}
 .kcal-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:16px}
@@ -286,6 +288,8 @@ main details.knot > summary::after{top:28px}
 .lchart .lc-head{display:grid;align-items:end}  /* the list cards' .lc-head (display:flex) overrode the chart's grid, so the column headings slid left */
 .lc-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;color:var(--muted);font-weight:600;line-height:1.2}
 .lc-row{padding:6px 0;border-top:1px solid var(--line)}
+.lchart .lc-head{overflow-wrap:normal}
+.lchart .lc-cols span{font-size:min(1em,3.4vw)}
 .lc-lab{font-weight:600;line-height:1.2}
 .lc-lab small{display:block;color:var(--muted);font-weight:400}
 .lc-track{position:relative;height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--bg) 0 20%,transparent 20% 40%)}
@@ -458,9 +462,11 @@ body[data-skin="berg"] .pg-sec a{color:color-mix(in srgb,var(--link) 80%,var(--i
 :root body.night.night{--gnav:var(--ink);--gsafe:var(--ink);--gfood:var(--ink);--ghealth:var(--muted);--gsky:var(--ink);--gword:var(--ink)}
 .link-btn .gh-ic{width:16px;height:16px;margin-right:4px}
 .em-list{list-style:none;margin:0;padding:0}
-.em-list li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.em-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
 .em-list li:first-child{border-top:0}
-.em-num{min-width:6.2em;font-family:var(--head);font-weight:600;font-size:1.25rem;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.em-list li > span{flex:1 1 8em;min-width:0}   /* goes under the number when there is no room beside it */
+.em-num{min-width:5.6em;font-family:var(--head);font-weight:600;font-size:1.25rem;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.em-list.short .em-num{min-width:3em}
 .em-note{color:var(--muted);font-size:.9rem}
 /* Søk i Guider: magnifier at the right of the intro line, the field takes the line when open */
 .gs-line{display:flex;align-items:center;gap:12px;margin-top:6px;min-height:48px}
@@ -770,6 +776,7 @@ body[data-skin="fjord"]{--bg:#E8EEF2;--surface:#FFFFFF;--ink:#17262F;--muted:#5A
 .skin-btn .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);opacity:.25;pointer-events:none}
 .skin-btn.holding .fill{width:100%;transition:width 1s linear}
 .skin-btn>span{position:relative;z-index:1}
+.skin-btn .sn{min-width:0;overflow-wrap:anywhere}
 .skin-hint{margin:8px 2px 12px;font-size:.85rem;color:var(--muted)}
 body.skinview header.top,body.skinview main,body.skinview #tabbar,body.skinview #toast{visibility:hidden!important}
 body.skinview::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:inherit;background-size:inherit;background-position:inherit;background-repeat:inherit;filter:contrast(2.6)}
@@ -1048,6 +1055,7 @@ header .list-switch h1.one-line{display:block;white-space:nowrap;-webkit-line-cl
 .st-sym{flex:none;width:28px;height:28px}
 .st-name{flex:1;font-weight:600}
 .st-pos{text-align:right;font-variant-numeric:tabular-nums}
+.st-pos,.st-pos small{min-width:0;overflow-wrap:anywhere}
 .st-pos small{display:block;color:var(--muted);font-size:.85rem}
 .st-sort{display:grid;grid-template-columns:1fr 1fr;margin:8px 0 6px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
 .st-sort .chip{border:0;border-radius:0;min-height:46px;padding:8px 10px;background:transparent}
@@ -1413,7 +1421,7 @@ body.saver *{transition:none!important}
 /* a switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line
    (replaces 163's Utemodus-only exception; Utseende keeps its lines) */
 .role:has(+ .f-lbl, + .seg, + .sky-hidden){border-bottom:0}
-.seg{display:flex;gap:2px;margin:0 0 6px 62px;padding:3px;border:1px solid var(--line-strong);border-radius:999px}
+.seg{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 6px 62px;padding:3px;border:1px solid var(--line-strong);border-radius:26px}
 .seg button{flex:1 1 auto;white-space:nowrap;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .seg.off{opacity:.45}
@@ -1454,6 +1462,8 @@ body.saver *{transition:none!important}
 .lc-actions .lc-out{--out:color-mix(in srgb,var(--ink) 7%,var(--surface));background:var(--out);border-color:var(--out)}
 .lc-actions .lc-out svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row-btns .btn,main p .btn{max-width:100%;white-space:normal}   /* a long label wraps only when it is wider than the page */
+main{overflow-wrap:break-word}
 /* the note's buttons, one even row, an icon over a short word */
 .note-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px}
 .note-acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;min-width:0;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;padding:6px 2px}
@@ -1480,10 +1490,10 @@ body.saver *{transition:none!important}
 .bk-msg.ok{border:2px solid var(--lichen)}
 .bk-text{margin-top:10px}
 .bk-text summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 0}
-.intro{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.intro{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;justify-content:center;padding:24px 20px 0;overflow-y:auto}
 .intro[hidden]{display:none}
-.intro-card{width:100%;max-width:440px;text-align:center}
-.intro-ic svg{width:96px;height:96px;fill:none;stroke:var(--red);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.intro-card{width:100%;max-width:440px;margin:auto;text-align:center}
+.intro-ic svg{width:min(96px,13vh);height:min(96px,13vh);fill:none;stroke:var(--red);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .intro-card h2{font-family:var(--head);font-weight:600;font-size:2rem;margin:14px 0 8px}
 .intro-card p{color:var(--muted);line-height:1.55;margin:0 auto;max-width:380px}
 .intro-lang{display:flex;gap:10px;justify-content:center;margin-top:18px}
@@ -1491,10 +1501,10 @@ body.saver *{transition:none!important}
 .intro-dots{display:flex;gap:8px;justify-content:center;margin-top:22px}
 .intro-dots i{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}
 .intro-dots i.on{background:var(--red)}
-.intro-nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+.intro-nav{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 0 calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg)}
 .intro-nav .btn{min-height:52px;padding:12px 22px}
 .sun-big{font-family:var(--head);font-weight:600;font-size:1.6rem;color:var(--red);color:color-mix(in srgb,var(--red) 75%,var(--ink));margin:12px 0 6px}
-.food-out .q.sm{font-size:1.1rem;color:var(--ink)}
+.food-out .q.sm{font-size:1.1rem;color:var(--ink);margin-left:auto;text-align:right;white-space:normal}
 .links{display:flex;flex-direction:column;gap:8px}
 .links + .plan-link{margin-top:14px}
 .links .btn{display:block;text-align:left;white-space:normal;text-decoration:none;color:var(--ink)}
@@ -1518,6 +1528,13 @@ h3.grp,h2.grp{margin:22px 0 4px;font-family:var(--head);font-weight:600;font-siz
 .gauge .z.red{background:#D64545}
 .gauge .z.yellow{background:#E3A81B}
 .gauge .z.green{background:#3E9A55}
+body.night .gauge .z{background:var(--ink)}
+body.night .gauge .z.red{opacity:.22}
+body.night .gauge .z.yellow{opacity:.5}
+body.night .fig-num{color:#000}
+:root body.night.night{--on-red:#000}   /* text on a filled red or green button */
+body.night .sb-fig [class$='-num'] text{fill:#000}
+body.night .sb-fig [stroke='#fff']{stroke:var(--ink)}
 .gauge .marker{position:absolute;top:-3px;bottom:-3px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
 .gauge-scale{position:relative;height:18px;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .gauge-scale span{position:absolute;top:2px;transform:translateX(-50%)}
@@ -1613,7 +1630,14 @@ body.night{--link:var(--ink)}
 
 .add-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 
-input[type=text],input[type=password],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;width:100%}
+input[type=text],input[type=password],input[type=date],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;width:100%}
+/* the date field: the browser's own box is white in every mode, also in Nattlys */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;min-height:48px;font-weight:400;color-scheme:light}
+input[type=date]::-webkit-calendar-picker-indicator{width:20px;height:20px;padding:0;margin-left:4px;opacity:1;background:var(--ink);cursor:pointer;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='2'/%3E%3Cpath d='M3.5 10h17M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='2'/%3E%3Cpath d='M3.5 10h17M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) input[type=date]{color-scheme:dark}}
+:root[data-theme="dark"] input[type=date],body.night input[type=date]{color-scheme:dark}
 textarea{font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:110px;resize:vertical}
 .btn{font-weight:600;border-radius:10px;padding:10px 16px;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer;white-space:nowrap}
 .btn.small{padding:6px 12px;font-size:.9rem}
@@ -1747,8 +1771,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.10';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 250;         // raised on every commit, together with CACHE ('varde-b250') in sw.js
+const APP_VERSION = '0.99.11';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 251;         // raised on every commit, together with CACHE ('varde-b251') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -5044,8 +5068,8 @@ function emMarks(html, lang, rg){
   };
   // [[call]] = the general emergency line (Om rådene), by the same place rules
   // [[calls]] = the numbers to call (Nødsituasjon); Nødmodus draws the same numbers from emPlace()
-  html = String(html).replace(/\[\[calls\]\]/g, () => pl === 'no' ? `<ul class="em-list"><li>${num('113', '113')}<span>${E.med}</span></li><li>${num('112', '112')}<span>${E.police}</span></li><li>${num('110', '110')}<span>${E.fire}</span></li></ul>`
-    : pl === 'eu' ? `<ul class="em-list"><li>${num('112', '112')}<span>${E.eu112}</span></li></ul>` : `<p>${E.noteFar}</p>`);
+  html = String(html).replace(/\[\[calls\]\]/g, () => pl === 'no' ? `<ul class="em-list short"><li>${num('113', '113')}<span>${E.med}</span></li><li>${num('112', '112')}<span>${E.police}</span></li><li>${num('110', '110')}<span>${E.fire}</span></li></ul>`
+    : pl === 'eu' ? `<ul class="em-list short"><li>${num('112', '112')}<span>${E.eu112}</span></li></ul>` : `<p>${E.noteFar}</p>`);
   return String(html).replace(/\[\[emergency\]\]/g, block).replace(/\[\[em\]\]/g, () => pl === 'no' ? '<b>113</b>' : pl === 'eu' ? '<b>112</b>' : E.local)
     .replace(/\[\[call\]\]/g, () => pl === 'no' ? E.callNo : pl === 'eu' ? E.callEu : E.callFar);
 }

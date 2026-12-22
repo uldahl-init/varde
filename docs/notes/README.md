@@ -134,7 +134,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - A new guide, Posisjon og koordinater, after Kart og kompass: the numbers in Nødmodus, three formats, reading them out, AML, UTM (with a new section in Kart og kompass), satellite SOS in Mobilen på tur (build 194, 0.73.0)
 - Word links and afterglow (build 111, 0.37.0)
 
-## `look.md` – Look and feel: skins, light, folds, messages (54 KB)
+## `look.md` – Look and feel: skins, light, folds, messages (56 KB)
+- Night lights and large text (build 251, 0.99.11)
 - Share the app: «Del Varde» with a QR code at the top of Innstillinger; the pattern under the skins (build 199, 0.76.0)
 - A quiet sound per skin in the full-screen view, with a speaker button (build 198, 0.75.0)
 - Fjell's ridges on a canvas (build 171, 0.69.1)
