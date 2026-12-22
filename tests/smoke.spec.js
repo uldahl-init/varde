@@ -14868,12 +14868,13 @@ test.describe('sikkerhetsskanning 0.95.1', () => {
     expect(Date.now() - t0).toBeLessThan(5000);
     await p.locator('#panel [data-s="ok"]').click();
     const note = '{"v":1,"k":"note","ti":"Stor","tx":"' + 'a'.repeat(1200000) + '"}';
-    await p.goto('about:blank'); t0 = Date.now();
-    await p.goto('./#note=' + zCode(note));
-    await expect(p.locator('#panel')).toContainText('Denne notatlenken kunne ikke leses', {timeout:5000});
+    // the second link in a new tab: OK closes the first notice with a step back, which can land while the next page opens
+    const q = await ctx.newPage(), err2 = watchErrors(q); t0 = Date.now();
+    await q.goto('./#note=' + zCode(note));
+    await expect(q.locator('#panel')).toContainText('Denne notatlenken kunne ikke leses', {timeout:5000});
     expect(Date.now() - t0).toBeLessThan(5000);
-    expect((await stored(p)).lists).toEqual([]);
-    await p.waitForTimeout(300); expect(err).toEqual([]);
+    expect((await stored(q)).lists).toEqual([]);
+    await q.waitForTimeout(300); expect([...err, ...err2]).toEqual([]);
     await ctx.close();
   });
 
@@ -16261,5 +16262,99 @@ test.describe('tydeligere meldinger 0.99.10', () => {
     const js = HTML.replace(/^\s*\/\/.*$/gm, '');
     expect(js.match(/(?:Mer om (?:å )?|More (?:on|about) )\[\[g:/g)).toBeNull();
     expect(js.match(/'Avslutt utemodus'|'Avslutt nødmodus'|'Fold all'|forhåndsvisningen|toppen av mobilen'/g)).toBeNull();
+  });
+});
+
+/* ---------- build 251 (0.99.11): night lights and large text ----------
+   Every page Utemodus shows is photographed in Rødt and Grønt nattlys and must hold no other colour; no page is wider
+   than the screen with large text; the introduction's button stays in view. */
+test.describe('nattlys og stor tekst 0.99.11', () => {
+  const PLAN = ['food', 'fuel', 'drinking', 'weight', 'water', 'wind'];
+  const PAGES = [['list', null], ['list', 'lists'], ['notes', null], ['notes', 'note:n1'], ['plan', null], ...PLAN.map(k => ['plan', 'tool:' + k]),
+    ['guide', null], ...guideKeysFromSource().map(k => ['guide', 'tool:' + k]), ['compass', null], ['compass', 'stars'], ['compass', 'mwsky']];
+  const base = lang => ({v:2, lang, introDone:true, hidePacked:false, bkLast:Date.now(), pos:{lat:58.97, lon:5.73, t:Date.now(), acc:12},
+    std:{done:{}, modes:{}, light:{}, open:{'std:start':true}}, lists:[], links:[], packW:{items:[{id:'w1', name:'Telt', g:1800, cat:'Overnatting'}]},
+    notes:[{id:'n1', title:'Tur', text:'Hei', t:Date.now(), c:2, pin:true}, {id:'n2', title:'Fiske', text:'Vann', t:1, c:4}]});
+  // one page opened on its own, with every fold open; the state is stored before the app starts
+  const start = async (browser, lang, opts) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}, reducedMotion:'reduce', ...opts});
+    await p.addInitScript(key => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(key, s); sessionStorage.removeItem('put'); } }, KEY);
+    await seed(p, base(lang));
+    await p.goto('./');
+    const open = async (tab, view, look) => {
+      await p.evaluate(s => sessionStorage.setItem('put', s), JSON.stringify({...base(lang), ...look, lastNav:{tab, view}}));
+      await p.reload();
+      await expect(p.locator('#main')).not.toBeEmpty();
+      for (let k = 0; k < 3; k++) await p.evaluate(() => document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }));
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForLoadState('networkidle');
+      await p.waitForTimeout(250);
+    };
+    return {ctx, p, err, open};
+  };
+
+  for (const hue of ['red', 'green']) for (const part of [0, 1]) test(`every page is one colour in the ${hue} night light (${part + 1} of 2)`, async ({browser}) => {
+    const {ctx, p, err, open} = await start(browser, 'no');
+    const lens = await ctx.newPage();   // reads the pictures; the app's own policy would not allow it on its page
+    for (const [tab, view] of PAGES.filter((x, i) => i % 2 === part)){
+      await open(tab, view, {field:true, night:true, nightHue:hue});
+      const png = (await p.screenshot({fullPage:true})).toString('base64');
+      // how many points hold clearly more of another colour than the light's own (softened edges allowed)
+      const wrong = await lens.evaluate(async ([b64, ch]) => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+        const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data, o = [0, 1, 2].filter(x => x !== ch);
+        let n = 0, at = null;
+        for (let i = 0; i < d.length; i += 4) if (Math.max(d[i + o[0]], d[i + o[1]]) > d[i + ch] * .62 + 45){ n++; if (!at) at = [i / 4 % c.width, Math.floor(i / 4 / c.width), d[i], d[i + 1], d[i + 2]]; }
+        return {n, at};
+      }, [png, hue === 'red' ? 0 : 1]);
+      expect(wrong.n, `${view || tab}: other colours, the first at x, y with r, g, b ${wrong.at}`).toBeLessThan(20);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`no page is wider than the screen with large text (${lang})`, async ({browser}) => {
+    const {ctx, p, err, open} = await start(browser, lang, {viewport:{width:360, height:780}});
+    const wide = pct => p.evaluate(z => { document.documentElement.style.fontSize = z + '%'; return document.documentElement.scrollWidth - innerWidth; }, pct);
+    for (const [tab, view] of [...PAGES, ['list', 'settings'], ['list', 'howto'], ['list', 'manual']]){
+      await open(tab, view, {});
+      for (const pct of [115, 130, 150, ...(/emergency|firstaid|meds/.test(view || '') ? [200] : [])]) expect(await wide(pct), `${view || tab} at ${pct} %`).toBeLessThanOrEqual(0);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the date field looks like the other fields in every mode, and a date still works', async ({browser}) => {
+    const {ctx, p, err, open} = await start(browser, 'no');
+    for (const look of [{}, {theme:'dark'}, {field:true, night:true, nightHue:'red'}, {field:true, night:true, nightHue:'green'}]){
+      await open('plan', 'tool:food', look);
+      const css = sel => p.locator(sel).first().evaluate(e => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.borderTopColor, s.borderTopLeftRadius]; });
+      const field = await css('#main .cfield input');
+      await open('compass', null, look);
+      expect(await css('#main [data-sundate]'), JSON.stringify(look)).toEqual(field);
+    }
+    await open('compass', null, {});
+    await p.locator('#main [data-sundate]').fill('2027-06-21');
+    await expect(p.locator('#main [data-sundate]')).toHaveValue('2027-06-21');
+    await expect(p.locator('#main .sky')).toContainText('Sola høyest');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the introduction scrolls, and its button stays in view with large text', async ({browser}) => {
+    for (const [w, h, pct] of [[360, 640, 100], [360, 640, 130], [360, 780, 150], [390, 844, 100]]){
+      const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:w, height:h}});
+      await p.addInitScript(z => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = z + '%'; }), pct);
+      await p.goto('./');
+      await expect(p.locator('#intro')).toBeVisible();
+      for (let k = 0; k < 8 && await p.locator('#intro').isVisible(); k++){
+        const next = p.locator('#intro .intro-nav .btn.primary'), b = await next.boundingBox();
+        expect(b.y + b.height, `step ${k} at ${w} × ${h}, ${pct} %`).toBeLessThanOrEqual(h);
+        // the first words can be reached too
+        expect(await p.locator('#intro').evaluate(e => { e.scrollTop = 0; return e.querySelector('h2').getBoundingClientRect().top; })).toBeGreaterThanOrEqual(0);
+        await next.click();
+      }
+      await expect(p.locator('#intro')).toBeHidden();
+      await settle(p, err); await ctx.close();
+    }
   });
 });

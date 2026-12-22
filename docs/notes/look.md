@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Night lights and large text (build 251, 0.99.11)
+Findings P1, P2, P3, P6, P7, P8 and P9 from the whole-app review of 22 Dec 2026 («Phase 3 – review» in the project notes), and one fault found on the way. Approved 22 Dec 2026. Styles only, no text changed.
+- **One colour in the night lights:** the browser's own date field was white, plain web links in running text were browser blue, and the energy meter in Mat kept its red, yellow and green. The date field is now an ordinary field (`appearance:none`, its calendar icon drawn as a mask in `--ink`); the calendar that opens belongs to the phone and only follows `color-scheme`. Links take `--link`, through `:where(main) a:not([class])` so that every rule with a class still wins (the photo credits keep their quiet colour). The meter's zones are one colour in three strengths.
+- **White on a filled button:** with the phone in light mode `--on-red` stayed white in the night lights, on the Utemodus button and in the numbers of the drawings. It is black there, also in `.fig-num` and the drawings' own `…-num` groups.
+- **Large text** (the phone's text size, which changes the root font size): rows that hold a number and a text wrap (`.em-list`, `.food-out`), grids and fields may shrink (`min-width:0`), labels of buttons in rows wrap, and `main` breaks a word that is wider than the page. The number column is narrower for the three short emergency numbers (`.em-list.short`), so their text has more room at normal size too. The lens chart's column heads shrink instead of breaking.
+- **The introduction** is `position:fixed` and could not scroll, so with large text the last button ended below the screen. It now scrolls, with the buttons in a sticky row at the bottom and a smaller icon on low screens.
+- **Known limit:** at 200 % on a 360 px wide screen Stjerner og planeter is 3 px too wide.
+- **Not changed:** the faint text in Rødt nattlys (P4), until Svein Atle has looked at it in the dark.
+
 ## Share the app, and the pattern under the skins (build 199, 0.76.0)
 - **What** (Svein Atle, 16 Dec 2026: the app had no way to share itself): «Del Varde» / «Share Varde» at the very top of Innstillinger, in a section of its own with no heading (`.app-share`, the first `.pg-sec`, so Utseende keeps its line under it). Calm, with no box (chosen 16 Dec over a boxed card and a two-button card; the box can come later): the app icon (`icon.svg`, rounded), «Tips en turvenn om appen», a QR button and a share button in the accent colour, both 44 px. Innstillinger is closed in Utemodus, so never there.
 - **Del** (`shareApp()`) opens the phone's share sheet with the title `APP_NAME`, the line `shareAppText` («Varde – pakkliste, kompass og guider for tur. Gratis, uten reklame.»; chosen 16 Dec) and `APP_URL`. Where there is no share sheet, it opens the QR sheet, where the link can be copied.
