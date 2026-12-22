@@ -267,7 +267,7 @@ Svein Atle 5 Dec 2026 asked for meteor showers in the calendar: they had been in
 - The Kompass test for the line order also checks that the degrees and the letter share a line and the smaller size.
 
 ## Holdt flatt under the buttons (build 114, 0.39.1)
-- On Kompass the line «Holdt flatt: viser retningen til toppen av mobilen» / «Holdt oppreist: viser retningen du ser» (`#cMode`) moved from under the reading to under the position line, after the buttons (Svein Atle 30 Nov), so «Hold retningen» sits right under the degrees and «Sann nord · misvisning» and is on the first screen at 390 × 780. It takes no room while the compass is off (`.compass.first > .c-mode:empty`). Stjerner og planeter and Melkeveien nå keep it under their reading.
+- On Kompass the line «Holdt flatt: viser retningen til toppen av mobilen» (from build 250 «… toppen av skjermen», since the phone can be held sideways) / «Holdt oppreist: viser retningen du ser» (`#cMode`) moved from under the reading to under the position line, after the buttons (Svein Atle 30 Nov), so «Hold retningen» sits right under the degrees and «Sann nord · misvisning» and is on the first screen at 390 × 780. It takes no room while the compass is off (`.compass.first > .c-mode:empty`). Stjerner og planeter and Melkeveien nå keep it under their reading.
 - Smoke test «Kompass: the held-flat line sits under the buttons …».
 
 ## The dial there and back, lined up (build 113, 0.39.0)
