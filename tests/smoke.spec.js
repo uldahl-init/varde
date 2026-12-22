@@ -15785,3 +15785,32 @@ test.describe('retning-figurer 0.99.2', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('tåke-figur 0.99.3', () => {
+  // the fog in pairs figure in Tåke og dårlig sikt › To og to: five numbered steps
+  const open = async (browser, lang) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./');
+    return {ctx, p, err};
+  };
+  const T = {
+    no:['Begge setter samme kurs', 'stopper før hen blir borte i tåka', 'vinker den første til venstre eller høyre', 'Så går den bakerste fram', 'Gjenta til dere ser et kjent punkt'],
+    en:['Both set the same bearing', 'stops before they disappear into the fog', 'waves the first left or right', 'Then the one at the back walks up', 'Repeat until you see a known point']
+  };
+  test('the figure file exists and is listed for offline use', () => {
+    expect(SW).toContain("'./guides/fog-pairs.svg'");
+    expect(fs.existsSync(path.join(ROOT, 'guides', 'fog-pairs.svg'))).toBe(true);
+  });
+  for (const L of ['no', 'en']) test(`To og to shows the fog in pairs figure and its list (${L})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, L);
+    await goTab(p, 'guide'); await openRow(p, 'fog');
+    const d = p.locator('#main details[data-sec="pairs"]');
+    await d.locator('summary').click();
+    const fig = d.locator('p + figure.sb-fig');
+    await expect(fig.locator('[data-svgsrc="guides/fog-pairs.svg"] svg')).toHaveCount(1);
+    await expect(fig.locator('.fig-legend > li')).toHaveCount(5);
+    for (const [i, t] of T[L].entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    await settle(p, err); await ctx.close();
+  });
+});

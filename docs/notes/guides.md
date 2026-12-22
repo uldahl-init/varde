@@ -2,6 +2,11 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Tåke og dårlig sikt: the fog in pairs figure, Phase 2 group E (build 243, 0.99.3)
+- **To og to** (`fog#pairs`) has `guides/fog-pairs.svg` after its last paragraph: two people seen from above, the bearing as a dashed line up the picture, the fog thickening ahead (a gradient of `--sb-surface`, so it follows dark mode and Nattlys). 1 the one at the back, on the line, one arm out to the side as a signal; 2 the first, stopped a little to the right of the line, still clearly seen; 3 a red arrow onto the line, with the right spot dashed; 4 the walk up; 5 a cairn faint in the fog as the known point.
+- The list repeats the guide's own words (Begge setter samme kurs; Den første går foran og stopper før hen blir borte i tåka; Den bakerste sikter langs kursen og vinker …; Så går den bakerste fram; Gjenta til dere ser et kjent punkt), so it needs no new sources: the text was checked in build 193 (Ordnance Survey, BMC, US Army FM 44-48 and FM 3-25.26, Soldier 2025). The wave arrow and the numbers are drawn above the fog layer, so they keep full colour.
+- The file is in `ASSETS` and has a row in `figures.md`. Mockup on the real app (Vanlig, dark, Rødt, Grønt, English) approved 21 Dec; spec in the project notes, Phase 2 tab.
+
 ## Kantgrop: the snow trench figure, Phase 2 group C (build 241, 0.99.1)
 - **Slik bygger du den** (`kantgrop#build`) has `guides/snow-trench.svg` after its last paragraph, in two cuts. Along the trench: the bank flat on top and steep in front, roof blocks seen end on under loose snow (dashed), the front closed with the last blocks above a low entrance, the low part shaded as the cold trap with steps up to the sleeping platform, a pad and sleeping bag, the pole in the air vent, a marker pole with a reflector outside. Across the trench: sloping walls and a flat floor like an A, a block resting on the edges. A six-item `.fig-legend` list in the guide's own words.
 - Sources: the guide text as checked against NIH in build 181 (Høyem 2025; Augestad, Høyem & Beames 2020); the closed front from the stove section («Lag maten før du lukker inngangen med de siste blokkene»). NIH's page could not be reached on 21 Dec, so the drawing shows nothing beyond the text. Svein Atle (21 Dec): in reality the entrance is more of a tunnel, but the steps work as drawn.

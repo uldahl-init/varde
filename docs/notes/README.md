@@ -86,7 +86,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial there and back, lined up (build 113, 0.39.0)
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
-## `guides.md` – Guides, Bål, Nødmodus and health (83 KB)
+## `guides.md` – Guides, Bål, Nødmodus and health (85 KB)
+- Tåke og dårlig sikt: the fog in pairs figure, Phase 2 group E (build 243, 0.99.3)
 - Kantgrop: the snow trench figure, Phase 2 group C (build 241, 0.99.1)
 - Topptur og skred: the avalanche terrain figure, Phase 2 group B (build 240, 0.99.0)
 - Is og elv: two figures, Phase 2 group A (build 239, 0.98.0)
