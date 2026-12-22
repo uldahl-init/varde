@@ -5071,10 +5071,10 @@ test.describe('fra testing 0.28.1', () => {
    verdict in bold, the buttons to Kart og kompass and Retning om dagen and back from Retning om dagen (under
    Skyggestokken). And the calendar file's text escape: a semicolon becomes \; as RFC 5545 asks. */
 test.describe('tegn i naturen 0.33', () => {
-  const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen ›',
+  const TX = {no:{title:'Tegn i naturen', day:'Retning om dagen', map:'kart og kompass', back:'Tegn i naturen›',
       secs:['Snøen som smelter', 'Gamle kirker', 'Maurtua', 'Mose på trærne', 'Ring rundt sola eller månen', 'Fra fortellingene'],
       verdicts:['Ganske sikkert.', 'Ofte, men ikke alltid.', 'Delvis.', 'Lite sikkert.', 'Et værtegn, ikke et retningstegn.'], q:'maurtua'},
-    en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature ›',
+    en:{title:'Signs in nature', day:'Directions by day', map:'map and compass', back:'Signs in nature›',
       secs:['Melting snow', 'Old churches', 'The ant mound', 'Moss on trees', 'A ring around the sun or moon', 'From the stories'],
       verdicts:['Fairly reliable.', 'Often, but not always.', 'Partly.', 'Not very reliable.', 'A weather sign, not a direction sign.'], q:'ant mound'}};
   test('the guide sits in Navigasjon (build 191)', () => {
@@ -5101,7 +5101,7 @@ test.describe('tegn i naturen 0.33', () => {
     await expect(p.locator('#listName')).toHaveText(X.day);
     await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
     const back = p.locator('#main [data-act="openGuide"][data-guide="signs"]');
-    await expect(back).toHaveText(X.back);
+    await expect(back).toHaveText(X.back);   // a word link too (build 252)
     await back.click();
     await expect(p.locator('#listName')).toHaveText(X.title);
     expect(err).toEqual([]);
@@ -16354,6 +16354,134 @@ test.describe('nattlys og stor tekst 0.99.11', () => {
         await next.click();
       }
       await expect(p.locator('#intro')).toBeHidden();
+      await settle(p, err); await ctx.close();
+    }
+  });
+});
+
+/* ---------- build 252 (0.99.12): field use and consistency ----------
+   Tap areas, the margins in the guide cards, punctuation after links, and where the calculator links stand,
+   measured on every page in both languages. */
+test.describe('treffflater og guidekort 0.99.12', () => {
+  const PAGES = [['list', null], ['list', 'lists'], ['notes', 'note:n1'], ...['food', 'fuel', 'drinking', 'weight', 'water', 'wind'].map(k => ['plan', 'tool:' + k]),
+    ...guideKeysFromSource().map(k => ['guide', 'tool:' + k]), ['compass', null], ['compass', 'stars'], ['compass', 'mwsky']];
+  const base = lang => ({v:2, lang, introDone:true, hidePacked:false, bkLast:Date.now(), pos:{lat:58.97, lon:5.73, t:Date.now(), acc:12},
+    std:{done:{}, modes:{}, light:{}, open:{'std:start':true, 'std:cook':true}}, lists:[], links:[], packW:{items:[]}, notes:[{id:'n1', title:'Tur', text:'Hei', t:Date.now(), c:2}]});
+  const start = async (browser, lang, width) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width, height:844}, reducedMotion:'reduce'});
+    await p.addInitScript(key => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(key, s); sessionStorage.removeItem('put'); } }, KEY);
+    await seed(p, base(lang));
+    await p.goto('./');
+    const open = async (tab, view, look) => {
+      await p.evaluate(s => sessionStorage.setItem('put', s), JSON.stringify({...base(lang), ...look, lastNav:{tab, view}}));
+      await p.reload();
+      await expect(p.locator('#main')).not.toBeEmpty();
+      for (let k = 0; k < 3; k++) await p.evaluate(() => document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }));
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(120);
+    };
+    return {ctx, p, err, open};
+  };
+
+  for (const lang of ['no', 'en']) test(`the back button and the small buttons have a tap area of 44 px or more (${lang})`, async ({browser}) => {
+    const {ctx, p, err, open} = await start(browser, lang, 390);
+    let seen = 0;
+    for (const look of [{}, {field:true}]) for (const [tab, view] of PAGES){
+      await open(tab, view, look);
+      const r = await p.evaluate(() => [...document.querySelectorAll('#main .back, #main .plan-link, #main .sug-row .btn, #main .guide .btn.small, #main .em-num')].filter(e => e.getBoundingClientRect().height).map(e => {
+        const a = getComputedStyle(e, '::after');
+        return [e.className + ' ' + e.textContent.trim(), Math.round(a.position === 'absolute' && a.content !== 'none' ? parseFloat(a.height) : e.getBoundingClientRect().height)];
+      }));
+      seen += r.length;
+      expect(r.filter(x => x[1] < 44), view || tab).toEqual([]);
+    }
+    expect(seen).toBeGreaterThan(100);
+    // the larger area takes a tap: 4 px under the visible edge of a calculator link
+    await open('plan', 'tool:fuel', {});
+    const b = await p.locator('#main .plan-link').first().boundingBox();
+    await p.mouse.click(b.x + b.width / 2, b.y + b.height + 4);
+    await expect.poll(() => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lastNav.view, KEY)).toBe('tool:weight');
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`in a guide card nothing stands at the edge, and a figure has no frame of its own (${lang})`, async ({browser}) => {
+    const {ctx, p, err, open} = await start(browser, lang, 390);
+    let figs = 0;
+    for (const [tab, view] of PAGES.filter(x => x[0] === 'guide')){
+      await open(tab, view, {});
+      const r = await p.evaluate(() => {
+        const bad = []; let figs = 0;
+        document.querySelectorAll('#main .guide details').forEach(d => {
+          const D = d.getBoundingClientRect(), kids = [...d.children].filter(x => x.tagName !== 'SUMMARY').flatMap(x => x.matches('[data-ecl]') ? [...x.children] : [x]).filter(x => x.getBoundingClientRect().height);
+          kids.forEach((e, i) => {
+            const R = e.getBoundingClientRect(), s = getComputedStyle(e), box = parseFloat(s.borderLeftWidth) > 0;
+            const l = R.left - D.left + (box ? 0 : parseFloat(s.paddingLeft)), rt = D.right - R.right + (box ? 0 : parseFloat(s.paddingRight));
+            if (l < 10 || rt < 10) bad.push(`${e.tagName}.${e.className} ${Math.round(l)}/${Math.round(rt)}`);
+            if (e.matches('.sb-fig')){
+              figs++;
+              if (box) bad.push('frame ' + e.className);
+              const n = kids[i + 1], gap = (n ? n.getBoundingClientRect().top : D.bottom) - R.bottom;
+              if (gap < 10) bad.push('space under a figure ' + Math.round(gap));
+            }
+          });
+        });
+        return {bad, figs};
+      });
+      figs += r.figs;
+      expect(r.bad, view).toEqual([]);
+    }
+    expect(figs).toBeGreaterThan(20);
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`punctuation after a link stays on its line (${lang})`, async ({browser}) => {
+    test.setTimeout(240000);
+    const {ctx, p, err, open} = await start(browser, lang, 390);
+    let n = 0;
+    for (const [tab, view] of PAGES){
+      await open(tab, view, {});
+      for (const width of [360, 390, 412]){
+        await p.setViewportSize({width, height:844});
+        const r = await p.evaluate(() => {
+          const bad = []; let n = 0;
+          document.querySelectorAll('#main .wlink').forEach(a => {
+            const t = a.nextSibling;
+            if (!t || t.nodeType !== 3 || !/^[.,:;!?)»]/.test(t.data) || !a.getClientRects().length) return;
+            n++;
+            const g = document.createRange(); g.setStart(t, 0); g.setEnd(t, 1);
+            if (g.getBoundingClientRect().top > [...a.getClientRects()].pop().bottom - 4) bad.push(a.textContent);
+          });
+          return {bad, n, wide:document.documentElement.scrollWidth - innerWidth};
+        });
+        n += r.n;
+        expect(r.bad, `${view || tab} at ${width} px`).toEqual([]);
+        expect(r.wide, `${view || tab} at ${width} px`).toBeLessThanOrEqual(0);
+      }
+    }
+    expect(n).toBeGreaterThan(150);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('links that stand alone are word links, and calculators link right under the result', async ({browser}) => {
+    for (const lang of ['no', 'en']){
+      const {ctx, p, err, open} = await start(browser, lang, 390);
+      for (const k of ['fuel', 'drinking']){
+        await open('plan', 'tool:' + k, {});
+        await expect(p.locator('#main .sum-card + .row-btns .plan-link')).toHaveCount(2);
+        await expect(p.locator('#main .plan-link')).toHaveCount(2);
+      }
+      // buttons that open a guide stand only in Nødsituasjon
+      for (const k of guideKeysFromSource()){
+        await open('guide', 'tool:' + k, {});
+        const c = await p.locator('#main .guide .btn[data-act="openGuide"]').count();
+        if (k === 'emergency') expect(c).toBeGreaterThan(2); else expect(c, k).toBe(0);
+      }
+      await open('guide', 'tool:ice', {});
+      await expect(p.locator('#main [data-sec="through"]')).not.toContainText(lang === 'no' ? 'Se også' : 'See also');
+      await expect(p.locator('#main [data-sec="through"] .wlink')).toHaveCount(2);
+      await open('guide', 'tool:phone', {});
+      await p.locator('#main [data-sec="sos"] .wlink[data-guide="emergency"]').click();
+      await expect(p.locator('#main details[data-sec="signals"]')).toHaveAttribute('open', '');
       await settle(p, err); await ctx.close();
     }
   });
