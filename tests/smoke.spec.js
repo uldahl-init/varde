@@ -15971,6 +15971,26 @@ test.describe('neste fullmåne og nymåne 0.99.7', () => {
       expect(next(day + 86400000).find(m => m.full === full).at - u).toBeGreaterThan(28 * 86400000);
     }
   });
+  test('a date the app cannot read is ignored, and an invalid time does not hang the app', async ({browser}) => {
+    const a = HTML.indexOf('/* ---------- moon (calculated on the phone'), b = HTML.indexOf('/* ---------- end of the Moon as it stands');
+    expect(HTML).toContain('if (!isFinite(t)) return [];');   // checked first: without it the next line never ends
+    expect(new Function(HTML.slice(a, b) + '\nreturn moonEvents;')()(0.5, NaN, 2)).toEqual([]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seed(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await p.goto('./');
+    await p.locator('#tabbar [data-tab="compass"]').click();
+    const f = p.locator('#main input[data-sundate]'), rows = p.locator('#main section.sky .moon-row .mn-next');
+    const set = v => f.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('change', {bubbles:true})); return e.value; }, v);
+    await set('2026-12-24');
+    await expect(rows.first()).toHaveText('Neste fullmåne: tor. 24. des. · supermåne');
+    expect(await set('12026-12-24')).toBe('12026-12-24');   // the field itself takes a five-digit year
+    await expect(f).toHaveValue('2026-12-24');
+    await expect(rows.first()).toHaveText('Neste fullmåne: tor. 24. des. · supermåne');
+    await set('');   // cleared: today again
+    await expect(f).not.toHaveValue('2026-12-24');
+    await expect(rows).toHaveCount(2);
+    await settle(p, err); await ctx.close();
+  });
   test('the folds on Kompass stay open when the date changes', async ({browser}) => {
     const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await seed(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
