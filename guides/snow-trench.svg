@@ -1,51 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 12 340 146" role="img" aria-label="A snow trench in a snow bank: along the trench, and across it">
   <style>
-    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
-    .bank{fill:var(--sb-alu,#C9D0D3)}
-    .room{fill:var(--sb-surface,#fff)}
-    .block{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-linejoin:round}
-    .loose{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-dasharray:2 2}
-    .cold{fill:var(--sb-strap,#3F7A8C);fill-opacity:.3}
-    .pad{fill:var(--sb-foam,#9DB58A)}
-    .pole{stroke:var(--sb-ink,#1D2B2A);stroke-width:2.4;stroke-linecap:round}
-    .refl{fill:var(--sb-accent,#C8372D)}
-    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .st-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .st-thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+    .st-bank{fill:var(--sb-alu,#C9D0D3)}
+    .st-room{fill:var(--sb-surface,#fff)}
+    .st-block{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-linejoin:round}
+    .st-loose{fill:var(--sb-surface,#fff);stroke:var(--sb-ink,#1D2B2A);stroke-width:1.1;stroke-dasharray:2 2}
+    .st-cold{fill:var(--sb-strap,#3F7A8C);fill-opacity:.3}
+    .st-pad{fill:var(--sb-foam,#9DB58A)}
+    .st-pole{stroke:var(--sb-ink,#1D2B2A);stroke-width:2.4;stroke-linecap:round}
+    .st-refl{fill:var(--sb-accent,#C8372D)}
+    .st-num circle{fill:var(--sb-accent,#C8372D)} .st-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
   </style>
   <!-- LEFT: along the trench, dug straight into the bank from the front; the bank is flat on top and steep in front -->
-  <path class="bank" d="M0 150V132H30V52H232V150Z"/>
-  <path class="ink" d="M0 132H30M30 60V52H232"/>
+  <path class="st-bank" d="M0 150V132H30V52H232V150Z"/>
+  <path class="st-ink" d="M0 132H30M30 60V52H232"/>
   <!-- the room: the entrance low at the front, with steps up to the sleeping platform -->
-  <path class="room" d="M38 60H200V108H74V116H66V124H58V132H30V112H38Z"/>
+  <path class="st-room" d="M38 60H200V108H74V116H66V124H58V132H30V112H38Z"/>
   <!-- the cold trap: cold air stays in the low part by the entrance -->
-  <path class="cold" d="M30 112H38V108H74V116H66V124H58V132H30Z"/>
-  <path class="ink" d="M38 60H200V108H74V116H66V124H58V132H30"/>
+  <path class="st-cold" d="M30 112H38V108H74V116H66V124H58V132H30Z"/>
+  <path class="st-ink" d="M38 60H200V108H74V116H66V124H58V132H30"/>
   <!-- the front closed with the last blocks above the entrance -->
-  <g class="block"><path d="M30 60h8v13h-8z"/><path d="M30 73h8v13h-8z"/><path d="M30 86h8v13h-8z"/><path d="M30 99h8v13h-8z"/></g>
+  <g class="st-block"><path d="M30 60h8v13h-8z"/><path d="M30 73h8v13h-8z"/><path d="M30 86h8v13h-8z"/><path d="M30 99h8v13h-8z"/></g>
   <!-- roof: blocks laid across the trench, seen end on, covered with loose wind-packed snow -->
-  <path class="loose" d="M28 52C60 38 180 38 212 52Z"/>
-  <g class="block">
+  <path class="st-loose" d="M28 52C60 38 180 38 212 52Z"/>
+  <g class="st-block">
     <path d="M30 52h22v8h-22z"/><path d="M52 52h22v8h-22z"/><path d="M74 52h22v8h-22z"/><path d="M96 52h22v8h-22z"/><path d="M118 52h22v8h-22z"/><path d="M140 52h22v8h-22z"/><path d="M162 52h22v8h-22z"/><path d="M184 52h20v8h-20z"/>
   </g>
   <!-- the air vent, with the pole left in it -->
-  <path class="pole" d="M92 106V22"/>
+  <path class="st-pole" d="M92 106V22"/>
   <!-- a sleeping pad and a sleeping bag on the platform -->
-  <path class="pad" d="M104 104h92v4h-92z"/>
-  <path class="thin" d="M108 104C108 96 116 94 128 95H184C192 95 194 100 194 104"/>
-  <circle class="thin" cx="190" cy="98" r="4"/>
+  <path class="st-pad" d="M104 104h92v4h-92z"/>
+  <path class="st-thin" d="M108 104C108 96 116 94 128 95H184C192 95 194 100 194 104"/>
+  <circle class="st-thin" cx="190" cy="98" r="4"/>
   <!-- the entrance marked with the probe or pole, with a reflector -->
-  <path class="pole" d="M12 132V88"/>
-  <path class="refl" d="M9 90h6v8h-6z"/>
+  <path class="st-pole" d="M12 132V88"/>
+  <path class="st-refl" d="M9 90h6v8h-6z"/>
   <!-- RIGHT: across the trench, sloping walls and a flat floor like an A, blocks resting on the edges -->
-  <path class="bank" d="M246 150V52H340V150Z"/>
-  <path class="ink" d="M246 52H340"/>
-  <path class="room" d="M284 60L262 128H324L302 60Z"/>
-  <path class="ink" d="M284 60L262 128H324L302 60"/>
-  <path class="pad" d="M268 124h50v4h-50z"/>
-  <path class="loose" d="M266 52C280 42 306 42 320 52Z"/>
-  <path class="block" d="M272 52H314V60H272Z"/>
+  <path class="st-bank" d="M246 150V52H340V150Z"/>
+  <path class="st-ink" d="M246 52H340"/>
+  <path class="st-room" d="M284 60L262 128H324L302 60Z"/>
+  <path class="st-ink" d="M284 60L262 128H324L302 60"/>
+  <path class="st-pad" d="M268 124h50v4h-50z"/>
+  <path class="st-loose" d="M266 52C280 42 306 42 320 52Z"/>
+  <path class="st-block" d="M272 52H314V60H272Z"/>
   <!-- the numbered places -->
-  <g class="num">
+  <g class="st-num">
     <circle cx="150" cy="30" r="8"/><text x="150" y="30">1</text>
     <circle cx="106" cy="22" r="8"/><text x="106" y="22">2</text>
     <circle cx="50" cy="146" r="8"/><text x="50" y="146">3</text>

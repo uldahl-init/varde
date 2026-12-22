@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 190" role="img" aria-label="A frozen lake seen from above, with the dangerous places on the ice marked">
   <style>
-    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
-    .ice{fill:var(--sb-alu,#C9D0D3)}
-    .water{fill:var(--sb-strap,#3F7A8C)}
-    .stream{stroke:var(--sb-strap,#3F7A8C);fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .reed{stroke:var(--sb-foam,#9DB58A);fill:none;stroke-width:1.5;stroke-linecap:round}
-    .ring{stroke:var(--sb-accent,#C8372D);fill:none;stroke-width:1.6;stroke-dasharray:3 3}
-    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .id-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .id-thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+    .id-ice{fill:var(--sb-alu,#C9D0D3)}
+    .id-water{fill:var(--sb-strap,#3F7A8C)}
+    .id-stream{stroke:var(--sb-strap,#3F7A8C);fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .id-reed{stroke:var(--sb-foam,#9DB58A);fill:none;stroke-width:1.5;stroke-linecap:round}
+    .id-ring{stroke:var(--sb-accent,#C8372D);fill:none;stroke-width:1.6;stroke-dasharray:3 3}
+    .id-num circle{fill:var(--sb-accent,#C8372D)} .id-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
   </style>
   <!-- streams: the inlet comes in at the top left, the outlet leaves at the right -->
-  <path d="M6 4C18 14 30 26 46 38" class="stream" stroke-width="5"/>
-  <path d="M318 110C326 111 332 113 340 117" class="stream" stroke-width="8"/>
+  <path d="M6 4C18 14 30 26 46 38" class="id-stream" stroke-width="5"/>
+  <path d="M318 110C326 111 332 113 340 117" class="id-stream" stroke-width="8"/>
   <!-- the lake under ice: a west and an east basin joined by a narrow strait, a point from the south shore, and a neck before the outlet -->
-  <path class="ice" d="M24 88C20 60 34 38 56 36C92 32 138 46 160 74C165 80 170 84 176 84L192 84C198 84 202 78 210 70C226 54 258 54 272 70C278 78 282 90 290 98C296 103 306 105 320 106L320 114C306 115 296 117 290 122C282 132 268 146 244 146C220 146 204 130 196 118C192 113 188 112 184 112L176 112C170 112 164 120 158 130C152 140 146 150 140 154C134 140 128 122 118 120C108 122 102 140 98 158C72 164 42 152 32 130C27 118 25 102 24 88Z"/>
-  <path class="ink" d="M320 106C306 105 296 103 290 98C282 90 278 78 272 70C258 54 226 54 210 70C202 78 198 84 192 84L176 84C170 84 165 80 160 74C138 46 92 32 56 36C34 38 20 60 24 88C25 102 27 118 32 130C42 152 72 164 98 158C102 140 108 122 118 120C128 122 134 140 140 154C146 150 152 140 158 130C164 120 170 112 176 112L184 112C188 112 192 113 196 118C204 130 220 146 244 146C268 146 282 132 290 122C296 117 306 115 320 114"/>
+  <path class="id-ice" d="M24 88C20 60 34 38 56 36C92 32 138 46 160 74C165 80 170 84 176 84L192 84C198 84 202 78 210 70C226 54 258 54 272 70C278 78 282 90 290 98C296 103 306 105 320 106L320 114C306 115 296 117 290 122C282 132 268 146 244 146C220 146 204 130 196 118C192 113 188 112 184 112L176 112C170 112 164 120 158 130C152 140 146 150 140 154C134 140 128 122 118 120C108 122 102 140 98 158C72 164 42 152 32 130C27 118 25 102 24 88Z"/>
+  <path class="id-ink" d="M320 106C306 105 296 103 290 98C282 90 278 78 272 70C258 54 226 54 210 70C202 78 198 84 192 84L176 84C170 84 165 80 160 74C138 46 92 32 56 36C34 38 20 60 24 88C25 102 27 118 32 130C42 152 72 164 98 158C102 140 108 122 118 120C128 122 134 140 140 154C146 150 152 140 158 130C164 120 170 112 176 112L184 112C188 112 192 113 196 118C204 130 220 146 244 146C268 146 282 132 290 122C296 117 306 115 320 114"/>
   <!-- an open lead: a crack of open water across the west basin -->
-  <path class="water" d="M50 80C62 76 76 82 88 78C96 75 104 78 114 76L115 80C104 83 96 80 88 83C76 87 62 81 50 85Z"/>
+  <path class="id-water" d="M50 80C62 76 76 82 88 78C96 75 104 78 114 76L115 80C104 83 96 80 88 83C76 87 62 81 50 85Z"/>
   <!-- a bridge across the neck before the outlet -->
   <path d="M291 84L285 132" stroke="var(--sb-board,#E3D3B5)" stroke-width="8"/>
-  <path d="M295 85L289 133M287 84L281 132" class="thin"/>
+  <path d="M295 85L289 133M287 84L281 132" class="id-thin"/>
   <!-- reeds along the north shore of the east basin -->
-  <path class="reed" d="M222 72v-6M227 69v-6M232 67v-6M237 66v-6M242 66v-6M247 66v-6M252 67v-6M257 69v-6M262 72v-6M230 74v-5M240 72v-5M250 72v-5M259 76v-5"/>
+  <path class="id-reed" d="M222 72v-6M227 69v-6M232 67v-6M237 66v-6M242 66v-6M247 66v-6M252 67v-6M257 69v-6M262 72v-6M230 74v-5M240 72v-5M250 72v-5M259 76v-5"/>
   <!-- the dangerous places, numbered as in the list under the figure -->
-  <circle class="ring" cx="48" cy="42" r="13"/>
-  <circle class="ring" cx="320" cy="110" r="12"/>
-  <circle class="ring" cx="184" cy="98" r="16"/>
-  <circle class="ring" cx="119" cy="134" r="16"/>
-  <rect class="ring" x="44" y="69" width="78" height="22" rx="10"/>
-  <circle class="ring" cx="288" cy="108" r="14"/>
-  <circle class="ring" cx="241" cy="69" r="23"/>
-  <g class="num">
+  <circle class="id-ring" cx="48" cy="42" r="13"/>
+  <circle class="id-ring" cx="320" cy="110" r="12"/>
+  <circle class="id-ring" cx="184" cy="98" r="16"/>
+  <circle class="id-ring" cx="119" cy="134" r="16"/>
+  <rect class="id-ring" x="44" y="69" width="78" height="22" rx="10"/>
+  <circle class="id-ring" cx="288" cy="108" r="14"/>
+  <circle class="id-ring" cx="241" cy="69" r="23"/>
+  <g class="id-num">
     <circle cx="68" cy="26" r="8"/><text x="68" y="26">1</text>
     <circle cx="324" cy="132" r="8"/><text x="324" y="132">1</text>
     <circle cx="184" cy="68" r="8"/><text x="184" y="68">2</text>

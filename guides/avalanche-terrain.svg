@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 340 118" role="img" aria-label="Avalanche terrain seen from the side: a ridge with a cornice, a slope steeper than 30 degrees, the runout zone on the flat ground below with a stream bed as a terrain trap">
   <style>
-    .ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
-    .dim{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-    .snow{fill:var(--sb-surface,#fff)}
-    .hill{fill:var(--sb-alu,#C9D0D3)}
-    .release{fill:var(--sb-accent,#C8372D);fill-opacity:.28}
-    .runout{fill:var(--sb-strap,#3F7A8C);fill-opacity:.3}
-    .ring{stroke:var(--sb-accent,#C8372D);fill:none;stroke-width:1.6;stroke-dasharray:3 3}
-    .num circle{fill:var(--sb-accent,#C8372D)} .num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
-    .deg{fill:var(--sb-ink,#1D2B2A);font:600 12px system-ui,sans-serif}
+    .at-ink{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .at-thin{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+    .at-dim{stroke:var(--sb-ink,#1D2B2A);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+    .at-snow{fill:var(--sb-surface,#fff)}
+    .at-hill{fill:var(--sb-alu,#C9D0D3)}
+    .at-release{fill:var(--sb-accent,#C8372D);fill-opacity:.28}
+    .at-runout{fill:var(--sb-strap,#3F7A8C);fill-opacity:.3}
+    .at-ring{stroke:var(--sb-accent,#C8372D);fill:none;stroke-width:1.6;stroke-dasharray:3 3}
+    .at-num circle{fill:var(--sb-accent,#C8372D)} .at-num text{fill:var(--sb-surface,#fff);font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+    .at-deg{fill:var(--sb-ink,#1D2B2A);font:600 12px system-ui,sans-serif}
   </style>
   <!-- the mountain in profile: a ridge on top with a cornice, a steep slope, flat ground below with a stream bed -->
-  <path class="hill" d="M0 170V62H44L56 66L112 122C116 126 120 128 126 128H176C180 128 182 130 184 134C186 140 194 140 196 134C198 130 200 128 204 128H340V170Z"/>
+  <path class="at-hill" d="M0 170V62H44L56 66L112 122C116 126 120 128 126 128H176C180 128 182 130 184 134C186 140 194 140 196 134C198 130 200 128 204 128H340V170Z"/>
   <!-- the slope steeper than 30 degrees, where avalanches usually release -->
-  <path class="release" d="M56 66L112 122L117 116L62 61Z"/>
+  <path class="at-release" d="M56 66L112 122L117 116L62 61Z"/>
   <!-- the runout zone, reaching far out on the flat ground -->
-  <path class="runout" d="M126 128H176C180 128 182 130 184 134C186 140 194 140 196 134C198 130 200 128 204 128H324V120H126Z"/>
-  <path class="ink" d="M0 62H44L56 66L112 122C116 126 120 128 126 128H176C180 128 182 130 184 134C186 140 194 140 196 134C198 130 200 128 204 128H340"/>
+  <path class="at-runout" d="M126 128H176C180 128 182 130 184 134C186 140 194 140 196 134C198 130 200 128 204 128H324V120H126Z"/>
+  <path class="at-ink" d="M0 62H44L56 66L112 122C116 126 120 128 126 128H176C180 128 182 130 184 134C186 140 194 140 196 134C198 130 200 128 204 128H340"/>
   <!-- the cornice: snow overhanging the edge of the ridge -->
-  <path class="snow" d="M30 62H44C52 62 60 63 64 66C58 68 52 67 46 66L44 62Z"/>
-  <path class="thin" d="M30 62H44C52 62 60 63 64 66C58 68 52 67 46 66"/>
+  <path class="at-snow" d="M30 62H44C52 62 60 63 64 66C58 68 52 67 46 66L44 62Z"/>
+  <path class="at-thin" d="M30 62H44C52 62 60 63 64 66C58 68 52 67 46 66"/>
   <!-- a skier on the ridge, well back from the edge -->
-  <circle cx="14" cy="47" r="3.2" class="thin"/>
-  <path class="thin" d="M14 50V57M14 52L10 56M14 52L18 55M14 57L11 61M14 57L17 61M6 62H22"/>
+  <circle cx="14" cy="47" r="3.2" class="at-thin"/>
+  <path class="at-thin" d="M14 50V57M14 52L10 56M14 52L18 55M14 57L11 61M14 57L17 61M6 62H22"/>
   <!-- the slope angle at the foot: more than 30 degrees -->
-  <path class="dim" d="M112 122H84" stroke-dasharray="2 3"/>
-  <path class="dim" d="M90 122A22 22 0 0 1 96 106"/>
-  <text class="deg" x="54" y="117">&gt;30°</text>
+  <path class="at-dim" d="M112 122H84" stroke-dasharray="2 3"/>
+  <path class="at-dim" d="M90 122A22 22 0 0 1 96 106"/>
+  <text class="at-deg" x="54" y="117">&gt;30°</text>
   <!-- the numbered places -->
-  <g class="num">
+  <g class="at-num">
     <circle cx="98" cy="88" r="8"/><text x="98" y="88">1</text>
     <circle cx="292" cy="108" r="8"/><text x="292" y="108">2</text>
     <circle cx="212" cy="116" r="8"/><text x="212" y="116">3</text>
     <circle cx="32" cy="44" r="8"/><text x="32" y="44">4</text>
   </g>
-  <circle class="ring" cx="190" cy="135" r="11"/>
+  <circle class="at-ring" cx="190" cy="135" r="11"/>
 </svg>

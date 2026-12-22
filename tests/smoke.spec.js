@@ -15814,3 +15814,72 @@ test.describe('tåke-figur 0.99.3', () => {
     await settle(p, err); await ctx.close();
   });
 });
+
+test.describe('månefase-figur 0.99.4', () => {
+  // the moon phases figure in Nattehimmelen › Månen: six numbered places
+  const open = async (browser, lang, more = {}) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}, ...more});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./');
+    await goTab(p, 'guide'); await openRow(p, 'nightsky');
+    const d = p.locator('#main details[data-sec="moon"]');
+    await d.locator('summary').click();
+    return {ctx, p, err, fig:d.locator('ul + figure.sb-fig')};
+  };
+  const T = {
+    no:['halve månen er alltid opplyst', 'Jorda', 'omtrent 29,5 dager', 'Nymåne', 'Fullmåne', 'sett fra Norge'],
+    en:['half of the Moon is always lit', 'The Earth', 'about 29.5 days', 'New moon', 'Full moon', 'seen from Norway']
+  };
+  test('the figure file exists and is listed for offline use', () => {
+    expect(SW).toContain("'./guides/moon-phases.svg'");
+    expect(fs.existsSync(path.join(ROOT, 'guides', 'moon-phases.svg'))).toBe(true);
+  });
+  for (const L of ['no', 'en']) test(`Månen shows the moon phases figure and its list (${L})`, async ({browser}) => {
+    const {ctx, p, err, fig} = await open(browser, L);
+    await expect(fig.locator('[data-svgsrc="guides/moon-phases.svg"] svg')).toHaveCount(1);
+    await expect(fig.locator('.fig-legend > li')).toHaveCount(6);
+    for (const [i, t] of T[L].entries()) await expect(fig.locator('.fig-legend > li').nth(i)).toContainText(t);
+    await settle(p, err); await ctx.close();
+  });
+  test('in Rødt and Grønt nattlys a phone in dark mode gets the same figure colours as one in light mode', async ({browser}) => {
+    const seen = {};
+    for (const scheme of ['light', 'dark']){
+      const {ctx, p, err, fig} = await open(browser, 'no', {colorScheme:scheme});
+      await expect(fig).toHaveCount(1);
+      seen[scheme] = await p.evaluate(() => [['night'], ['night', 'ngreen']].map(c => {
+        document.body.classList.remove('night', 'ngreen'); document.body.classList.add(...c);
+        const s = getComputedStyle(document.querySelector('#main .sb-fig'));
+        return ['board', 'foam', 'heavy', 'strap', 'alu', 'moon'].map(k => s.getPropertyValue('--sb-' + k).trim());
+      }));
+      await settle(p, err); await ctx.close();
+    }
+    expect(seen.light.flat().every(Boolean)).toBe(true);
+    expect(seen.dark).toEqual(seen.light);
+  });
+});
+
+test.describe('figurklasser 0.99.4', () => {
+  test('every styled figure has class names of its own, shared with neither the app nor another figure', () => {
+    // an inlined SVG's style block applies to the whole page, so a shared name could restyle something else
+    const app = new Set();
+    for (const m of HTML.matchAll(/class=\\?["']([^"'\\]*)/g)) m[1].split(/\s+/).forEach(c => app.add(c));
+    for (const m of HTML.matchAll(/\.([A-Za-z][\w-]*)/g)) app.add(m[1]);
+    const owner = {}, clash = [], bare = []; let styled = 0;
+    for (const d of ['guides', 'knots']) for (const f of fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.svg'))){
+      const svg = fs.readFileSync(path.join(ROOT, d, f), 'utf8');
+      const css = [...svg.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+      if (!css) continue;
+      styled++;
+      for (const sel of css.matchAll(/([^{}]+)\{[^}]*\}/g)) for (const s of sel[1].split(','))
+        if (!/^\s*\./.test(s)) bare.push(`${f}: ${s.trim()}`);      // a rule on a tag alone would reach the whole page
+      for (const c of new Set([...css.replace(/\{[^}]*\}/g, ' ').matchAll(/\.([A-Za-z][\w-]*)/g)].map(m => m[1]))){
+        if (app.has(c)) clash.push(`${f}: .${c} is also in index.html`);
+        if (owner[c]) clash.push(`${f}: .${c} is also in ${owner[c]}`);
+        owner[c] = f;
+      }
+    }
+    expect(styled).toBeGreaterThan(15);
+    expect(clash).toEqual([]);
+    expect(bare).toEqual([]);
+  });
+});
