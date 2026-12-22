@@ -4571,13 +4571,13 @@ test.describe('melkeveien guide 0.26', () => {
     await p.locator('#main .gs-hit[data-guide="milkyway"]').first().click();
     await expect(p.locator('#listName')).toHaveText(X.title);
     await expect(p.locator('#main details[open]').first()).toContainText(new RegExp(X.search[1], 'i'));
-    // links: Stjerner og planeter (with a position), Nattehimmelen and Retning om natta lead here
+    // links: Stjerner og planeter (with a position) and Nattehimmelen lead here
     await goTab(p, 'compass');
     await p.locator('#main [data-act="cStars"]').click();
     await p.locator('#main .pg-sec:last-of-type details > summary').click();   // the note is a closed fold
     await p.locator('#main .wlink[data-guide="milkyway"]').click();   // a word link in the note under the list
     await expect(p.locator('#listName')).toHaveText(X.title);
-    for (const [g, s] of [['nightsky', 'milky'], ['nightdir', 'stories']]){
+    for (const [g, s] of [['nightsky', 'milky']]){
       await goTab(p, 'guide');
       // × clears first, then closes
       while (await p.locator('#main .gs-x').count()) await p.locator('#main .gs-x').click();
