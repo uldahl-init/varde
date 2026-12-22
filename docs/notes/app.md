@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Clearer messages and wording (build 250, 0.99.10)
+Findings A7, C6, C10, D9, F5, F6, F10 and the «Fold all» part of F12 from `review-2026-12.md`, and one fault found while making the mockup. Approved 22 Dec 2026.
+- **Notices have one button:** `infoBox(title, msg)` for the seven places that only tell something (an unreadable or too large share link, an unreadable note link, no other list to copy into, a wrong web address). `confirmBox()` is for questions only.
+- **The compass message is seen:** `#cMsg` stood last under the dial, behind the tab bar at 390 × 780, so without a sensor Start seemed to do nothing. It now stands right under the reading in all three modes, takes no room when empty (`.c-msg:empty`), and the first reading takes it away (before, it stayed after a late first reading). The old text spoke of a preview from before the app was published.
+- **Private notes left out of a restore** are counted in `bkRestore` (`a.pv`: damaged in the file, or no usable password data or encryption on this phone) and named in the status line (`bkPrivOut`), alone or after what was added.
+- **Names:** Avslutt Utemodus, Avslutt Nødmodus, End Outdoor mode, Exit Emergency mode; Rødt og Grønt nattlys in the hint for colour names; Collapse all beside Expand all.
+- **Randonné** is spelled as in Friluftsord. The ski line in Topptur got a new id, so the list of renamed lines moves its tick, and `GUIDE_LINKS` follows.
+- **«Mer om …» sentences** in Vinterråd (hot water bottle), Retning om natta and Melkeveien (Fortellinger) are gone; the link is a word in the text. The links between Retning om natta and Melkeveien had no natural word and were dropped (Svein Atle, 22 Dec).
+- **Lists made in Safari** (`howIos`) is a paragraph of its own on the help page, not in the introduction: there it pushed Kom i gang off a 360 × 640 screen, and a new user has no lists yet. Source: WebKit, Tracking Prevention (https://webkit.org/tracking-prevention/): a home screen web app keeps its website data apart from Safari. Not tried on an iPhone.
+
 ## Back again to close also in Regnlås (build 236, 0.95.3)
 Found in Svein Atle's phone check of build 235 (21 Dec): with Regnlås on, the phone's Back closed the app with no warning. Steps: Utemodus, Regnlås, Nødmodus by hold, a guide from it, then Back three times (the guide back to Nødmodus, Nødmodus closed, the app closed). With Regnlås off the same steps ended with «Trykk tilbake igjen for å lukke».
 

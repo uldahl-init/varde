@@ -1555,7 +1555,7 @@ test.describe('kompass', () => {
     await p.locator('#main [data-act="cStart"]').click();
     await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
     await turn(p, 20);
-    await expect(p.locator('#cMode')).toHaveText('Holdt flatt: viser retningen til toppen av mobilen');
+    await expect(p.locator('#cMode')).toHaveText('Holdt flatt: viser retningen til toppen av skjermen');
     const y = async sel => (await p.locator(sel).boundingBox()).y;
     expect(await y('#main [data-act="cHold"]')).toBeLessThan(await y('#cNorth'));
     expect(await y('#cNorth')).toBeLessThan(await y('#main .c-sky .c-pos'));
@@ -3592,7 +3592,7 @@ test.describe('fra testing 0.23', () => {
   const own = (id, name, extra) => Object.assign({id, name, notes:'', modes:{}, cats:[{id:'k' + id, name:'K', open:true, items:[{id:'a' + id, text:'A', done:false}]}]}, extra || {});
   const BASE = {v:2, std:{done:{}, modes:{}, light:{}, open:{}}, introDone:true, lang:'no'};
 
-  test('Avslutt utemodus grows over Regnlås and ends Utemodus on any page', async ({browser}) => {
+  test('Avslutt Utemodus grows over Regnlås and ends Utemodus on any page', async ({browser}) => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await start(p, Object.assign({}, BASE, {lists:[], field:true, listLock:true}));
     await p.locator('#tabbar [data-tab="guide"]').click();
@@ -3600,7 +3600,7 @@ test.describe('fra testing 0.23', () => {
     await expect(pill).toBeHidden();
     await p.locator('#hdrField').click();
     await expect(pill).toBeVisible();
-    await expect(pill).toHaveText('Avslutt utemodus');
+    await expect(pill).toHaveText('Avslutt Utemodus');
     await expect(p.locator('#hdrField')).toHaveAttribute('aria-expanded', 'true');
     // it covers Regnlås and the sign, no further
     const rain = await p.locator('#hdrLock').boundingBox(), sign = await p.locator('#hdrField').boundingBox(), pb = await pill.boundingBox();
@@ -4794,7 +4794,7 @@ test.describe('tilbake 0.27.2', () => {
     await check('Stjerner og planeter → Nattehimmelen', () => toStars(p), () => unfold('#main .wlink[data-guide="nightsky"]'));
     await check('Melkeveien nå → guide', async () => { await toStars(p); await p.locator('#main .c-nav .fwd').click(); }, () => p.locator('#mwSkyWhen .wlink[data-guide="milkyway"]').click());
     await check('Nattehimmelen → Melkeveien', inGuide('nightsky'), () => unfold('#main details [data-guide="milkyway"]'));
-    await check('Retning om natta → Melkeveien', inGuide('nightdir'), () => unfold('#main details [data-guide="milkyway"]'));
+    await check('Retning om natta → Nattehimmelen', inGuide('nightdir'), () => unfold('#main details [data-guide="nightsky"]'));
     await check('Melkeveien → Stjerner og planeter', inGuide('milkyway'), () => unfold('#main details [data-act="cStars"]'));
     await check('Vinterråd → Mat', inGuide('winter'), () => unfold('#main details .wlink[data-tool="food"]'));   // a word link
     await check('guide → Innstillinger', inGuide('milkyway'), () => p.locator('#hdrSet').click());
@@ -6779,7 +6779,7 @@ test.describe('lister 0.47', () => {
     await expect(box(p)).toHaveClass(/\bopen\b/);
     await expect(box(p).locator('.lb-main')).toHaveAttribute('aria-expanded', 'true');
     // an own list also offers the built-in trip types it has no copy of, after its own and before own lists
-    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', 'Vinter', 'Pulktur', 'Skredterreng', 'Topptur / Randonee', 'Camping og biltur', 'Fiske', 'Hyttetur (DNT)', 'Fjelltur']);   // no «+ » (review B14)
+    await expect(box(p).locator('.lb-open [data-mode]')).toHaveText(['Hund', 'Vinter', 'Pulktur', 'Skredterreng', 'Topptur / randonné', 'Camping og biltur', 'Fiske', 'Hyttetur (DNT)', 'Fjelltur']);   // no «+ » (review B14)
     await box(p).locator('[data-mode="hund"]').click();
     await box(p).locator('[data-mode="L:F1"]').click();
     await expect(box(p).locator('.lb-tt')).toHaveText('Turtype (2)');
@@ -9798,7 +9798,7 @@ test.describe('turtyper 0.65', () => {
     const ctx = await ctxFor(browser), p = await ctx.newPage(), err = watchErrors(p);
     await boot(p);
     await p.locator('#main [data-act="modesToggle"]').click();
-    expect(await chips(p)).toEqual(['Vinter', 'Pulktur', 'Skredterreng', 'Topptur / Randonee', 'Camping og biltur', 'Fiske', 'Hund', 'Hyttetur (DNT)', 'Fisketur']);
+    expect(await chips(p)).toEqual(['Vinter', 'Pulktur', 'Skredterreng', 'Topptur / randonné', 'Camping og biltur', 'Fiske', 'Hund', 'Hyttetur (DNT)', 'Fisketur']);
     await lists$(p);
     // Standardliste: the panel under the section line, Friluftsliv then the card; tinted, since Fiske is on
     const sec = p.locator('#main section.std-sec');
@@ -9812,7 +9812,7 @@ test.describe('turtyper 0.65', () => {
     await expect(card.locator('.lc-count')).toHaveText('1 på');
     await expect(card.locator('.lc-pen')).toHaveCount(0);
     await card.locator('[data-sel="stdtrips"]').click();
-    await expect(card.locator('.std-trips-names')).toHaveText('Vinter, Pulktur, Skredterreng, Topptur / Randonee, Camping og biltur, Fiske, Hund, Hyttetur (DNT)');
+    await expect(card.locator('.std-trips-names')).toHaveText('Vinter, Pulktur, Skredterreng, Topptur / randonné, Camping og biltur, Fiske, Hund, Hyttetur (DNT)');
     const sw = card.locator('[data-act="stdTrips"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
     await sw.click();
@@ -16169,5 +16169,97 @@ test.describe('kompass sidelengs 0.99.9', () => {
     await b.click();
     await expect(b.locator('svg.lock-ic')).toHaveCount(0);
     await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- build 250 (0.99.10): clearer messages and wording ----------
+   Notices have one button and questions two; the compass message is seen, goes with the first reading and takes no
+   room when empty; a restore says how many private notes it left out; a tick follows the renamed ski line. */
+test.describe('tydeligere meldinger 0.99.10', () => {
+  const OPT = {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}};
+  const ok = {lists:[], introDone:true, hidePacked:false};
+  for (const [lang, bad] of [['no', 'Denne delingslenken kunne ikke leses. Be om en ny lenke.'], ['en', 'This share link could not be read. Ask for a new link.']])
+    test(`a notice has one button, a question keeps two (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await phone(browser, OPT);
+      await seed(p, {...ok, lang});
+      await p.goto('./#share=eyJ4IjoxfQ');
+      await expect(p.locator('#panel p')).toHaveText(bad);
+      await expect(p.locator('#panel .row button')).toHaveText(['OK']);
+      await p.locator('#panel [data-s="ok"]').click();
+      await expect(p.locator('#overlay')).toBeHidden();
+      await p.locator('#hdrSet').click();
+      await p.locator('#main [data-act="startOver"], #main [data-la="startOver"]').first().click();
+      await expect(p.locator('#panel .row button')).toHaveCount(2);
+      await settle(p, err); await ctx.close();
+    });
+
+  for (const mode of [0, 1, 2]) test(`the «no sensor» message is above the tab bar and goes with the first reading (${['Kompass', 'Stjerner og planeter', 'Melkeveien nå'][mode]})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, OPT);
+    await p.addInitScript(() => { if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = async () => 'granted'; });
+    await startApp(p, {...ok, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.now()}});
+    await goTab(p, 'compass');
+    for (let k = 0; k < mode; k++) await p.locator('#main .c-nav .fwd').click();
+    await settled(p);
+    const msg = p.locator('#cMsg'), top = async sel => (await p.locator(sel).first().boundingBox()).y;
+    await expect(msg).toBeHidden();   // empty, it takes no room
+    await p.locator('#main [data-act="cStart"]').click();
+    await expect(p.locator('#main [data-act="cHold"]')).toBeVisible();
+    await expect(msg).toHaveText('Mobilen har ingen kompassensor, eller nettleseren sperrer den. Bruk et vanlig kompass.', {timeout:8000});
+    const b = await msg.boundingBox();
+    expect(b.y).toBeGreaterThan(await top('#cNorth'));
+    expect(b.y + b.height).toBeLessThanOrEqual(await top('#tabbar'));
+    await p.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha:300, beta:0, gamma:0, absolute:true})));
+    await expect(msg).toBeHidden();
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a restore says how many private notes were left out', async ({browser}) => {
+    for (const [lang, one, many, note] of [
+      ['no', '1 privat notat i kopien kunne ikke leses og ble ikke lagt til.', '2 private notater i kopien kunne ikke leses og ble ikke lagt til.', 'Lagt til: 1 notat. '],
+      ['en', '1 private note in the backup could not be read and was not added.', '2 private notes in the backup could not be read and were not added.', 'Added: 1 note. ']]){
+      const {ctx, p, err} = await phone(browser, OPT);
+      await startApp(p, {...ok, lang});
+      await p.locator('#listBtn').click();
+      await p.locator('[data-la="backup"]').first().click();
+      const add = async notes => { await p.locator('#bkIn').fill(JSON.stringify({version:4, lists:[], notes})); await p.locator('#bkRestore').click(); };
+      const broken = n => ({priv:1, iv:'%', ct:'%' + n, t:n});
+      await add([broken(1)]);
+      await expect(p.locator('#bkRStatus')).toHaveText(one);
+      await add([broken(1), broken(2), {id:'n1', title:'Tur', text:'Hei', t:3}]);
+      await expect(p.locator('#bkRStatus')).toHaveText(note + many);
+      expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).notes.length, KEY)).toBe(1);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('a tick on the ski line follows its new name', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, OPT);
+    const was = 'std:m_topptur:toppturski / randoneeski med feller', now = 'std:m_topptur:toppturski / randonnéski med feller';
+    await startApp(p, {...ok, v:2, lang:'no', std:{done:{[was]:true}, modes:{}, light:{}, open:{}}});
+    await goTab(p, 'guide');   // a change of page stores the state
+    const done = await p.evaluate(k => JSON.parse(localStorage.getItem(k)).std.done, KEY);
+    expect([!!done[was], !!done[now]]).toEqual([false, true]);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('lists made in Safari: said on the help page, not in the introduction', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, OPT);
+    await startApp(p, {...ok, lang:'no'});
+    await p.locator('#hdrSet').click();
+    await p.evaluate(() => document.querySelector('#main [data-la="howto"]').click());   // inside a closed fold
+    await expect(p.locator('#main section.howto').last()).toContainText('ta en sikkerhetskopi i Safari og gjenopprett den i appen.');
+    await p.locator('#main [data-la="intro"]').click();
+    for (let k = 0; k < 6 && await p.locator('#intro').isVisible(); k++){
+      await expect(p.locator('#intro')).not.toContainText('Safari');
+      await p.locator('#intro .btn.primary').last().click();
+    }
+    await expect(p.locator('#intro')).toBeHidden();
+    await settle(p, err); await ctx.close();
+  });
+
+  test('no sentence is there only to hold a link, and the old words are gone', () => {
+    const js = HTML.replace(/^\s*\/\/.*$/gm, '');
+    expect(js.match(/(?:Mer om (?:å )?|More (?:on|about) )\[\[g:/g)).toBeNull();
+    expect(js.match(/'Avslutt utemodus'|'Avslutt nødmodus'|'Fold all'|forhåndsvisningen|toppen av mobilen'/g)).toBeNull();
   });
 });

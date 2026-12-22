@@ -9,7 +9,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 - `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b<APP_BUILD>`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»). Every new figure or photo gets a row in `docs/notes/figures.md`, and an SVG's style classes get a prefix of their own, since they apply to the whole page (the smoke test checks both).
-- `tests/` – the smoke test (`smoke.spec.js`, about 1 MB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (Norwegian). None of these are part of the app.
+- `tests/` – the smoke test (`smoke.spec.js`, about 1 MB: search it); `tools/csp-hash.js` – the CSP hash; `docs/notes/` – the detailed notes; `README.md` – short user guide (in English). None of these are part of the app.
 
 ## Standing rules
 1. Every change to `index.html` raises the build number: `APP_BUILD` in `index.html` and `CACHE` in `sw.js` together, in the same commit, so installed apps fetch the update. The visible version `APP_VERSION` follows 0.x.y and changes only when a version is released to testers: middle number for new features, last number for fixes only. 1.0.0 is the first version outside testing, with the final name. Shown as «Versjon 0.1.0 (bygg 32)».
