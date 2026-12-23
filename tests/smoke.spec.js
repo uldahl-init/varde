@@ -16556,3 +16556,46 @@ test.describe('ordvalg 0.99.13', () => {
     await settle(e.p, e.err); await e.ctx.close();
   });
 });
+
+/* ---------- build 254 (0.99.14): leftovers from the wording review ----------
+   No brand for the cloud, no noun for a category inside a category in the introduction, and every renamed line known from the oldest data. */
+test.describe('etterslep ordvalg 0.99.14', () => {
+  test('no cloud service is named, and the introduction uses no noun for a category inside a category', async ({browser}) => {
+    expect(HTML).not.toMatch(/OneDrive|iCloud|Dropbox|Google (Drive|Disk)/i);
+    expect(HTML.split('kan lagres i skyen, i Filer eller på mobilen').length - 1).toBe(2);
+    expect(HTML).toContain('to save in the cloud, in Files or on the phone');
+    expect(HTML).toContain('can be saved in the cloud, in Files or on the phone');
+    for (const [lang, text, old] of [['no', 'Førstehjelpssettet står som én linje med sin egen liste: trykk på telleren for å åpne den.', /pakkposer/i], ['en', 'The first aid kit shows as one line with its own list: tap the counter to open it.', /\bbags\b/i]]){
+      const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+      await seed(p, {v:2, lang, introDone:true, lists:[]});
+      await p.goto('./');
+      await p.locator('#hdrSet').click();
+      await p.locator('#main [data-la="howto"]').click();
+      await expect(p.locator('#main .howto')).not.toHaveCount(0);
+      await expect(p.locator('#main')).toContainText(text);
+      expect(await p.locator('#main').innerText()).not.toMatch(old);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('a list in the oldest format with the old names becomes ticks in the standard list', async ({browser}) => {
+    const cat = (icon, ...items) => ({id:'c-' + icon, icon, name:icon, items:items.map((text, n) => ({id:icon + n, text, done:true}))});
+    const OLD = {
+      no:[[cat('prep', 'Hodelykt / håndlykt')], ['std:prep:hodelykt / lommelykt']],
+      en:[[cat('prep', 'Headlamp / torch'), cat('m_vinter', 'Extra sleeping pad'), cat('repair', 'Sleeping pad repair kit (patches and glue)'), cat('firstaid', 'Emergency foil blanket (in addition to the bivy sack, not instead)'),
+        cat('general', 'Headlamp / torch', 'Sit pad', 'Bivy sack or mountain tarp (emergency shelter, bring one)'), cat('sleep', 'Sleeping pad (foam and/or inflatable)')],
+        ['std:prep:hodelykt / lommelykt', 'std:m_vinter:ekstra liggeunderlag', 'std:repair:reparasjonssett for liggeunderlag (lapper og lim)', 'std:firstaid:redningsfolie (i tillegg til vindsekken, ikke i stedet)',
+          'std:general:hodelykt / lommelykt', 'std:general:sitteunderlag', 'std:general:vindsekk eller fjellduk (nødly, ta med én)', 'std:sleep:liggeunderlag (skum og/eller oppblåsbart)']]
+    };
+    for (const lang of ['no', 'en']){
+      const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+      await p.addInitScript(([k, s]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); }, [KEY, JSON.stringify({lang, introDone:true, active:'l1', lists:[{id:'l1', name:'Gammel', cats:OLD[lang][0]}]})]);
+      await p.goto('./');
+      await expect(p.locator('#main')).not.toBeEmpty();
+      const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+      expect(st.lists).toEqual([]);
+      expect(Object.keys(st.std.done).filter(x => st.std.done[x]).sort()).toEqual([...OLD[lang][1]].sort());
+      await settle(p, err); await ctx.close();
+    }
+  });
+});
