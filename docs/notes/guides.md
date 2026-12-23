@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The shadow stick, and the guides line by line (build 259, 0.99.19)
+Findings P33 to P43 of the whole-app review (second round, part 2: all 37 guides read, Norwegian beside English). Approved 23 Dec 2026.
+- **Retning om dagen › Skyggestokken:** the guide said the method works at any time, also under the midnight sun, and beats the watch. The line between two shadow tips runs true west–east only when both shadows are equally long. At midsummer in Oslo it is about 15° off two hours from midday and 50° off at 04 and 20 sun time; at midnight in Tromsø it is turned round, since the shadow then moves from east to west. The text now says so and gives the exact method (equal shadows before and after midday). Own calculation, kept as a smoke test; Sriram and others, simple gnomons (Springer, doi 10.1007/978-981-13-3645-4_2: about 1° with equal shadows); McCague, British Sundial Society. **Klokka:** about 15° off in summer even with the right time.
+- **Nordlys:** the season in the north is early September to mid-April (Tromsø Geophysical Observatory, UiT). **Nattehimmelen:** Venus can be up at midnight in the far north some years (next in spring 2028). **Formørkelser:** a colander casts crescents, «sigder». **Bål › Skogbrann:** 112 outside Norway, also in Norwegian. **Mobilen på tur:** the list in Utemodus is a box with the list's own name.
+- **One name for one thing.** Norwegian: den faste parten (never «det stående partet»), Vindavkjøling with «vindkjøling» in its heading. English: Emergency mode, backcountry skis, ski touring, windproof and water-repellent, adrenaline auto-injector, striker, air vent, snow bank, flight mode, guy line, re-proof, cultivated pasture.
+
 ## Burns on children (build 258, 0.99.18)
 Finding P32 of the whole-app review. Approved 23 Dec 2026.
 - **Førstehjelp › Brannskader:** for children, lukewarm water, about 28 °C, if you can; for others still about 20 °C. Two sources now (Helse Bergen, Brannskade, 2021; Tidsskrift for Den norske legeforening 2005, Behandling av brannskader i allmennpraksis), so this replaces the choice in build 256 to leave it out.

@@ -29,7 +29,7 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 - **New bullet «Hvorfor vinterstjernene er så klare»:** Sirius 8.60 and Procyon 11.4 light-years (ESA, Hipparcos, The 20 Closest Stars); Betelgeuse about 500–600 (SNL; Joyce et al. 2020: 168 pc) and Rigel about 770, 66,000 times the Sun's light (lex.dk), so the text says «flere hundre lysår» and gives no single figure.
 - **Distance to the centre** «rundt 27 000 lysår» in place of 26 000: Reid et al. give 8.15 kpc (26,600), GRAVITY 8.178 kpc (26,700).
 - **Nordlys › Hvor og når:** «Siste topp var i oktober 2024» (SIDC/SILSO: smoothed maximum 161 in October 2024) in place of «2024–25», and no «avtar nå», which would go out of date. Look at it again at the next peak, in the 2030s.
-- **Retning om dagen › Klokka:** a new point, «Gjelder på den nordlige halvkule», with the southern method (12 towards the sun, north halfway between 12 and the hour hand; 1 for 12 with summer time), and the hemisphere in item 3 of the figure's list. Source: US Army FM 44-48, appendix C (globalsecurity.org). The guide gave the northern method without saying so. The shadow stick holds in both hemispheres.
+- **Retning om dagen › Klokka:** a new point, «Gjelder på den nordlige halvkule», with the southern method (12 towards the sun, north halfway between 12 and the hour hand; 1 for 12 with summer time), and the hemisphere in item 3 of the figure's list. Source: US Army FM 44-48, appendix C (globalsecurity.org). The guide gave the northern method without saying so. The shadow stick holds in both hemispheres. (Around midday only: see build 259 in guides.md.)
 - The other numbers in the sky guides were worked out again on 22 Dec and hold.
 - Mockup approved 22 Dec; spec in the project notes, Phase 2 tab.
 

@@ -8,7 +8,7 @@ From the low note in the security review of build 257. Approved 23 Dec 2026.
 - **The fix:** `planUntouched(k)` counts stored figures equal to the standard ones as empty, whatever order they were stored in. Any changed figure or choice keeps the phone's own for that whole calculator. The backup's figures still pass through `bkPlanClean()`.
 - **One place for the standard figures:** `PLAN_STD`, read through `planFill(k, src)` by the five pages and by the restore. A new calculator goes in `BK_PLAN` and `PLAN_STD`.
 - **Mat:** the amounts from before build 257 (one lunch, one snack) are kept as `FOOD_STD_OLD` and count as unchanged too. When standard amounts change again, the old ones must be added there.
-- **The message stays true:** the same figures as here already, or none that can be used, add nothing, so a second restore says that everything is here from before.
+- **The message stays true:** the same figures as here already, or none that can be used, add nothing, so a second restore says that everything is here from before. From build 259 this also holds for a calculator that has never been opened.
 
 ## Clearer messages and wording (build 250, 0.99.10)
 Findings A7, C6, C10, D9, F5, F6, F10 and the «Fold all» part of F12 from `review-2026-12.md`, and one fault found while making the mockup. Approved 22 Dec 2026.
