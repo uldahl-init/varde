@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rZX9dlKUc23VPAYjc/XGORazc9tedrWBOL7POal7B5I='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dRq+5lpThf7L1qBo5G4uKr/1EEc7RpxCXXzQl5KMnAY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1787,8 +1787,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.14';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 254;         // raised on every commit, together with CACHE ('varde-b254') in sw.js
+const APP_VERSION = '0.99.15';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 255;         // raised on every commit, together with CACHE ('varde-b255') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1852,7 +1852,7 @@ const UI = {
     dateAndPos:'Date and position', posLbl:'Position', linksNoPos:'They match where you are once you have fetched your position.', avalancheLocal:'Check the local avalanche service where you are.', avalancheWord:'avalanche forecast',
     addLink:'Add your own link', addLinkHint:'Add an aurora forecast, ski conditions or anything else you check before a trip.', openAll:'Expand all', foldAll:'Collapse all', skyFold:'Sun and moon', privacy:'Privacy', privacyTxt:`${APP_NAME} has no account, no server and no tracking. Lists, notes and position stay on your phone and are only shared when you choose to (Share or backup). Before a note is shared, you see exactly what is sent. Private notes are encrypted on the phone with your password, and no one can open them without it. Share through Signal or similar if the content is private. The code is open, so anyone can check what the app does:`, privacyLink:`${APP_NAME} on GitHub`, linkName:'Name of the link', linkUrl:'Address', linkNotAdded:'The link was not added, the address is missing', linkBad:'The address must start with https://', linkDeleted:'Link removed', delLinkQ:'Delete the link?', delLinkMsg:n => `The link «${n}» is removed from Your links`,
     editing:'Editing list', lockList:'Lock list', lockedOn:'The list is locked: ticks and trip types cannot be changed.', tripLocked:'The list is locked: trip types cannot be changed. Tap Lock list to unlock it.', lockedOff:'The list is unlocked.', lockedMsg:'The list is locked. Tap Lock list to unlock it.', editLocked:'Editing is locked in Outdoor mode, so nothing can be changed or deleted by accident. Switch Outdoor mode off to edit your lists.', fieldOn:'Switched on', fieldOff:'For rain, cold and gloves',
-    tripHint:'Trip types add items to your list.', bagList:'Bag list: shown as one line in the main list',
+    tripHint:'Trip types add items to your list.', bagList:'Shown as one line in the main list',
     mainBadge:'Main list', stdHint:'The standard list follows the app language. To change it, make your own copy.',
     useMain:'Use as main list', useMainHint:'Shown on the front page instead of the current main list. One list at a time.', isMainHint:'This is the list on the front page now.', isMainOwnHint:'This list is on the front page now. Switch off to go back to the standard list.',
     useTrip:'Add as trip type', useTripHint:'Its items are added to the main list when you switch the trip type on under Trip type.',
@@ -2121,7 +2121,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     dateAndPos:'Dato og posisjon', posLbl:'Posisjon', linksNoPos:'De tilpasses der du er når du har hentet posisjon.', avalancheLocal:'Sjekk den lokale skredvarslingen der du er.', avalancheWord:'snøskredvarsel',
     addLink:'Legg til egen lenke', addLinkHint:'Legg til nordlysvarsel, skiføre eller annet du sjekker før turen.', openAll:'Åpne alle', foldAll:'Lukk alle', skyFold:'Sol og måne', privacy:'Personvern', privacyTxt:`${APP_NAME} har ingen konto, ingen server og ingen sporing. Lister, notater og posisjon blir liggende på mobilen din, og deles bare når du selv velger det (Del eller sikkerhetskopi). Før et notat deles, ser du nøyaktig hva som sendes. Private notater krypteres på mobilen med passordet ditt, og ingen kan åpne dem uten det. Del via Signal eller lignende hvis innholdet er privat. Koden er åpen, så alle kan sjekke hva appen gjør:`, privacyLink:`${APP_NAME} på GitHub`, linkName:'Navn på lenken', linkUrl:'Adresse', linkNotAdded:'Lenken er ikke lagt til, adressen mangler', linkBad:'Adressen må starte med https://', linkDeleted:'Lenke fjernet', delLinkQ:'Slette lenken?', delLinkMsg:n => `Lenken «${n}» fjernes fra Dine lenker`,
     editing:'Redigerer liste', lockList:'Lås listen', lockedOn:'Listen er låst: avkrysninger og turtyper kan ikke endres.', tripLocked:'Listen er låst: turtypene kan ikke endres. Trykk Lås listen for å åpne den.', lockedOff:'Listen er åpnet igjen.', lockedMsg:'Listen er låst. Trykk Lås listen for å åpne den.', editLocked:'Redigering er låst i Utemodus, så ingenting kan endres eller slettes ved et uhell. Slå av Utemodus for å redigere listene.', fieldOn:'Slått på', fieldOff:'For regn, kulde og hansker',
-    tripHint:'Turtyper legger til ting i listen din.', bagList:'Pakkliste: vises som én linje i hovedlisten',
+    tripHint:'Turtyper legger til ting i listen din.', bagList:'Vises som én linje i hovedlisten',
     mainBadge:'Hovedliste', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
     useMain:'Bruk som hovedliste', useMainHint:'Vises på forsiden i stedet for nåværende hovedliste. Én liste om gangen.', isMainHint:'Dette er listen som vises på forsiden nå.', isMainOwnHint:'Denne listen vises på forsiden nå. Slå av for å gå tilbake til standardlisten.',
     useTrip:'Legg til i turtype', useTripHint:'Tingene i listen legges til i hovedlisten når du slår på turtypen under Turtype.',
