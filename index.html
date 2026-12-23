@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-InmMf1+F31sHk0dh5FUCzkrs3DloDcVK0lkaeuH6m2o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DdkAi/oBkq+4hBJB+ICzmlQfezaHnkqiRrwTwRBuF+4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1787,8 +1787,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.17';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 257;         // raised on every commit, together with CACHE ('varde-b257') in sw.js
+const APP_VERSION = '0.99.18';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 258;         // raised on every commit, together with CACHE ('varde-b258') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -2530,6 +2530,39 @@ function rescueList(){
 /* ---------- backup bookkeeping (v32) ---------- */
 // Personal content, without ticks, folds and other state that changes on every trip.
 const BK_PLAN = ['calc', 'fuelCalc', 'foodCalc', 'wind', 'drinkCalc'];
+// The calculators' standard figures, a fresh copy each time; used by the pages and by the restore.
+const PLAN_STD = {
+  calc: () => ({mode:'mix', target:38, volume:10, cold:10, hot:100, pot:1.5, hotL:2, coldL:8}),
+  fuelCalc: () => ({ fuel:'petrol', mode:'overnight', days:3, people:1, margin:20, bottle:{petrol:1, spirit:0.5}, snow:false, dayL:0.8, perLc:{}, dog:false, dogL:1 }),
+  // the default amounts make a full summer day (green); winter shows yellow, since a cold day needs more
+  foodCalc: () => ({ days:3, people:1, reserve:true, dog:false, dogs:1, dogG:300, season:'summer', oats:165, kOats:370, lunchN:2, kLunch:450, dinnerN:1, kDinner:600, snacks:4, kSnack:250 }),
+  wind: () => ({t:-10, v:5}),
+  drinkCalc: () => ({mode:'refill', people:1, hours:3, rate:0.5, night:false, method:'boil', flow:1})
+};
+// earlier standard amounts in Mat that a phone may still hold; they count as unchanged too
+const FOOD_STD_OLD = {lunchN:1, snacks:1};
+// a calculator's stored figures with the standard ones filled in where any are missing
+function planFill(k, src){
+  const f = Object.assign(PLAN_STD[k](), src || {});
+  if (k === 'fuelCalc'){
+    if (!f.water || typeof f.water !== 'object') f.water = Object.assign({}, WATER_DEFAULT);
+    if (typeof f.water.drink !== 'number') f.water.drink = 0;
+    if (!f.perLc) f.perLc = {};
+  }
+  return f;
+}
+// the same figures, whatever order they were stored in
+function sameFig(a, b){
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return a === b;
+  const ka = Object.keys(a);
+  return ka.length === Object.keys(b).length && ka.every(x => own(b, x) && sameFig(a[x], b[x]));
+}
+// opening a calculator stores its standard figures, so «stored» alone does not mean the user changed anything
+function planUntouched(k){
+  if (!state[k]) return true;
+  const f = planFill(k, state[k]);
+  return sameFig(f, planFill(k)) || (k === 'foodCalc' && sameFig(f, planFill(k, FOOD_STD_OLD)));
+}
 const BK_REMIND_MS = 14 * 86400000, BK_SNOOZE_MS = 7 * 86400000;
 // before the first backup the reminder comes after 3 days; after it, after 14
 const BK_FIRST_MS = 3 * 86400000;
@@ -2666,9 +2699,13 @@ function bkRestore(text){
     if (!l || typeof l.u !== 'string' || !/^https?:\/\//.test(l.u) || (state.links || []).some(x => x.u === l.u)) return;
     state.links = (state.links || []).concat([{n:String(l.n || hostOf(l.u)), u:l.u}]); a.k++;
   });
-  // Planner figures only where this phone has none of its own.
+  // Planner figures only where this phone has none of its own: nothing stored, or the standard figures untouched.
   if (obj.plan && typeof obj.plan === 'object') BK_PLAN.forEach(k => {
-    if (obj.plan[k] && typeof obj.plan[k] === 'object' && !Array.isArray(obj.plan[k]) && !state[k]){ state[k] = bkPlanClean(k, obj.plan[k]); a.p = 1; }
+    if (!obj.plan[k] || typeof obj.plan[k] !== 'object' || Array.isArray(obj.plan[k]) || !planUntouched(k)) return;
+    const f = bkPlanClean(k, obj.plan[k]);
+    // the same figures as here already, or none that can be used: nothing is added, and the message does not say so
+    if (state[k] && (!Object.keys(f).length || sameFig(planFill(k, f), planFill(k, state[k])))) return;
+    state[k] = f; a.p = 1;
   });
   return a;
 }
@@ -4486,7 +4523,7 @@ const GUIDE_TXT = {
       ['Svarer ikke','<p>Snakk til personen, rist i skuldrene og rop. Svarer personen ikke, ring [[em]] med en gang.</p><p>Åpne luftveien: skyv underkjeven fram og bøy hodet litt bakover. Etter et kraftig fall eller en ulykke i fart: bare skyv kjeven fram.</p><p>Se, lytt og kjenn etter pust i opptil 10 sekunder. Gisping, snorking og hikke er ikke normal pust.</p><ul><li><b>Puster normalt:</b> legg personen i stabilt sideleie, dekk til, og sjekk pusten hele tiden til hjelpen kommer.</li><li><b>Puster ikke normalt:</b> start hjerte-lunge-redning. Nødsentralen veileder deg gjennom det.</li></ul><figure class="sb-fig"><figcaption>Stabilt sideleie</figcaption><div data-svgsrc="guides/sideleie.svg"></div></figure><ol><li>Sitt på kne ved siden av personen. Legg armen nærmest deg ut til siden. Legg den andre hånda mot kinnet, og løft kneet på den andre siden.</li><li>Hold hånda mot kinnet, trekk i kneet og rull personen mot deg.</li><li>Bøy det øverste kneet så personen ligger stødig. Bøy hodet litt bakover, med munnen ned, og sjekk pusten hele tiden.</li></ol><p>Har noen slått hodet og vært bevisstløs, selv kort, skal de undersøkes av lege.</p>[[web:https://nrr.org|Norsk Resuscitasjonsråd: retningslinjer for hjerte-lunge-redning]]', 'unresp'],
       ['Kraftig blødning','<p>Trykk hardt rett på såret med en kompress, et rent tøystykke eller hånda, og hold trykket. Legg den skadde ned, og hold den blødende kroppsdelen høyere enn hjertet hvis det går.</p><p>Legg en stram bandasje over, gjerne med noe hardt oppå, som en bandasjerull. Enkeltmannspakken i førstehjelpssettet er laget for dette. Blør det gjennom, legg en ny bandasje over den første og trykk hardere. Ikke fjern noe som sitter fast i såret.</p><p>Ring [[em]] hvis blødningen ikke stopper, eller ved tegn på sjokk: rask pust, blek, kald og klam hud, uro eller forvirring, eller at personen blir sløvere. Ved tegn på sjokk: la personen ligge flatt, uten beina høyt.</p><p>Hold personen varm: blødningen øker når kroppen blir kald.</p>', 'bleed'],
       ['Forstuing og brudd','<p><b>Forstuing:</b> hold leddet i ro og avlast det. Kjøl i rundt 20 minutter av gangen, med et vått tøystykke mellom huden og det kalde. Blir huden hvit, stopp. På tur kan en pose med snø brukes.</p><p>Legg en elastisk bandasje som støtter, men ikke så stramt at den stopper blodet: blir huden nedenfor hoven, rød eller blå, løsne den. Hold det skadde høyere enn hjertet.</p><p><b>Tegn på brudd:</b> feilstilling, hevelse, sterke smerter ved berøring eller bevegelse, eller at du ikke kan stå på beinet. Det kan være vanskelig å skille fra en forstuing.</p><p>Hold bruddet helt i ro: bevegelse kan gjøre skaden verre. Stikker beinet ut gjennom huden, dekk såret med en ren, helst steril bandasje.</p><p>Mistenker du skade i nakke, rygg eller hofte: ikke flytt personen, ring [[em]] og hold personen varm.</p><p>Ved mistanke om brudd skal den skadde til lege eller legevakt (116 117). Kan dere ikke trygt komme dere ned selv, ring [[em]].</p>', 'sprain'],
-      ['Brannskader','<p>Kjøl straks med lunkent til kjølig vann, rundt 20 °C, i 20 minutter. Ikke bruk is eller isvann.</p><p>Vann fra bekker og vann er ofte mye kaldere: kjøl bare det brente stedet, og hold resten av personen varm og tørr, særlig barn og ved store brannskader. Personen må ikke begynne å fryse.</p><p>Ta forsiktig av klær etter kjølingen, men ikke dra av noe som sitter fast. Dekk med en ren bandasje. Ikke stikk hull på blemmer, og ikke bruk fett, olje eller vanlige kremer.</p><p>Søk lege hvis brannskaden er dyp eller stor, huden er hvit, gråbrun eller svart, eller den sitter i ansiktet, på hendene, føttene eller kjønnsorganene. Søk også lege etter innpustet røyk eller damp. Ring [[em]] hvis det virker farlig eller kan bli det.</p>', 'burn'],
+      ['Brannskader','<p>Kjøl straks med lunkent til kjølig vann, rundt 20 °C, i 20 minutter. Til barn: bruk lunkent vann, rundt 28 °C, hvis du kan. Ikke bruk is eller isvann.</p><p>Vann fra bekker og vann er ofte mye kaldere: kjøl bare det brente stedet, og hold resten av personen varm og tørr, særlig barn og ved store brannskader. Personen må ikke begynne å fryse.</p><p>Ta forsiktig av klær etter kjølingen, men ikke dra av noe som sitter fast. Dekk med en ren bandasje. Ikke stikk hull på blemmer, og ikke bruk fett, olje eller vanlige kremer.</p><p>Søk lege hvis brannskaden er dyp eller stor, huden er hvit, gråbrun eller svart, eller den sitter i ansiktet, på hendene, føttene eller kjønnsorganene. Søk også lege etter innpustet røyk eller damp. Ring [[em]] hvis det virker farlig eller kan bli det.</p>', 'burn'],
       ['Gnagsår','<p>Er blemmen ikke vond, la den være hel: huden over beskytter mot infeksjon.</p><p>Er den vond, kan du tømme den: rens en nål med desinfeksjon, stikk ved kanten og la huden ligge på. Ikke stikk hull på en blodblemme.</p><p>Dekk hele blemmen med plaster eller gnagsårplaster.</p>', 'blister'],
       ['Alvorlig allergisk reaksjon','<p>Tegn: pustevansker, hevelse i munn eller hals, svimmelhet eller blekhet, ofte etter et stikk eller noe personen har spist.</p><p>Har personen [[g:meds#allergy|adrenalinpenn]]: sett den straks i låret, og ring [[em]]. Er du usikker, sett den heller for tidlig enn for sent. Blir det ikke bedre etter 5–10 minutter, og det finnes en penn til: sett den andre.</p><p>La personen sitte eller ligge, slik det er lettest å puste. Er personen bevisstløs: stabilt sideleie.</p>', 'allergy'],
       ['Lyn','<p>Hører du torden, er lynet nær nok til å treffe deg. Snu i tide, og kom deg ned fra topper, rygger og åpne vidder. Unngå store, enslige trær, vann og lange metallgjerder.</p><p>Ingen steder ute er trygge i tordenvær; et hus eller en bil er det. Er dere flere, spre dere med minst 7 meter mellom hver, gjerne mer.</p><p>En som er truffet av lynet, er ikke strømførende og kan røres med en gang. Ring [[em]]. Puster personen ikke normalt: start hjerte-lunge-redning. Er flere truffet, hjelp først den som ikke puster.</p>', 'lightning'],
@@ -4691,7 +4728,7 @@ const GUIDE_TXT = {
       ['Not responding','<p>Talk to the person, shake their shoulders and shout. If they do not respond, call [[em]] at once.</p><p>Open the airway: push the lower jaw forward and tilt the head slightly back. After a hard fall or an accident at speed: only push the jaw forward.</p><p>Look, listen and feel for breathing for up to 10 seconds. Gasping, snoring and hiccups are not normal breathing.</p><ul><li><b>Breathing normally:</b> put them in the recovery position, cover them, and keep checking their breathing until help arrives.</li><li><b>Not breathing normally:</b> start CPR. The emergency centre will guide you through it.</li></ul><figure class="sb-fig"><figcaption>Recovery position</figcaption><div data-svgsrc="guides/sideleie.svg"></div></figure><ol><li>Kneel beside the person. Put the arm nearest you out to the side. Put the other hand against their cheek, and raise the knee on the far side.</li><li>Keep the hand against the cheek, pull the knee and roll the person towards you.</li><li>Bend the top knee so they lie steady. Tilt the head slightly back, with the mouth down, and keep checking their breathing.</li></ol><p>Anyone who has hit their head and been unconscious, even briefly, should be seen by a doctor.</p>[[web:https://nrr.org|Norwegian Resuscitation Council: CPR guidelines]]', 'unresp'],
       ['Heavy bleeding','<p>Press hard directly on the wound with a dressing, a clean cloth or your hand, and keep pressing. Lay the injured person down, and raise the bleeding body part above the heart if you can.</p><p>Put a tight bandage over it, ideally with something hard on top, such as a bandage roll. The field dressing in the first aid kit is made for this. If blood comes through, put a new bandage over the first one and press harder. Do not remove anything stuck in the wound.</p><p>Call [[em]] if the bleeding does not stop, or at signs of shock: fast breathing, pale, cold and clammy skin, restlessness or confusion, or if the person becomes drowsier. At signs of shock: let the person lie flat, without raising the legs.</p><p>Keep the person warm: bleeding increases when the body gets cold.</p>', 'bleed'],
       ['Sprains and fractures','<p><b>Sprain:</b> keep the joint still and take the weight off it. Cool it for around 20 minutes at a time, with a damp cloth between the skin and the cold. If the skin turns white, stop. On a trip, a bag of snow can be used.</p><p>Put on an elastic bandage that supports, but not so tight that it stops the blood: if the skin below it swells or turns red or blue, loosen it. Raise the injured part above the heart.</p><p><b>Signs of a fracture:</b> the limb is out of shape, swelling, severe pain when touched or moved, or you cannot stand on the leg. It can be hard to tell from a sprain.</p><p>Keep the fracture completely still: movement can make the injury worse. If the bone sticks out through the skin, cover the wound with a clean, ideally sterile, bandage.</p><p>If you suspect an injury to the neck, back or hip: do not move the person, call [[em]] and keep them warm.</p><p>A suspected fracture needs a doctor or an out-of-hours clinic (116 117 in Norway). If you cannot get down safely on your own, call [[em]].</p>', 'sprain'],
-      ['Burns','<p>Cool it at once with lukewarm to cool water, about 20 °C, for 20 minutes. Do not use ice or ice water.</p><p>Water from streams and lakes is often much colder: cool only the burned area, and keep the rest of the person warm and dry, especially children and with large burns. The person must not start to get cold.</p><p>Remove clothing carefully after cooling, but do not pull off anything stuck to the skin. Cover with a clean bandage. Do not burst blisters, and do not use grease, oil or ordinary creams.</p><p>See a doctor if the burn is deep or large, the skin is white, grey-brown or black, or it is on the face, hands, feet or genitals. Also see a doctor after breathing in smoke or steam. Call [[em]] if it seems dangerous or could become so.</p>', 'burn'],
+      ['Burns','<p>Cool it at once with lukewarm to cool water, about 20 °C, for 20 minutes. For children: use lukewarm water, about 28 °C, if you can. Do not use ice or ice water.</p><p>Water from streams and lakes is often much colder: cool only the burned area, and keep the rest of the person warm and dry, especially children and with large burns. The person must not start to get cold.</p><p>Remove clothing carefully after cooling, but do not pull off anything stuck to the skin. Cover with a clean bandage. Do not burst blisters, and do not use grease, oil or ordinary creams.</p><p>See a doctor if the burn is deep or large, the skin is white, grey-brown or black, or it is on the face, hands, feet or genitals. Also see a doctor after breathing in smoke or steam. Call [[em]] if it seems dangerous or could become so.</p>', 'burn'],
       ['Blisters','<p>If the blister does not hurt, leave it whole: the skin over it protects against infection.</p><p>If it hurts, you can drain it: clean a needle with disinfectant, prick it at the edge and leave the skin on. Do not prick a blood blister.</p><p>Cover the whole blister with a plaster or a blister plaster.</p>', 'blister'],
       ['Severe allergic reaction','<p>Signs: difficulty breathing, swelling in the mouth or throat, dizziness or paleness, often after a sting or something the person has eaten.</p><p>If the person has an [[g:meds#allergy|adrenaline auto-injector]]: use it at once in the thigh, and call [[em]]. If you are unsure, use it too early rather than too late. If it is no better after 5–10 minutes and there is a second auto-injector: use the second one.</p><p>Let the person sit or lie, whichever makes breathing easiest. If they are unconscious: recovery position.</p>', 'allergy'],
       ['Lightning','<p>If you can hear thunder, lightning is close enough to strike you. Turn back in time, and get down from peaks, ridges and open plateaus. Avoid large, lone trees, water and long metal fences.</p><p>Nowhere outdoors is safe in a thunderstorm; a building or a car is. If you are a group, spread out with at least 7 metres between each person, preferably more.</p><p>Someone struck by lightning carries no electric charge and can be touched at once. Call [[em]]. If they are not breathing normally: start CPR. If several people are struck, help the one who is not breathing first.</p>', 'lightning'],
@@ -8709,7 +8746,7 @@ const fmt2 = n => (Math.round(n * 100) / 100).toLocaleString(locTag(), {maximumF
 /* ---------- Vindkjøling / wind chill (v26) ---------- */
 // NWS and Environment Canada wind chill index (2001): T in °C, V in km/h at 10 m (forecast mean wind).
 // Valid at 10 °C or colder and from 4.8 km/h (about 1.3 m/s).
-function windState(){ return state.wind = Object.assign({t:-10, v:5}, state.wind || {}); }
+function windState(){ return state.wind = planFill('wind', state.wind); }
 function windChill(T, vms){
   const V = vms * 3.6;
   if (T > 10 || V < 4.8) return null;
@@ -8771,7 +8808,7 @@ main.addEventListener('input', e => {
 });
 function renderWater(){
   const T = t();
-  state.calc = Object.assign({mode:'mix', target:38, volume:10, cold:10, hot:100, pot:1.5, hotL:2, coldL:8}, state.calc || {});
+  state.calc = planFill('calc', state.calc);
   const c = state.calc;
     $('listName').textContent = T.water;
   document.title = T.water + ' · ' + T.app;
@@ -8822,13 +8859,7 @@ const FUELS = {
 const SNOW_BOIL = 2.5;
 const USE_KEYS = ['breakfast', 'coffee', 'thermos', 'lunch', 'dinner', 'evening', 'drink'];
 const WATER_DEFAULT = {breakfast:0.4, coffee:0.3, thermos:0.75, lunch:0, dinner:0.5, evening:0.4, drink:0};
-function fuelState(){
-  const f = state.fuelCalc = Object.assign({ fuel:'petrol', mode:'overnight', days:3, people:1, margin:20, bottle:{petrol:1, spirit:0.5}, snow:false, dayL:0.8, perLc:{}, dog:false, dogL:1 }, state.fuelCalc || {});
-  if (!f.water || typeof f.water !== 'object') f.water = Object.assign({}, WATER_DEFAULT);
-  if (typeof f.water.drink !== 'number') f.water.drink = 0;
-  if (!f.perLc) f.perLc = {};
-  return f;
-}
+function fuelState(){ return state.fuelCalc = planFill('fuelCalc', state.fuelCalc); }
 function perLFor(f){ return (typeof f.perLc[f.fuel] === 'number') ? f.perLc[f.fuel] : FUELS[f.fuel].perL; }
 function renderFuel(){
   const T = t(), f = fuelState(), fu = FUELS[f.fuel];
@@ -8982,11 +9013,7 @@ function renderKnots(set){
     if (vb && vb.height && vb.width / vb.height > 1.6) el.classList.add('wide');
   });
 }
-function foodState(){
-  // the default amounts make a full summer day (green); winter shows yellow, since a cold day needs more
-  state.foodCalc = Object.assign({ days:3, people:1, reserve:true, dog:false, dogs:1, dogG:300, season:'summer', oats:165, kOats:370, lunchN:2, kLunch:450, dinnerN:1, kDinner:600, snacks:4, kSnack:250 }, state.foodCalc || {});
-  return state.foodCalc;
-}
+function foodState(){ return state.foodCalc = planFill('foodCalc', state.foodCalc); }
 const KZONES = { summer:[2000, 3000, 4500], winter:[2500, 3500, 5500] };
 function renderFood(){
   const T = t(), f = foodState();
@@ -9074,7 +9101,7 @@ function wCats(){
    with the filter time from the filter's flow. Figures from file pass through bkPlanClean() (BK_PLAN 'drinkCalc'). */
 const DRINK_METHODS = ['boil', 'filter', 'chem', 'uv', 'raw'];
 function drinkState(){
-  const d = state.drinkCalc = Object.assign({mode:'refill', people:1, hours:3, rate:0.5, night:false, method:'boil', flow:1}, state.drinkCalc || {});
+  const d = state.drinkCalc = planFill('drinkCalc', state.drinkCalc);
   if (['carry', 'refill'].indexOf(d.mode) < 0) d.mode = 'refill';
   if (DRINK_METHODS.indexOf(d.method) < 0) d.method = 'boil';
   return d;

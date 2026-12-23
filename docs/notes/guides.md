@@ -2,6 +2,10 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Burns on children (build 258, 0.99.18)
+Finding P32 of the whole-app review. Approved 23 Dec 2026.
+- **Førstehjelp › Brannskader:** for children, lukewarm water, about 28 °C, if you can; for others still about 20 °C. Two sources now (Helse Bergen, Brannskade, 2021; Tidsskrift for Den norske legeforening 2005, Behandling av brannskader i allmennpraksis), so this replaces the choice in build 256 to leave it out.
+
 ## Leftovers from the advice check, and a full day in Mat (build 257, 0.99.17)
 Findings P30, P31 and P23 of the whole-app review, and the low note from the security review of build 256. Approved 23 Dec 2026.
 - **Vinterråd › Faresignaler for kuldeskader:** do not thaw deep frostbite that could freeze again, or a foot you must walk on (NHI, Frostskader; Wilderness Medical Society).

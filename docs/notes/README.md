@@ -92,6 +92,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
 ## `guides.md` – Guides, Bål, Nødmodus and health (87 KB)
+- Burns on children (build 258, 0.99.18)
 - Leftovers from the advice check, and a full day in Mat (build 257, 0.99.17)
 - Advice brought up to date (build 256, 0.99.16)
 - Four figures and no hidden records, Phase 2 group G (build 245, 0.99.5)
@@ -172,6 +173,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
 ## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (40 KB)
+- A restored backup and the calculators' figures (build 258, 0.99.18)
 - Clearer messages and wording (build 250, 0.99.10)
 - Back again to close also in Regnlås (build 236, 0.95.3)
 - A hold on a calculator's text lifts the card (build 229, 0.94.1)
