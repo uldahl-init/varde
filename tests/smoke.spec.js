@@ -10540,7 +10540,7 @@ test.describe('medisiner 0.69.5', () => {
         'Kontakt lege.</li><li>Er du ikke bedre etter 2 dager, slutt med det og kontakt lege.</li>'],
       gone: ['bruk den, og ring likevel', 'Pakningsvedlegget sier når']},
     en: {txt: part("meds:{title:'Medicines on the trip'", "sleep:{title:'Sleeping well outdoors'"),
-      add: ['If the person has an adrenaline pen: use it at once, and call [[em]]. If unsure, rather too early than too late. Without a pen: call [[em]] at once.',
+      add: ['If the person has an adrenaline auto-injector: use it at once, and call [[em]]. If unsure, rather too early than too late. Without one: call [[em]] at once.',
         '<p>If you do not get better, or get worse, after 3 days with fever or 5 days with pain, contact a doctor. Children: after 3 days.</p>',
         'Contact a doctor.</li><li>If you are not better after 2 days, stop taking it and contact a doctor.</li>'],
       gone: ['use it, and call anyway', 'The leaflet says when']},
@@ -11318,14 +11318,14 @@ test.describe('himmelen 0.69.19', () => {
 test.describe('utstyr 0.69.20', () => {
   // Utstyr og vedlikehold checked against sources, the last group in the Guides review: the care label
   // decides (no washing temperature or drying time of our own), the dark-screen line on Purdue's measurements, and the
-  // Android warning that Emergency SOS does not work with Battery Saver or airplane mode on (Google's own page)
+  // Android warning that Emergency SOS does not work with Battery Saver or flight mode on (Google's own page)
   const T = {
     no: {add: ['slutter å perle, etter vaskeanvisningen.', 'på lav eller middels varme en kort stund', 'Lavere lysstyrke sparer mest. På mobiler med OLED-skjerm',
         'På Android virker ikke Nød-SOS med strømsparemodus eller flymodus på'],
       gone: ['(ofte 30–40 °C)', 'i omtrent 20 minutter', 'Mørke skjermer bruker mindre strøm på de fleste mobiler'], guide: 'phone', see: 'strømsparemodus eller flymodus'},
     en: {add: ['stops beading, following the care label.', 'on low or medium for a short while', 'Lower brightness saves the most. On phones with an OLED screen',
-        'On Android, Emergency SOS does not work with Battery Saver or airplane mode on'],
-      gone: ['(usually 30–40 °C)', 'for about 20 minutes', 'Dark screens use less power on most phones'], guide: 'phone', see: 'Battery Saver or airplane mode'},
+        'On Android, Emergency SOS does not work with Battery Saver or flight mode on'],
+      gone: ['(usually 30–40 °C)', 'for about 20 minutes', 'Dark screens use less power on most phones'], guide: 'phone', see: 'Battery Saver or flight mode'},
   };
   for (const [lang, t] of Object.entries(T)) test(`checked lines in, replaced lines out (${lang})`, () => {
     for (const s of t.add) expect(HTML, s).toContain(s);
