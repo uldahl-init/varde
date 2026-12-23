@@ -5948,7 +5948,7 @@ test.describe('fold 0.44.1', () => {
     await expect(p.locator('#main .pg-sec:last-of-type h2.sec-lbl')).toHaveText('Om Melkeveien nå');
     await expect(p.locator('#main details')).toHaveCount(1);
     await expect(p.locator('#main details')).not.toHaveAttribute('open', '');
-    await expect(p.locator('#main details')).toContainText('Nord er opp');
+    await expect(p.locator('#main details')).toContainText('Retningen: nord er opp');
     await expect(p.locator('#main .row-btns [data-guide]')).toHaveCount(0);
     expect(err).toEqual([]); await ctx.close();
   });
@@ -10052,9 +10052,9 @@ test.describe('innstillinger-linjer 0.66.2', () => {
   });
 });
 
-/* ---------- Mørk modus with «Som telefonen» ----------
-   By default the app follows the phone: the switch greyed and showing the phone's state, «Som telefonen» pressed. A tap on
-   the switch fixes the other way (data-theme on <html>); «Som telefonen» follows the phone again. Helsvart works whenever the
+/* ---------- Mørk modus with «Som mobilen» ----------
+   By default the app follows the phone: the switch greyed and showing the phone's state, «Som mobilen» pressed. A tap on
+   the switch fixes the other way (data-theme on <html>); «Som mobilen» follows the phone again. Helsvart works whenever the
    app is dark. Spar batteri shows the switch on and locked. Stored as a setting, not in the backup (Start på nytt puts it back). */
 test.describe('mørk modus 0.67', () => {
   const open = async (browser, scheme, extra, lang) => {
@@ -10067,20 +10067,20 @@ test.describe('mørk modus 0.67', () => {
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const theme = p => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
   const bg = p => p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--bg').trim().toLowerCase());
-  test('follows the phone; a tap fixes it dark, Som telefonen follows again; Helsvart with the app dark (0.67)', async ({browser}) => {
+  test('follows the phone; a tap fixes it dark, Som mobilen follows again; Helsvart with the app dark (0.67)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'light');
     const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]'), ph = row.locator('[data-act="darkPhone"]');
     await expect(row.locator('b')).toHaveText('Mørk modus');
-    await expect(row).toContainText('Følger telefonen nå.');
+    await expect(row).toContainText('Følger mobilen nå.');
     await expect(sw).toHaveAttribute('aria-pressed', 'false'); await expect(sw).toHaveClass(/\bfollow\b/);
-    await expect(ph).toHaveAttribute('aria-pressed', 'true'); await expect(ph).toHaveText('Som telefonen');
+    await expect(ph).toHaveAttribute('aria-pressed', 'true'); await expect(ph).toHaveText('Som mobilen');
     expect((await ph.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await theme(p)).toBe(null);
     const light = await bg(p);
     // the row sits under the skins, before Helsvart; Mønster i bakgrunnen first, and «Del Varde» is the first section
     expect(await p.locator('#main .app-share + .pg-sec .role b').allTextContents()).toEqual(['Mønster i bakgrunnen', 'Mørk modus', 'Helsvart i mørk modus']);
     await sw.click();
-    await expect(row).toContainText('Appen er mørk uansett hva telefonen står på.');
+    await expect(row).toContainText('Appen er mørk uansett hva mobilen står på.');
     await expect(sw).toHaveAttribute('aria-pressed', 'true'); await expect(sw).not.toHaveClass(/\bfollow\b/);
     await expect(ph).toHaveAttribute('aria-pressed', 'false');
     expect(await theme(p)).toBe('dark'); expect((await stored(p)).theme).toBe('dark');
@@ -10092,7 +10092,7 @@ test.describe('mørk modus 0.67', () => {
     // the top colour follows the app
     expect(await p.evaluate(() => document.querySelector('meta[name="theme-color"]').content.toLowerCase())).toBe('#000000');
     await ph.click();
-    await expect(row).toContainText('Følger telefonen nå.');
+    await expect(row).toContainText('Følger mobilen nå.');
     expect(await theme(p)).toBe(null); expect((await stored(p)).theme).toBeUndefined();
     expect(await bg(p)).toBe(light);
     expect(err).toEqual([]); await ctx.close();
@@ -10103,7 +10103,7 @@ test.describe('mørk modus 0.67', () => {
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
     expect(await bg(p)).toBe('#000000');
     await sw.click();
-    await expect(row).toContainText('Appen er lys uansett hva telefonen står på.');
+    await expect(row).toContainText('Appen er lys uansett hva mobilen står på.');
     expect(await theme(p)).toBe('light');
     expect(await bg(p)).not.toBe('#000000');
     expect(await p.evaluate(() => getComputedStyle(document.body).color)).toBe(await p.evaluate(() => { const d = document.createElement('div'); d.style.color = getComputedStyle(document.body).getPropertyValue('--ink'); document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }));
@@ -11963,7 +11963,7 @@ test.describe('tekst og liste 0.77.0', () => {
     const dl = p.waitForEvent('download');
     await p.locator('#panel [data-t="go"]').click();
     expect((await dl).suggestedFilename()).toBe('Fisketur.txt');
-    await expect(p.locator('#txSt')).toHaveText('Fila er lagret i Nedlastinger');
+    await expect(p.locator('#txSt')).toHaveText('Filen er lagret i Nedlastinger');
     // the link choice still opens the old sheet
     await p.keyboard.press('Escape');
     await p.locator('#main [data-act="noteShare"]').click();
@@ -11977,7 +11977,7 @@ test.describe('tekst og liste 0.77.0', () => {
     await p.locator('#main [data-act="noteToList"]').click();
     await expect(p.locator('#panel [data-sheet-close]')).toHaveCount(0);
     await expect(p.locator('#tlName')).toHaveValue('Fisketur');
-    await expect(p.locator('#tlCount')).toHaveText('Slik blir lista (3 ting, 2 underpunkter):');
+    await expect(p.locator('#tlCount')).toHaveText('Slik blir listen (3 ting, 2 underpunkter):');
     await expect(p.locator('#panel .tl-split')).toHaveCount(0);   // a list-like note: no switch
     await p.locator('#panel [data-t="go"]').click();
     let s = await stored(p);
@@ -12018,7 +12018,7 @@ test.describe('tekst og liste 0.77.0', () => {
     await openNote(p, 'n2');
     await p.locator('#main [data-act="noteToList"]').click();
     await expect(p.locator('#panel .tl-prose')).toHaveText('Dette ser ut som vanlig tekst. Hver linje blir én ting.');
-    await expect(p.locator('#tlCount')).toHaveText('Slik blir lista (1 ting):');
+    await expect(p.locator('#tlCount')).toHaveText('Slik blir listen (1 ting):');
     await p.locator('#tlSplit').click();
     await expect(p.locator('#tlPrev')).toHaveText('☐ Husk kart og kompass\n☐ sjekk været før vi drar\n☐ Gassen er nesten tom');
     await settle(p, err); await ctx.close();
@@ -12041,7 +12041,7 @@ test.describe('tekst og liste 0.77.0', () => {
     await p.locator('#overlay [data-s="ok"]').click();
     await expect(p.locator('#toast')).toContainText('privat og kryptert');
     await p.locator('#main [data-act="noteToList"]').click();
-    await expect(p.locator('#panel .tl-priv')).toHaveText('Privat notat: lista blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.');
+    await expect(p.locator('#panel .tl-priv')).toHaveText('Privat notat: listen blir ikke låst. Den kommer med i sikkerhetskopien og kan deles som andre lister.');
     await p.locator('#panel [data-t="no"]').click();
     await openNote(p, 'n2');
     await p.locator('#main [data-act="noteToList"]').click();
@@ -14758,11 +14758,11 @@ test.describe('søk i listene og bruksanvisning 0.95.0', () => {
     // no Jerven in the app's own texts: only the tick rename map and the search words (so the brand shows only when typed)
     const left = HTML.split('\n').filter(l => /jerven/i.test(l) && !/^\s*'std:general:(jervenduk|vindsekk eller jervenduk \(nødly, ta med én\))':|^\s*\{no:\['jervenduk', 'jerven'\]|Jervenduk → fjellduk/.test(l));
     expect(left).toEqual([]);
-    expect(HTML).toContain("['Vindsekk eller fjellduk (nødly, ta med én)','Bivy sack or mountain tarp (emergency shelter, bring one)']");
+    expect(HTML).toContain("['Vindsekk eller fjellduk (nødly, ta med én)','Bivvy bag or mountain tarp (emergency shelter, bring one)']");
     await goTab(p, 'guide'); await openRow(p, 'tarp');
     await p.locator('#main details > summary').first().click();
     await expect(p.locator('#main details').first()).toContainText('kan en vindsekk eller fjellduk rigges som et enkelt ly');
-    expect(HTML).toContain('a bivy sack or mountain tarp can be rigged as a simple shelter');
+    expect(HTML).toContain('a bivvy bag or mountain tarp can be rigged as a simple shelter');
     await settle(p, err); await ctx.close();
   });
 
@@ -16484,5 +16484,75 @@ test.describe('treffflater og guidekort 0.99.12', () => {
       await expect(p.locator('#main details[data-sec="signals"]')).toHaveAttribute('open', '');
       await settle(p, err); await ctx.close();
     }
+  });
+});
+
+/* ---------- build 253 (0.99.13): wording ----------
+   One form of each word in all texts, long help texts in short points, and nobody loses a tick or a search hit. */
+test.describe('ordvalg 0.99.13', () => {
+  // the texts a user can meet: the source without comments, the maps from old names, and the search words
+  const TEXT = HTML.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').split('\n').map(l => l.replace(/(^|\s)\/\/ .*$/, ''))
+    .filter(l => !/^\s*\{no:\[/.test(l) && !/^\s*'[^']+':'[^']+'/.test(l)).join('\n');
+  const find = words => { const out = []; for (const w of words) for (const m of TEXT.matchAll(new RegExp(`(?<![\\p{L}-])(?:${w})(?![\\p{L}])`, 'giu'))) out.push(TEXT.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, ' ')); return out; };
+
+  test('one form of each word, in Norwegian and English', async () => {
+    expect(find(['telefonen', 'lista', 'natten', 'hånden', 'luften', 'kulden', 'jakken', 'løkken', 'stjernen', 'pilen', 'tida', 'fila', 'ruta', 'W-forma', 'håndlykt', 'førstehjelpsskrin'])).toEqual([]);
+    expect(find(['headlamps?', 'sleeping pads?', 'sit pad', 'bivy', 'elk'])).toEqual([]);
+    expect(TEXT.match(/goggles/g).length).toBeGreaterThan(0);
+    // the filter above really keeps the texts
+    expect(find(['mobilen']).length).toBeGreaterThan(50);
+    expect(find(['head torch']).length).toBeGreaterThan(5);
+  });
+
+  for (const lang of ['no', 'en']) test(`the help is in short parts, and names a category inside a category without a noun of its own (${lang})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    const open = async (tab, view) => {
+      await p.evaluate(([k, tab, view, lang]) => { const s = JSON.parse(localStorage.getItem(k) || '{}'); sessionStorage.setItem('put', JSON.stringify({...s, v:2, lang, introDone:true, lists:[], pos:{lat:58.97, lon:5.73, t:Date.now()}, lastNav:{tab, view}})); }, [KEY, tab, view, lang]);
+      await p.reload(); await expect(p.locator('#main details').first()).toBeAttached();
+      await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
+    };
+    await p.addInitScript(k => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(k, s); sessionStorage.removeItem('put'); } }, KEY);
+    await p.goto('./');
+    const longest = () => p.evaluate(() => Math.max(...[...document.querySelectorAll('#main details p, #main details li')].map(e => e.textContent.trim().split(/\s+/).length)));
+    await open('list', 'manual');
+    await expect(p.locator('#main summary')).toHaveCount(10);
+    const sec = p.locator('#main details[data-fold="man4"]');
+    await expect(sec.locator('summary')).toHaveText(lang === 'no' ? 'Kategori i en kategori' : 'A category inside a category');
+    await expect(sec.locator('p')).toHaveCount(4);
+    expect(await p.locator('#main').innerText()).not.toMatch(lang === 'no' ? /\b[Pp]ose(n|r)?\b/ : /\b[Bb]ags\b/);
+    expect(await p.locator('#main').innerText()).not.toContain('\\n');
+    expect(await longest()).toBeLessThanOrEqual(90);
+    await open('compass', 'mwsky');
+    await expect(p.locator('#main details li')).toHaveCount(8);
+    await expect(p.locator('#main details .wlink')).toHaveCount(4);
+    expect(await longest()).toBeLessThanOrEqual(60);
+    await open('guide', 'tool:phone');
+    await expect(p.locator('#main details').filter({hasText:lang === 'no' ? 'Utemodus i appen' : 'Outdoor mode in this app'}).locator('li')).toHaveCount(5);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a tick on the old lamp line follows the new one, and old words still find the guides', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await p.addInitScript(k => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({v:2, lang:'no', introDone:true, lists:[], std:{done:{'std:prep:hodelykt / håndlykt':true}, modes:{}, light:{}, open:{}}})); }, KEY);
+    await p.goto('./');
+    await goTab(p, 'guide');
+    const done = await p.evaluate(k => JSON.parse(localStorage.getItem(k)).std.done, KEY);
+    expect(done['std:prep:hodelykt / lommelykt']).toBe(true);
+    expect('std:prep:hodelykt / håndlykt' in done).toBe(false);
+    await p.locator('#main .gs-btn').click();
+    await expect(p.locator('#gsInput')).toBeFocused();
+    await p.locator('#gsInput').fill('telefon');
+    await expect(p.locator('#main .gs-hit[data-guide="phone"]').first()).toBeVisible();
+    await settle(p, err); await ctx.close();
+    const e = await phone(browser, {locale:'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await seed(e.p, {v:2, lang:'en', introDone:true, lists:[]});
+    await e.p.goto('./');
+    await goTab(e.p, 'guide'); await e.p.locator('#main .gs-btn').click();
+    await expect(e.p.locator('#gsInput')).toBeFocused();
+    for (const [q, k] of [['headlamp', 'pack'], ['sleeping pad', 'sleep'], ['bivy', 'ord']]){
+      await e.p.locator('#gsInput').fill(q);
+      await expect(e.p.locator(`#main .gs-hit[data-guide="${k}"]`).first(), q).toBeVisible();
+    }
+    await settle(e.p, e.err); await e.ctx.close();
   });
 });
