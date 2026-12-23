@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Wording (build 253, 0.99.13)
+Findings P19 to P22 from the whole-app review of 22 Dec 2026, with F12 from December. Approved 23 Dec 2026. Only words and paragraphs; no advice changed.
+- **One form of each word:** the forms are listed in CLAUDE.md under Texts. Compound words and «telefonnummer» stay. «Hodelykt / håndlykt» in Forberedelser became «Hodelykt / lommelykt», and its tick follows through the map of renamed lines.
+- **English** is British. The words were checked against the kit lists of Plas y Brenin and Glenmore Lodge (headtorch, sleeping mat, bivi bag). «Snow goggles» for snøbriller is right and stays.
+- **Old words still work:** Søk i Guider points «telefon», «headlamp», «headtorch», «sleeping pad» and «bivy» to the guides, and `migrate()` still knows the old English lines.
+- **Long texts:** Melkeveien nå › Slik leser du det is eight points, and Regnlås in Mobilen på tur a paragraph and five points. In `T.manSecs` (Slik bruker du lister og notater) `\n` starts a new paragraph; the text still goes through `esc()`.
+- **No noun for a category inside a category:** the help section «Poser» / «Bags» became «Kategori i en kategori» / «A category inside a category», as the rule under Bags inside bags says.
+- **Dropped:** F9 (Friluftsliv is the list's name, standardlisten what it is; the tab «Packing» is short on purpose) and the rest of F10 (snow goggles; Fiske is a trip type and Fiskeutstyr a category in it).
+
 ## Field use and consistency (build 252, 0.99.12)
 Findings P10 to P17 from the whole-app review of 22 Dec 2026 («Phase 3 – review» in the project notes). Approved 22 Dec 2026. The only text changed is the last line of Is og elv › Går du gjennom (the sentence only held links).
 - **Tap areas:** `.back` is about 49 px high (53 in Utemodus); its margins take back what the padding adds, so nothing moves. The calculator links, «+ Legg til i Dine lenker», the small buttons in guides and the emergency numbers (31 px before) reach about 48 px with an invisible `::after`, as the word links do. Web links in running text get the word links' 9 px above and below, not more, since they stand close to the next fold.
