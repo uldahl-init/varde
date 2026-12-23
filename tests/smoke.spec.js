@@ -12531,8 +12531,8 @@ test.describe('sideleie 0.82.1', () => {
     return {ctx, p, err};
   };
   const T = {
-    no:{cap:'Stabilt sideleie', step:'rull personen mot deg', adder:['Ta av ringer, klokke og trange klær', 'stram bandasje eller årepresse', 'merk kanten av hevelsen med penn'], gloves:'men også med hansker'},
-    en:{cap:'Recovery position', step:'roll the person towards you', adder:['Remove rings, a watch and tight clothing', 'a tight bandage or a tourniquet', 'mark the edge of the swelling with a pen'], gloves:'but also with gloves'}
+    no:{cap:'Stabilt sideleie', step:'rull personen mot deg', adder:['Ta av ringer, klokke og trange klær', 'stram bandasje eller årepresse', 'merk kanten av hevelsen med penn'], gloves:'Bruk den i regn, med hansker'},
+    en:{cap:'Recovery position', step:'roll the person towards you', adder:['Remove rings, a watch and tight clothing', 'a tight bandage or a tourniquet', 'mark the edge of the swelling with a pen'], gloves:'Use it in rain, with gloves'}
   };
   test('the figure file is listed for offline use', () => {
     expect(SW).toContain("'./guides/sideleie.svg'");
@@ -15734,7 +15734,7 @@ test.describe('kantgrop-figur 0.99.1', () => {
   };
   const T = {
     no:['Blokker lagt på tvers over grøfta', 'Lufthull i taket, med staven i', 'kuldelåsen', 'Liggeflaten, med underlag', 'søkestanga eller staven', 'skrå vegger og flatt gulv, som en A'],
-    en:['Blocks laid across the trench', 'Air vent in the roof, with the pole in it', 'the cold trap', 'The sleeping platform, with a pad', 'the probe or the pole', 'sloping walls and a flat floor, like an A']
+    en:['Blocks laid across the trench', 'Air vent in the roof, with the pole in it', 'the cold trap', 'The sleeping platform, with a mat', 'the probe or the pole', 'sloping walls and a flat floor, like an A']
   };
   test('the figure file exists and is listed for offline use', () => {
     expect(SW).toContain("'./guides/snow-trench.svg'");
@@ -15891,7 +15891,7 @@ test.describe('fire figurer 0.99.5', () => {
     {g:'eclipses', sec:'pinhole', f:'pinhole-projector', no:['Stå med ryggen mot sola', 'Papp med et lite hull', 'aldri gjennom hullet'], en:['Stand with your back to the Sun', 'Card with a small hole', 'never through the hole']},
     {g:'emergency', sec:'signals', f:'distress-signal', no:['Seks signaler i minuttet', 'Vent ett minutt', 'Gjenta', 'tre signaler i minuttet'], en:['Six signals a minute', 'Wait one minute', 'Repeat', 'three signals a minute']},
     {g:'ski', sec:'skins', f:'ski-grip', no:['midt på skia', 'Kortfell', 'Langfell, dekker hele sålen'], en:['in the middle of the ski', 'Short skin', 'Long skin, covers the whole base']},
-    {g:'winter', sec:'layers', f:'layers', no:['Ull innerst', 'Et løsere mellomlag', 'Et romslig ytterlag', 'Luften mellom lagene'], en:['Wool closest to the skin', 'A looser mid layer', 'A roomy shell', 'Air between the layers']}
+    {g:'winter', sec:'layers', f:'layers', no:['Ull innerst', 'Et løsere mellomlag', 'Et romslig ytterlag', 'Lufta mellom lagene'], en:['Wool closest to the skin', 'A looser mid layer', 'A roomy shell', 'Air between the layers']}
   ];
   test('the figure files exist and are listed for offline use', () => {
     for (const {f} of F){
