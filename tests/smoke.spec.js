@@ -16767,3 +16767,51 @@ test.describe('tall fra sikkerhetskopi 0.99.18', () => {
       await settle(p, err); await ctx.close();
     });
 });
+
+/* ---------- build 259 (0.99.19): the shadow stick, and the guides read line by line (P33 to P43) ---------- */
+test.describe('guidene linje for linje 0.99.19', () => {
+  const open = async (browser, lang, extra) => { const o = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await startApp(o.p, {lists:[], introDone:true, lang, bkLast:Date.now(), ...(extra || {})}); return o; };
+  const X = {
+    no:{daydir:['Linja mellom merkene går omtrent fra vest', 'når skyggen er like lang ved begge merkene', 'da er første merke øst', 'til den er like lang igjen om ettermiddagen', 'kan den bomme med rundt 15 grader om sommeren'],
+      phone:['i én boks med listens navn'], aurora:['fra begynnelsen av september til midten av april'], nightsky:['sjelden midt på natta, og bare langt nord'],
+      eclipses:['kaster små sigder på bakken'], fire:['ring 110 med en gang (112 utenfor Norge)'], knots:['Trekk i den faste parten så stikket'], ord:['Vindavkjøling (vindkjøling; wind chill)']},
+    en:{daydir:['runs roughly from west', 'when the shadow is equally long at both marks', 'then the first mark is east', 'just as long again in the afternoon', 'about 15 degrees off in summer'],
+      phone:['into one box with the list’s name', 'Battery Saver or flight mode'], aurora:['from about early September to mid-April'], nightsky:['seldom in the middle of the night, and only far north'],
+      lost:['the map app or Emergency mode shows'], ski:['common on backcountry skis', 'used for ski touring'], winter:['a roomy windproof and water-repellent shell'], meds:['Adrenaline auto-injector:'],
+      tarp:['Guy lines without tangles'], ord:['against a striker or knife spine', 'an air vent', 'into a snow bank', 'wash and re-proof', 'cultivated pasture']},
+  };
+  for (const [lang, G] of Object.entries(X))
+    test(`the new sentences (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await open(browser, lang);
+      for (const [k, has] of Object.entries(G)){
+        await goTab(p, 'guide'); await openRow(p, k);
+        for (const s of has) await expect(p.locator('#main'), `${k}: ${s}`).toContainText(s);
+      }
+      await settle(p, err); await ctx.close();
+    });
+  test('the old sentences and the replaced words are gone', () => {
+    for (const s of ['Det virker når som helst sola', 'It works whenever the sun', 'grovere enn skyggestokken', 'rougher than the shadow stick', 'aldri midt på natta', 'små halvmåner', 'det stående partet',
+      'app or Nødmodus', 'common on fjellski', 'used for topptur', 'wind- and water-repellent', 'drenaline pen', 'air hole', 'snow edge', 'airplane mode', 'uyline', 'wash and reproof']) expect(HTML, s).not.toContain(s);
+  });
+  // the rule in Skyggestokken, worked out from the sun's path: the line between two shadow tips against true east
+  test('the shadow stick rule holds in Oslo and Tromsø', () => {
+    const R = Math.PI / 180, tip = (lat, dec, h) => { const p = lat * R, d = dec * R, H = (h - 12) * 15 * R, z = Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(H);
+      return [Math.cos(d) * Math.sin(H) / z, (Math.sin(p) * Math.cos(d) * Math.cos(H) - Math.cos(p) * Math.sin(d)) / z, z]; };
+    const off = (lat, dec, a, b) => { const A = tip(lat, dec, a), B = tip(lat, dec, b); expect(Math.min(A[2], B[2])).toBeGreaterThan(0); return Math.abs(Math.atan2(B[1] - A[1], B[0] - A[0]) / R); };
+    for (const lat of [59.9, 69.65]) for (const dec of [23.4, 10, 0, -10]) expect(off(lat, dec, 10, 14)).toBeLessThan(0.01);   // equally long shadows
+    expect(off(59.9, 23.4, 11.9, 12.1)).toBeLessThan(1);
+    expect(off(59.9, 23.4, 4, 4.2)).toBeGreaterThan(45);          // early morning at midsummer
+    expect(off(69.65, 23.4, -0.1, 0.1)).toBeGreaterThan(179);      // midnight sun: the other way round
+  });
+  test('a calculator never opened takes nothing from a backup without usable figures', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click();
+    const text = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes:[], links:[], plan:{wind:{t:'x'}, foodCalc:{}, calc:{mode:'<b>'}}});
+    await p.locator('#bkFileIn').setInputFiles({name:'b.json', mimeType:'application/json', buffer:Buffer.from(text)});
+    await expect(p.locator('#bkRStatus')).toContainText('finnes her fra før');
+    const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    expect([st.wind, st.foodCalc, st.calc]).toEqual([undefined, undefined, undefined]);
+    await settle(p, err); await ctx.close();
+  });
+});

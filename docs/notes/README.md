@@ -92,6 +92,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
 ## `guides.md` – Guides, Bål, Nødmodus and health (87 KB)
+- The shadow stick, and the guides line by line (build 259, 0.99.19)
 - Burns on children (build 258, 0.99.18)
 - Leftovers from the advice check, and a full day in Mat (build 257, 0.99.17)
 - Advice brought up to date (build 256, 0.99.16)
