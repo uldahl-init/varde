@@ -2,11 +2,17 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A label without a noun, and more time for the smoke job (build 255, 0.99.15)
+From the security review of build 254. Approved 23 Dec 2026.
+- **Label in Rediger** for a category inside a category that no row links to (`T.bagList`, rare): «Vises som én linje i hovedlisten» / «Shown as one line in the main list», without «Pakkliste:» / «Bag list:».
+- **Smoke job:** `timeout-minutes` 25 → 40. The suite takes 13 to 20 minutes, and on 23 Dec 2026 a browser install of 8½ minutes (normally 15 seconds) got the run on `main` cancelled, so nothing was published until it was started again.
+- **«Brenner / primus» stays:** primus is an everyday word for a camping stove (Svein Atle's choice).
+
 ## Leftovers from the wording review (build 254, 0.99.14)
 From the security review of build 253 and Svein Atle's answer on OneDrive. Approved 23 Dec 2026.
 - **No brand for the cloud:** «skyen» / «the cloud» instead of OneDrive, in the share sheet and in the help on sharing.
 - **The introduction** said «Pakkposer som førstehjelpssettet»; it now says that Førstehjelpssettet stands as one line with its own list (no noun for a category inside a category).
-- **`migrate()`** knows the last four renamed lines from data older than version 2: three English ones from build 253 and «Hodelykt / håndlykt». Such a list was kept as an own list before, with its ticks, so nothing was lost. A line that gets a new name in the template goes into this map as well as into the map of renamed ticks.
+- **`migrate()`** knows four more renamed lines from data older than version 2: three English ones from build 253 and «Hodelykt / håndlykt». It does not know them all: against the first five versions in git, 13 Norwegian and 12 English names still match nothing (Vindsekk, Redningsfolie, Tennbriketter (4x) and others), and Melatonin is no longer in the template. A list is turned into ticks in the standard list only when every line matches; otherwise it is kept as an own list with all its ticks (checked in the review of #207 with a complete list from the first version, 33 ticks). So nothing is lost, and no more names are added.
 
 ## Wording (build 253, 0.99.13)
 Findings P19 to P22 from the whole-app review of 22 Dec 2026, with F12 from December. Approved 23 Dec 2026. Only words and paragraphs; no advice changed.

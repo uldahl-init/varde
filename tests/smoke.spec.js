@@ -16599,3 +16599,17 @@ test.describe('etterslep ordvalg 0.99.14', () => {
     }
   });
 });
+
+/* ---------- build 255 (0.99.15): the label in Rediger on a category inside a category that no row links to ---------- */
+test.describe('etikett i rediger 0.99.15', () => {
+  for (const [lang, text] of [['no', 'Vises som én linje i hovedlisten'], ['en', 'Shown as one line in the main list']]) test(`the label uses no noun of its own (${lang})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await seed(p, {v:2, lang, introDone:true, bkLast:Date.now(), headMig:1, lastSeen:Date.now(), lists:[{id:'l1', name:'Tur', cats:[
+      {id:'c1', name:'Klær', open:true, items:[{id:'i1', text:'Jakke', done:false}]}, {id:'c2', name:'Toalettveske', bag:true, open:true, items:[{id:'i2', text:'Såpe', done:false}]}]}]});
+    await p.goto('./');
+    await p.locator('#listBtn').click();
+    await p.click('#main .lc-pen[data-id="l1"]');
+    await expect(p.locator('#main [data-cat="c2"] .cat-note')).toHaveText(text);
+    await settle(p, err); await ctx.close();
+  });
+});
