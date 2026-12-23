@@ -16682,3 +16682,88 @@ test.describe('mat og frost 0.99.17', () => {
     expect(strip).toEqual(marks);
   });
 });
+
+/* ---------- build 258 (0.99.18): a restored backup fills calculators that were only opened; burns on children ---------- */
+test.describe('tall fra sikkerhetskopi 0.99.18', () => {
+  // per calculator: its page, its key in the store, a field to change with its new value, and the backup's figures
+  const C = {
+    water:{k:'calc', f:'[data-calc="volume"]', n:'volume', bk:{mode:'temp', target:40, volume:12, cold:8, hot:90, pot:2, hotL:3, coldL:9}},
+    fuel:{k:'fuelCalc', f:'[data-fuel="people"]', n:'people', bk:{fuel:'gas', mode:'overnight', days:5, people:4, margin:10, bottle:{petrol:0.6, spirit:0.5}, snow:true, dayL:1, perLc:{gas:12}, dog:false, dogL:1, water:{breakfast:0.5, coffee:0.3, thermos:1, lunch:0, dinner:0.5, evening:0.4, drink:0}}},
+    food:{k:'foodCalc', f:'[data-food="people"]', n:'people', bk:{days:6, people:4, reserve:false, dog:true, dogs:2, dogG:400, season:'winter', oats:200, kOats:380, lunchN:3, kLunch:500, dinnerN:1, kDinner:700, snacks:5, kSnack:200}},
+    wind:{k:'wind', f:'[data-wind="v"]', n:'v', bk:{t:-22, v:9}},
+    drinking:{k:'drinkCalc', f:'[data-drink="people"]', n:'people', bk:{mode:'carry', people:4, hours:7, rate:0.75, night:true, method:'filter', flow:2}},
+  };
+  const OLD_FOOD = {days:3, people:1, reserve:true, dog:false, dogs:1, dogG:300, season:'summer', oats:165, kOats:370, lunchN:1, kLunch:450, dinnerN:1, kDinner:600, snacks:1, kSnack:250};
+  const PLAN = Object.fromEntries(Object.values(C).map(c => [c.k, c.bk]));
+  const open = async (browser, extra, lang = 'no') => { const o = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await startApp(o.p, {lists:[], introDone:true, lang, bkLast:Date.now(), ...(extra || {})}); return o; };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const tool = async (p, name) => { await goTab(p, 'plan'); await openRow(p, name); await expect(p.locator('#main .calc input').first()).toBeVisible(); };
+  const restore = async (p, plan, msg) => {
+    await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click();
+    const text = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes:[], links:[], ...(plan ? {plan} : {})});
+    await p.locator('#bkFileIn').setInputFiles({name:'b.json', mimeType:'application/json', buffer:Buffer.from(text)});
+    await expect(p.locator('#bkRStatus')).toContainText(msg);
+  };
+  const ADDED = 'tallene i Planlegg', NONE = 'finnes her fra før';
+  for (const [name, c] of Object.entries(C)){
+    test(`${name}: opened but not changed takes the backup's figures, once`, async ({browser}) => {
+      const {ctx, p, err} = await open(browser);
+      await tool(p, name);
+      await restore(p, {[c.k]:c.bk}, ADDED);
+      expect((await stored(p))[c.k]).toEqual(c.bk);
+      await p.locator('[data-s="cancel"]').click();
+      await restore(p, {[c.k]:c.bk}, NONE);   // the same backup again adds nothing and says so
+      await p.locator('[data-s="cancel"]').click();
+      await tool(p, name);
+      expect((await stored(p))[c.k]).toEqual(c.bk);
+      await settle(p, err); await ctx.close();
+    });
+    test(`${name}: changed figures stay`, async ({browser}) => {
+      const {ctx, p, err} = await open(browser);
+      await tool(p, name);
+      await p.locator('#main ' + c.f).fill('7');
+      const before = (await stored(p))[c.k];
+      expect(before[c.n]).toBe(7);
+      await restore(p, {[c.k]:c.bk}, NONE);
+      expect((await stored(p))[c.k]).toEqual(before);
+      await settle(p, err); await ctx.close();
+    });
+  }
+  test('Mat with the earlier standard amounts takes the backup\'s figures', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {foodCalc:OLD_FOOD});
+    await tool(p, 'food');
+    await restore(p, {foodCalc:C.food.bk}, ADDED);
+    expect((await stored(p)).foodCalc).toEqual(C.food.bk);
+    await settle(p, err); await ctx.close();
+  });
+  test('a choice made with a button counts as changed', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await tool(p, 'food');
+    await p.locator('#main [data-foodseason="winter"]').click();
+    await restore(p, {foodCalc:C.food.bk}, NONE);
+    const f = (await stored(p)).foodCalc;
+    expect([f.season, f.people]).toEqual(['winter', 1]);
+    await settle(p, err); await ctx.close();
+  });
+  test('a backup without figures, or with none that can be used, leaves everything as it was', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    for (const n of Object.keys(C)) await tool(p, n);
+    await goTab(p, 'list');
+    const pick = st => Object.values(C).map(c => st[c.k]), before = pick(await stored(p));
+    expect(before.every(Boolean)).toBe(true);
+    for (const plan of [null, {}, Object.fromEntries(Object.keys(PLAN).map(k => [k, {}])), {fuelCalc:{fuel:'<b>'}, wind:{t:'x'}, foodCalc:[1], calc:7}]){
+      await restore(p, plan, NONE);
+      expect(pick(await stored(p))).toEqual(before);
+      await p.locator('[data-s="cancel"]').click();
+    }
+    await settle(p, err); await ctx.close();
+  });
+  for (const [lang, s] of [['no', 'i 20 minutter. Til barn: bruk lunkent vann, rundt 28 °C, hvis du kan. Ikke bruk is'], ['en', 'for 20 minutes. For children: use lukewarm water, about 28 °C, if you can. Do not use ice']])
+    test(`burns on children (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await open(browser, null, lang);
+      await goTab(p, 'guide'); await openRow(p, 'firstaid');
+      await expect(p.locator('#main')).toContainText(s);
+      await settle(p, err); await ctx.close();
+    });
+});
