@@ -10839,13 +10839,13 @@ test.describe('topptur og skred 0.69.9', () => {
       first: "['Før turen','<ul><li>Ta et skredkurs før du går i skredterreng.",
       add: ['Som tommelfingerregel kan den nå omtrent tre ganger så langt ut som henget er høyt.',
         'Mye fersk snø, sterk vind som flytter snø, regn og rask oppvarming øker faren.',
-        "['Blir noen tatt','<p>Tenk egen sikkerhet først. Start søket med en gang, med skredsøker og søkestang; er du alene, søk før du ringer. Sjansen for å overleve faller raskt etter 15 minutter. Ring [[em]] og si nøyaktig posisjon og hvor mange som er tatt.</p>']]},"],
+        "['Blir noen tatt','<p>Tenk egen sikkerhet først. Start søket med en gang, med skredsøker og søkestang; er du alene, søk før du ringer. Sjansen for å overleve faller raskt etter 15 minutter. Ring [[rescue]] og si nøyaktig posisjon og hvor mange som er tatt.</p>']]},"],
       gone: ['<b>Ta et skredkurs', 'og et skred kan gå langt ut på flatt terreng']},
     en: {txt: part("aval:{title:'Ski touring and avalanches'", "mapcompass:{"),
       first: "['Before the trip','<ul><li>Take an avalanche course before you go into avalanche terrain.",
       add: ['As a rule of thumb, it can reach about three times as far out as the slope is high.',
         'Lots of new snow, strong wind moving snow, rain and rapid warming increase the danger.',
-        "['If someone is caught','<p>Think of your own safety first. Start searching at once, with transceiver and probe; if you are alone, search before you call. The chance of survival falls fast after 15 minutes. Call [[em]] and give your exact position and how many are caught.</p>']]},"],
+        "['If someone is caught','<p>Think of your own safety first. Start searching at once, with transceiver and probe; if you are alone, search before you call. The chance of survival falls fast after 15 minutes. Call [[rescue]] and give your exact position and how many are caught.</p>']]},"],
       gone: ['<b>Take an avalanche course', 'and an avalanche can run far out onto flat ground']},
   };
   for (const [lang, t] of Object.entries(T)) test(`course first, the new sentences there, «caught» last (${lang})`, () => {
@@ -10863,8 +10863,8 @@ test.describe('topptur og skred 0.69.9', () => {
       const last = page.locator('#main details').last();
       await expect(last.locator('summary')).toContainText(L.lang === 'no' ? 'Blir noen tatt' : 'If someone is caught');
       if (await last.getAttribute('open') === null) await last.locator('summary').click();
-      await expect(last).toContainText('113');
-      await expect(last).not.toContainText('[[em]]');
+      await expect(last).toContainText('112');
+      await expect(last).not.toContainText('[[');
       await settle(page, errors);
     });
   });
@@ -16612,4 +16612,34 @@ test.describe('etikett i rediger 0.99.15', () => {
     await expect(p.locator('#main [data-cat="c2"] .cat-note')).toHaveText(text);
     await settle(p, err); await ctx.close();
   });
+});
+
+/* ---------- build 256 (0.99.16): advice brought up to date (second review round, P24 to P27 and P29) ---------- */
+test.describe('råd oppdatert 0.99.16', () => {
+  const X = {
+    no: {em:'det lokale nødnummeret', aval:'Ring NUM og si nøyaktig posisjon',
+      has:{animals:['følg med på den som er bitt i minst 6–8 timer', 'Ring 113 ved oppkast', 'plussgrader og bakken er fri for snø og tele'], firstaid:['rundt 20 °C, i 20 minutter.'],
+        signs:['der smelter snøen først i lier mot nord', 'Gjelder på den nordlige halvkule, der skogsmauren lever', 'eller sørsiden på den sørlige halvkule']}, gone:/april til november|opptil 20 minutter/},
+    en: {em:'the local emergency number', aval:'Call NUM and give your exact position',
+      has:{animals:['watch the person for at least 6–8 hours', 'Call 113 for vomiting', 'above freezing and the ground is free of snow and frost'], firstaid:['about 20 °C, for 20 minutes.'],
+        signs:['there, snow melts first on slopes facing north', 'Applies in the northern hemisphere, where wood ants live', 'or the south side in the southern hemisphere']}, gone:/April to November|for up to 20 minutes/},
+  };
+  const og = async (p, k) => { await p.click('#tabbar [data-tab="guide"]'); await openRow(p, k); await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => d.open = true)); };
+  const open = async (browser, lang, pos) => { const o = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await startApp(o.p, {lists:[], introDone:true, lang, bkLast:Date.now(), ...(pos ? {pos:{...pos, acc:10, t:Date.now()}} : {})}); return o; };
+  for (const [lang, T] of Object.entries(X)){
+    for (const [where, pos, num] of [['no position', null, '112'], ['Norway', {lat:59.91, lon:10.75}, '112'], ['the EU', {lat:48.14, lon:11.58}, '112'], ['far away', {lat:40.71, lon:-74.0}, null]])
+      test(`avalanche: the rescue number (${lang}, ${where})`, async ({browser}) => {
+        const {ctx, p, err} = await open(browser, lang, pos); await og(p, 'aval');
+        await expect(p.locator('#main details').last()).toContainText(T.aval.replace('NUM', num || T.em));
+        await expect(p.locator('#main').getByText('[[')).toHaveCount(0);
+        await settle(p, err); await ctx.close();
+      });
+    test(`the new texts are there, the old ones gone (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await open(browser, lang);
+      for (const [k, has] of Object.entries(T.has)){ await og(p, k); for (const s of has) await expect(p.locator('#main'), s).toContainText(s); }
+      expect(HTML).not.toMatch(T.gone);
+      await settle(p, err); await ctx.close();
+    });
+  }
 });
