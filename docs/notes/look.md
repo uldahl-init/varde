@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Leftovers from the wording review (build 254, 0.99.14)
+From the security review of build 253 and Svein Atle's answer on OneDrive. Approved 23 Dec 2026.
+- **No brand for the cloud:** «skyen» / «the cloud» instead of OneDrive, in the share sheet and in the help on sharing.
+- **The introduction** said «Pakkposer som førstehjelpssettet»; it now says that Førstehjelpssettet stands as one line with its own list (no noun for a category inside a category).
+- **`migrate()`** knows the last four renamed lines from data older than version 2: three English ones from build 253 and «Hodelykt / håndlykt». Such a list was kept as an own list before, with its ticks, so nothing was lost. A line that gets a new name in the template goes into this map as well as into the map of renamed ticks.
+
 ## Wording (build 253, 0.99.13)
 Findings P19 to P22 from the whole-app review of 22 Dec 2026, with F12 from December. Approved 23 Dec 2026. Only words and paragraphs; no advice changed.
 - **One form of each word:** the forms are listed in CLAUDE.md under Texts. Compound words and «telefonnummer» stay. «Hodelykt / håndlykt» in Forberedelser became «Hodelykt / lommelykt», and its tick follows through the map of renamed lines.

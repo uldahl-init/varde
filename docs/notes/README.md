@@ -135,6 +135,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (61 KB)
+- Leftovers from the wording review (build 254, 0.99.14)
 - Wording (build 253, 0.99.13)
 - Field use and consistency (build 252, 0.99.12)
 - Night lights and large text (build 251, 0.99.11)
