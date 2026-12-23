@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Leftovers from the advice check, and a full day in Mat (build 257, 0.99.17)
+Findings P30, P31 and P23 of the whole-app review, and the low note from the security review of build 256. Approved 23 Dec 2026.
+- **Vinterråd › Faresignaler for kuldeskader:** do not thaw deep frostbite that could freeze again, or a foot you must walk on (NHI, Frostskader; Wilderness Medical Society).
+- **Førstehjelp › Lyn:** at least 7 metres between people, «gjerne mer». The advice varies from 5 to 30 metres (US Forest Service, University of Vermont, Appalachian Trail Conservancy).
+- **Mat:** the default amounts give 3,111 kcal, a green day in summer: two lunches and four energy snacks instead of one of each (1,911 kcal, red). Winter shows yellow on purpose. Amounts already stored on a phone are kept.
+- **Search:** `gsPlain()` strips `[[rescue]]` like the other emergency markers. A new marker in `emMarks()` goes into that list too.
+
 ## Advice brought up to date (build 256, 0.99.16)
 From the second round of the whole-app review, part 1 (the advice against its sources). Approved 23 Dec 2026.
 - **Topptur og skred › Blir noen tatt:** 112 instead of 113 (Red Cross, Kameratredningskort 2026), through the new marker `[[rescue]]` in `emMarks()`.

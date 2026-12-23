@@ -16643,3 +16643,42 @@ test.describe('råd oppdatert 0.99.16', () => {
     });
   }
 });
+
+/* ---------- build 257 (0.99.17): default amounts in Mat, frostbite, lightning, the search markers ---------- */
+test.describe('mat og frost 0.99.17', () => {
+  const open = async (browser, lang, extra) => { const o = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await startApp(o.p, {lists:[], introDone:true, lang, bkLast:Date.now(), ...(extra || {})}); return o; };
+  const food = async p => { await p.click('#tabbar [data-tab="plan"]'); await p.locator('#main [data-open="food"]').click(); await expect(p.locator('#main .zone-text')).toBeVisible(); };
+  const kcal = async p => (await p.locator('#main').innerText()).replace(/[\s,.\u00a0\u202f]/g, '');
+  test('Mat starts with a full day: green in summer, yellow in winter', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    await food(p);
+    await expect(p.locator('#main .zone-text')).toHaveClass(/green/);
+    expect(await kcal(p)).toContain('3111kcal');
+    await p.locator('#main [data-foodseason="winter"]').click();
+    await expect(p.locator('#main .zone-text')).toHaveClass(/yellow/);
+    await settle(p, err); await ctx.close();
+  });
+  test('amounts already stored are kept', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', {foodCalc:{days:3, people:1, reserve:true, dog:false, dogs:1, dogG:300, season:'summer', oats:165, kOats:370, lunchN:1, kLunch:450, dinnerN:1, kDinner:600, snacks:1, kSnack:250}});
+    await food(p);
+    expect(await kcal(p)).toContain('1911kcal');
+    await expect(p.locator('#main .zone-text')).toHaveClass(/red/);
+    await settle(p, err); await ctx.close();
+  });
+  for (const [lang, X] of Object.entries({
+    no:{winter:'ikke tin en dyp frostskade. Ny frysing gjør skaden verre.', firstaid:'minst 7 meter mellom hver, gjerne mer.'},
+    en:{winter:'do not thaw deep frostbite. Freezing again makes the injury worse.', firstaid:'at least 7 metres between each person, preferably more.'}}))
+    test(`frostbite and lightning (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await open(browser, lang);
+      for (const [k, s] of Object.entries(X)){ await p.click('#tabbar [data-tab="guide"]'); await openRow(p, k); await expect(p.locator('#main')).toContainText(s); }
+      await settle(p, err); await ctx.close();
+    });
+  test('search strips every marker that emMarks() replaces', () => {
+    const body = HTML.slice(HTML.indexOf('function emMarks('), HTML.indexOf('const WL_PLACES'));
+    const marks = [...new Set([...body.matchAll(/replace\(\/\\\[\\\[(\w+)\\\]\\\]/g)].map(m => m[1]))].sort();
+    expect(marks).toEqual(['call', 'calls', 'em', 'emergency', 'rescue']);
+    const strip = HTML.match(/\\\[\\\[\(([a-z|]+)\)\\\]\\\]/)[1].split('|').sort();
+    expect(strip).toEqual(marks);
+  });
+});
