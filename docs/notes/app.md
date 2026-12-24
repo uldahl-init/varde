@@ -2,6 +2,13 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Rediger and the sheets (build 260, 0.99.20)
+Findings P44 to P53 of the whole-app review (second round, part 3: 36 variants of the sheets and Rediger opened by a script in Norwegian, English, dark mode and large text). Approved 24 Dec 2026.
+- **Focus:** a sheet is named by its title (`#sheetT`). `openSheet()` puts the focus in its first text field, else (no field, or a tick box or a file first) on the sheet itself, so Sikkerhetskopi opens at the top. Tab stays inside: the listener wraps only at the first and last element, and lets the browser move from anything else in the sheet (a long preview that scrolls, `.txt-prev` and `.sh-prev`, is a stop of its own in Chromium). Enter held down presses a button only once, so a closed sheet doesn't open again. On closing, `sheetFocusBack()` gives the focus to the button that opened the sheet, or to the one with the same data when the page was drawn again; opened with a finger it gets `data-qf`, which hides the ring. A sheet that follows another keeps the first place.
+- **Lag liste av notatet:** in `noteItems()` a dash makes a sub-item only under an ordinary line in the same part (a new category starts again); indented lines are sub-items as before.
+- **Look:** tick boxes are drawn like the packing list's (one rule for `input[type=checkbox]`); `.bk-text` folds with the app's chevron; Slett stands last on a line of its own in Endre tingen and Endre kategorien, and a lone button above it fills its line; in Velg's bar the first button shrinks so Slett is always on the screen.
+- **44 px to tap:** `.switch::after` and `.bag-edit::after` widen the area without changing the look; category headings in Rediger and Velg are 44 px high.
+
 ## A restored backup and the calculators' figures (build 258, 0.99.18)
 From the low note in the security review of build 257. Approved 23 Dec 2026.
 - **The fault:** opening a calculator stores its standard figures, and `bkRestore()` took the backup's figures only where nothing was stored. A calculator that had only been opened kept its standard figures, and the message did not say so.

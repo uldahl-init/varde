@@ -174,6 +174,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
 ## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (40 KB)
+- Rediger and the sheets (build 260, 0.99.20)
 - A restored backup and the calculators' figures (build 258, 0.99.18)
 - Clearer messages and wording (build 250, 0.99.10)
 - Back again to close also in Regnlås (build 236, 0.95.3)

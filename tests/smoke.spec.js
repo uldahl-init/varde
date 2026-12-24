@@ -15987,8 +15987,8 @@ test.describe('neste fullmåne og nymåne 0.99.7', () => {
     expect(await set('12026-12-24')).toBe('12026-12-24');   // the field itself takes a five-digit year
     await expect(f).toHaveValue('2026-12-24');
     await expect(rows.first()).toHaveText('Neste fullmåne: tor. 24. des. · supermåne');
-    await set('');   // cleared: today again
-    await expect(f).not.toHaveValue('2026-12-24');
+    await set('');   // cleared: today again (whatever the date is, also on 24 December 2026)
+    await expect(f).toHaveValue(await p.evaluate(() => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }));
     await expect(rows).toHaveCount(2);
     await settle(p, err); await ctx.close();
   });
@@ -16812,6 +16812,157 @@ test.describe('guidene linje for linje 0.99.19', () => {
     await expect(p.locator('#bkRStatus')).toContainText('finnes her fra før');
     const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
     expect([st.wind, st.foodCalc, st.calc]).toEqual([undefined, undefined, undefined]);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- build 260 (0.99.20): Rediger and the sheets (P44 to P53) ---------- */
+test.describe('Rediger og arkene 0.99.20', () => {
+  const it = (id, text, o) => ({id, text, sub:false, done:false, ...o});
+  const L1 = () => ({id:'L1', name:'Vintertur', notes:'', modes:{}, cats:[
+    {id:'c1', name:'Klær', note:'', mode:null, bag:false, open:true, items:[it('i1', 'Ull'), it('i2', 'Regntøy'), it('i3', 'Jakke', {sub:true}), it('i4', 'Matpose', {link:'b1'})]},
+    {id:'c2', name:'Overnatting', note:'', mode:null, bag:false, open:true, items:[it('i5', 'Telt')]},
+    {id:'b1', name:'Matpose', note:'', mode:null, bag:true, open:true, items:[it('b2', 'Havre')]}]});
+  const open = async (browser, o = {}, extra = {}) => { const c = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:o.w || 390, height:o.h || 844}, ...(o.dark ? {colorScheme:'dark'} : {})});
+    await startApp(c.p, {lists:[L1()], notes:[], introDone:true, lang:o.lang || 'no', bkLast:Date.now(), ...extra});
+    if (o.fs) await c.p.evaluate(f => { document.documentElement.style.fontSize = f; }, o.fs); return c; };
+  const edit = async p => { await p.locator('#listBtn').click(); const e = p.locator('#main [data-la="edit"][data-id="L1"]');
+    if (!(await e.isVisible())) await p.locator('#main [data-sel="L1"]').click(); await e.click(); await expect(p.locator('#main [data-act="selToggle"]')).toBeVisible(); };
+  const backup = async p => { await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await expect(p.locator('#panel h3')).toHaveText('Sikkerhetskopi'); };
+  const focus = p => p.evaluate(() => { const a = document.activeElement; return (a.id || a.dataset.act || a.dataset.la || a.dataset.s || a.tagName) + (document.querySelector('#panel').contains(a) ? ' in' : ' out'); });
+
+  test('Velg: Slett stays inside the screen at every text size', async ({browser}) => {
+    for (const w of [360, 390, 412]){
+      const {ctx, p, err} = await open(browser, {w});
+      await edit(p); await p.locator('#main [data-act="selToggle"]').click();
+      for (const f of ['100%', '115%', '130%', '150%', '200%']){
+        await p.evaluate(x => { document.documentElement.style.fontSize = x; }, f);
+        const r = await p.locator('.sel-bar .btn.danger').evaluate(e => { const b = e.getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
+        expect(r[0], `${w} ${f}`).toBeGreaterThanOrEqual(0); expect(r[1], `${w} ${f}`).toBeLessThanOrEqual(r[2]);
+      }
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('Sikkerhetskopi opens at the top with nothing marked, also with large text', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {w:360, h:640, fs:'150%'});
+    await backup(p); await expect(p.locator('#panel')).toBeFocused();
+    expect(await p.locator('#panel').evaluate(e => e.scrollTop)).toBe(0);
+    await settle(p, err); await ctx.close();
+  });
+  test('a sheet has its title as name, keeps Tab inside and gives the focus back', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await edit(p);
+    await p.locator('#main [data-act="catOrder"]').focus(); await p.keyboard.press('Enter');
+    await expect(p.getByRole('dialog', {name:await p.locator('#sheetT').textContent()})).toBeVisible();
+    await expect(p.locator('#panel')).toBeFocused();
+    const n = await p.locator('#panel button').count();
+    for (let i = 0; i < n + 3; i++){ await p.keyboard.press('Tab'); expect(await focus(p)).toMatch(/ in$/); }
+    for (let i = 0; i < n + 3; i++){ await p.keyboard.press('Shift+Tab'); expect(await focus(p)).toMatch(/ in$/); }
+    await p.keyboard.press('Escape');
+    await expect(p.locator('#main [data-act="catOrder"]')).toBeFocused();
+    await expect(p.locator('[data-qf]')).toHaveCount(0);
+    // opened with a finger: the focus comes back without a ring; a text field still gets the cursor
+    const pen = p.locator('#main [data-la="rename"][data-id="L1"]');
+    await pen.click(); await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#panel [data-s="cancel"]').click();
+    await expect(pen).toBeFocused();
+    expect(await pen.evaluate(e => getComputedStyle(e).outlineStyle)).toBe('none');
+    // drawn again after a save: the same button is found
+    await pen.click(); await p.locator('#askInput').fill('Vintertur nord'); await p.keyboard.press('Enter');
+    await expect(p.locator('#main [data-la="rename"][data-id="L1"]')).toContainText('Vintertur nord');
+    await expect(p.locator('#main [data-la="rename"][data-id="L1"]')).toBeFocused();
+    await settle(p, err); await ctx.close();
+  });
+  test('Tab reaches every button past a long preview, and stays in the sheet', async ({browser}) => {
+    const text = Array.from({length:80}, (_, i) => 'linje ' + i).join('\n');
+    for (const how of ['list', 'text', 'link']){
+      const {ctx, p, err} = await open(browser, {}, {notes:[{id:'n1', title:'Huskeliste', text, t:Date.now()}]});
+      await goTab(p, 'notes'); await p.locator('#main [data-act="openNote"]').first().click();
+      if (how === 'list') await p.locator('#main [data-act="noteToList"]').click();
+      else { await p.locator('#main [data-act="noteShare"]').click(); await p.locator(`#panel [data-how="${how}"]`).click(); }
+      const box = p.locator('#panel .txt-prev, #panel .sh-prev');
+      expect(await box.evaluate(e => e.scrollHeight > e.clientHeight), how).toBe(true);
+      const all = await p.locator('#panel button:visible:enabled').evaluateAll(b => { b.forEach((x, i) => { x.dataset.tabNo = i; }); return b.length; });
+      expect(all).toBeGreaterThanOrEqual(3);
+      for (const key of ['Tab', 'Shift+Tab']){
+        const seen = new Set();
+        for (let i = 0; i < 16; i++){
+          await p.keyboard.press(key); expect(await focus(p), `${how} ${key}`).toMatch(/ in$/);
+          const n = await p.evaluate(() => document.activeElement.dataset.tabNo); if (n) seen.add(n);
+        }
+        expect(seen.size, `${how} ${key}`).toBe(all);
+      }
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('Enter held down in a name sheet closes it once', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await edit(p);
+    await p.locator('#main [data-la="rename"][data-id="L1"]').click(); await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#askInput').fill('Vintertur nord');
+    await p.evaluate(() => { window.__opened = 0; new MutationObserver(() => { if (!document.getElementById('overlay').hidden) window.__opened++; }).observe(document.getElementById('overlay'), {attributes:true, attributeFilter:['hidden']}); });
+    for (let i = 0; i < 40; i++){ await p.keyboard.down('Enter'); await p.waitForTimeout(30); }   // the second press and on are repeats
+    await p.keyboard.up('Enter');
+    await expect(p.locator('#overlay')).toBeHidden();
+    expect(await p.evaluate(() => window.__opened)).toBe(0);
+    await expect(p.locator('#main [data-la="rename"][data-id="L1"]')).toContainText('Vintertur nord');
+    await p.keyboard.press('Enter');   // a new press opens it again
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.keyboard.press('Escape');
+    await settle(p, err); await ctx.close();
+  });
+  for (const [name, text, want] of [
+    ['only dashes', '- kart\n- kompass\n- termos', ['kart', 'kompass', 'termos']],
+    ['other bullets', '• kart\n* kompass\n– termos', ['kart', 'kompass', 'termos']],
+    ['dashes under a line', 'Mat\n- havre\n- kaffe\nTelt', ['Mat', '>havre', '>kaffe', 'Telt']],
+    ['dashes first, then a line', '- kart\nMat\n- havre', ['kart', 'Mat', '>havre']],
+    ['indented', '- mat\n  - havre\n- telt', ['mat', '>havre', 'telt']],
+    ['dashes and boxes', '- [ ] kart\n- [x] kompass', ['kart', 'kompass']],
+  ]) test(`a note into a list: ${name}`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {}, {notes:[{id:'n1', title:'Huskeliste', text, t:Date.now()}]});
+    await goTab(p, 'notes'); await p.locator('#main [data-act="openNote"], #main [data-note="n1"]').first().click();
+    await p.locator('#main [data-act="noteToList"]').click();
+    await p.locator('#panel [data-t="go"]').click();
+    const s = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    expect(s.lists.find(l => l.name === 'Huskeliste').cats.flatMap(c => c.items.map(i => (i.sub ? '>' : '') + i.text))).toEqual(want);
+    await settle(p, err); await ctx.close();
+  });
+  test('tick boxes follow dark mode; the backup text folds with the app\'s chevron', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {dark:true});
+    await backup(p);
+    const b = p.locator('#bkPwOn'), css = k => b.evaluate((e, k) => getComputedStyle(e)[k], k);
+    expect(await css('appearance')).toBe('none');
+    expect((await css('backgroundColor')).match(/\d+/g).slice(0, 3).every(v => +v < 90)).toBe(true);
+    await b.check(); expect(await css('backgroundImage')).toContain('svg');
+    await expect(p.locator('#bkPw1')).toBeFocused();
+    const sm = p.locator('#panel .bk-text summary');
+    expect((await sm.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await sm.evaluate(e => [getComputedStyle(e).listStyleType, getComputedStyle(e, '::after').width])).toEqual(['none', '18px']);
+    await sm.click(); await expect(p.locator('#bkOut')).toBeVisible();
+    await settle(p, err); await ctx.close();
+  });
+  test('Slett alone on its line, and 44 px to tap', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await edit(p);
+    for (const h of await p.locator('#main .cat-head').all()) expect((await h.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const tap = (l, dy) => l.evaluate((e, dy) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, dy < 0 ? r.top + dy : r.bottom + dy)); }, dy);
+    const bag = p.locator('#main [data-act="editBag"]'); await bag.evaluate(e => e.scrollIntoView({block:'center'}));
+    expect(await tap(bag, -4)).toBe(true); expect(await tap(bag, 4)).toBe(true);
+    for (const name of ['Regntøy', 'Jakke']){
+      await p.locator(`#main [data-act="renameItem"][aria-label$=": ${name}"]`).click();
+      const del = await p.locator('#panel [data-s="del"]').boundingBox(), mc = await p.locator('#panel [data-s="mc"]').boundingBox(), sw = p.locator('#eiSub');
+      expect(del.width).toBeGreaterThan(330); expect(del.y).toBeGreaterThanOrEqual(mc.y + mc.height);
+      expect(await tap(sw, -5)).toBe(true); expect(await tap(sw, 5)).toBe(true);
+      await p.locator('#panel [data-s="cancel"]').click(); await expect(p.locator('#overlay')).toBeHidden();
+    }
+    await settle(p, err); await ctx.close();
+  });
+  test('English: Done on one line', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {lang:'en'});
+    await edit(p);
+    const d = p.locator('#main .edit-bar .chip, #main .edit-bar .btn').filter({hasText:/^Done$/});
+    await expect(d).toHaveCount(1); expect((await d.boundingBox()).height).toBeLessThan(50);
+    expect(HTML).not.toContain('Done editing');
     await settle(p, err); await ctx.close();
   });
 });
