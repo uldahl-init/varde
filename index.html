@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mlSDUYcZnpONHtsNVmHk1F53rARhr6mr8CCAt8VPLqw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n3S+YPLz/dyNTZ+Na0ru4+xUPBceHWtt7Xi2QDy4ZoQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1819,8 +1819,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.21';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 261;         // raised on every commit, together with CACHE ('varde-b261') in sw.js
+const APP_VERSION = '0.99.22';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 262;         // raised on every commit, together with CACHE ('varde-b262') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -4296,6 +4296,8 @@ function gsMark(text, q){
    Nothing about searches is stored. */
 const GS_WORDS = [
   {no:['forfrysning'], en:['frostnip'], k:'winter', s:4, to:{no:'kuldeskader', en:'cold injury'}},
+  {no:['værvarsel'], en:['weather report'], k:'forecast', s:null, to:{no:'værmeldingen', en:'forecast'}},
+  {no:['farevarsel', 'værfare'], en:['weather warning'], k:'forecast', s:3, to:{no:'farevarsler', en:'warnings'}},
   {no:['lavine'], en:[], k:'aval', s:null, to:{no:'skred', en:'avalanche'}},
   {no:['huggorm'], en:['viper'], k:'animals', s:2, to:{no:'hoggorm', en:'adder'}},
   {no:['borrelia'], en:['borrelia'], k:'animals', s:3, to:{no:'flått', en:'ticks'}},
@@ -4599,6 +4601,14 @@ const GUIDE_TXT = {
       ["Finn ut hvor du er", "<p>Tenk tilbake: hvor visste du sist hvor du var, og hvordan kom du hit? Se etter kjente punkter rundt deg: topper, vann, bekker og stier. Har du mobil, viser kartappen eller Nødmodus posisjonen. Har du [[g:mapcompass|kart og kompass]], bruk dem.</p><p>Ha mer enn én måte å finne fram på: en kartapp med turkart, og papirkart og kompass som reserve.</p>", "where"],
       ["Bli eller gå?", "<p>Er du ikke helt sikker på veien, bli der du er. Bli alltid hvis det blir mørkt, eller hvis du er skadet eller sliten. Har du sagt fra om turen, vet leterne hvor de skal begynne. Står du på en sti, følg den.</p><p>Som siste utvei, i dagslys: følg en bekk eller dal nedover. Den kan føre til sti eller vei. Hold deg unna juv, bratte kanter og fossefall, og snu hvis det blir bratt.</p>[[web:https://www.dnt.no/fjellvettreglene/|Fjellvettreglene (DNT)]]", "stay"],
       ["Bli lett å finne", "<p>Gjør deg lett å se, og bruk refleksvest eller lys hvis du har det. Trenger du hjelp: [[g:emergency|Nødsituasjon]].</p>", "found"]]},
+    // Les værmeldingen, first in Vær og sikkerhet; sources in the project notes (SNL, Meteorologisk institutt, yr.no, Met Office,
+    // Varsom, the fjellvettreglene). The limits for kuling are the same as in Friluftsord › Kuling
+    forecast:{title:"Les værmeldingen", short:"Vind, kulde, nedbør og farevarsler før turen", sub:"Slik ser du om været passer til turen du har tenkt deg.", secs:[
+      ["Riktig sted og tid", "<ul><li>Se på varselet for fjellet du skal til, ikke for bygda nedenfor.</li><li>Vinden øker med høyden, og blåser sterkest over rygger og topper.</li><li>Se time for time for hele turen, også hjemveien. Når skifter været?</li></ul>", "place"],
+      ["Vinden", "<ul><li>Tallet i varselet er middelvinden, snittet over ti minutter. Vindkastene er ofte halvannen gang så sterke, og står i parentes på yr.no.</li><li><b>8 m/s (frisk bris):</b> tungt å gå på ski mot vinden.</li><li><b>11 m/s ([[g:ord#kuling|liten kuling]]):</b> folk flest bør ikke legge ut over snaufjellet.</li><li><b>14 m/s (stiv kuling):</b> vanskelig å holde seg på beina i kastene.</li><li><b>17 m/s (sterk kuling):</b> ikke dra på tur.</li><li>Vinden gjør det også kaldere: regn ut [[p:wind|vindkjølingen]].</li></ul>", "wind"],
+      ["Kulde, nedbør og torden", "<ul><li>Det blir kaldere oppover: en halv til én grad for hver 100 høydemeter. Regn i dalen kan være snø på toppen.</li><li>Nedbøren står ofte som et spenn. 1–2 mm er et ganske sikkert varsel, 5–15 mm et usikkert: regn med det høyeste tallet.</li><li>Tordenbyger om sommeren er vanskelige å varsle. Er det meldt [[g:firstaid#lightning|lyn]], velg en tur der du kommer fort ned fra høyden.</li></ul>", "rain"],
+      ["Farevarsler", "<ul><li><b>Gult:</b> utfordrende vær. Vurder turen på nytt.</li><li><b>Oransje:</b> alvorlig vær, med betydelig fare for liv. La turen vente.</li><li><b>Rødt:</b> ekstremvær. Hold deg hjemme.</li><li>Skal du i bratt terreng med snø, sjekk også [[g:aval|snøskredvarselet]]. Det er et eget varsel, med [[g:ord#faregrad|faregrad]] fra 1 til 5.</li><li>Fargene gjelder norske varsler. I andre land: bruk landets egen værtjeneste.</li></ul>", "warnings"],
+      ["Bestem deg", "<ul><li>Et varsel er som regel sikrere jo nærmere det er. Sjekk igjen samme morgen.</li><li>Ha en kortere eller lavere tur klar, og bestem på forhånd hvor du kan snu.</li><li>Følg med på været underveis. Blir det verre enn meldt, snu i tide.</li><li>Varselet krever nett. Ta et skjermbilde før du mister dekningen.</li></ul>[[web:https://www.dnt.no/fjellvettreglene/|Fjellvettreglene (DNT)]][[web:https://www.yr.no|yr.no]][[web:https://www.varsom.no|varsom.no]]", "decide"]]},
     // Tåke og dårlig sikt, right after Gått deg bort?; sources in the project notes (Ordnance Survey, BMC,
     // FM 44-48, FM 3-25.26, Soldier 2025, Souman et al. 2009, FAA, NTSB, Met Office, DNT, the fjellvettreglene)
     fog:{title:"Tåke og dårlig sikt", short:"Hold kursen når du ikke ser langt", sub:"Slik går du etter kompass i tåke, snøvær og whiteout.", secs:[
@@ -4804,6 +4814,12 @@ const GUIDE_TXT = {
       ["Find out where you are", "<p>Think back: where did you last know where you were, and how did you get here? Look for known points around you: peaks, lakes, streams and paths. If you have a phone, the map app or Emergency mode shows your position. If you have a [[g:mapcompass|map and compass]], use them.</p><p>Have more than one way to find your way: a map app with hiking maps, and a paper map and compass as backup.</p>", "where"],
       ["Stay or go?", "<p>If you are not quite sure of the way, stay where you are. Always stay if it gets dark, or if you are injured or worn out. If you told someone about the trip, searchers know where to start. If you are on a path, follow it.</p><p>As a last resort, in daylight: follow a stream or valley downhill. It can lead to a path or road. Keep away from gorges, steep edges and waterfalls, and turn back if it gets steep.</p>[[web:https://www.dnt.no/fjellvettreglene/|The Norwegian Mountain Code (DNT)]]", "stay"],
       ["Be easy to find", "<p>Make yourself easy to see, and use a reflective vest or a light if you have one. If you need help: [[g:emergency|Emergency]].</p>", "found"]]},
+    forecast:{title:"Reading the forecast", short:"Wind, cold, rain and warnings before the trip", sub:"How to tell whether the weather suits the trip you have in mind.", secs:[
+      ["The right place and time", "<ul><li>Look at the forecast for the mountain you are going to, not for the village below.</li><li>The wind gets stronger with height, and blows hardest over ridges and summits.</li><li>Look hour by hour for the whole trip, the way home included. When does the weather change?</li></ul>", "place"],
+      ["The wind", "<ul><li>The figure in the forecast is the mean wind, the average over ten minutes. Gusts are often one and a half times as strong, and are shown in brackets on yr.no.</li><li><b>8 m/s (fresh breeze):</b> hard going on skis against the wind.</li><li><b>11 m/s ([[g:ord#kuling|liten kuling]]):</b> most people should not set out across the bare mountain.</li><li><b>14 m/s (stiv kuling):</b> hard to stay on your feet in the gusts.</li><li><b>17 m/s (sterk kuling):</b> do not go.</li><li>The wind also makes it colder: work out the [[p:wind|wind chill]].</li></ul>", "wind"],
+      ["Cold, rain and thunder", "<ul><li>It gets colder as you climb: half a degree to one degree for every 100 metres. Rain in the valley can be snow at the top.</li><li>Rain is often given as a range. 1–2 mm is a fairly certain forecast, 5–15 mm an uncertain one: plan for the higher figure.</li><li>Summer thunderstorms are hard to forecast. If [[g:firstaid#lightning|lightning]] is forecast, choose a trip where you can get down from high ground quickly.</li></ul>", "rain"],
+      ["Warnings", "<ul><li><b>Yellow:</b> challenging weather. Think the trip over again.</li><li><b>Orange:</b> serious weather, with a significant danger to life. Let the trip wait.</li><li><b>Red:</b> extreme weather. Stay at home.</li><li>If you are going into steep terrain with snow, check the [[g:aval|avalanche forecast]] too. It is a separate forecast, with a [[g:ord#faregrad|danger level]] from 1 to 5.</li><li>The colours are for Norwegian warnings. In other countries, use the national weather service.</li></ul>", "warnings"],
+      ["Decide", "<ul><li>A forecast is usually more certain the closer it is. Check again the same morning.</li><li>Have a shorter or lower trip ready, and decide beforehand where you can turn back.</li><li>Watch the weather on the way. If it gets worse than forecast, turn back in time.</li><li>The forecast needs a connection. Take a screenshot before you lose coverage.</li></ul>[[web:https://www.dnt.no/fjellvettreglene/|The Norwegian Mountain Code (DNT)]][[web:https://www.yr.no/en|yr.no]][[web:https://www.varsom.no|varsom.no]]", "decide"]]},
     fog:{title:"Fog and poor visibility", short:"Hold your course when you can't see far", sub:"How to walk on a compass bearing in fog, snowfall and whiteout.", secs:[
       ["Before visibility goes", "<p>Take your bearing while you can see: find the next point on the map, and note the bearing and distance. Practise walking on a bearing and counting your steps in good weather, so you can do it when it matters.</p><p>Before the trip, mark on the map where you can turn back, such as a hut, a path junction or a sheltered side.</p>", "before"],
       ["Trust the compass", "<p>If the bearing feels wrong, check it again, preferably with someone else's compass. If you get the same answer, trust the compass, not your feeling.</p>", "trust"],
@@ -4955,7 +4971,7 @@ const GUIDE_TXT = {
     ["Varde (cairn)", "<p>En stabel av stein som merker en sti i fjellet, en grense eller et målepunkt. Ordet kan også bety et sted der man tente bål for å varsle over lange avstander.</p>", "varde"],
     ["Villrein (wild reindeer)", "<p>Villrein er svært sky, og selv rolige turfolk kan få en flokk til å flykte i panikk. Ser du villrein, hold avstand, tenk på vindretningen og unngå å forstyrre dem unødig.</p>", "villrein"],
     ["Vindavkjøling (vindkjøling; wind chill)", "<p>Vind gjør det [[p:wind|kaldere på bar hud]] enn termometeret viser.</p>", "vind"],
-    ["Kuling (gale)", "<p>Sterk vind i værmeldingen: liten kuling er 10,8–13,8 m/s, stiv kuling 13,9–17,1 m/s og sterk kuling 17,2–20,7 m/s. Fra liten kuling og oppover bør folk flest ikke legge ut på tur over snaufjellet.</p>", "kuling"],
+    ["Kuling (gale)", "<p>Sterk vind i [[g:forecast#wind|værmeldingen]]: liten kuling er 10,8–13,8 m/s, stiv kuling 13,9–17,1 m/s og sterk kuling 17,2–20,7 m/s. Fra liten kuling og oppover bør folk flest ikke legge ut på tur over snaufjellet.</p>", "kuling"],
     ["Gapahuk (lean-to)", "<p>Et enkelt ly mot vær og vind, med to vegger og et skrått tak som går fra bakken. Framsiden er helt åpen, mot [[g:fire|bålet]].</p>", "gapahuk"],
     ["Vindsekk og fjellduk (bivvy bag, mountain tarp)", "<p>En vindsekk er en stor, lett pose av vindtett stoff, rundt 1,5 × 2 meter, med plass til to voksne og et barn. Den gir ly mot vind og vær i pausen, når du skifter klær, eller når snøen er for grunn til å grave seg ned, og kan settes opp som vindskjerm mellom to ski eller staver. Den hører med på enhver vintertur i fjellet, og er lurt å ha med om sommeren også, for uværet kan komme brått. [[g:tarp|Fjellduker]] finnes i flere størrelser, noen med glidelås. Skal du sove ute, gir sovepose og liggeunderlag bedre ly; i en vindsekk blir det fort kaldt.</p>", "vindsekk"],
     ["Topptur (ski touring)", "<p>En skitur opp til en fjelltopp med [[g:ski#skins|feller]] under skiene, og så ned igjen på ski. Turen går ofte i bratt terreng der skred kan løsne, så sjekk [[g:aval|skredvarselet]] og ha med skredutstyr.</p>", "topptur"],
@@ -5020,7 +5036,7 @@ const GUIDE_TXT = {
     ["Cairn (varde)", "<p>A stack of stones that marks a mountain path, a border or a survey point. The word can also mean a place where fires were lit to send warnings over long distances.</p>", "varde"],
     ["Wild reindeer (villrein)", "<p>Wild reindeer are very shy, and even calm hikers can send a herd into panicked flight. If you see wild reindeer, keep your distance, think about the wind direction and avoid disturbing them needlessly.</p>", "villrein"],
     ["Wind chill (vindavkjøling)", "<p>Wind makes it feel [[p:wind|colder on bare skin]] than the thermometer shows.</p>", "vind"],
-    ["Gale (kuling)", "<p>Strong wind in Norwegian forecasts: liten kuling is 10.8–13.8 m/s, stiv kuling 13.9–17.1 m/s and sterk kuling 17.2–20.7 m/s. From liten kuling and up, most people should not set out across the bare mountain.</p>", "kuling"],
+    ["Gale (kuling)", "<p>Strong wind in Norwegian [[g:forecast#wind|forecasts]]: liten kuling is 10.8–13.8 m/s, stiv kuling 13.9–17.1 m/s and sterk kuling 17.2–20.7 m/s. From liten kuling and up, most people should not set out across the bare mountain.</p>", "kuling"],
     ["Lean-to (gapahuk)", "<p>A simple shelter from wind and weather, with two walls and a sloping roof that runs from the ground. The front is fully open, towards the [[g:fire|fire]].</p>", "gapahuk"],
     ["Bivvy bag and mountain tarp (vindsekk, fjellduk)", "<p>A bivvy bag is a large, light bag of windproof fabric, about 1.5 × 2 metres, with room for two adults and a child. It gives shelter from wind and weather during breaks, when you change clothes, or when the snow is too shallow to dig into, and can be set up as a windbreak between two skis or poles. It belongs on every winter trip in the mountains, and is wise to bring in summer too, since bad weather can come suddenly. [[g:tarp|Mountain tarps]] come in several sizes, some with zips. If you sleep out, a sleeping bag and mat give better shelter; in a bivvy bag you soon get cold.</p>", "vindsekk"],
     ["Ski touring (topptur)", "<p>A ski trip up a mountain top with [[g:ski#skins|skins]] under the skis, then skiing back down. It often goes through steep terrain where avalanches can release, so check the [[g:aval|avalanche forecast]] and carry avalanche gear.</p>", "topptur"],
@@ -5073,7 +5089,7 @@ const GUIDE_GROUPS = [
   {key:'field', no:'Ferdigheter i felt', en:'Skills in the field', items:['knots', 'tarp', 'sleep', 'pack', 'fishing', 'fire', 'tracks']},
   // the navigation guides in one group right below Ferdigheter i felt
   {key:'nav', no:'Navigasjon', en:'Navigation', items:['mapcompass', 'pos', 'daydir', 'nightdir', 'signs', 'lost', 'fog']}, // Posisjon og koordinater after Kart og kompass; Tåke og dårlig sikt after Gått deg bort?; Tegn i naturen after Kart og kompass,
-  {key:'safety', no:'Vær og sikkerhet', en:'Weather and safety', items:['sun', 'winter', 'kantgrop', 'ice', 'aval', 'animals']} /* Is og elv after Kantgrop */,
+  {key:'safety', no:'Vær og sikkerhet', en:'Weather and safety', items:['forecast', 'sun', 'winter', 'kantgrop', 'ice', 'aval', 'animals']} /* Is og elv after Kantgrop */,
   // water, food and the stove, with Brennerplate
   {key:'food', no:'Mat og vann', en:'Food and water', items:['drinkwater', 'trailfood', 'stove', 'stoveboard']},
   // night sky guides, a new group with three guides for a clearly new use (stars and aurora at night)
@@ -5107,7 +5123,7 @@ const GUIDE_LINKS = {
   'std:clothes:fjellsko / lette tursko (etter tur og årstid)':'boots',
   'std:m_vinter:skistøvler':'boots#ski', 'std:m_vinter:smøring / feller':'ski',
   'std:general:solbriller / snøbriller':'sun', 'std:general:solkrem og leppepomade med solfaktor':'sun#skin', 'std:m_vinter:goggles / alpinbriller (dårlig vær, også reserve for solbrillene)':'sun',
-  'std:prep:mobil':'phone', 'std:prep:lær nødfunksjonene på mobilen':'phone#sos',
+  'std:prep:sjekk værmeldingen':'forecast', 'std:prep:mobil':'phone', 'std:prep:lær nødfunksjonene på mobilen':'phone#sos',
   'std:repair:tau / paracord (langt)':'knots',
   'std:m_fiske:kroker':'fishing', 'std:m_fiske:svivler / sene':'fishing', 'std:m_fiske:fiskekort (ferskvann)':'fishing#rules',
   'std:personal:kuldekrem (mot tørr og sprukken hud, ikke mot frost)':'winter',

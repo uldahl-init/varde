@@ -12332,7 +12332,7 @@ test.describe('søk 0.79.0', () => {
       // a Friluftsord entry for the word may come first; the safety hit is then right after it
       const ks = await p.locator('#main .gs-hit').evaluateAll(bs => bs.slice(0, 2).map(b => b.dataset.guide));
       const k = ks[0] === 'ord' ? ks[1] : ks[0];
-      expect(['emergency', 'firstaid', 'meds', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
+      expect(['emergency', 'firstaid', 'meds', 'forecast', 'sun', 'winter', 'kantgrop', 'aval', 'animals', 'lost', 'fog'], `${q} → ${k}`).toContain(k);
       await expect(p.locator('#main .gs-w')).toHaveCount(0);
     }
     // «misvisning» is a heading in Kart og kompass and only text elsewhere: the heading first (after its
@@ -17086,5 +17086,71 @@ test.describe('utseendene 0.99.21', () => {
       expect(nums(await css(p.locator('header .bar'), 'backgroundColor'))).toEqual([255, 0, 0]);
     }
     await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- build 262 (0.99.22): the guide «Les værmeldingen» ---------- */
+test.describe('les værmeldingen 0.99.22', () => {
+  const X = {
+    no:{title:'Les værmeldingen', secs:['Riktig sted og tid', 'Vinden', 'Kulde, nedbør og torden', 'Farevarsler', 'Bestem deg'], line:'Sjekk værmeldingen', q:['værvarsel', 'vindkast', 'farevarsel'], ord:'Kuling (gale)', say:['folk flest bør ikke legge ut over snaufjellet', 'La turen vente']},
+    en:{title:'Reading the forecast', secs:['The right place and time', 'The wind', 'Cold, rain and thunder', 'Warnings', 'Decide'], line:'Check the weather forecast', q:['weather report', 'weather warning', 'gusts', 'forecast'], ord:'Gale (kuling)', say:['most people should not set out across the bare mountain', 'Let the trip wait']}
+  };
+  const base = lang => ({v:2, lang, introDone:true, hidePacked:false, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{'std:prep':true, 'std:start':true}}, lists:[], links:[], notes:[]});
+  const openAll = p => p.evaluate(() => document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }));
+  for (const lang of ['no', 'en']){
+    const L = X[lang], ctxOpts = {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}, reducedMotion:'reduce'};
+    test(`first in its group, five sections, and its links lead right (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await phone(browser, ctxOpts);
+      await startApp(p, base(lang));
+      const toGuide = async () => { await goTab(p, 'guide'); if (await p.locator('#main .back').count()) await goTab(p, 'guide'); await openRow(p, 'forecast'); await expect(title(p)).toHaveText(L.title); await openAll(p); };
+      await goTab(p, 'guide');
+      expect(await p.locator('#main .index').filter({has:p.locator('[data-open="sun"]')}).locator('[data-open]').first().getAttribute('data-open')).toBe('forecast');
+      await openRow(p, 'forecast');
+      await expect(title(p)).toHaveText(L.title);
+      expect((await p.locator('#main details > summary').allInnerTexts()).map(x => x.trim())).toEqual(L.secs);
+      await openAll(p);
+      for (const x of L.say) await expect(p.locator('#main')).toContainText(x);
+      await expect(p.locator('#main .sug-row')).toHaveCount(3);
+      expect(await p.locator('#main').innerText()).not.toMatch(/\[\[|undefined/);
+      const n = await p.locator('#main .wlink').count();
+      expect(n).toBe(5);
+      const seen = [];
+      for (let i = 0; i < n; i++){ await p.locator('#main .wlink').nth(i).click(); await expect(title(p)).not.toHaveText(L.title); seen.push(await title(p).innerText()); await toGuide(); }
+      expect(new Set(seen).size, seen.join(', ')).toBe(4);   // two of the five lead to Friluftsord
+      await settle(p, err); await ctx.close();
+    });
+    test(`reached from the packing list, from search and from Friluftsord (${lang})`, async ({browser}) => {
+      const {ctx, p, err} = await phone(browser, ctxOpts);
+      await startApp(p, base(lang));
+      const all = p.locator('#main [data-act="foldAll"]'); if (!await p.locator('#main [data-guide="forecast"]:visible').count()) await all.click();
+      const bag = p.locator('#main [data-act="openBag"]').first();
+      if (!await p.locator('#main [data-guide="forecast"]').count()) await bag.click();
+      const row = p.locator('#main li.item').filter({hasText:L.line});
+      await row.locator('[data-guide="forecast"]').click();
+      await expect(title(p)).toHaveText(L.title);
+      for (const q of L.q){
+        await goTab(p, 'guide'); if (await p.locator('#main .back').count()) await goTab(p, 'guide');
+        if (!await p.locator('#main .gs-field input').isVisible()) await p.locator('#main .gs-btn').click();
+        await p.locator('#main .gs-field input').fill(q);
+        const hit = p.locator('#main .gs-hit').filter({hasText:L.title}).first();
+        await expect(hit, q).toBeVisible();
+        await hit.click();
+        await expect(title(p), q).toHaveText(L.title);
+      }
+      await goTab(p, 'guide'); if (await p.locator('#main .back').count()) await goTab(p, 'guide');
+      await openRow(p, 'ord'); await openAll(p);
+      await p.locator('#main details').filter({has:p.locator('summary', {hasText:L.ord})}).locator('.wlink').click();
+      await expect(title(p)).toHaveText(L.title);
+      await expect(p.locator('#main details[open] > summary').filter({hasText:L.secs[1]})).toHaveCount(1);   // opens The wind
+      await settle(p, err); await ctx.close();
+    });
+  }
+  test('the wind limits are the same here and in Friluftsord', () => {
+    // 11, 14 and 17 m/s are the lower limits of liten, stiv and sterk kuling, rounded
+    const no = HTML.match(/\["Kuling \(gale\)", "([^"]*)"/)[1], en = HTML.match(/\["Gale \(kuling\)", "([^"]*)"/)[1];
+    const low = [...no.matchAll(/(\d+,\d)–/g)].map(m => Math.round(parseFloat(m[1].replace(',', '.'))));
+    expect(low).toEqual([11, 14, 17]);
+    for (const g of [HTML.match(/forecast:\{title:"Les[\s\S]*?\]\},/)[0], HTML.match(/forecast:\{title:"Read[\s\S]*?\]\},/)[0]]) expect([...g.matchAll(/<b>(\d+) m\/s/g)].map(m => +m[1])).toEqual([8, ...low]);
+    for (const x of [no, en]) expect(x).toContain('[[g:forecast#wind|');
   });
 });

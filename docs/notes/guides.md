@@ -2,6 +2,14 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Les værmeldingen (build 262, 0.99.22)
+A new guide, first in Vær og sikkerhet (key `forecast`), since Forberedelser says «Sjekk værmeldingen» but nothing explained what to look for. Approved 24 Dec 2026; closes Phase 3. The source of every sentence is in the spec in the project notes.
+- **Sections** (`place`, `wind`, `rain`, `warnings`, `decide`): the forecast for the mountain and the whole trip; mean wind, gusts and what 8, 11, 14 and 17 m/s mean; cold with height, rain as a range, thunder; the yellow, orange and red warnings; deciding, and turning back.
+- **The wind limits** are the lower limits of liten, stiv and sterk kuling, rounded, the same as in Friluftsord › Kuling (a test compares them). Change both together.
+- **Orange level says «La turen vente»**, stricter than Meteorologisk institutt («assess whether planned activities are safe»): Svein Atle's choice, since the bare mountain is exposed.
+- **Left out:** that yr does not know every mountain. The page that said so is from 2013, and yr now adjusts its forecasts to the local terrain.
+- **Links:** a Guide button on «Sjekk værmeldingen», word links to and from Kuling, and the search words værvarsel, farevarsel and værfare / weather report and weather warning.
+
 ## The shadow stick, and the guides line by line (build 259, 0.99.19)
 Findings P33 to P43 of the whole-app review (second round, part 2: all 37 guides read, Norwegian beside English). Approved 23 Dec 2026.
 - **Retning om dagen › Skyggestokken:** the guide said the method works at any time, also under the midnight sun, and beats the watch. The line between two shadow tips runs true west–east only when both shadows are equally long. At midsummer in Oslo it is about 15° off two hours from midday and 50° off at 04 and 20 sun time; at midnight in Tromsø it is turned round, since the shadow then moves from east to west. The text now says so and gives the exact method (equal shadows before and after midday). Own calculation, kept as a smoke test; Sriram and others, simple gnomons (Springer, doi 10.1007/978-981-13-3645-4_2: about 1° with equal shadows); McCague, British Sundial Society. **Klokka:** about 15° off in summer even with the right time.
