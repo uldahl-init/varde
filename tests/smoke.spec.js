@@ -16873,6 +16873,44 @@ test.describe('Rediger og arkene 0.99.20', () => {
     await expect(p.locator('#main [data-la="rename"][data-id="L1"]')).toBeFocused();
     await settle(p, err); await ctx.close();
   });
+  test('Tab reaches every button past a long preview, and stays in the sheet', async ({browser}) => {
+    const text = Array.from({length:80}, (_, i) => 'linje ' + i).join('\n');
+    for (const how of ['list', 'text', 'link']){
+      const {ctx, p, err} = await open(browser, {}, {notes:[{id:'n1', title:'Huskeliste', text, t:Date.now()}]});
+      await goTab(p, 'notes'); await p.locator('#main [data-act="openNote"]').first().click();
+      if (how === 'list') await p.locator('#main [data-act="noteToList"]').click();
+      else { await p.locator('#main [data-act="noteShare"]').click(); await p.locator(`#panel [data-how="${how}"]`).click(); }
+      const box = p.locator('#panel .txt-prev, #panel .sh-prev');
+      expect(await box.evaluate(e => e.scrollHeight > e.clientHeight), how).toBe(true);
+      const all = await p.locator('#panel button:visible:enabled').evaluateAll(b => { b.forEach((x, i) => { x.dataset.tabNo = i; }); return b.length; });
+      expect(all).toBeGreaterThanOrEqual(3);
+      for (const key of ['Tab', 'Shift+Tab']){
+        const seen = new Set();
+        for (let i = 0; i < 16; i++){
+          await p.keyboard.press(key); expect(await focus(p), `${how} ${key}`).toMatch(/ in$/);
+          const n = await p.evaluate(() => document.activeElement.dataset.tabNo); if (n) seen.add(n);
+        }
+        expect(seen.size, `${how} ${key}`).toBe(all);
+      }
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('Enter held down in a name sheet closes it once', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await edit(p);
+    await p.locator('#main [data-la="rename"][data-id="L1"]').click(); await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#askInput').fill('Vintertur nord');
+    await p.evaluate(() => { window.__opened = 0; new MutationObserver(() => { if (!document.getElementById('overlay').hidden) window.__opened++; }).observe(document.getElementById('overlay'), {attributes:true, attributeFilter:['hidden']}); });
+    for (let i = 0; i < 40; i++){ await p.keyboard.down('Enter'); await p.waitForTimeout(30); }   // the second press and on are repeats
+    await p.keyboard.up('Enter');
+    await expect(p.locator('#overlay')).toBeHidden();
+    expect(await p.evaluate(() => window.__opened)).toBe(0);
+    await expect(p.locator('#main [data-la="rename"][data-id="L1"]')).toContainText('Vintertur nord');
+    await p.keyboard.press('Enter');   // a new press opens it again
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.keyboard.press('Escape');
+    await settle(p, err); await ctx.close();
+  });
   for (const [name, text, want] of [
     ['only dashes', '- kart\n- kompass\n- termos', ['kart', 'kompass', 'termos']],
     ['other bullets', '• kart\n* kompass\n– termos', ['kart', 'kompass', 'termos']],

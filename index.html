@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K4FvmjgwYOLhgiyM38jdM4S7Ly/FTGlJJyOQFjyQKdY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WxxqQw8lO7dCHwmkRlo/ZDiTvlQ83d6TXnZ4Kghh1eM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -9306,14 +9306,18 @@ function sheetFocusBack(){
   if (!s.key){ el.dataset.qf = '1'; el.addEventListener('blur', () => { delete el.dataset.qf; }, {once:true}); }   // opened with a finger: no focus ring
   el.focus({preventScroll:true});
 }
-// Tab stays inside the open sheet
+// Tab stays inside the open sheet: it wraps at the first and last element. Anywhere else in the sheet the browser moves
+// it itself (a long preview that scrolls is a stop of its own in some browsers).
 document.addEventListener('keydown', e => {
   if (e.key !== 'Tab' || overlay.hidden) return;
   const f = [...panel.querySelectorAll('button,input,textarea,select,a[href],summary')].filter(x => !x.disabled && x.getClientRects().length);
   if (!f.length){ e.preventDefault(); return; }
   const a = document.activeElement, i = f.indexOf(a), last = f.length - 1;
+  if (i < 0 && a !== panel && panel.contains(a)) return;
   if (i < 0 || i === (e.shiftKey ? 0 : last)){ e.preventDefault(); f[e.shiftKey ? last : 0].focus(); }
 });
+// Enter held down presses a button once: when a sheet closes, the focus is back on the button that opened it
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && e.target.closest && e.target.closest('button')) e.preventDefault(); }, true);
 function openSheet(html, noFocus){
   sheetFromSet();
   const m = html.match(/^\s*<h3>([\s\S]*?)<\/h3>/);
