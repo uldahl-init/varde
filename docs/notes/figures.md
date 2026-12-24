@@ -10,8 +10,8 @@ Columns: **Shown in** = guide › section, Norwegian / English. **Made** = how a
 
 | File | Shown in | Shows | Made | Checked against | Build | Nattlys | Credit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| compass-parts.svg | Kart og kompass › Kompasset / Map and compass › The compass | A baseplate compass, parts numbered 1–5 with a legend list | Own drawing, drawn in code (SVG) | Drawing: not recorded. Guide text checked in build 186 (0.69.16) | 38 | Yes | No |
-| compass-steps.svg | Kart og kompass › Ta ut kursen / Map and compass › Taking a bearing | Taking a bearing in three steps | Own drawing, drawn in code (SVG) | Drawing: not recorded. Guide text checked in build 186 (0.69.16) | 38 | Yes | No |
+| compass-parts.svg | Kart og kompass › Kompasset / Map and compass › The compass | A baseplate compass, parts numbered 1–5 with a legend list | Own drawing, drawn in code (SVG) | Drawing: not recorded. Guide text checked in build 186 (0.69.16). The needle has its own red, `--sb-needle` (build 261) | 38 | Yes | No |
+| compass-steps.svg | Kart og kompass › Ta ut kursen / Map and compass › Taking a bearing | Taking a bearing in three steps | Own drawing, drawn in code (SVG) | Drawing: not recorded. Guide text checked in build 186 (0.69.16). The needle has its own red, `--sb-needle` (build 261) | 38 | Yes | No |
 | pack-zones.svg | Pakk sekken › Slik pakker du / Packing your backpack › How to pack | The backpack's packing zones | Own drawing, drawn in code (SVG) | Drawing: not recorded. Guide text checked in build 187 (0.69.17), practical tips and Svein Atle's experience | 37 | Yes | No |
 | firesteel.svg | Bål › Tennstål / Campfire › Fire steel | Striking a fire steel towards the tinder | Own drawing, drawn in code (SVG) | Drawing: not recorded. Guide text checked in build 186 (0.69.16) | 37 | Yes | No |
 | edge-repair.svg | Reparasjoner på tur › Lapp på stoff / Repairs on the trip › Patching fabric | A tear at an edge, before and after the patch | Own drawing, drawn in code (SVG) | Not recorded; Svein Atle does not remember (21 Dec 2026) | 37 | Yes | No |

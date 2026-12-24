@@ -139,6 +139,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Word links and afterglow (build 111, 0.37.0)
 
 ## `look.md` – Look and feel: skins, light, folds, messages (61 KB)
+- The looks and the night light: colours that never follow the skin, Berg's pattern, Rødt nattlys (build 261, 0.99.21)
 - A label without a noun, and more time for the smoke job (build 255, 0.99.15)
 - Leftovers from the wording review (build 254, 0.99.14)
 - Wording (build 253, 0.99.13)

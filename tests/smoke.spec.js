@@ -16298,18 +16298,22 @@ test.describe('nattlys og stor tekst 0.99.11', () => {
     const lens = await ctx.newPage();   // reads the pictures; the app's own policy would not allow it on its page
     for (const [tab, view] of PAGES.filter((x, i) => i % 2 === part)){
       await open(tab, view, {field:true, night:true, nightHue:hue});
+      // with the phone in light and in dark mode: the skins' dark rules are as strong as many night rules
+      for (const scheme of ['light', 'dark']){
+      await p.emulateMedia({colorScheme:scheme});
       const png = (await p.screenshot({fullPage:true})).toString('base64');
-      // how many points hold clearly more of another colour than the light's own (softened edges allowed)
+      // how many points hold clearly more of another colour than the light's own (softened edges allowed); a faint grey counts too
       const wrong = await lens.evaluate(async ([b64, ch]) => {
         const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
         const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
         const g = c.getContext('2d'); g.drawImage(im, 0, 0);
         const d = g.getImageData(0, 0, c.width, c.height).data, o = [0, 1, 2].filter(x => x !== ch);
         let n = 0, at = null;
-        for (let i = 0; i < d.length; i += 4) if (Math.max(d[i + o[0]], d[i + o[1]]) > d[i + ch] * .62 + 45){ n++; if (!at) at = [i / 4 % c.width, Math.floor(i / 4 / c.width), d[i], d[i + 1], d[i + 2]]; }
+        for (let i = 0; i < d.length; i += 4) if (Math.max(d[i + o[0]], d[i + o[1]]) > d[i + ch] * .62 + 14){ n++; if (!at) at = [i / 4 % c.width, Math.floor(i / 4 / c.width), d[i], d[i + 1], d[i + 2]]; }
         return {n, at};
       }, [png, hue === 'red' ? 0 : 1]);
-      expect(wrong.n, `${view || tab}: other colours, the first at x, y with r, g, b ${wrong.at}`).toBeLessThan(20);
+      expect(wrong.n, `${view || tab} (${scheme}): other colours, the first at x, y with r, g, b ${wrong.at}`).toBeLessThan(20);
+      }
     }
     await settle(p, err); await ctx.close();
   });
@@ -16963,6 +16967,124 @@ test.describe('Rediger og arkene 0.99.20', () => {
     const d = p.locator('#main .edit-bar .chip, #main .edit-bar .btn').filter({hasText:/^Done$/});
     await expect(d).toHaveCount(1); expect((await d.boundingBox()).height).toBeLessThan(50);
     expect(HTML).not.toContain('Done editing');
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- build 261 (0.99.21): the looks and the night light (P54 to P56, P58 to P63, and P4) ---------- */
+test.describe('utseendene 0.99.21', () => {
+  const ALL = ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand'], OLD = Date.now() - 3 * 864e5;
+  const base = {v:2, lang:'no', introDone:true, hidePacked:false, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, lists:[], links:[], notes:[{id:'n1', title:'Tur', text:'Hei', t:Date.now()}]};
+  // one page opened with a stored state; look() then shows it in another skin and mode, as bodyClasses() does
+  const open = async (browser, st) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}, reducedMotion:'reduce'});
+    // a fresh start opens Pakkliste, a reload the last page: so the state is stored again and the page reloaded
+    await p.addInitScript(key => { const x = sessionStorage.getItem('put'); if (x){ localStorage.setItem(key, x); sessionStorage.removeItem('put'); } }, KEY);
+    await startApp(p, {...base, ...st});
+    await p.evaluate(x => sessionStorage.setItem('put', x), JSON.stringify({...base, ...st}));
+    await p.reload();
+    await expect(p.locator('#main')).not.toBeEmpty();
+    await p.evaluate(() => { for (let k = 0; k < 3; k++) document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }); });
+    const look = (skin, dark) => p.evaluate(([k, d]) => { document.body.setAttribute('data-skin', k); document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); }, [skin, dark]);
+    return {ctx, p, err, look};
+  };
+  const css = (l, k) => l.first().evaluate((e, k) => getComputedStyle(e)[k], k);
+  const nums = c => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const ratio = (a, b) => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, L = c => { const q = nums(c); return .2126 * f(q[0]) + .7152 * f(q[1]) + .0722 * f(q[2]); };
+    const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const isRed = c => { const q = nums(c); return q[0] > 140 && q[0] > 1.8 * Math.max(q[1], q[2]); };
+
+  test('the needle is the same red in every look, and the numbers can be read', async ({browser}) => {
+    const {ctx, p, err, look} = await open(browser, {lastNav:{tab:'guide', view:'tool:mapcompass'}});
+    const needle = p.locator('#main svg path[fill*="--sb-needle"]');
+    await expect(needle).toHaveCount(2);
+    for (const dark of [false, true]){
+      const seen = new Set();
+      for (const k of ALL){
+        await look(k, dark);
+        const c = await css(needle, 'fill'); seen.add(c);
+        expect(isRed(c) || dark && nums(c)[0] === 255, `${k}: ${c}`).toBe(true);
+        expect(ratio(await css(p.locator('#main .fig-num'), 'color'), await css(p.locator('#main .fig-num'), 'backgroundColor')), `${k} ${dark}: the list`).toBeGreaterThan(4.45);
+        expect(ratio(await css(p.locator('#main .cp-num text'), 'fill'), await css(p.locator('#main .cp-num circle'), 'fill')), `${k} ${dark}: the drawing`).toBeGreaterThan(4.45);
+      }
+      expect(seen.size).toBe(1);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a warning is red in every look: an old position, and Slett', async ({browser}) => {
+    for (const [st, sel] of [[{lastNav:{tab:'compass', view:null}, pos:{lat:58.97, lon:5.73, t:OLD, acc:12}}, '#main .c-pos-line.old, #main .c-pos.old'], [{lastNav:{tab:'notes', view:'note:n1'}}, '#main .note-acts .danger']]){
+      const {ctx, p, err, look} = await open(browser, st);
+      await expect(p.locator(sel).first()).toBeVisible();
+      for (const dark of [false, true]) for (const k of ALL){
+        await look(k, dark);
+        for (const l of await p.locator(sel).all()){
+          const c = await css(l, 'color');
+          expect(c, `${sel} ${k} ${dark}`).toBe(dark ? 'rgb(255, 123, 114)' : k === 'berg' ? 'rgb(150, 32, 26)' : 'rgb(179, 38, 30)');
+          expect(ratio(c, await css(p.locator('body'), 'backgroundColor')), `${sel} ${k} ${dark}`).toBeGreaterThan(4.45);
+        }
+      }
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('Dine lister and the locked Regnlås sign meet the contrast minimum in every look', async ({browser}) => {
+    const a = await open(browser, {lastNav:{tab:'list', view:'lists'}});
+    await expect(a.p.locator('#main .lcard.act .lc-count').first()).toBeVisible();
+    for (const dark of [false, true]) for (const k of ALL){ await a.look(k, dark); expect((await a.p.evaluate(CONTRAST_AUDIT)).filter(x => !/ak-b/.test(x)), `${k} ${dark}`).toEqual([]); }
+    await settle(a.p, a.err); await a.ctx.close();
+    const b = await open(browser, {field:true, rainLocked:true}), s = b.p.locator('#hdrLock');
+    await expect(b.p.locator('body')).toHaveClass(/locked/);
+    for (const dark of [false, true]) for (const k of ALL){ await b.look(k, dark); expect(ratio(await css(s, 'color'), await css(s, 'backgroundColor')), `${k} ${dark}`).toBeGreaterThan(4.45); }
+    await settle(b.p, b.err); await b.ctx.close();
+  });
+
+  test('the lit sun buttons in dark mode, and the flame on Bål in light mode', async ({browser}) => {
+    const a = await open(browser, {lastNav:{tab:'compass', view:null}, pos:{lat:58.97, lon:5.73, t:Date.now(), acc:12}});
+    const chip = a.p.locator('#main [data-act="cRiseSet"][aria-pressed="true"]');
+    await expect(chip).toHaveCount(1);
+    for (const k of ALL){
+      await a.look(k, true);
+      const sun = await chip.evaluate(e => { const i = document.createElement('i'); i.style.color = 'var(--sun)'; e.append(i); const c = getComputedStyle(i).color; i.remove(); return c; });
+      expect(ratio(sun, await css(chip, 'backgroundColor')), k).toBeGreaterThan(3);
+    }
+    await settle(a.p, a.err); await a.ctx.close();
+    const b = await open(browser, {field:true}), f = b.p.locator('#main .lt-btn.lt-fire');
+    for (const k of ALL){ await b.look(k, false); expect(ratio(await css(f.locator('svg'), 'stroke'), await css(f, 'backgroundColor')), k).toBeGreaterThan(3); }
+    await settle(b.p, b.err); await b.ctx.close();
+  });
+
+  test('Berg: grey text is clear on its own pattern', async ({browser}) => {
+    const {ctx, p, err, look} = await open(browser, {skin:'berg', pattern:true, lastNav:{tab:'guide', view:'tool:mapcompass'}});
+    const lens = await ctx.newPage();   // reads the picture; the app's own policy would not allow it on its page
+    for (const dark of [false, true]){
+      await look('berg', dark);
+      const ink = await css(p.locator('#main .tool-sub'), 'color'), r = await p.locator('#main .tool-sub').first().boundingBox();
+      await p.evaluate(() => { document.querySelector('main').style.visibility = 'hidden'; });
+      const png = (await p.screenshot({clip:{x:r.x, y:r.y, width:r.width, height:r.height}})).toString('base64');
+      await p.evaluate(() => { document.querySelector('main').style.visibility = ''; });
+      const px = await lens.evaluate(async b64 => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+        const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, o = [];
+        for (let i = 0; i < d.length; i += 28) o.push(`rgb(${d[i]}, ${d[i + 1]}, ${d[i + 2]})`);
+        return o;
+      }, png);
+      expect(new Set(px).size, 'the pattern shows').toBeGreaterThan(5);
+      const all = px.map(c => ratio(ink, c)).sort((x, y) => x - y);
+      expect(all[Math.floor(all.length / 10)], `dark ${dark}: nine points in ten`).toBeGreaterThan(4.5);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('Rødt nattlys: the secondary text in the chosen strength, the same in every look', async ({browser}) => {
+    const {ctx, p, err, look} = await open(browser, {field:true, night:true, nightHue:'red'});
+    for (const dark of [false, true]) for (const k of ALL){
+      await look(k, dark);
+      const v = await p.evaluate(() => { const s = getComputedStyle(document.body); return ['--muted', '--warn', '--sb-needle'].map(x => s.getPropertyValue(x).trim()); });
+      expect(v, `${k} ${dark}`).toEqual(['#c83228', '#e0362c', '#ff4a3d']);
+      expect(nums(await css(p.locator('header .bar'), 'backgroundColor'))).toEqual([255, 0, 0]);
+    }
     await settle(p, err); await ctx.close();
   });
 });

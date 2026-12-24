@@ -2,6 +2,16 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The looks and the night light (build 261, 0.99.21)
+Findings P54 to P63 and P4 of the whole-app review (second round, part 4: 53 pages measured in all eight skins, light and dark, with Utemodus off and on). Approved 24 Dec 2026, without P57. Colours only.
+- **Colours that mean something never follow the skin:** `--warn` (an old position, errors, Slett and Start på nytt, high risk in Vindkjøling, the edge of warning boxes) and `--sb-needle` (the red needle in Kart og kompass; the text says «den røde nåla», and it was blue in Snø and green in Sand). Each has a light and a dark value; Berg has a darker `--warn` for its grey page. In Nattlys they are `--ink` and `--red`.
+- **Numbers of the drawings** (`.fig-num` and the drawings' `…-num` groups) take `--on-red`, as the buttons do: white gave 2.4 to 3.9 in dark mode.
+- **Regnlås while locked:** the text on the filled sign is `--rain-tx`, black on the light blue and white on the dark blue (Lett bris, Snø and Sand in light mode), no longer the header's colour.
+- **Berg with its pattern:** a finer grain on the light page (tools/textures.js), and a stronger `--muted` while the pattern is on.
+- **Smaller:** the sun and the moon on a lit round button on Kompass are darker in dark mode (the button is almost white there); the count on the active list card; the flame on Bål in light mode.
+- **Rødt nattlys:** secondary text #C83228, contrast 3.9 on black instead of 2.8 (strength C of four; the main text is 4.7). The empty part of the packing bar was grey and is now a dim red.
+- **Not changed:** the Utemodus sign in the header keeps the skin's accent. It measures 1.6 in Sommereng, but it fits the skin and is seen well enough (Svein Atle, 24 Dec), so don't raise it again. The N on the app's own compass follows the skin too, since no text calls it red.
+
 ## A label without a noun, and more time for the smoke job (build 255, 0.99.15)
 From the security review of build 254. Approved 23 Dec 2026.
 - **Label in Rediger** for a category inside a category that no row links to (`T.bagList`, rare): «Vises som én linje i hovedlisten» / «Shown as one line in the main list», without «Pakkliste:» / «Bag list:».
