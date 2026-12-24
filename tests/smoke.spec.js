@@ -11427,7 +11427,8 @@ test.describe('tåke og dårlig sikt 0.72.0', () => {
     // the anchor itself, whatever the section ends with (a list, or a figure after it)
     expect((HTML.match(/<\/(ul|figure)>', 'terrain'\]/g) || []).length).toBe(2);
     expect((HTML.match(/<\/p>', 'color'\]/g) || []).length).toBe(2);
-    expect((HTML.match(/\[\[web:https:\/\/www\.dnt\.no\/fjellvettreglene\/\|/g) || []).length).toBe(4);
+    // in Gått deg bort?, this guide and Les værmeldingen, each in both languages
+    expect((HTML.match(/\[\[web:https:\/\/www\.dnt\.no\/fjellvettreglene\/\|/g) || []).length).toBe(6);
   });
   for (const L of LANGS) test(`the guide opens with its sections, word links and the fjellvettreglene (${L.lang})`, async ({browser}) => {
     const X = T[L.lang];
