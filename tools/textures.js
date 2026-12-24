@@ -216,7 +216,7 @@ const T = {
   mose: [forest('#3D4F2E', .14, '#7F9A2E', .3), forest(W, .07, '#E6F0B0', .17), forest('#A9BD8A', .08, '#D9E6A0', .16), forest(W, .05, '#E6F0B0', .11)],   // build 170
   fjord: [noise(400, '.003 .11', 2, 2, '#1D3A4F', '.5', '-.22'), noise(400, '.003 .11', 2, 2, W, '.45', '-.2'), noise(400, '.003 .11', 2, 2, '#7FB6C6', '.25', '-.11'), noise(400, '.003 .11', 2, 2, W, '.25', '-.11')],
   eng: [eng('#6B4A73', '.17'), eng(W, '.2'), eng('#F0E8F0', '.1'), eng(W, '.12')],
-  berg: [[gneiss('#1E1F21', .1), grain('#000000', '.55', '-.18', '.85')], [gneiss(W, .07), grain('#000000', '.55', '-.18', '.85')], [gneiss('#E4E2DD', .07), grain(W, '.4', '-.14', '.85')], [gneiss(W, .06), grain(W, '.4', '-.14', '.85')]],   // build 170: gneiss bands over the grain
+  berg: [[gneiss('#1E1F21', .1), grain('#000000', '.3', '-.11', '.85')], [gneiss(W, .07), grain('#000000', '.55', '-.18', '.85')], [gneiss('#E4E2DD', .07), grain(W, '.4', '-.14', '.85')], [gneiss(W, .06), grain(W, '.4', '-.14', '.85')]],   // build 170: gneiss bands over the grain
   bris: [wind('#2E6FA3', .26), wind('#17324A', .2), wind('#74B4EA', .2), wind(W, .14)],   // build 170: the wind
   sno: [sno('#5E7BA6', '.22'), sno('#5E7BA6', '.22'), sno('#EDEDF0', '.12'), sno(W, '.12')],
   sand: [grain('#6B5230', '.5', '-.2', '1.4'), grain('#6B5230', '.5', '-.2', '1.4'), grain('#FFEBC7', '.38', '-.15', '1.4'), grain('#FFEBC7', '.38', '-.15', '1.4')]

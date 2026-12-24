@@ -29,7 +29,9 @@ module.exports = defineConfig({
       viewport: {width:390, height:780},
       hasTouch: true,
       // CHROMIUM_PATH lets a machine with its own Chromium run the tests without downloading one.
-      launchOptions: process.env.CHROMIUM_PATH ? {executablePath: process.env.CHROMIUM_PATH} : {}
+      // --disable-lcd-text: some machines (GitHub's runners) smooth text with faint blue and red edges, others in one colour;
+      // the tests that read colours from a picture need the same on all.
+      launchOptions: {args:['--disable-lcd-text'], ...(process.env.CHROMIUM_PATH ? {executablePath: process.env.CHROMIUM_PATH} : {})}
     }
   }],
   webServer: {
