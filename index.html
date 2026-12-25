@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n3S+YPLz/dyNTZ+Na0ru4+xUPBceHWtt7Xi2QDy4ZoQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qkzZPk48qPMSxB690xuCZF5oaSj1aEnGp6kWpqANf1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1819,8 +1819,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.22';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 262;         // raised on every commit, together with CACHE ('varde-b262') in sw.js
+const APP_VERSION = '0.99.23';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 263;         // raised on every commit, together with CACHE ('varde-b263') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1907,7 +1907,8 @@ const UI = {
     emptyList:'Empty list', emptySub:'Build your own', nameList:'Name your list', myList:'My list', create:'Create list',
     bkWarn:`Everything you make in ${APP_NAME} is stored only in the browser on this phone. If you clear the app's site data, uninstall it or change phones, your own lists, notes and Pack weight items are gone for good. Take a backup and keep it somewhere else.`,
     bkWarnHow:'Clearing only the cache usually keeps your data. Clearing site data, cookies and site data, or storage deletes it.',
-    bkTake:'Take a backup', bkPopQ:'Time for a backup', bkCovers:'The backup holds your own lists, notes, Pack weight, your links and the figures in Plan. Language and appearance are not included.',
+    bkTake:'Take a backup', bkPopQ:'Time for a backup', bkCovers:'The backup holds your own lists, notes, Pack weight, your links, the figures in Plan, appearance and settings. Language and position are not included.',
+    bkSet:also=>`Appearance and settings were restored${also ? ' too' : ''}.`,
     bkShare:'Share', bkSave:'Save as file', bkShared:'Backup shared.', bkSaved:'File made. Look in your downloads.', bkShow:'Show the backup as text',
     bkCopy:'Copy', bkCopied:'Backup copied. Paste it somewhere safe, for example in an e-mail to yourself.', bkManual:'Select the text and copy it manually.', bkShareFail:'Sharing did not work on this phone. Use Save as file or Copy instead.', bkDoneShare:'Shared', bkDoneSave:'Saved', bkDoneCopy:'Copied', restore:'Restore',
     bkPaste:'Paste a backup or a shared link here', bkFile:'Choose file', bkAdd:'Add from the text', bkCut:'The text seems to have been cut off. Use Choose file to read the backup straight from the file.', bkRestoreNote:'Restoring adds what is missing and never overwrites anything.',
@@ -2176,7 +2177,8 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     emptyList:'Tom liste', emptySub:'Lag din egen', nameList:'Gi listen et navn', myList:'Min liste', create:'Lag liste',
     bkWarn:`Alt du lager i ${APP_NAME} ligger bare i nettleseren på denne mobilen. Sletter du nettstedsdata for appen, avinstallerer den eller bytter mobil, forsvinner egne lister, notater og Sekkvekt for godt. Ta en sikkerhetskopi og lagre den et annet sted.`,
     bkWarnHow:'Å tømme bare bufferen sletter vanligvis ikke dataene. Det gjør «Nettstedsdata», «Informasjonskapsler og nettstedsdata» eller «Tøm lagring».',
-    bkTake:'Ta sikkerhetskopi', bkPopQ:'Tid for sikkerhetskopi', bkCovers:'Kopien tar med egne lister, notater, Sekkvekt, dine lenker og tallene i Planlegg. Språk og utseende tas ikke med.',
+    bkTake:'Ta sikkerhetskopi', bkPopQ:'Tid for sikkerhetskopi', bkCovers:'Kopien tar med egne lister, notater, Sekkvekt, dine lenker, tallene i Planlegg, utseende og innstillinger. Språk og posisjon tas ikke med.',
+    bkSet:also=>`Utseende og innstillinger er ${also ? 'også ' : ''}hentet.`,
     bkShare:'Del', bkSave:'Lagre som fil', bkShared:'Sikkerhetskopien er delt.', bkSaved:'Filen er laget. Se i nedlastingene dine.', bkShow:'Vis sikkerhetskopien som tekst',
     bkCopy:'Kopier', bkCopied:'Sikkerhetskopien er kopiert. Lim den inn et trygt sted, for eksempel i en e-post til deg selv.', bkManual:'Merk teksten og kopier den manuelt.', bkShareFail:'Deling virket ikke på denne mobilen. Bruk Lagre som fil eller Kopier i stedet.', bkDoneShare:'Delt', bkDoneSave:'Lagret', bkDoneCopy:'Kopiert', restore:'Gjenopprett',
     bkPaste:'Lim inn en sikkerhetskopi eller en delt lenke her', bkFile:'Velg fil', bkAdd:'Legg til fra teksten', bkCut:'Teksten ser ut til å være kuttet av underveis. Bruk Velg fil og hent sikkerhetskopien rett fra filen.', bkRestoreNote:'Gjenoppretting legger til det som mangler, og overskriver aldri noe.',
@@ -2646,11 +2648,48 @@ function bkRemindPop(){
   });
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(bkRemindPop, 800); });
+// Lasting choices that follow in the backup: each with its standard value and a check of what a file may hold.
+// Momentary ones (Utemodus, the lights, Regnlås, Spar batteri, folds), the language and the position stay out.
+const onOff = v => typeof v === 'boolean';
+const BK_SET = {
+  skin:['fjell', v => typeof v === 'string' && own(SKINS, v)], theme:['', v => v === 'dark' || v === 'light'],
+  black:[false, onOff], pattern:[false, onOff], patMove:[false, onOff], skinSound:[true, onOff],
+  autoRelock:[false, onOff], fireGuests:['rare', v => FG_MODES.includes(v)], skyOff:[false, onOff], stdTrips:[true, onOff],
+  moonRS:[true, onOff], skyRiseSet:[true, onOff], skyNow:[true, onOff], stSort:['bright', v => v === 'bright' || v === 'high']
+};
+// the choices in src that differ from the standard, checked; used both for writing a backup and for reading one
+function bkSetClean(src){
+  const out = {};
+  if (!isObj(src)) return out;
+  Object.keys(BK_SET).forEach(k => { if (own(src, k) && src[k] !== BK_SET[k][0] && BK_SET[k][1](src[k])) out[k] = src[k]; });
+  const o = Array.isArray(src.planOrder) ? src.planOrder.filter((k, i, a) => PLAN_ORDER.includes(k) && a.indexOf(k) === i) : [];
+  if (o.length && o.concat(PLAN_ORDER.filter(k => !o.includes(k))).join() !== PLAN_ORDER.join()) out.planOrder = o;
+  return out;
+}
+// ticks, trip types and light packing in the standard list; only things and categories the list has now.
+// idOf gives the id an own list has here, or nothing when it is not here as a trip type.
+function bkStdClean(src, idOf){
+  const out = {done:{}, modes:{}, light:{}}, L = stdList(), S = isObj(src) ? src : {};
+  const done = isObj(S.done) ? S.done : {}, light = isObj(S.light) ? S.light : {};
+  L.cats.forEach(c => {
+    if (own(light, c.id) && onOff(light[c.id])) out.light[c.id] = light[c.id];
+    c.items.forEach(i => { if (own(done, i.id) && done[i.id] === true) out.done[i.id] = true; });
+  });
+  if (isObj(S.modes)) Object.keys(S.modes).forEach(k => { if (S.modes[k] === true && own(MODES, k)) out.modes[k] = true; });
+  bkTrips(S.modes, out.modes, idOf);
+  return out;
+}
+// own trip types that are switched on: «L:<id>» in the file becomes the id the same list has here
+function bkTrips(src, modes, idOf){
+  if (isObj(src)) Object.keys(src).forEach(k => { const id = k.indexOf('L:') === 0 && src[k] === true ? idOf(k.slice(2)) : ''; if (id) modes['L:' + id] = true; });
+}
+const stdUsed = S => !!S && (Object.keys(S.done || {}).length > 0 || Object.keys(S.light || {}).length > 0 || Object.values(S.modes || {}).some(Boolean));
 function bkData(){
   const plan = {};
   BK_PLAN.forEach(k => { if (state[k]) plan[k] = state[k]; });
   return JSON.stringify(Object.assign({app:'trip-checklist', version:4, t:Date.now(), lists:state.lists, notes:state.notes, noteColors:state.noteColors || [],
-    packW:{items:(state.packW || {}).items || []}, links:state.links || [], plan}, state.priv ? {priv:state.priv} : {}));
+    packW:{items:(state.packW || {}).items || []}, links:state.links || [], plan,
+    set:bkSetClean(state), main:state.main || 'std', std:{done:state.std.done, modes:state.std.modes, light:state.std.light}}, state.priv ? {priv:state.priv} : {}));
 }
 function bkFileName(){ return APP_NAME.toLowerCase() + '-' + (state.lang === 'no' ? 'sikkerhetskopi' : 'backup') + '-' + new Date().toISOString().slice(0, 10) + '.json'; }
 // Adds what is new; never overwrites. Returns counts, or null if the text is not a backup.
@@ -2683,17 +2722,21 @@ function bkRestore(text){
   let obj;
   try { obj = JSON.parse(text); } catch(e){ return null; }
   if (!obj || !Array.isArray(obj.lists)) return null;
-  const a = {l:0, n:0, w:0, k:0, p:0, big:0, pv:0};
-  const have = new Set((state.lists || []).map(L => JSON.stringify(listSig(L))));
+  const a = {l:0, n:0, w:0, k:0, p:0, s:0, big:0, pv:0};
+  const empty = !hasOwnContent();   // nothing of the user's own here before this restore
+  const have = new Map((state.lists || []).map(L => [JSON.stringify(listSig(L)), L.id]));   // what is in a list, and its id here
+  const ids = new Map(), added = [];   // a list's id in the file and here; the lists this restore adds
   obj.lists.forEach(l => {
     if (!l || typeof l.name !== 'string' || !Array.isArray(l.cats)) return;
     if (rxTooBig(l.cats, c => c && c.items)){ a.big++; return; }   // a list over the limits is left out
     const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn; notesFromList(c);
     if (!(obj.version >= 4)) legacyHeads(c);   // a backup from before 0.53.0 keeps its groups as headings
     const sig = JSON.stringify(listSig(c));
-    if (have.has(sig)) return;
-    have.add(sig); state.lists.push(c); a.l++;
+    if (!have.has(sig)){ have.set(sig, c.id); state.lists.push(c); added.push([l, c]); a.l++; }
+    if (typeof l.id === 'string' && !ids.has(l.id)) ids.set(l.id, have.get(sig));
   });
+  const tripId = id => { const L = ids.has(id) ? ownList(ids.get(id)) : null; return L && L.tripType ? L.id : ''; };
+  added.forEach(([l, c]) => bkTrips(l.modes, c.modes, tripId));
   // private notes come as they are (encrypted). A phone with no private password takes the file's; the same
   // password adds them at once; another password leaves them in a.pend for the restore sheet to ask for it.
   const pn = Array.isArray(obj.notes) ? obj.notes.filter(n => n && n.priv && b64ok(n.iv) && b64ok(n.ct)) : [], fp = privClean(obj.priv);
@@ -2739,6 +2782,16 @@ function bkRestore(text){
     if (!Object.keys(f).length || (state[k] && sameFig(planFill(k, f), planFill(k, state[k])))) return;
     state[k] = f; a.p = 1;
   });
+  // a choice only where none has been made here; the main list and the standard list only on a phone with nothing of its own
+  const set = bkSetClean(obj.set);
+  Object.keys(set).forEach(k => { if (state[k] === undefined){ state[k] = set[k]; a.s = 1; } });
+  if (empty){
+    const m = typeof obj.main === 'string' && ids.has(obj.main) ? ownList(ids.get(obj.main)) : null;
+    if (m && (!state.main || state.main === 'std')){ state.main = m.id; m.tripType = false; a.s = 1; }
+    const S = bkStdClean(obj.std, tripId);
+    if (!stdUsed(state.std) && stdUsed(S)){ Object.assign(state.std, S); a.s = 1; }
+    stdCache = null;
+  }
   return a;
 }
 
@@ -9712,9 +9765,10 @@ function backupSheet(){
     $('bkIn').value = '';
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
     const pv = a.pv ? ' ' + T.bkPrivOut(a.pv) : '', big = (a.big ? ' ' + T.bkBig(a.big) : '') + pv;   // lists over the limits were left out
-    if (!(a.l || a.n || a.w || a.k || a.p)){ sayR(a.big || a.pv ? big.trim() : a.pend ? '' : T.bkNothing, !(a.big || a.pv)); return; }
+    const got = a.l || a.n || a.w || a.k || a.p;
+    if (!got && !a.s){ sayR(a.big || a.pv ? big.trim() : a.pend ? '' : T.bkNothing, !(a.big || a.pv)); return; }
     save(); render();
-    sayR(saveOk ? T.bkAddedAll(a) + big : T.saveFail, saveOk);   // never «added» when nothing could be stored
+    sayR(saveOk ? [got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big : T.saveFail, saveOk);   // never «added» when nothing could be stored
   };
   $('bkRPwSkip').onclick = () => { rPend = null; rBox(null); };
   $('bkRPwOk').onclick = async () => {

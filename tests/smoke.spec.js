@@ -9825,8 +9825,8 @@ test.describe('turtyper 0.65', () => {
     // switching Fiske off makes it go from the offer once the panel is drawn again
     await p.locator('#main [data-mode="fiske"]').click();
     expect(await chips(p)).toEqual(['Fisketur']);
-    // a setting: not in the backup
-    expect(HTML.slice(HTML.indexOf('function bkData('), HTML.indexOf('function bkFileName('))).not.toContain('stdTrips');
+    // a lasting choice: in the backup
+    expect(HTML.slice(HTML.indexOf('const BK_SET = {'), HTML.indexOf('function bkSetClean('))).toContain('stdTrips:');
     expect(err).toEqual([]); await ctx.close();
   });
 
@@ -9901,6 +9901,7 @@ test.describe('innstillinger 0.66', () => {
     expect(HTML).toContain('state && state.saver) || matchMedia(\'(prefers-reduced-motion: reduce)\').matches');
     expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).saver).toBe(true);
     expect(HTML.slice(HTML.indexOf('function bkData('), HTML.indexOf('function bkFileName('))).not.toContain('saver');
+    expect(HTML.slice(HTML.indexOf('const BK_SET = {'), HTML.indexOf('function bkSetClean('))).not.toContain('saver');   // a momentary choice
     // Utemodus: the subtitle, the message, and no wake lock
     await p.locator('#main [data-act="back"]').click();
     await p.locator('[data-act="fieldToggle"]').click();
@@ -10114,7 +10115,7 @@ test.describe('mørk modus 0.67', () => {
     await expect(sw).toHaveAttribute('aria-pressed', 'false');
     await sw.click();   // fixed dark
     expect((await stored(p)).theme).toBe('dark');
-    expect(await p.evaluate(() => typeof bkData === 'function' ? JSON.parse(bkData()).theme : 'none')).not.toBe('dark');
+    expect(HTML.slice(HTML.indexOf('const BK_SET = {'), HTML.indexOf('function bkSetClean('))).toContain('theme:');   // a lasting choice: in the backup
     expect(err).toEqual([]); await ctx.close();
   });
   test('Spar batteri shows the switch on and locked; locked in Utemodus; English texts (0.67)', async ({browser}) => {
@@ -10442,9 +10443,8 @@ test.describe('bevegelse 0.69', () => {
     expect(HTML).toContain('held.forEach(x => { try { x.cancel(); } catch(e){} anims.delete(x); }); held = [];');
     expect(err).toEqual([]); await ctx.close();
   });
-  test('a setting, not personal data: patMove is not in the backup; the new patterns come from tools/textures.js (0.69)', () => {
-    const bk = HTML.slice(HTML.indexOf('function bkData(){'), HTML.indexOf('function bkFileName('));
-    expect(bk).not.toContain('patMove');
+  test('patMove is a lasting choice, so it is in the backup; the new patterns come from tools/textures.js (0.69)', () => {
+    expect(HTML.slice(HTML.indexOf('const BK_SET = {'), HTML.indexOf('function bkSetClean('))).toContain('patMove:');
     const tx = fs.readFileSync(path.join(ROOT, 'tools', 'textures.js'), 'utf8');
     for (const f of ['function wind(', 'function gneiss(', 'function forest(', 'const REFERENCE']) expect(tx).toContain(f);
     // each dark picture is written once, as a custom property both dark rules use
@@ -17153,5 +17153,118 @@ test.describe('les værmeldingen 0.99.22', () => {
     expect(low).toEqual([11, 14, 17]);
     for (const g of [HTML.match(/forecast:\{title:"Les[\s\S]*?\]\},/)[0], HTML.match(/forecast:\{title:"Read[\s\S]*?\]\},/)[0]]) expect([...g.matchAll(/<b>(\d+) m\/s/g)].map(m => +m[1])).toEqual([8, ...low]);
     for (const x of [no, en]) expect(x).toContain('[[g:forecast#wind|');
+  });
+});
+
+/* ---------- build 263 (0.99.23): lasting choices in the backup ---------- */
+test.describe('valg i sikkerhetskopien 0.99.23', () => {
+  const cat = (id, text, done) => ({id, name:'K' + id, note:'', mode:null, bag:false, icon:null, lightOnly:false, open:false, items:[{id:id + 'i', text, done:!!done, sub:false, head:false, light:false, link:null}]});
+  const list = (id, name, x) => ({id, name, notes:'', modes:{}, tripType:false, cats:[cat(id + 'c', name + ' ting')], ...x});
+  const CHOICES = {skin:'fjord', theme:'dark', black:true, pattern:true, patMove:true, skinSound:false, autoRelock:true, fireGuests:'often', skyOff:true, stdTrips:false,
+    moonRS:false, skyRiseSet:false, skyNow:false, stSort:'high', planOrder:['wind', 'food', 'fuel', 'drinking', 'weight', 'water']};
+  const PREP = 'std:prep:hodelykt / lommelykt';
+  const LISTS = () => [list('aaa', 'Hytta', {modes:{'L:bbb':true, 'L:ccc':false, fiske:true}}), list('bbb', 'Fototur', {tripType:true}), list('ccc', 'Padletur', {tripType:true})];
+  const OLD = () => ({v:2, lists:LISTS(), notes:[], main:'aaa', introDone:true, lang:'no', bkLast:Date.now(), pos:{lat:58.97, lon:5.73, t:Date.now()}, saver:false, nightHue:'green',
+    std:{done:{[PREP]:true}, modes:{topptur:true, 'L:bbb':true}, light:{'std:general':true}, open:{}}, ...CHOICES});
+  const open = async (browser, st, lang = 'no') => { const o = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await startApp(o.p, {lists:[], introDone:true, lang, bkLast:Date.now(), ...(st || {})}); return o; };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const sheet = async p => { await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); };
+  const put = async (p, text) => { await sheet(p); await p.locator('#bkFileIn').setInputFiles({name:'b.json', mimeType:'application/json', buffer:Buffer.from(typeof text === 'string' ? text : JSON.stringify(text))}); };
+  // the text of a backup made in the app itself
+  const make = async (browser, st) => { const {ctx, p, err} = await open(browser, st); await sheet(p); const x = await p.locator('#bkOut').inputValue(); await settle(p, err); await ctx.close(); return x; };
+  const TXT = {no:'Utseende og innstillinger er også hentet.', en:'Appearance and settings were restored too.'};
+
+  for (const lang of ['no', 'en']) test(`a phone with nothing of its own gets everything back (${lang})`, async ({browser}) => {
+    const text = await make(browser, OLD()), o = JSON.parse(text);
+    expect(o.set).toEqual(CHOICES);
+    for (const k of ['pos', 'lang', 'saver', 'nightHue', 'lat']) expect(text).not.toContain(`"${k}"`);   // the position, the language and momentary choices stay out
+    const {ctx, p, err} = await open(browser, null, lang);
+    await sheet(p); await expect(p.locator('#panel .bk-covers').first()).toContainText(lang === 'no' ? 'utseende og innstillinger. Språk og posisjon tas ikke med.' : 'appearance and settings. Language and position are not included.');
+    await p.locator('[data-s="cancel"]').click();
+    await put(p, text);
+    await expect(p.locator('#bkRStatus')).toContainText(TXT[lang]);
+    await expect(p.locator('#bkRStatus')).toContainText(lang === 'no' ? 'Lagt til: 3 lister.' : 'Added: 3 lists.');
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
+    const s = await stored(p), by = n => s.lists.find(l => l.name === n);
+    for (const [k, v] of Object.entries(CHOICES)) expect(s[k], k).toEqual(v);
+    expect(s.lang).toBe(lang);
+    expect(s.main).toBe(by('Hytta').id);
+    expect(by('Hytta').modes).toEqual({fiske:true, ['L:' + by('Fototur').id]:true});   // own trip types follow under their new ids
+    expect(['aaa', 'bbb', 'ccc']).not.toContain(by('Fototur').id);
+    expect(s.std.done).toEqual({[PREP]:true});
+    expect(s.std.modes).toEqual({topptur:true, ['L:' + by('Fototur').id]:true});
+    expect(s.std.light).toEqual({'std:general':true});
+    await p.locator('[data-s="cancel"]').click();
+    await put(p, text);   // the same file again adds nothing and says so
+    await expect(p.locator('#bkRStatus')).toHaveText(lang === 'no' ? 'Alt i denne sikkerhetskopien finnes her fra før.' : 'Everything in this backup is already here.');
+    const s2 = await stored(p);
+    for (const k of ['main', 'std', 'lists', 'skin']) expect(s2[k], k).toEqual(s[k]);
+    await p.reload(); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
+    await settle(p, err); await ctx.close();
+  });
+  test('a phone in use keeps every choice, its main list and its standard list', async ({browser}) => {
+    const text = await make(browser, OLD());
+    const mine = {skin:'mose', theme:'light', black:false, pattern:false, patMove:false, skinSound:true, autoRelock:false, fireGuests:'off', skyOff:false, stdTrips:true, moonRS:true, skyRiseSet:true, skyNow:true, stSort:'bright', planOrder:['water', 'food', 'fuel', 'drinking', 'weight', 'wind']};
+    const {ctx, p, err} = await open(browser, {v:2, lists:[list('zzz', 'Min egen')], notes:[], main:'std', std:{done:{}, modes:{}, light:{}, open:{}}, ...mine});
+    await put(p, text);
+    await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 3 lister.');
+    const s = await stored(p);
+    for (const [k, v] of Object.entries(mine)) expect(s[k], k).toEqual(v);
+    expect(s.main).toBe('std'); expect(s.std.done).toEqual({}); expect(s.std.modes).toEqual({}); expect(s.std.light).toEqual({});
+    expect(s.lists.map(l => l.name)).toEqual(['Min egen', 'Hytta', 'Fototur', 'Padletur']);
+    await settle(p, err); await ctx.close();
+  });
+  test('a standard list already started here is left alone', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {v:2, notes:[], main:'std', std:{done:{'std:prep:x':true}, modes:{}, light:{}, open:{}}});
+    await put(p, await make(browser, OLD()));
+    await expect(p.locator('#bkRStatus')).toContainText('Lagt til: 3 lister.');
+    const S = (await stored(p)).std;
+    expect(S.done[PREP]).toBeUndefined(); expect(S.modes).toEqual({}); expect(S.light).toEqual({});
+    await settle(p, err); await ctx.close();
+  });
+  test('only choices in the file: the message says so without «også»', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await put(p, {app:'trip-checklist', version:4, t:1, lists:[], notes:[], set:{skin:'sno'}});
+    await expect(p.locator('#bkRStatus')).toHaveText('Utseende og innstillinger er hentet.');
+    expect((await stored(p)).skin).toBe('sno');
+    await settle(p, err); await ctx.close();
+  });
+  test('an older backup without choices restores as before', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await put(p, {app:'trip-checklist', version:4, t:1, lists:LISTS(), notes:[]});
+    await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 3 lister.');
+    const s = await stored(p); expect(s.main).toBe('std'); expect(s.skin).toBeUndefined();
+    await settle(p, err); await ctx.close();
+  });
+  test('wrong and harmful values are ignored', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    const bad = '"><img src=x onerror=alert(1)>';
+    const file = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[list('aaa', 'Hytta', {modes:{['L:' + bad]:true, 'L:aaa':true, constructor:true}})], notes:[], main:bad,
+      set:{skin:'constructor', theme:bad, black:'ja', pattern:1, fireGuests:bad, stSort:'toString', planOrder:[bad, 'food', 'food'], lang:'en', field:true, night:true, saver:true, pos:{lat:1, lon:1}, priv:{}, bkLast:1},
+      std:{done:{[bad]:true, [PREP]:'x'}, modes:{[bad]:true, toString:true, ['L:' + bad]:true}, light:{[bad]:true, 'std:general':'x'}}}).replace('"set":{', '"set":{"__proto__":{"skin":"mose"},');
+    await put(p, file);
+    await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 1 liste.');
+    const s = await stored(p);
+    for (const k of ['skin', 'theme', 'black', 'pattern', 'fireGuests', 'stSort', 'planOrder', 'saver', 'pos', 'night', 'priv']) expect(s[k], k).toBeUndefined();
+    expect(s.lang).toBe('no'); expect(!!s.field).toBe(false); expect(s.main).toBe('std');
+    expect(s.lists[0].modes).toEqual({}); expect(s.std.done).toEqual({}); expect(s.std.modes).toEqual({}); expect(s.std.light).toEqual({});
+    expect(JSON.stringify(s)).not.toContain('onerror');
+    for (const x of [{set:[], std:[], main:7}, {set:null, std:null, main:null}, {set:'x', std:{done:[], modes:'x', light:3}}]){
+      await p.locator('[data-s="cancel"]').click();
+      await put(p, {app:'trip-checklist', version:4, t:1, lists:[], notes:[], ...x});
+      await expect(p.locator('#bkRStatus')).toContainText('finnes her fra før');
+    }
+    await settle(p, err); await ctx.close();
+  });
+  test('changing a choice does not start the backup reminder', () => {
+    const sig = HTML.slice(HTML.indexOf('function personalSig(){'), HTML.indexOf('function hasOwnContent(){'));
+    for (const k of Object.keys(CHOICES)) expect(sig).not.toContain('state.' + k);
+  });
+  test('every choice kept by Start på nytt is weighed: in the backup or on the list of what stays out', () => {
+    const block = HTML.match(/const START_OVER_KEYS = \[([\s\S]*?)\];/)[1], keys = [...block.matchAll(/'(\w+)'/g)].map(m => m[1]);
+    const OUT = ['skyHide', 'fgLast', 'saver', 'nightHue', 'sosHue', 'gOpen', 'cLast'];   // momentary
+    expect(keys.filter(k => !OUT.includes(k)).sort()).toEqual(Object.keys(CHOICES).sort());
   });
 });
