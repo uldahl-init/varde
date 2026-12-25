@@ -19,7 +19,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 5. Field-friendly design: comfortable tap targets, no gestures that need precision, undo for destructive actions. Must keep working offline.
 6. Keep the app a single self-contained `index.html`. Check the JavaScript before committing (extract the `<script>` and run `node --check`).
 7. Every change reaches `main` through a pull request (the ruleset requires one and a passing `smoke`), with a short, clear message. Commit summaries under 50 characters; details in the extended description.
-8. Anything new that stores personal data goes into the backup (`bkData`, `bkRestore`, and `personalSig` if people would miss it), and restore adds without overwriting.
+8. Anything new that stores personal data goes into the backup (`bkData`, `bkRestore`, and `personalSig` if people would miss it), and restore adds without overwriting. Lasting choices go in too (`BK_SET`); momentary ones, the language and the position stay out.
 9. Comments say what the code does and why, never which build changed it; that history goes in docs/notes.
 
 ## Design and behaviour rules
