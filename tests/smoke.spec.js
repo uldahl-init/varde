@@ -17362,7 +17362,8 @@ test.describe('steder i fullskjerm 0.99.24', () => {
     await close(p); await settle(p, err); await ctx.close();
   });
   test('turned on its side, the place is drawn again in the new size', async ({browser}) => {
-    const {ctx, p, err} = await open(browser);
+    // GitHub's browser goes to real full screen, and such a window can't be given a new size; here the phone has none, as an iPhone
+    const {ctx, p, err} = await open(browser, null, null, () => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; });
     await hold(p, 'fjell');
     await p.setViewportSize({width:780, height:390});
     await expect.poll(async () => { const i = await info(p); return i.on && [i.w, i.h].join(); }, {timeout:15000}).toBe('780,390');
