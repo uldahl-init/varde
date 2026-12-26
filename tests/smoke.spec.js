@@ -81,6 +81,13 @@ test.describe('static', () => {
     expect(found, 'comments that start with a build or version tag').toEqual([]);
   });
 
+  test('no statement is caught inside a comment', () => {
+    // Two lines run together can hide a statement behind a «// …»: nothing fails, it is just never run. Caught: a line
+    // comment that ends with a call and a semicolon.
+    const found = HTML.split('\n').flatMap((l, i) => (l.match(/(?:^|[\s;{}])\/\/\s.*\b[\w.$]+\((?:[^()]|\([^()]*\))*\);\s*$/) || []).map(m => `line ${i + 1}: … ${m.trim().slice(-100)}`));
+    expect(found, 'comments that end with a statement').toEqual([]);
+  });
+
   test('nothing in index.html is left unused: text keys, action handlers, style classes', () => {
     // Leftovers pile up as features change; each name must still be used somewhere outside its own definition.
     const script = [...HTML.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
@@ -17352,6 +17359,26 @@ test.describe('steder i fullskjerm 0.99.24', () => {
       expect(tells.length, k).toBeGreaterThan(0);
       expect(tells.filter(n => !sound.includes(`EV.${n} = `) && !(n === 'gust' && sound.includes('wind('))), k).toEqual([]);
     }
+  });
+  test('every part of the sound is connected, the room too, in every place by day and by night', async ({browser}) => {
+    // every sound node the app makes is counted, with how many times it is led on to another; a gust is asked for, since the
+    // wind waits unconnected for one; the sound's clock is said to run, as a machine without a loudspeaker may never start it
+    const {ctx, p, err} = await open(browser, null, null, () => {
+      Object.defineProperty(AudioContext.prototype, 'state', {get:() => 'running'});
+      window.__nodes = []; const P = BaseAudioContext.prototype, C = AudioNode.prototype.connect;
+      for (const m of ['Gain', 'BiquadFilter', 'Convolver', 'Delay', 'StereoPanner', 'BufferSource', 'DynamicsCompressor']){ const f = P['create' + m]; P['create' + m] = function(...a){ const n = f.apply(this, a); window.__nodes.push({m, n, out:0}); return n; }; }
+      AudioNode.prototype.connect = function(...a){ const q = window.__nodes.find(x => x.n === this); if (q) q.out++; return C.apply(this, a); };
+    });
+    for (const k of SKINS) for (const dark of [false, true]){
+      const r = await p.evaluate(async ([k, dark]) => {
+        window.__nodes.length = 0; window.__vardeTest.SkinSound.start(k, dark);
+        for (let i = 0; i < 100 && !window.__vardeTest.SkinSound.info().ready; i++) await new Promise(ok => setTimeout(ok, 50));
+        window.__vardeTest.SkinSound.ev('gust', {at:0, len:1, s:1, k:.4}, 0);
+        const n = window.__nodes, r = {rooms:n.filter(x => x.m === 'Convolver').length, loose:n.filter(x => !x.out).map(x => x.m)}; window.__vardeTest.SkinSound.stop(true); return r;
+      }, [k, dark]);
+      expect(r, `${k} ${dark ? 'by night' : 'by day'}`).toEqual({rooms:1, loose:[]});
+    }
+    await settle(p, err); await ctx.close();
   });
   test('reduced motion: the picture stands still while the sound goes on', async ({browser}) => {
     const {ctx, p, err} = await open(browser, null, {reducedMotion:'reduce'});

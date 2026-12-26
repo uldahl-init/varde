@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dlI6eZyakG9KNGVAlMlLMmOBqoGOMpOD/QP9jfwqKAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CGxAP2q5FIC3ilRZ1ebeDSe78NJiP2H0NXTwZB29yQQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -12518,7 +12518,8 @@ function make(ac, out, k, dark, o = {}){
   const buf = c => { const b = ac.createBuffer(c.length, c[0].length, SR); c.forEach((x, i) => b.getChannelData(i).set(x)); return b; };
   const loop = (c, rate = 1) => { const s = ac.createBufferSource(); s.buffer = buf(c); s.loop = true; s.playbackRate.value = rate; s.start(T0, R() * s.buffer.duration); srcs.push(s); return s; };
   // the room: how long the place answers, and how dark; with a far mountainside that throws calls back
-  const [len, dim, wet, eg, es] = ROOM[k], rv = ac.createConvolver(), rg = G(wet); { const hz = ac.sampleRate, n = len * hz | 0, c = two(n); for (const x of c){ let l = 0; for (let i = 0; i < n; i++){ const u = i / n, a = 1 - dim * (.35 + .6 * u); l += ((R() * 2 - 1) - l) * a; x[i] = l * Math.pow(1 - u, 2.6) * Math.min(1, i / 200); } } let e = 0; for (const x of c) for (const v of x) e += v * v; e = Math.sqrt(e / 2); for (const x of c) for (let i = 0; i < n; i++) x[i] /= e; rv.normalize = false; const b = ac.createBuffer(2, n, hz); c.forEach((x, i) => b.getChannelData(i).set(x)); rv.buffer = b; }   // this one must have the phone's own rate chain(rv, rg, bus);
+  const [len, dim, wet, eg, es] = ROOM[k], rv = ac.createConvolver(), rg = G(wet); { const hz = ac.sampleRate, n = len * hz | 0, c = two(n); for (const x of c){ let l = 0; for (let i = 0; i < n; i++){ const u = i / n, a = 1 - dim * (.35 + .6 * u); l += ((R() * 2 - 1) - l) * a; x[i] = l * Math.pow(1 - u, 2.6) * Math.min(1, i / 200); } } let e = 0; for (const x of c) for (const v of x) e += v * v; e = Math.sqrt(e / 2); for (const x of c) for (let i = 0; i < n; i++) x[i] /= e; rv.normalize = false; const b = ac.createBuffer(2, n, hz); c.forEach((x, i) => b.getChannelData(i).set(x)); rv.buffer = b; }   // this one must have the phone's own rate
+  chain(rv, rg, bus);
   let ec = null; if (eg){ ec = G(1); const d = ac.createDelay(2); d.delayTime.value = es; chain(ec, d, F('lowpass', 1300, .5), G(eg), bus); d.connect(rv); }
   // play a small sound: at a time, from a side, near or far
   function play(c, when, q = {}){ const s = ac.createBufferSource(); s.buffer = c.duration ? c : buf(c); if (q.rate) s.playbackRate.value = q.rate; const g = G(q.g === undefined ? .3 : q.g), p = PAN(q.pan || 0), d = G(q.dry === undefined ? 1 : q.dry), at = Math.max(ac.currentTime + .005, when); let n = s; if (q.lp) n = chain(n, F('lowpass', q.lp, .5)); chain(n, g, p); p.connect(d); d.connect(bus); if (q.wet){ const w = G(q.wet); p.connect(w); w.connect(rv); } if (q.echo && ec) p.connect(ec); if (q.to !== undefined && p.pan) { p.pan.setValueAtTime(clamp(q.pan, -1, 1), at); p.pan.linearRampToValueAtTime(clamp(q.to, -1, 1), at + s.buffer.duration); } s.start(at); s.onended = () => { try { s.disconnect(); g.disconnect(); p.disconnect(); d.disconnect(); } catch(e){} }; count++; return s.buffer.duration; }
@@ -12568,8 +12569,8 @@ function make(ac, out, k, dark, o = {}){
     get played(){ return count; }, knows: n => !!EV[n]
   };
 }
-// each place's room: [length in seconds, how dark, how much, a far echo's strength and delay]
-const ROOM = {fjell: [2.6, .8, .5, .2, .78], mose: [1.2, .72, .5], fjord: [2.8, .76, .5, .22, .92], eng: [.7, .7, .4], berg: [1.9, .5, .5], bris: [.6, .7, .35], sno: [.8, .9, .35], sand: [.6, .75, .3]};
+// each place's room: [length in seconds, how dark, how much, a far echo's strength and delay]. Kept low: with more of it the quick notes run together, and the plover and the dipper are no longer themselves
+const ROOM = {fjell: [2.6, .8, .12, .2, .78], mose: [1.2, .72, .2], fjord: [2.8, .76, .2, .22, .92], eng: [.7, .7, .2], berg: [1.9, .5, .12], bris: [.6, .7, .2], sno: [.8, .9, .12], sand: [.6, .75, .12]};
 const LV = {fjell: [.95, .9], mose: [1.4, 1.5], fjord: [1, .92], eng: [1.36, 1.12], berg: [.88, 1.15], bris: [.92, .88], sno: [1.4, 1.6], sand: [1.12, 1]};   // so that the places are about equally loud
 return {make, LV};
 })();
