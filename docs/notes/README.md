@@ -2,7 +2,7 @@
 
 How each feature works and why, by build. The rules are in `CLAUDE.md`; open only the file a task needs, or find a section with `grep -rn "## <title>" docs/notes`. Text moved from `CLAUDE.md` on 5 Dec 2026 and split by topic the same day, word for word. A new build adds its section to the file for its topic (newest first where the file is ordered that way).
 
-## `testing.md` – Smoke test and test history (77 KB)
+## `testing.md` – Smoke test and test history (97 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
@@ -36,7 +36,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Trip types in the accent colour, and a grip on category headings (build 128, 0.48.0)
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
-## `notes-tab.md` – Notater, private notes and encryption (27 KB)
+## `notes-tab.md` – Notater, private notes and encryption (31 KB)
 - «Til notat» pressed again makes no copy (build 205, 0.78.1)
 - A list into a note: «Til notat» (build 204, 0.78.0)
 - The colour row keeps its place when a colour is chosen (build 202, 0.77.2)
@@ -52,7 +52,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Notes save themselves (build 81, 0.22.1)
 - Long notes while editing (build 110, 0.36.1)
 
-## `sky-compass.md` – Kompass, Himmelen and the sky guides (99 KB)
+## `sky-compass.md` – Kompass, Himmelen and the sky guides (104 KB)
 - The compass held sideways (build 249, 0.99.9)
 - The corners glint first on all three modes (build 248, 0.99.8)
 - The next full and new moon in the Moon text (build 247, 0.99.7)
@@ -91,7 +91,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The dial there and back, lined up (build 113, 0.39.0)
 - The dial cycle, the sort switch, and the last word links (build 112, 0.38.0)
 
-## `guides.md` – Guides, Bål, Nødmodus and health (87 KB)
+## `guides.md` – Guides, Bål, Nødmodus and health (92 KB)
 - Les værmeldingen, the guide on reading the forecast (build 262, 0.99.22)
 - The shadow stick, and the guides line by line (build 259, 0.99.19)
 - Burns on children (build 258, 0.99.18)
@@ -139,7 +139,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - A new guide, Posisjon og koordinater, after Kart og kompass: the numbers in Nødmodus, three formats, reading them out, AML, UTM (with a new section in Kart og kompass), satellite SOS in Mobilen på tur (build 194, 0.73.0)
 - Word links and afterglow (build 111, 0.37.0)
 
-## `look.md` – Look and feel: skins, light, folds, messages (68 KB)
+## `look.md` – Look and feel: skins, light, folds, messages (76 KB)
+- The quiet backgrounds behind the pages: one drawing per look instead of a tile, the grey text on them, the way back to an old one (build 265, 0.99.25)
 - The looks as places in full screen: eight drawn places by day and by night, with a sound that follows the picture; the originals kept in design/looks-original/ (build 264, 0.99.24)
 - The looks and the night light: colours that never follow the skin, Berg's pattern, Rødt nattlys (build 261, 0.99.21)
 - A label without a noun, and more time for the smoke job (build 255, 0.99.15)
@@ -151,7 +152,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - A quiet sound per skin in the full-screen view, with a speaker button; the sounds replaced in build 264 (build 198, 0.75.0)
 - Fjell's ridges on a canvas (build 171, 0.69.1)
 - The skins in full screen: hold a skin in Utseende; its picture, a stronger pattern with motion, replaced in build 264 (build 197, 0.74.0)
-- The pattern in motion (build 170, 0.69.0)
+- The pattern in motion: the setting and its rules; the drawings were replaced in build 265 (build 170, 0.69.0)
 - The Bål sound set from four fire recordings (build 169, 0.68.0)
 - The Turtyper switch answers a tap, and the service worker ignores query strings (build 168, 0.67.3)
 - Plain messages easier to see, Spar batteri locks that answer, the morph with a sky line (build 167, 0.67.2)
@@ -170,13 +171,13 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - App icon (build 85, 0.23.3)
 - Snø and true black (build 107, 0.34.0)
 - Sand, the eighth skin (build 108, 0.35.0)
-- Background patterns (build 109, 0.36.0)
+- Background patterns: the switch; the patterns were replaced in build 265 (build 109, 0.36.0)
 - Lagret and Angre, and no ✕ in typing sheets (build 125, 0.46.0)
 - One chevron turn, and the help on the sky pages folded (build 123, 0.44.1)
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (40 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (58 KB)
 - Lasting choices in the backup (build 263, 0.99.23)
 - Rediger and the sheets (build 260, 0.99.20)
 - A restored backup and the calculators' figures (build 258, 0.99.18)
@@ -201,7 +202,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - From testing (build 101, 0.28.1)
 - Maintenance build 63 (0.14.1, 16 Nov 2026)
 
-## `project.md` – Project: files, sources, publishing, history (20 KB)
+## `project.md` – Project: files, sources, publishing, history (23 KB)
 - Files and assets in full
 - Index.html structure in full (as of build 133)
 - Sources checked for safety and health texts (17–18 Oct 2026)
@@ -219,5 +220,5 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Clean-up (b) and test-hardening (tests and the smoke workflow only, after build 233)
 - Clean-up (d): every hold through holdOn() (build 235)
 
-## `figures.md` – Every figure and photo in the app: where it is shown and how it was made (12 KB)
+## `figures.md` – Every figure and photo in the app: where it is shown and how it was made (19 KB)
 - The figure list, with its smoke test (after build 238, docs and tests only)

@@ -1,6 +1,6 @@
-// Background patterns for the skins (build 109, 0.36.0). Not part of the app; run by hand after changing a pattern:
-//   node tools/textures.js            → rewrites the block between /* TEXTURES … */ and /* end of TEXTURES */ in index.html
-//   node tools/textures.js --check    → exits 1 if the block differs from what this script writes (the smoke test runs it)
+// The background patterns the eight looks had until build 264 (0.99.24): the recipes as they were, from builds 109 and 170.
+// Not part of the app. bring-back.js puts a look's pattern back in index.html; to see the style rules it writes:
+//   node design/looks-original/patterns.js berg
 // Each pattern is a small SVG written into the styles as a data: address (nothing loaded from outside, works offline).
 // Four per skin: page and header, light and dark mode. Shown only with body.pattern (the switch «Mønster i bakgrunnen»,
 // off by default), never in Nattlys (body.night) and never with true black (body.black in dark mode).
@@ -9,7 +9,7 @@
 // Snø: Svein Atle, 25 Nov 2026.
 'use strict';
 const fs = require('fs'), path = require('path');
-const FILE = path.join(__dirname, '..', 'index.html');
+const FILE = path.join(__dirname, '..', '..', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
 
 // the ridge tops as points, thinned (Douglas–Peucker, 1.5 units: about half a pixel on a phone) and rounded to whole units
@@ -227,27 +227,22 @@ const urls = v => Array.isArray(v) ? v.map(url).join(',') : url(v);
 
 const L = (k, h) => `body.pattern:not(.night)[data-skin="${k}"]${h ? ' header.top' : ''}`;
 const D = (pre, k, h) => `${pre} body.pattern:not(.night):not(.black)[data-skin="${k}"]${h ? ' header.top' : ''}`;
-let out = '';
-for (const [k, [pl, hl, pd, hd]] of Object.entries(T)){
-  const sz = SIZE[k] || '';
-  out += `${L(k, 0)}{background-image:${urls(pl)}${sz}}\n${L(k, 1)}{background-image:${urls(hl)}${sz}}\n`;
-  // build 170: each dark picture written once, as a custom property both dark rules use (it was written twice)
-  out += `:root{--tx-${k}-pd:${urls(pd)};--tx-${k}-hd:${urls(hd)}}\n`;
-  out += `@media (prefers-color-scheme: dark){${D(':root:not([data-theme="light"])', k, 0)}{background-image:var(--tx-${k}-pd)}${D(':root:not([data-theme="light"])', k, 1)}{background-image:var(--tx-${k}-hd)}}\n`;
-  out += `${D(':root[data-theme="dark"]', k, 0)}{background-image:var(--tx-${k}-pd)}${D(':root[data-theme="dark"]', k, 1)}{background-image:var(--tx-${k}-hd)}\n`;
+// the style rules for the looks asked for, as they stood in index.html
+function css(looks){
+  let out = '';
+  for (const [k, [pl, hl, pd, hd]] of Object.entries(T)){
+    if (!looks.includes(k)) continue;
+    const sz = SIZE[k] || '';
+    out += `${L(k, 0)}{background-image:${urls(pl)}${sz}}\n${L(k, 1)}{background-image:${urls(hl)}${sz}}\n`;
+    // build 170: each dark picture written once, as a custom property both dark rules use (it was written twice)
+    out += `:root{--tx-${k}-pd:${urls(pd)};--tx-${k}-hd:${urls(hd)}}\n`;
+    out += `@media (prefers-color-scheme: dark){${D(':root:not([data-theme="light"])', k, 0)}{background-image:var(--tx-${k}-pd)}${D(':root:not([data-theme="light"])', k, 1)}{background-image:var(--tx-${k}-hd)}}\n`;
+    out += `${D(':root[data-theme="dark"]', k, 0)}{background-image:var(--tx-${k}-pd)}${D(':root[data-theme="dark"]', k, 1)}{background-image:var(--tx-${k}-hd)}\n`;
+  }
+  // true black in dark mode: no pattern (the light-mode rules above would otherwise still apply there)
+  out += `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.pattern.black,:root:not([data-theme="light"]) body.pattern.black header.top{background-image:none}}\n`;
+  out += `:root[data-theme="dark"] body.pattern.black,:root[data-theme="dark"] body.pattern.black header.top{background-image:none}\n`;
+  return out;
 }
-// true black in dark mode: no pattern (the light-mode rules above would otherwise still apply there)
-out += `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.pattern.black,:root:not([data-theme="light"]) body.pattern.black header.top{background-image:none}}\n`;
-out += `:root[data-theme="dark"] body.pattern.black,:root[data-theme="dark"] body.pattern.black header.top{background-image:none}\n`;
-
-const START = '/* TEXTURES: written by tools/textures.js; do not edit by hand. */\n', END = '/* end of TEXTURES */';
-const i = html.indexOf(START), j = html.indexOf(END);
-if (i < 0 || j < i){ console.error('markers not found in index.html'); process.exit(2); }
-const next = html.slice(0, i + START.length) + out + html.slice(j);
-if (process.argv.includes('--check')){
-  if (next !== html){ console.error('the TEXTURES block is out of date: run node tools/textures.js'); process.exit(1); }
-  console.log('TEXTURES block up to date');
-} else {
-  fs.writeFileSync(FILE, next);
-  console.log(`TEXTURES block written: ${Object.keys(T).length} skins, ${out.length} characters`);
-}
+module.exports = {css, LOOKS: Object.keys(T)};
+if (require.main === module) process.stdout.write(css(process.argv.slice(2)));

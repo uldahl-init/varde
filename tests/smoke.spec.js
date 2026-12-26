@@ -150,6 +150,16 @@ const seed = (p, st) => p.addInitScript(([key, s]) => { try { if (!localStorage.
 async function seedGo(p, st){ await seed(p, st); await p.goto('./'); }
 async function startApp(p, st){ await seedGo(p, st); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); }
 
+// what lies behind the page and in the header: 'drawn' (the look's own drawing is shown, with something on it), 'pattern' (an older
+// pattern in the styles, for a look that has been given its old one back; see design/looks-original), or nothing
+const behind = p => p.evaluate(() => [['#pfx', 'body'], ['header.top .pfx-h', 'header.top']].map(([s, e]) => {
+  const l = document.querySelector(s), ink = c => c.width > 1 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 9);
+  return l.classList.contains('on') && [...l.querySelectorAll('canvas')].some(ink) ? 'drawn' : getComputedStyle(document.querySelector(e)).backgroundImage.includes('url(') ? 'pattern' : '';
+}).join());
+const BEHIND = /^(drawn,drawn|pattern,pattern)$/;
+// the drawing behind the page as it stands now
+const pfxPic = p => p.evaluate(() => [...document.querySelectorAll('#pfx canvas')].map(c => c.toDataURL()).join());
+
 async function openApp(page){
   // The introduction is marked as done; the language comes from the browser locale, as on a new phone.
   await seed(page, {lists:[], hidePacked:false, introDone:true});
@@ -5171,9 +5181,9 @@ test.describe('utseende 0.34', () => {
     ({ctx, p, err} = await open(browser, 'light', {skin:'fjell', black:true}));
     expect(await bg(p)).toBe('rgb(233, 236, 234)');
     expect(err).toEqual([]); await ctx.close();
-    // Berg: no stone grain on black (with the pattern switch on); Nattlys still wins
+    // Berg: nothing behind the page on black (with the pattern switch on); Nattlys still wins
     ({ctx, p, err} = await open(browser, 'dark', {skin:'berg', black:true, pattern:true}));
-    expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
+    await p.waitForTimeout(400); expect(await behind(p)).toBe(',');
     expect(err).toEqual([]); await ctx.close();
     ({ctx, p, err} = await open(browser, 'dark', {skin:'sno', black:true, field:true, night:true}));
     expect(await p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--surface').trim())).toBe('#120404');
@@ -5198,8 +5208,8 @@ test.describe('utseende 0.34', () => {
 });
 
 /* ---------- Sand ----------
-   The eighth skin fills the last row of the skin grid next to Snø. A fine warm grain on the page and header, gone in
-   Nattlys and with true black. The night-light and contrast tests take Sand by themselves. */
+   The eighth skin fills the last row of the skin grid next to Snø. The night-light, background and contrast tests take
+   Sand by themselves. */
 test.describe('sand 0.35', () => {
   const open = async (browser, scheme, extra) => {
     const {ctx, p, err} = await phone(browser, {colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -5207,7 +5217,6 @@ test.describe('sand 0.35', () => {
     await p.goto('./');
     return {ctx, p, err};
   };
-  const img = p => p.evaluate(() => [getComputedStyle(document.body).backgroundImage, getComputedStyle(document.querySelector('header.top')).backgroundImage]);
   test('Sand is last, the grid is full, and it can be chosen', async ({browser}) => {
     expect(SKINS).toContain('sand');
     const {ctx, p, err} = await open(browser, 'light', {skin:'fjell'});
@@ -5222,27 +5231,11 @@ test.describe('sand 0.35', () => {
     expect(await p.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(243, 236, 223)');
     expect(err).toEqual([]); await ctx.close();
   });
-  // the grain is one of the background patterns, shown only with the switch on
-  test('the grain: on in light and dark, off in Nattlys and with true black', async ({browser}) => {
-    let {ctx, p, err} = await open(browser, 'light', {pattern:true});
-    for (const v of await img(p)) expect(v).toContain('url(');
-    expect(err).toEqual([]); await ctx.close();
-    ({ctx, p, err} = await open(browser, 'dark', {pattern:true}));
-    for (const v of await img(p)) expect(v).toContain('url(');
-    expect(err).toEqual([]); await ctx.close();
-    ({ctx, p, err} = await open(browser, 'dark', {black:true, pattern:true}));
-    expect(await img(p)).toEqual(['none', 'none']);
-    expect(err).toEqual([]); await ctx.close();
-    ({ctx, p, err} = await open(browser, 'light', {field:true, night:true, pattern:true}));
-    expect(await img(p)).toEqual(['none', 'none']);
-    expect(err).toEqual([]); await ctx.close();
-  });
 });
 
-/* ---------- background patterns ----------
-   One faint pattern per skin on the page and in the header (Fjell: the Rondeslottet ridge lines; Sommereng: dandelions
-   and grass; Snø: snow crystals; Mose, Fjord, Lett bris, Berg and Sand: soft noise). The switch «Mønster i bakgrunnen»
-   is off by default; no pattern in Nattlys or with true black. The block is written by tools/textures.js. */
+/* ---------- the backgrounds behind the pages ----------
+   One drawing per look, on the page and in the header, made by script. The switch «Mønster i bakgrunnen» is off by default;
+   nothing in Nattlys or with true black. What moves is tested under «bevegelse 0.69», the drawings under «bakgrunner 0.99.25». */
 test.describe('mønster 0.36', () => {
   const open = async (browser, scheme, extra) => {
     const {ctx, p, err} = await phone(browser, {colorScheme:scheme, locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
@@ -5250,48 +5243,31 @@ test.describe('mønster 0.36', () => {
     await p.goto('./');
     return {ctx, p, err};
   };
-  const img = p => p.evaluate(() => [getComputedStyle(document.body).backgroundImage, getComputedStyle(document.querySelector('header.top')).backgroundImage]);
-  test('the block is what tools/textures.js writes', () => {
-    execFileSync(process.execPath, [path.join(ROOT, 'tools', 'textures.js'), '--check'], {stdio:'pipe'});
-    for (const k of SKINS) expect(HTML, `a pattern for ${k}`).toContain(`body.pattern:not(.night)[data-skin="${k}"]{background-image:url(`);
-  });
-  test('the switch: off by default, turns the pattern on, stays after a reload', async ({browser}) => {
+  test('the switch: off by default, turns the background on, stays after a reload', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'light', {skin:'berg'});
-    expect(await img(p)).toEqual(['none', 'none']);   // Berg is plain until the switch is on
     await p.locator('#hdrSet').click();
     const sw = p.locator('#main [data-act="bgPattern"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'false');
     await expect(p.locator('#main .role').filter({has: p.locator('[data-act="bgPattern"]')})).toContainText('Mønster i bakgrunnen');
+    expect(await behind(p)).toBe(',');   // Berg is plain until the switch is on
     await sw.click();
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
-    for (const v of await img(p)) expect(v).toContain('url(');
+    await expect.poll(() => behind(p)).toMatch(BEHIND);
     await p.reload();
-    for (const v of await img(p)) expect(v).toContain('url(');
+    await expect.poll(() => behind(p)).toMatch(BEHIND);
     expect(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).pattern, KEY)).toBe(true);
+    await p.locator('#hdrSet').click(); await sw.click();
+    await expect.poll(() => behind(p)).toBe(',');
     expect(err).toEqual([]); await ctx.close();
   });
-  test('every skin: a pattern on page and header in light and dark; none in Nattlys or with true black', async ({browser}) => {
+  test('every look: a background on page and header in light and dark; none in Nattlys or with true black', async ({browser}) => {
     test.setTimeout(240000);
-    const bad = [];
-    for (const skin of SKINS){
-      for (const [scheme, extra, want] of [['light', {}, true], ['dark', {}, true], ['dark', {black:true}, false], ['light', {field:true, night:true}, false], ['dark', {field:true, night:true}, false]]){
-        const {ctx, p, err} = await open(browser, scheme, Object.assign({skin, pattern:true}, extra));
-        const v = await img(p);
-        if (v.some(x => x.includes('url(') !== want)) bad.push(`${skin} ${scheme} ${JSON.stringify(extra)}: ${v.map(x => x.slice(0, 12)).join(' / ')}`);
-        if (err.length) bad.push(`${skin} ${scheme}: ${err.join('; ')}`);
-        await ctx.close();
-      }
+    for (const skin of SKINS) for (const [scheme, extra, want] of [['light', {}, true], ['dark', {}, true], ['dark', {black:true}, false], ['light', {field:true, night:true}, false], ['dark', {field:true, night:true}, false]]){
+      const {ctx, p, err} = await open(browser, scheme, Object.assign({skin, pattern:true}, extra)), say = `${skin} ${scheme} ${JSON.stringify(extra)}`;
+      if (want) await expect.poll(() => behind(p), say).toMatch(BEHIND);
+      else { await p.waitForTimeout(400); expect(await behind(p), say).toBe(','); }
+      expect(err, say).toEqual([]); await ctx.close();
     }
-    expect(bad).toEqual([]);
-  });
-  test('the patterns: many different pictures, Fjell stretched to the page, nothing that can load or run', () => {
-    const block = HTML.slice(HTML.indexOf('/* TEXTURES:'), HTML.indexOf('/* end of TEXTURES */'));
-    const fj = block.split('\n').filter(l => l.includes('[data-skin="fjell"]'));
-    expect(fj.length).toBe(4);   // page and header in light, then dark (two ways)
-    expect(fj[0]).toContain('background-size:100% auto');
-    const pics = block.match(/url\("data:image\/svg\+xml,[^"]*"\)/g);
-    expect(new Set(pics).size).toBeGreaterThan(24);
-    expect(block).not.toMatch(/href|<image|script|foreignObject/i);
   });
 });
 
@@ -10176,7 +10152,7 @@ test.describe('spar batteri mønster 0.67.1', () => {
     await expect(pt).toHaveAttribute('aria-disabled', 'true');   // aria-disabled, so a tap can say why
     await expect(pt).toHaveAttribute('aria-pressed', 'false');
     await expect(p.locator('#main')).toContainText('Av så lenge Spar batteri er på.');
-    expect(await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
+    expect(await behind(p)).toBe(',');
     expect((await stored(p)).pattern).toBe(true);
     // the room between the skins (with the hold line under them) and the first row; that row is Mønster i bakgrunnen
     const gap = await p.evaluate(() => { const r = document.querySelector('#main [data-act="bgPattern"]').closest('.role'); return r.getBoundingClientRect().top - r.previousElementSibling.getBoundingClientRect().bottom; });
@@ -10337,22 +10313,19 @@ test.describe('bål lyd 0.68', () => {
   });
 });
 
-// the pattern in motion. «Bevegelse» beside «Mønster i bakgrunnen»: off by default, greyed while the
-// pattern is off (a tap says so), locked under Spar batteri; moving layers behind the page and in the header that never
-// take taps, for every skin, and none in Utemodus, with true black, Spar batteri or reduced motion; not in the backup.
+// the background in motion. «Bevegelse» beside «Mønster i bakgrunnen»: off by default, greyed while the background is off
+// (a tap says so), locked under Spar batteri; every look moves, on sheets that never take taps; a still picture in Utemodus,
+// Nødmodus and with reduced motion, nothing with true black or Spar batteri.
 test.describe('bevegelse 0.69', () => {
   const SKINS = ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand'];
   const open = async (browser, extra, opt) => {
     const o = opt || {};
     const {ctx, p, err} = await phone(browser, Object.assign({locale: o.lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme: o.scheme || 'light', serviceWorkers:'block', viewport:{width:390, height:900}}, o.rm ? {reducedMotion:'reduce'} : {}));
-    await seed(p, Object.assign({lists:[], introDone:true, lang: o.lang || 'no'}, extra || {}));
-    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await p.addInitScript(() => { window.__vardeTest = {}; });
+    await startApp(p, Object.assign({lists:[], introDone:true, lang: o.lang || 'no'}, extra || {}));
     return {ctx, p, err};
   };
-  const layers = p => p.evaluate(() => { const a = document.getElementById('pfx'), b = document.querySelector('header.top .pfx-h');
-    return {on: document.body.classList.contains('pm-on'), page: a ? a.children.length : -1, head: b ? b.children.length : -1,
-      pe: a ? [getComputedStyle(a).pointerEvents, getComputedStyle(b).pointerEvents] : [], z: a ? getComputedStyle(a).zIndex : '',
-      moving: a ? a.getAnimations({subtree: true}).length + a.querySelectorAll('canvas').length : 0}; });
+  const info = p => p.evaluate(() => window.__vardeTest.bg.info()), mode = async p => (await info(p)).mode;
   test('the button: greyed until the pattern is on, then on and off, kept after a reload (0.69)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {skin:'fjord'});
     await p.locator('#hdrSet').click();
@@ -10369,13 +10342,13 @@ test.describe('bevegelse 0.69', () => {
     await mv.click();
     await expect(mv).toHaveAttribute('aria-pressed', 'true');
     expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBe(true);
-    await expect.poll(async () => (await layers(p)).on).toBe(true);
+    await expect.poll(() => mode(p)).toBe('move');
     await p.reload();
-    await expect.poll(async () => (await layers(p)).page).toBeGreaterThan(0);
+    await expect.poll(() => mode(p)).toBe('move');
     // the pattern off keeps the choice for next time, and stops the motion
     await p.locator('#hdrSet').click();
     await row.locator('[data-act="bgPattern"]').click();
-    await expect.poll(async () => (await layers(p)).on).toBe(false);
+    await expect.poll(() => mode(p)).toBe('');
     expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBe(true);
     await expect(mv).toHaveAttribute('aria-pressed', 'false');
     expect(err).toEqual([]); await ctx.close();
@@ -10392,70 +10365,38 @@ test.describe('bevegelse 0.69', () => {
     await expect(mv).toHaveAttribute('aria-disabled', 'true'); await expect(mv).toHaveAttribute('aria-pressed', 'false');
     await mv.click({force:true});
     await expect(p.locator('#toast')).toHaveText('Slå av Spar batteri for å endre');
-    expect((await layers(p)).on).toBe(false);
+    expect(await mode(p)).toBe('');
     expect((await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).patMove).toBe(true);
     expect(err).toEqual([]); await ctx.close();
   });
-  test('every skin moves, in layers behind the page and in the header that never take taps; light and dark (0.69)', async ({browser}) => {
+  test('every look moves, on sheets behind the page and in the header that never take taps; light and dark (0.69)', async ({browser}) => {
     test.setTimeout(240000);
-    const bad = [];
     for (const scheme of ['light', 'dark']) for (const skin of SKINS){
-      const {ctx, p, err} = await open(browser, {skin, pattern:true, patMove:true}, {scheme});
-      await expect.poll(async () => (await layers(p)).moving, {timeout: 8000}).toBeGreaterThan(0);
-      const l = await layers(p);
-      if (!l.on || l.page < 1 || l.head < 1 || l.pe.join() !== 'none,none' || l.z !== '-1') bad.push(`${skin} ${scheme}: ${JSON.stringify(l)}`);
-      // the cards above stay clickable: a tap in the middle of the page lands on the page, not on a layer
-      const hit = await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!(e && e.closest('#pfx, .pfx-h')); });
-      if (hit) bad.push(`${skin} ${scheme}: a layer takes taps`);
-      if (err.length) bad.push(`${skin} ${scheme}: ${err.join(' | ')}`);
-      await ctx.close();
-    }
-    expect(bad).toEqual([]);
-  });
-  test('Fjell: the sun in light mode, the moon (today\'s phase, lit part only) in dark mode (0.69)', async ({browser}) => {
-    for (const [scheme, sel, not] of [['light', '.pm-su', '.pm-mn'], ['dark', '.pm-mn', '.pm-su']]){
-      const {ctx, p, err} = await open(browser, {skin:'fjell', pattern:true, patMove:true}, {scheme});
-      await expect(p.locator(`#pfx ${sel}`)).toHaveCount(1);
-      await expect(p.locator(`#pfx ${not}`)).toHaveCount(0);
-      // the ridges are one canvas per layer, not large scaled SVG layers (those flickered on a phone)
-      await expect(p.locator('#pfx > canvas')).toHaveCount(1); await expect(p.locator('header.top .pfx-h > canvas')).toHaveCount(1);
-      await expect(p.locator('#pfx .pm-ridge')).toHaveCount(0);
-      expect(err).toEqual([]); await ctx.close();
+      const {ctx, p, err} = await open(browser, {skin, pattern:true, patMove:true}, {scheme}), say = `${skin} ${scheme}`;
+      await expect.poll(async () => { const i = await info(p); return [i.mode, i.on, i.skin, i.dark].join(); }, say).toBe(['move', true, skin, scheme === 'dark'].join());
+      const was = await pfxPic(p); await expect.poll(async () => await pfxPic(p) !== was, `${say} moves`).toBe(true);
+      expect(await p.evaluate(() => ['#pfx', 'header.top .pfx-h'].map(s => { const c = getComputedStyle(document.querySelector(s)); return c.pointerEvents + ' ' + c.zIndex; })), say).toEqual(['none -1', 'none -1']);
+      // the cards above stay clickable: a tap in the middle of the page lands on the page, not on a sheet
+      expect(await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!(e && e.closest('#pfx, .pfx-h')); }), `${say}: a sheet takes taps`).toBe(false);
+      expect(err, say).toEqual([]); await ctx.close();
     }
   });
-  test('still in Utemodus, with true black, with reduced motion and in Nødmodus (0.69)', async ({browser}) => {
+  test('one still picture in Utemodus, Nødmodus and with reduced motion; nothing with true black (0.69)', async ({browser}) => {
+    const stands = async (p, say) => { await expect.poll(async () => { const i = await info(p); return i.on && i.mode; }, say).toBe('still'); const a = await info(p), was = await pfxPic(p); await p.waitForTimeout(500); expect((await info(p)).clk, say).toBe(a.clk); expect(await pfxPic(p) === was, say).toBe(true); };
     let o = await open(browser, {skin:'sno', pattern:true, patMove:true, field:true});
-    await o.p.waitForTimeout(600); expect((await layers(o.p)).on).toBe(false); expect(o.err).toEqual([]); await o.ctx.close();
-    o = await open(browser, {skin:'sno', pattern:true, patMove:true, black:true}, {scheme:'dark'});
-    await o.p.waitForTimeout(600); expect((await layers(o.p)).on).toBe(false); expect(o.err).toEqual([]); await o.ctx.close();
+    await stands(o.p, 'Utemodus'); expect(o.err).toEqual([]); await o.ctx.close();
     o = await open(browser, {skin:'sno', pattern:true, patMove:true}, {rm:true});
-    await o.p.waitForTimeout(600); expect((await layers(o.p)).on).toBe(false); expect(o.err).toEqual([]); await o.ctx.close();
+    await stands(o.p, 'reduced motion'); expect(o.err).toEqual([]); await o.ctx.close();
+    o = await open(browser, {skin:'sno', pattern:true, patMove:true, black:true}, {scheme:'dark'});
+    await o.p.waitForTimeout(500); expect(await mode(o.p)).toBe(''); expect(await behind(o.p)).toBe(','); expect(o.err).toEqual([]); await o.ctx.close();
     o = await open(browser, {skin:'sno', pattern:true, patMove:true});
-    await expect.poll(async () => (await layers(o.p)).on).toBe(true);
+    await expect.poll(() => mode(o.p)).toBe('move');
     await o.p.evaluate(() => document.body.classList.add('sosopen'));
-    await expect.poll(async () => (await layers(o.p)).on).toBe(false);
+    await stands(o.p, 'Nødmodus');
     expect(o.err).toEqual([]); await o.ctx.close();
   });
-  test('Mose: the sunlight clusters never pile up animations over time (0.69, from the security review of #120)', async ({browser}) => {
-    test.setTimeout(90000);
-    const {ctx, p, err} = await open(browser, {skin:'mose', pattern:true, patMove:true});
-    const count = () => p.evaluate(() => ({sway: Math.max(0, ...[...document.querySelectorAll('#pfx .pm-dapple > div')].map(e => e.getAnimations().length)),
-      total: document.getElementById('pfx').getAnimations({subtree: true}).length}));
-    await expect.poll(async () => (await count()).total).toBeGreaterThan(0);
-    await p.waitForTimeout(34000);   // each cluster stays 14–26 s, so every one has started a new round by now
-    const later = await count();
-    expect(later.sway).toBeLessThanOrEqual(1);   // one sway per cluster, not one more each round
-    expect(later.total).toBeLessThanOrEqual(100);   // beams, motes and two clusters in both layers stay under this
-    // the spots' endless animations are cancelled with their round (they would otherwise be held after their elements go)
-    expect(HTML).toContain('held.forEach(x => { try { x.cancel(); } catch(e){} anims.delete(x); }); held = [];');
-    expect(err).toEqual([]); await ctx.close();
-  });
-  test('patMove is a lasting choice, so it is in the backup; the new patterns come from tools/textures.js (0.69)', () => {
+  test('patMove is a lasting choice, so it is in the backup (0.69)', () => {
     expect(HTML.slice(HTML.indexOf('const BK_SET = {'), HTML.indexOf('function bkSetClean('))).toContain('patMove:');
-    const tx = fs.readFileSync(path.join(ROOT, 'tools', 'textures.js'), 'utf8');
-    for (const f of ['function wind(', 'function gneiss(', 'function forest(', 'const REFERENCE']) expect(tx).toContain(f);
-    // each dark picture is written once, as a custom property both dark rules use
-    for (const k of SKINS) expect(HTML).toContain(`--tx-${k}-pd:url(`);
   });
 });
 
@@ -11740,7 +11681,7 @@ test.describe('utseende 0.74.0', () => {
     await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
     await expect(p.locator('#slSkinCv')).toHaveClass(/\bon\b/);   // the place is drawn although Bevegelse is off
     await expect(p.locator('#slSkinCv')).toBeVisible();
-    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    await expect(p.locator('#pfx')).not.toHaveClass(/\bon\b/);
     await expect(p.locator('#slNote')).toHaveText('Fjord');
     await expect(p.locator('#slTxt')).toHaveText('Dra for å lukke');
     expect(await p.locator('header.top').evaluate(e => getComputedStyle(e).visibility)).toBe('hidden');
@@ -15133,15 +15074,16 @@ test.describe('render path', () => {
     await ctx.close();
   });
 
-  test('the moving pattern starts when Bevegelse is turned on, and again after a skin change', async ({browser}) => {
+  test('the background starts to move when Bevegelse is turned on, and again after a skin change', async ({browser}) => {
     const {ctx, p, err} = await open(browser, Object.assign(big(), {pattern:true}));
-    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    const moves = async want => { await expect(p.locator('#pfx')).toHaveClass(/\bon\b/); const was = await pfxPic(p); if (want) await expect.poll(async () => await pfxPic(p) !== was).toBe(true); else { await p.waitForTimeout(500); expect(await pfxPic(p) === was).toBe(true); } };
+    await moves(false);
     await p.locator('#hdrSet').click();
     await p.locator('#main [data-act="bgMove"]').click();
-    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await moves(true);
     await p.locator('#main .skin-btn[data-skin="bris"]').click();
     await expect(p.locator('body')).toHaveAttribute('data-skin', 'bris');
-    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await moves(true);
     await p.waitForTimeout(300); expect(err).toEqual([]);
     await ctx.close();
   });
@@ -17069,29 +17011,6 @@ test.describe('utseendene 0.99.21', () => {
     await settle(b.p, b.err); await b.ctx.close();
   });
 
-  test('Berg: grey text is clear on its own pattern', async ({browser}) => {
-    const {ctx, p, err, look} = await open(browser, {skin:'berg', pattern:true, lastNav:{tab:'guide', view:'tool:mapcompass'}});
-    const lens = await ctx.newPage();   // reads the picture; the app's own policy would not allow it on its page
-    for (const dark of [false, true]){
-      await look('berg', dark);
-      const ink = await css(p.locator('#main .tool-sub'), 'color'), r = await p.locator('#main .tool-sub').first().boundingBox();
-      await p.evaluate(() => { document.querySelector('main').style.visibility = 'hidden'; });
-      const png = (await p.screenshot({clip:{x:r.x, y:r.y, width:r.width, height:r.height}})).toString('base64');
-      await p.evaluate(() => { document.querySelector('main').style.visibility = ''; });
-      const px = await lens.evaluate(async b64 => {
-        const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
-        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-        const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, o = [];
-        for (let i = 0; i < d.length; i += 28) o.push(`rgb(${d[i]}, ${d[i + 1]}, ${d[i + 2]})`);
-        return o;
-      }, png);
-      expect(new Set(px).size, 'the pattern shows').toBeGreaterThan(5);
-      const all = px.map(c => ratio(ink, c)).sort((x, y) => x - y);
-      expect(all[Math.floor(all.length / 10)], `dark ${dark}: nine points in ten`).toBeGreaterThan(4.5);
-    }
-    await settle(p, err); await ctx.close();
-  });
-
   test('Rødt nattlys: the secondary text in the chosen strength, the same in every look', async ({browser}) => {
     const {ctx, p, err, look} = await open(browser, {field:true, night:true, nightHue:'red'});
     for (const dark of [false, true]) for (const k of ALL){
@@ -17398,15 +17317,149 @@ test.describe('steder i fullskjerm 0.99.24', () => {
     expect((await tone(p)).varies).toBeGreaterThan(8);
     await settle(p, err); await ctx.close();
   });
-  test('the pages keep their own pattern: it moves as before, rests under the view and is back after it', async ({browser}) => {
+  test('the pages keep their own background: it rests under the view, gives its memory back, and is there again after it', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {pattern:true, patMove:true, skin:'sno'});
-    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    const bg = () => p.evaluate(() => { const i = window.__vardeTest.bg.info(); return [i.mode, i.on, ...[...document.querySelectorAll('#pfx canvas,.pfx-h canvas')].map(c => c.width > 1)].join(); });
+    await expect.poll(bg).toBe('move,true,true,true,true,true');
     await hold(p, 'sand');
-    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    await expect.poll(bg).toBe(',false,false,false,false,false');
     await close(p);
-    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await expect.poll(bg).toBe('move,true,true,true,true,true');
     await expect(p.locator('body')).toHaveAttribute('data-skin', 'sno');
-    expect(await p.locator('#pfx > *').count()).toBeGreaterThan(0);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- build 265 (0.99.25): the quiet backgrounds behind the pages ---------- */
+test.describe('bakgrunner 0.99.25', () => {
+  const open = async (browser, extra, opts, before) => {
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+    await p.addInitScript(() => { window.__vardeTest = {}; });
+    if (before) await before(p);
+    await startApp(p, Object.assign({lists:[], introDone:true, lang:'no', pattern:true, patMove:true, skin:'fjell'}, extra || {}));
+    return {ctx, p, err};
+  };
+  const info = p => p.evaluate(() => window.__vardeTest.bg.info());
+  const ready = (p, say) => expect.poll(async () => (await info(p)).on, say).toBe(true);
+  // the looks with a drawing of their own; a look that has been given its old pattern back has none
+  const DRAWN = SKINS.filter(k => HTML.includes(`\nQuiet.add('${k}', `));
+
+  test('every look has a background of its own', () => {
+    for (const k of SKINS) expect(DRAWN.includes(k) || HTML.includes(`body.pattern:not(.night)[data-skin="${k}"]{background-image:url(`), k).toBe(true);
+  });
+
+  test('small text keeps 4.5:1 on every look: the grey on the page, and the count in the header', async ({browser}) => {
+    test.setTimeout(240000);
+    for (const colorScheme of ['light', 'dark']) for (const k of SKINS){
+      const {ctx, p, err} = await open(browser, {skin:k}, {colorScheme, deviceScaleFactor:2}), say = `${k} ${colorScheme}`;
+      await expect.poll(() => behind(p), say).toMatch(BEHIND); await p.waitForTimeout(700);   // faded in
+      // the colours and places of the text, and then the page without it
+      const q = await p.evaluate(() => {
+        const g = document.createElement('i'), t = document.querySelector('.prog-text'), r = t.getBoundingClientRect(), top = document.querySelector('header.top').getBoundingClientRect().bottom + 2, end = document.getElementById('tabbar').getBoundingClientRect().top - 2;
+        g.style.color = 'var(--muted)'; document.body.append(g); const grey = getComputedStyle(g).color; g.remove(); const s = getComputedStyle(t);
+        document.querySelectorAll('main.wrap > *, header.top > *:not(.pfx-h):not(.pfo-h), #tabbar').forEach(e => { e.style.visibility = 'hidden'; });
+        return [{say:'grey', c:grey, o:1, box:[0, top, innerWidth, end - top]}, {say:'the count', c:s.color, o:+s.opacity, box:[r.x, r.y, r.width, r.height]}];
+      });
+      const png = (await p.screenshot()).toString('base64');
+      const worst = await p.evaluate(async ([b64, q]) => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const f = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, lum = a => .2126 * f(a[0]) + .7152 * f(a[1]) + .0722 * f(a[2]);
+        return q.map(({c, o, box}) => {
+          const t = c.match(/[\d.]+/g).map(Number), d = g.getImageData(...box.map(v => Math.round(v * 2))).data, r = [];
+          for (let i = 0; i < d.length; i += 12){ const b = [d[i], d[i + 1], d[i + 2]], x = lum(b), y = lum(b.map((v, j) => t[j] * o + v * (1 - o))); r.push((Math.max(x, y) + .05) / (Math.min(x, y) + .05)); }
+          return r.sort((a, b) => a - b)[Math.floor(r.length / 100)];   // all but the worst point in a hundred
+        });
+      }, [png, q]);
+      worst.forEach((w, i) => expect(w, `${say}: ${q[i].say}`).toBeGreaterThanOrEqual(4.5));
+      expect(err, say).toEqual([]); await ctx.close();
+    }
+  });
+
+  test('the sun and the moon stand only where the header is free', async ({browser}) => {
+    for (const colorScheme of ['light', 'dark']) for (const k of DRAWN.filter(k => ['fjell', 'fjord'].includes(k))){
+      const {ctx, p, err} = await open(browser, {skin:k}, {colorScheme}), say = `${k} ${colorScheme}`;
+      await ready(p, say);
+      expect((await info(p)).sun, `${say}: Dine lister fills the header`).toBe(null);
+      await goTab(p, 'guide');
+      await expect.poll(async () => (await info(p)).sun, say).toBeGreaterThan(200);
+      const r = await p.evaluate(() => {
+        const x = window.__vardeTest.bg.info().sun, c = document.querySelector('.pfx-h canvas'), col = c.getContext('2d').getImageData(Math.round(x * c.width / innerWidth), 0, 1, c.height).data;
+        // the words and icons of the header that would stand on it
+        const inWay = [...document.querySelectorAll('header.top *')].filter(e => !e.closest('.pfx-h') && e.checkVisibility() && (e.matches('svg') || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()))).filter(e => { const r = document.createRange(); r.selectNodeContents(e); const b = (e.matches('svg') ? e : r).getBoundingClientRect(); return b.width > 1 && b.left < x + 20 && b.right > x - 20; }).map(e => e.id || String(e.className));
+        return {disc:Math.max(...col.filter((v, i) => i % 4 === 3)), inWay};
+      });
+      expect(r.disc, `${say}: a disc, not only its light`).toBeGreaterThan(110);
+      expect(r.inWay, say).toEqual([]);
+      await goTab(p, 'list');
+      await expect.poll(async () => (await info(p)).sun, say).toBe(null);
+      expect(err, say).toEqual([]); await ctx.close();
+    }
+  });
+
+  test('Utemodus and Bevegelse stop and start the same picture; it is not drawn anew', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {skin:DRAWN.includes('sno') ? 'sno' : DRAWN[0]});
+    await ready(p); await expect.poll(async () => (await info(p)).mode).toBe('move');
+    const still = () => p.evaluate(() => document.querySelector('#pfx canvas').toDataURL()), was = await still(), at = (await info(p)).clk;
+    await p.locator('#main [data-act="fieldToggle"]').click();
+    await expect.poll(async () => (await info(p)).mode).toBe('still');
+    const stop = (await info(p)).clk; expect(stop).toBeGreaterThanOrEqual(at);
+    await p.waitForTimeout(400); expect((await info(p)).clk).toBe(stop); expect(await still() === was).toBe(true);
+    await p.locator('#main [data-act="fieldToggle"]').click();
+    await expect.poll(async () => (await info(p)).clk).toBeGreaterThan(stop); expect(await still() === was).toBe(true);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a lower window (the keyboard, a browser\'s own bars) never draws it anew; another width does', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {patMove:false, skin:DRAWN.includes('sand') ? 'sand' : DRAWN[0]});
+    await ready(p);
+    const was = await pfxPic(p), box = () => p.evaluate(() => { const c = document.querySelector('#pfx canvas'), r = c.getBoundingClientRect(); return [r.width, r.height, innerHeight - r.bottom].map(Math.round).join(); });
+    expect(await box()).toBe('390,780,0');
+    await p.setViewportSize({width:390, height:480}); await p.waitForTimeout(500);
+    expect(await pfxPic(p) === was).toBe(true); expect(await box(), 'it stands on the bottom edge').toBe('390,780,0');
+    await p.setViewportSize({width:390, height:780}); await p.waitForTimeout(500);
+    expect(await pfxPic(p) === was).toBe(true);
+    await p.setViewportSize({width:780, height:390});
+    await expect.poll(box).toBe('780,390,0'); await ready(p);
+    expect(await pfxPic(p) === was).toBe(false);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('nothing runs while the app is in the background, and the switch gives the memory back', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {skin:DRAWN[0]});
+    const away = yes => p.evaluate(yes => { Object.defineProperty(document, 'hidden', {value:yes, configurable:true}); document.dispatchEvent(new Event('visibilitychange')); }, yes);
+    await ready(p); const c0 = (await info(p)).clk; await expect.poll(async () => (await info(p)).clk).toBeGreaterThan(c0);
+    await away(true); const at = (await info(p)).clk; await p.waitForTimeout(500);
+    expect((await info(p)).clk).toBe(at);
+    await away(false); await expect.poll(async () => (await info(p)).clk).toBeGreaterThan(at);
+    const sizes = () => p.evaluate(() => [...document.querySelectorAll('#pfx canvas,.pfx-h canvas')].map(c => c.width * c.height).join());
+    expect(await sizes()).not.toBe('1,1,1,1');
+    await p.locator('#hdrSet').click(); await p.locator('#main [data-act="bgPattern"]').click();
+    await expect.poll(sizes).toBe('1,1,1,1');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('after a quarter of an hour every look still draws, without a mistake on the way', async ({browser}) => {
+    test.setTimeout(240000);
+    for (const colorScheme of ['light', 'dark']) for (const k of DRAWN){
+      const {ctx, p, err} = await open(browser, {skin:k}, {colorScheme}), say = `${k} ${colorScheme}`;
+      await ready(p, say); await p.evaluate(() => { window.__vardeTest.bg.cue(); window.__vardeTest.bg.seek(1000); });
+      expect((await info(p)).clk, say).toBeGreaterThanOrEqual(999.9); expect(await behind(p), say).toBe('drawn,drawn');
+      expect(err, say).toEqual([]); await ctx.close();
+    }
+  });
+
+  test('a look can get its old background back, beside the others (design/looks-original)', async ({browser}) => {
+    const k = DRAWN.includes('berg') ? 'berg' : DRAWN[0], other = DRAWN.find(x => x !== k), f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'varde-')), 'index.html');
+    execFileSync(process.execPath, [path.join(ROOT, 'design', 'looks-original', 'bring-back.js'), k, '--to', f], {stdio:'pipe'});
+    const {ctx, p, err} = await open(browser, {skin:k}, {}, p => p.route(u => /\/(index\.html)?$/.test(u.pathname), r => r.fulfill({path:f, contentType:'text/html; charset=utf-8'})));
+    const old = () => p.evaluate(() => document.querySelectorAll('#pfo > *').length);
+    await expect.poll(() => behind(p)).toBe('pattern,pattern'); expect((await info(p)).mode).toBe('');
+    await expect.poll(old, 'its old movement').toBeGreaterThan(0);
+    await p.locator('#hdrSet').click(); await p.locator(`#main .skin-btn[data-skin="${other}"]`).click();
+    await expect.poll(() => behind(p)).toBe('drawn,drawn'); await expect.poll(old).toBe(0);
+    await p.locator(`#main .skin-btn[data-skin="${k}"]`).click();
+    await expect.poll(() => behind(p)).toBe('pattern,pattern'); await expect.poll(old).toBeGreaterThan(0);
     await settle(p, err); await ctx.close();
   });
 });
