@@ -11698,8 +11698,8 @@ test.describe('hold 0.77.3', () => {
 });
 test.describe('utseende 0.74.0', () => {
   // a tap on a skin chooses it; a hold (whole button fills over 1 s) shows it in full screen without choosing it:
-  // the page hidden, the pattern stronger, motion on even with Bevegelse off, the slide knob closes it; let go early and only
-  // the reminder shows; with Spar batteri a hold shows a message and opens nothing; reduced motion shows the still pattern
+  // the page hidden, the look's place drawn on its canvas whether Bevegelse is on or not, the slide knob closes it; let go early
+  // and only the reminder shows; with Spar batteri a hold shows a message and opens nothing; reduced motion shows a still picture
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
   const open = async (browser, lang, extra, opts) => {
     const {ctx, p, err} = await phone(browser, Object.assign({locale:lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
@@ -11731,8 +11731,10 @@ test.describe('utseende 0.74.0', () => {
     await expect(p.locator('#slight')).toHaveClass(/skinv/);
     await expect(p.locator('body')).toHaveClass(/skinview/);
     await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
-    await expect(p.locator('body')).toHaveClass(/pattern/);
-    await expect(p.locator('body')).toHaveClass(/pm-on/);   // motion although Bevegelse is off
+    await expect(p.locator('#slSkinCv')).toHaveClass(/\bon\b/);   // the place is drawn although Bevegelse is off
+    await expect(p.locator('#slSkinCv')).toBeVisible();
+    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    await expect(p.locator('#slNote')).toHaveText('Fjord');
     await expect(p.locator('#slTxt')).toHaveText('Dra for å lukke');
     expect(await p.locator('header.top').evaluate(e => getComputedStyle(e).visibility)).toBe('hidden');
     expect(await p.locator('#main').evaluate(e => getComputedStyle(e).visibility)).toBe('hidden');
@@ -11745,6 +11747,7 @@ test.describe('utseende 0.74.0', () => {
     await expect(p.locator('body')).not.toHaveClass(/skinview/);
     await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjell');
     await expect(p.locator('body')).not.toHaveClass(/pattern/);
+    await expect(p.locator('#slSkinCv')).toBeHidden();
     await expect(p.locator('#main')).toBeVisible();
     await settle(p, err); await ctx.close();
   });
@@ -11762,19 +11765,20 @@ test.describe('utseende 0.74.0', () => {
     await expect(r.p.locator('#slight')).toBeHidden();
     await settle(r.p, r.err); await r.ctx.close();
   });
-  test('reduced motion: the still pattern, no moving layer', async ({browser}) => {
+  test('reduced motion: a still picture', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'no', {}, {reducedMotion:'reduce'});
     await press(p, '#main .skin-btn[data-skin="mose"]', 1200);
     await expect(p.locator('body')).toHaveClass(/skinview/);
-    await p.waitForTimeout(300);
-    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
-    expect(await p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)).not.toBe('none');
+    await expect(p.locator('#slSkinCv')).toHaveClass(/\bon\b/);
+    const pic = () => p.evaluate(() => document.getElementById('slSkinCv').toDataURL('image/jpeg', .5));
+    const was = await pic(); await p.waitForTimeout(900);
+    expect(await pic() === was, 'nothing moves').toBe(true);
     await settle(p, err); await ctx.close();
   });
 });
 
 test.describe('skinlyd 0.75.0', () => {
-  // a quiet sound per skin in the full-screen view: it starts with the hold, the speaker button turns it off and
+  // the sound of the place in the full-screen view: it starts with the hold, the speaker button turns it off and
   // on and the choice is kept; closing the view stops it; the app in the background suspends it; every skin plays in day
   // and night without errors; the button is hidden in the other full-screen lights
   const ST = (lang, extra) => Object.assign({lists:[], introDone:true, lang, skin:'fjell', pattern:false, patMove:false}, extra || {});
@@ -11801,6 +11805,7 @@ test.describe('skinlyd 0.75.0', () => {
     await expect(p.locator('#slight')).toBeHidden();
   };
   const info = p => p.evaluate(() => window.__vardeTest.SkinSound.info());
+  const ready = (p, what) => expect.poll(async () => (await info(p)).ready, {message:what || 'the place has its sound', timeout:15000}).toBe(true);
   for (const L of LANGS) test(`the hold starts the sound, the speaker turns it off and on and is kept (${L.lang})`, async ({browser}) => {
     const {ctx, p, err} = await open(browser, L.lang, null, {colorScheme:'light'});
     await hold(p, 'fjord');
@@ -11809,7 +11814,8 @@ test.describe('skinlyd 0.75.0', () => {
     await expect(b).toHaveAttribute('aria-pressed', 'true');
     await expect(b).toHaveAttribute('aria-label', L.lang === 'no' ? 'Lyd' : 'Sound');
     let i = await info(p);
-    expect(i.on).toBe(true); expect(i.skin).toBe('fjord'); expect(i.mode).toBe('dag'); expect(i.layers).toBeGreaterThan(0); expect(i.guest).toBe(true);
+    expect(i.on).toBe(true); expect(i.skin).toBe('fjord'); expect(i.mode).toBe('dag');
+    await ready(p);
     await b.click();
     await expect(b).toHaveAttribute('aria-pressed', 'false');
     expect((await info(p)).on).toBe(false);
@@ -11842,9 +11848,10 @@ test.describe('skinlyd 0.75.0', () => {
     const {ctx, p, err} = await open(browser, 'no');
     for (const k of ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand']) for (const dark of [false, true]){
       await p.evaluate(([k, dark]) => window.__vardeTest.SkinSound.start(k, dark), [k, dark]);
-      await p.waitForTimeout(400);
+      await ready(p, `${k} ${dark}`);
+      await p.waitForTimeout(300);
       const i = await info(p);
-      expect(i.on, `${k} ${dark}`).toBe(true); expect(i.layers, `${k} ${dark}`).toBeGreaterThan(0); expect(i.mode).toBe(dark ? 'natt' : 'dag');
+      expect(i.on, `${k} ${dark}`).toBe(true); expect(i.skin).toBe(k); expect(i.mode).toBe(dark ? 'natt' : 'dag');
       await p.evaluate(() => window.__vardeTest.SkinSound.stop(true));
     }
     expect((await info(p)).on).toBe(false);
@@ -17266,5 +17273,112 @@ test.describe('valg i sikkerhetskopien 0.99.23', () => {
     const block = HTML.match(/const START_OVER_KEYS = \[([\s\S]*?)\];/)[1], keys = [...block.matchAll(/'(\w+)'/g)].map(m => m[1]);
     const OUT = ['skyHide', 'fgLast', 'saver', 'nightHue', 'sosHue', 'gOpen', 'cLast'];   // momentary
     expect(keys.filter(k => !OUT.includes(k)).sort()).toEqual(Object.keys(CHOICES).sort());
+  });
+});
+
+test.describe('steder i fullskjerm 0.99.24', () => {
+  // each look is a place in the full-screen view: drawn by day and by night, always alive, still with reduced motion, nothing
+  // drawn in the background, drawn again when the phone is turned, its memory given back; the picture decides what is heard;
+  // the pattern behind the pages is as it was
+  const SKINS = ['fjell', 'mose', 'fjord', 'eng', 'berg', 'bris', 'sno', 'sand'];
+  const open = async (browser, extra, opts, init) => {
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, opts || {}));
+    if (init) await p.addInitScript(init);
+    await p.addInitScript(([key, s]) => { window.__vardeTest = {}; try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, Object.assign({lists:[], introDone:true, lang:'no', skin:'fjell', pattern:false, patMove:false}, extra || {})]);
+    await p.goto('./');
+    await p.locator('#hdrSet').click();
+    await expect(p.locator('#main .skin-btn[data-skin="fjord"]')).toBeVisible();
+    return {ctx, p, err};
+  };
+  const hold = async (p, k) => {
+    const b = p.locator(`#main .skin-btn[data-skin="${k}"]`); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up();
+    await expect(p.locator('#slSkinCv')).toHaveClass(/\bon\b/);
+  };
+  const close = async p => {
+    await p.locator('#slight').click({position:{x:60, y:300}});   // a touch shows the controls again
+    const k = await p.locator('#slKnob').boundingBox(), tr = await p.locator('#slTrack').boundingBox();
+    await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down();
+    await p.mouse.move(tr.x + tr.width - 10, k.y + k.height / 2, {steps:12}); await p.mouse.up();
+    await expect(p.locator('#slight')).toBeHidden();
+  };
+  const info = p => p.evaluate(() => window.__vardeTest.SkinFull.info());
+  const played = p => p.evaluate(() => window.__vardeTest.SkinSound.info().played);
+  const pic = p => p.evaluate(() => document.getElementById('slSkinCv').toDataURL('image/jpeg', .5));
+  // how light the picture is on the whole (0–255), and how much it varies
+  const tone = p => p.evaluate(() => { const s = document.createElement('canvas'); s.width = 39; s.height = 78; const g = s.getContext('2d'); g.drawImage(document.getElementById('slSkinCv'), 0, 0, 39, 78); const v = [...g.getImageData(0, 0, 39, 78).data].filter((x, i) => i % 4 < 3), m = v.reduce((a, x) => a + x, 0) / v.length; return {light: m, varies: Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / v.length)}; });
+  const away = (p, yes) => p.evaluate(yes => { Object.defineProperty(document, 'visibilityState', {value:yes ? 'hidden' : 'visible', configurable:true}); Object.defineProperty(document, 'hidden', {value:yes, configurable:true}); document.dispatchEvent(new Event('visibilitychange')); }, yes);
+  for (const dark of [false, true]) test(`every place is drawn and alive ${dark ? 'by night' : 'by day'}, and gives its memory back`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    expect(SKINS).toEqual(await p.evaluate(() => [...document.querySelectorAll('#main .skin-btn[data-skin]')].map(b => b.dataset.skin)));   // every look has its place
+    await p.evaluate(() => { document.getElementById('slight').hidden = false; });
+    for (const k of SKINS){
+      await p.evaluate(([k, dark]) => window.__vardeTest.SkinFull.open(k, dark), [k, dark]);
+      await expect(p.locator('#slSkinCv'), k).toHaveClass(/\bon\b/, {timeout:20000});
+      const i = await info(p); expect(i.skin).toBe(k); expect(i.dark).toBe(dark); expect([i.w, i.h]).toEqual([390, 780]);
+      const t = await tone(p);
+      expect(t.varies, `${k}: a picture, not one colour`).toBeGreaterThan(8);
+      if (dark) expect(t.light, `${k} by night is dark`).toBeLessThan(90); else expect(t.light, `${k} by day is light`).toBeGreaterThan(90);
+      const was = await pic(p); await expect.poll(async () => await pic(p) !== was, {message:`${k} moves`}).toBe(true);
+      await p.evaluate(() => window.__vardeTest.SkinFull.close());
+      const c = await info(p); expect(c.on, k).toBe(false); expect(c.w * c.h, `${k}: the memory is given back`).toBe(1);
+    }
+    await p.evaluate(() => { document.getElementById('slight').hidden = true; });
+    await settle(p, err); await ctx.close();
+  });
+  test('the picture decides what is heard, and nothing is drawn in the background', async ({browser}) => {
+    // a machine without a loudspeaker may never start the sound's clock, so here the app is told that it runs
+    const {ctx, p, err} = await open(browser, null, {colorScheme:'light'}, () => Object.defineProperty(AudioContext.prototype, 'state', {get:() => 'running'}));
+    await hold(p, 'mose');
+    await expect.poll(() => p.evaluate(() => window.__vardeTest.SkinSound.info().ready), {timeout:15000}).toBe(true);
+    const n = await played(p);
+    await p.evaluate(() => window.__vardeTest.SkinFull.cue('drip'));
+    await expect.poll(() => played(p), {message:'the drop you see is heard'}).toBeGreaterThan(n);
+    await away(p, true); const at = (await info(p)).clk; await p.waitForTimeout(500);
+    expect((await info(p)).clk, 'stands still while the app is away').toBe(at);
+    await away(p, false);
+    await expect.poll(async () => (await info(p)).clk).toBeGreaterThan(at);
+    await close(p); await settle(p, err); await ctx.close();
+  });
+  test('every event a place tells of has its sound', () => {
+    // SkinArt's scenes call say('name'); SkinSnd answers with EV.name in the same place, or a place with wind answers a gust
+    const cut = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b, s.indexOf(a)));
+    const art = cut(HTML, "SkinArt.add('fjell'", '/* ---------- the looks as places in the full-screen view'), snd = cut(cut(HTML, 'const SkinSnd = ', '/* ---------- the sound of the place shown'), '    fjell(){', '}[k] || (() => {}))();');
+    for (const k of SKINS){
+      const scene = art.split("SkinArt.add('").find(x => x.startsWith(k + "'")), sound = snd.split(/\n    (?=(?:fjell|mose|fjord|eng|berg|bris|sno|sand)\(\))/).find(x => x.trim().startsWith(k + '()'));
+      const tells = [...new Set([...scene.matchAll(/say\('(\w+)'/g)].map(m => m[1]))];
+      expect(tells.length, k).toBeGreaterThan(0);
+      expect(tells.filter(n => !sound.includes(`EV.${n} = `) && !(n === 'gust' && sound.includes('wind('))), k).toEqual([]);
+    }
+  });
+  test('reduced motion: the picture stands still while the sound goes on', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, null, {reducedMotion:'reduce'});
+    await hold(p, 'berg');
+    const was = await pic(p), i = await info(p); expect(i.still).toBe(true);
+    await expect.poll(async () => (await info(p)).clk).toBeGreaterThan(i.clk + .5);
+    expect(await pic(p) === was, 'nothing moves').toBe(true);
+    await close(p); await settle(p, err); await ctx.close();
+  });
+  test('turned on its side, the place is drawn again in the new size', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await hold(p, 'fjell');
+    await p.setViewportSize({width:780, height:390});
+    await expect.poll(async () => { const i = await info(p); return i.on && [i.w, i.h].join(); }, {timeout:15000}).toBe('780,390');
+    await expect(p.locator('#slSkinCv')).toHaveClass(/\bon\b/);
+    expect((await tone(p)).varies).toBeGreaterThan(8);
+    await settle(p, err); await ctx.close();
+  });
+  test('the pages keep their own pattern: it moves as before, rests under the view and is back after it', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {pattern:true, patMove:true, skin:'sno'});
+    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await hold(p, 'sand');
+    await expect(p.locator('body')).not.toHaveClass(/pm-on/);
+    await close(p);
+    await expect(p.locator('body')).toHaveClass(/pm-on/);
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'sno');
+    expect(await p.locator('#pfx > *').count()).toBeGreaterThan(0);
+    await settle(p, err); await ctx.close();
   });
 });

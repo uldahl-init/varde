@@ -5,7 +5,7 @@ Varde (working name, may change) is an offline web app (PWA) for planning and pa
 **This file holds rules only, and stays under 30 KB** (the smoke test fails above that). It is loaded into every session, so every line costs. How features work and why, build by build, is in `docs/notes/` (index: `docs/notes/README.md`): open only the file a task needs, or `grep -rn "## <title>" docs/notes`. A «see …» below names a section there. A new build's notes go in `docs/notes/`; it adds at most one line here, and only for a rule that every later build must follow.
 
 ## Files
-- `index.html` – the whole app (HTML, CSS and JavaScript in one file, about 1.6 MB: never read it whole, search it). No build step, no external dependencies (the fonts are bundled in `fonts/`).
+- `index.html` – the whole app (HTML, CSS and JavaScript in one file, almost 2 MB: never read it whole, search it). No build step, no external dependencies (the fonts are bundled in `fonts/`).
 - `sw.js` – service worker for offline use; `CACHE` carries the build number (`varde-b<APP_BUILD>`), `ASSETS` lists every file the app needs offline.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `icon.svg` – built by `tools/make-icons.js` from `design/icons/` (see «App icon»).
 - `guides/` – drawings and photos for the guides; the ESO Milky Way pictures are CC BY 4.0 and need their credit next to them (see «Files and assets in full»). Every new figure or photo gets a row in `docs/notes/figures.md`, and an SVG's style classes get a prefix of their own, since they apply to the whole page (the smoke test checks both).

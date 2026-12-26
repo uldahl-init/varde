@@ -10,6 +10,7 @@ Part of the Varde notes; index in `docs/notes/README.md`. Moved word for word ou
 - `guides/milkyway-eso-panorama.webp` – ESO's Milky Way panorama (eso0932a, ESO/S. Brunier, CC BY 4.0) for «Hele båndet» and Melkeveien nå (from build 96; from build 97 the whole 1280 × 640 picture, WebP, 172 KB, in `ASSETS`; from build 98 used by Melkeveien nå only). The licence asks for the credit next to it; see the Melkeveien guide.
 - `guides/milkyway-eso-band.webp` – the same ESO panorama, sharper, for «Hele båndet» (from build 98, 0.27.1): 2560 × 1280 made from ESO's 4000 × 2000 «Publication TIFF 4K», cut to rows 392–984 (the band window), WebP quality 85, 386 KB, in `ASSETS`.
 - `design/icons/landscape-*.svg` – the icon landscapes (dusk, night, sunset; from build 85). Not loaded by the app; the ridges are copied into `index.html` for the landscape on Innstillinger (build 88).
+- `design/looks-original/` – the parts of the eight looks that a newer version has replaced, as they were (from build 264), with a README naming the last build and commit where each was in use. Not loaded by the app. A build that replaces part of a look adds the old part here.
 - `tools/make-icons.js` – builds the icon files from one landscape (from build 85). Not part of the app.
 - `docs/notes/` – the detailed notes, split by topic (index `docs/notes/README.md`). Not part of the app.
 - `README.md` – short user guide (Norwegian).
