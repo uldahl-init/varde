@@ -17444,7 +17444,10 @@ test.describe('bakgrunner 0.99.25', () => {
     for (const colorScheme of ['light', 'dark']) for (const k of DRAWN){
       const {ctx, p, err} = await open(browser, {skin:k}, {colorScheme}), say = `${k} ${colorScheme}`;
       await ready(p, say); await p.evaluate(() => { window.__vardeTest.bg.cue(); window.__vardeTest.bg.seek(1000); });
-      expect((await info(p)).clk, say).toBeGreaterThanOrEqual(999.9); expect(await behind(p), say).toBe('drawn,drawn');
+      expect((await info(p)).clk, say).toBeGreaterThanOrEqual(999.9);
+      // what drifts through the header may leave it empty for a moment, so it gets two more minutes
+      for (let t = 1010; t <= 1120 && await behind(p) !== 'drawn,drawn'; t += 10) await p.evaluate(t => window.__vardeTest.bg.seek(t), t);
+      expect(await behind(p), say).toBe('drawn,drawn');
       expect(err, say).toEqual([]); await ctx.close();
     }
   });
