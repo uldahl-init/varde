@@ -3,8 +3,9 @@
 // needs a new hash, or the app will not start. Not part of the app (no build step): run it before committing.
 //   node tools/csp-hash.js          check (exit code 1 if the hash is out of date)
 //   node tools/csp-hash.js --write  write the current hash into index.html
+// A file name after these does the same for a copy of index.html.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const file = path.join(__dirname, '..', 'index.html');
+const file = process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(file, 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 if (scripts.length !== 1){ console.error(`Expected one inline <script>, found ${scripts.length}.`); process.exit(1); }

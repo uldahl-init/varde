@@ -8,7 +8,21 @@ The parts of the eight looks (Fjell, Mose, Fjord, Sommereng, Berg, Lett bris, Sn
 |---|---|---|
 | The sounds in full screen | build 263 | `sound.js`, the whole of `SkinSound` |
 | The full-screen picture | build 263 | below |
-| The patterns behind the pages, and Bevegelse | still in use | `tools/textures.js` and «the pattern in motion» in `index.html` |
+| The patterns behind the pages | build 264 | `patterns.js`, the recipes, and what writes them into the styles |
+| Bevegelse, the patterns in motion | build 264 | `movement.js` and `movement.css` |
+
+## Bringing back one look's old background
+
+Each look's background is a part of its own, so one can go back to the old one while the others keep the new. `bring-back.js` does it:
+
+```
+node design/looks-original/bring-back.js berg --to /tmp/index.html   (a copy, to look at first)
+node design/looks-original/bring-back.js berg                        (index.html itself)
+```
+
+It takes the look's newer drawing out of the script, writes its old pattern back into the styles, adds the old movement (once, used only by looks that have no newer drawing) and renews the script's hash. Then, as for every change: a new build number in `index.html` and `sw.js`, the tests, and a line in the notes. The movement brings all eight looks' code with it, 33 KB; if a look is to keep its old background for good, take out the parts it does not use.
+
+Tried with each of the eight looks when build 265 was made: the still page came back as in build 264, point for point, in light and dark mode, the old movement ran, and the other looks kept their newer drawings. A smoke test (`bakgrunner 0.99.25`) does the same with Berg on a copy each time it runs, so the way stays open as the app changes.
 
 ## The full-screen picture
 
