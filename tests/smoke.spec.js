@@ -9020,7 +9020,7 @@ test.describe('regnlås-kart 0.60.3', () => {
     'fuelSnow', 'gsClose', 'gsOpen', 'gsX', 'hideToggle', 'lightToggle', 'lockToggle', 'ncFilter', 'ncToggle', 'newNote', 'noteC',
     'noteCNames', 'noteCancel', 'notePin', 'notePriv', 'notePubl', 'noteSave', 'noteShare', 'privChange', 'privLockNow', 'privRemove',
     'privOpen', 'renameItem', 'resetRate', 'skyHide', 'skyIcs', 'sugLink', 'toggleItem', 'wAddList', 'wAddOwn', 'wEdit',
-    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'darkMode', 'darkPhone', 'bgMove',
+    'windSign', 'windStep', 'editBagPage', 'stdEdit', 'stdTrips', 'saver', 'skyLine', 'fireOn', 'fireView', 'darkMode', 'darkPhone', 'bgMove',
     'selToggle', 'selItem', 'selCat', 'selMc', 'selDel',   // Velg (Rediger only)
     'shareApp', 'appQr',   // Del Varde (Innstillinger only, closed in Utemodus)
     'noteToList',   // a note into a list (Utemodus off only)
@@ -9762,7 +9762,7 @@ test.describe('lister 0.64', () => {
 
 /* ---------- the Turtyper card in Standardliste ----------
    The built-in trip types get a card right under Friluftsliv, in a quiet panel under the section line. Its one switch
-   (state.stdTrips, a setting: not in the backup) decides whether an own main list's Turtype offers them; the ones
+   (state.stdTrips, a setting: in the backup) decides whether an own main list's Turtype offers them; the ones
    switched on always stay. With Friluftsliv as main list the card follows it under Hovedliste, on and disabled. */
 test.describe('turtyper 0.65', () => {
   const it = (id, text, extra) => Object.assign({id, text, done:false, sub:false, link:null, light:false}, extra || {});
@@ -9955,10 +9955,10 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     return {ctx, p, err};
   };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  test('no lines inside; the switch and three steps; off keeps the step and on brings it back (0.66.1)', async ({browser}) => {
+  test('a line only between two switches in a row; the visitors’ switch and three steps; off keeps the step and on brings it back (0.66.1)', async ({browser}) => {
     const {ctx, p, err} = await open(browser);
     const ute = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:/^Utemodus$/})});
-    for (const b of await ute.locator('.role').evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle))) expect(b).toBe('none');
+    expect(await ute.locator('.role').evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle))).toEqual(['none', 'solid', 'none', 'none']);   // only between Bål's two switches
     expect(await ute.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
     await expect(ute.locator('.role b', {hasText:'Besøk ved bålet'})).toHaveCount(1);
     await expect(ute).toContainText('Dyr, folk og eventyrvesener kan komme innom bålet.');
@@ -9997,7 +9997,7 @@ test.describe('utemodus-seksjon 0.66.1', () => {
 
 /* ---------- no line between a switch and the field label under it; Utemodus guard on Bål ----------
    A switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line (Himmelen and
-   the Utemodus section); Utseende keeps its line between its two switches. The Bål switch and steps say «Slå av Utemodus
+   the Utemodus section); two switches in a row, in Utseende and under Bål, keep the line between them. The Bål switches and steps say «Slå av Utemodus
    for å endre» in Utemodus and change nothing. */
 test.describe('innstillinger-linjer 0.66.2', () => {
   const open = async (browser, extra, toSettings) => {
@@ -10009,27 +10009,27 @@ test.describe('innstillinger-linjer 0.66.2', () => {
   };
   const secBy = (p, name) => p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:new RegExp('^' + name + '$')})});
   const borders = loc => loc.evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle));
-  test('Himmelen and Utemodus draw no line under a switch; Utseende keeps its line (0.66.2)', async ({browser}) => {
+  test('no line under a switch before a field label or its own steps; two switches in a row have one between them (0.66.2)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {}, true);
     const sky = secBy(p, 'Himmelen');
     await expect(sky.locator('.sky-role + .f-lbl')).toHaveCount(1);
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
-    for (const b of await borders(secBy(p, 'Utemodus').locator('.role'))) expect(b).toBe('none');
+    expect(await borders(secBy(p, 'Utemodus').locator('.role'))).toEqual(['none', 'solid', 'none', 'none']);   // Regnlås, Bål i skogen, Besøk ved bålet, Spar batteri
     expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'solid', 'none']);   // Mørk modus first
     // with the notice off, a hidden event's box under the switch: no line between them either
     await sky.evaluate(s => { const b = document.createElement('button'); b.className = 'sky-hidden'; b.textContent = 'x'; s.querySelector('.sky-role').after(b); });
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
     expect(err).toEqual([]); await ctx.close();
   });
-  test('the Bål switch and steps are locked in Utemodus (0.66.2)', async ({browser}) => {
-    const {ctx, p, err} = await open(browser, {field:true, fireGuests:'often', fgLast:'often'});
+  test('the Bål switches and steps are locked in Utemodus (0.66.2)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, {field:true, fireGuests:'often', fgLast:'often', fireView:'wood'});
     const stored = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-    for (const [act, v] of [['fireOn', ''], ['fireGuests', 'rare']]){
+    for (const [act, v] of [['fireOn', ''], ['fireGuests', 'rare'], ['fireView', '']]){
       await p.evaluate(([a, val]) => { const b = document.createElement('button'); b.dataset.act = a; if (val) b.dataset.v = val; b.id = 'tFg'; b.textContent = 'x'; b.style.cssText = 'min-height:48px;width:100%'; document.getElementById('main').prepend(b); }, [act, v]);
       await p.locator('#tFg').click();
       await expect(p.locator('#toast')).toHaveText('Slå av Utemodus for å endre');
       await expect(p.locator('#toast')).toHaveClass(/\blk\b/);
-      expect((await stored()).fireGuests).toBe('often');
+      const s = await stored(); expect(s.fireGuests).toBe('often'); expect(s.fireView).toBe('wood');
       await p.evaluate(() => { const b = document.getElementById('tFg'); if (b) b.remove(); });
     }
     expect(err).toEqual([]); await ctx.close();
@@ -10039,7 +10039,7 @@ test.describe('innstillinger-linjer 0.66.2', () => {
 /* ---------- Mørk modus with «Som mobilen» ----------
    By default the app follows the phone: the switch greyed and showing the phone's state, «Som mobilen» pressed. A tap on
    the switch fixes the other way (data-theme on <html>); «Som mobilen» follows the phone again. Helsvart works whenever the
-   app is dark. Spar batteri shows the switch on and locked. Stored as a setting, not in the backup (Start på nytt puts it back). */
+   app is dark. Spar batteri shows the switch on and locked. Stored as a setting: in the backup, and Start på nytt puts it back. */
 test.describe('mørk modus 0.67', () => {
   const open = async (browser, scheme, extra, lang) => {
     const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', colorScheme:scheme, serviceWorkers:'block', viewport:{width:390, height:1100}});
@@ -10081,7 +10081,7 @@ test.describe('mørk modus 0.67', () => {
     expect(await bg(p)).toBe(light);
     expect(err).toEqual([]); await ctx.close();
   });
-  test('phone dark: a tap fixes light, Helsvart has no effect; following the phone changes with it; not in the backup (0.67)', async ({browser}) => {
+  test('phone dark: a tap fixes light, Helsvart has no effect; following the phone changes with it; in the backup (0.67)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, 'dark', {black:true});
     const row = p.locator('#main .dark-role'), sw = row.locator('[data-act="darkMode"]');
     await expect(sw).toHaveAttribute('aria-pressed', 'true');
@@ -14479,7 +14479,7 @@ test.describe('rekkefølge og start på nytt 0.94.0', () => {
   });
 
   const SET = {skin:'sand', pattern:true, patMove:true, theme:'dark', black:true, skinSound:false, skyOff:true, skyHide:{x:'2026-12-20'},
-    autoRelock:true, fireGuests:'often', fgLast:'some', saver:true, nightHue:'green', sosHue:'red', stdTrips:false,
+    autoRelock:true, fireGuests:'often', fireView:'wood', fgLast:'some', saver:true, nightHue:'green', sosHue:'red', stdTrips:false,
     planOrder:['wind', 'water', 'weight', 'drinking', 'fuel', 'food'], gOpen:{tur:true}, stSort:'high', skyNow:false, skyRiseSet:false, moonRS:false, cLast:'stars'};
   const KEPT = {lists:[{id:'L1', name:'Min liste', modes:{}, cats:[{id:'c1', name:'', lightOnly:false, items:[{id:'i1', text:'Ting', done:false}]}]}],   // ticks and trip types already as Start på nytt leaves them
     notes:[{id:'n1', title:'Notat', text:'tekst', t:1}], noteColors:['a', 'b', 'c', 'd', 'e', 'f', 'g'], priv:PRIV,
@@ -17093,7 +17093,7 @@ test.describe('les værmeldingen 0.99.22', () => {
 test.describe('valg i sikkerhetskopien 0.99.23', () => {
   const cat = (id, text, done) => ({id, name:'K' + id, note:'', mode:null, bag:false, icon:null, lightOnly:false, open:false, items:[{id:id + 'i', text, done:!!done, sub:false, head:false, light:false, link:null}]});
   const list = (id, name, x) => ({id, name, notes:'', modes:{}, tripType:false, cats:[cat(id + 'c', name + ' ting')], ...x});
-  const CHOICES = {skin:'fjord', theme:'dark', black:true, pattern:true, patMove:true, skinSound:false, autoRelock:true, fireGuests:'often', skyOff:true, stdTrips:false,
+  const CHOICES = {skin:'fjord', theme:'dark', black:true, pattern:true, patMove:true, skinSound:false, autoRelock:true, fireGuests:'often', fireView:'wood', skyOff:true, stdTrips:false,
     moonRS:false, skyRiseSet:false, skyNow:false, stSort:'high', planOrder:['wind', 'food', 'fuel', 'drinking', 'weight', 'water']};
   const PREP = 'std:prep:hodelykt / lommelykt';
   const LISTS = () => [list('aaa', 'Hytta', {modes:{'L:bbb':true, 'L:ccc':false, fiske:true}}), list('bbb', 'Fototur', {tripType:true}), list('ccc', 'Padletur', {tripType:true})];
@@ -17139,7 +17139,7 @@ test.describe('valg i sikkerhetskopien 0.99.23', () => {
   });
   test('a phone in use keeps every choice, its main list and its standard list', async ({browser}) => {
     const text = await make(browser, OLD());
-    const mine = {skin:'mose', theme:'light', black:false, pattern:false, patMove:false, skinSound:true, autoRelock:false, fireGuests:'off', skyOff:false, stdTrips:true, moonRS:true, skyRiseSet:true, skyNow:true, stSort:'bright', planOrder:['water', 'food', 'fuel', 'drinking', 'weight', 'wind']};
+    const mine = {skin:'mose', theme:'light', black:false, pattern:false, patMove:false, skinSound:true, autoRelock:false, fireGuests:'off', fireView:'', skyOff:false, stdTrips:true, moonRS:true, skyRiseSet:true, skyNow:true, stSort:'bright', planOrder:['water', 'food', 'fuel', 'drinking', 'weight', 'wind']};
     const {ctx, p, err} = await open(browser, {v:2, lists:[list('zzz', 'Min egen')], notes:[], main:'std', std:{done:{}, modes:{}, light:{}, open:{}}, ...mine});
     await put(p, text);
     await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 3 lister.');
@@ -17175,12 +17175,12 @@ test.describe('valg i sikkerhetskopien 0.99.23', () => {
     const {ctx, p, err} = await open(browser);
     const bad = '"><img src=x onerror=alert(1)>';
     const file = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[list('aaa', 'Hytta', {modes:{['L:' + bad]:true, 'L:aaa':true, constructor:true}})], notes:[], main:bad,
-      set:{skin:'constructor', theme:bad, black:'ja', pattern:1, fireGuests:bad, stSort:'toString', planOrder:[bad, 'food', 'food'], lang:'en', field:true, night:true, saver:true, pos:{lat:1, lon:1}, priv:{}, bkLast:1},
+      set:{skin:'constructor', theme:bad, black:'ja', pattern:1, fireGuests:bad, fireView:bad, stSort:'toString', planOrder:[bad, 'food', 'food'], lang:'en', field:true, night:true, saver:true, pos:{lat:1, lon:1}, priv:{}, bkLast:1},
       std:{done:{[bad]:true, [PREP]:'x'}, modes:{[bad]:true, toString:true, ['L:' + bad]:true}, light:{[bad]:true, 'std:general':'x'}}}).replace('"set":{', '"set":{"__proto__":{"skin":"mose"},');
     await put(p, file);
     await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 1 liste.');
     const s = await stored(p);
-    for (const k of ['skin', 'theme', 'black', 'pattern', 'fireGuests', 'stSort', 'planOrder', 'saver', 'pos', 'night', 'priv']) expect(s[k], k).toBeUndefined();
+    for (const k of ['skin', 'theme', 'black', 'pattern', 'fireGuests', 'fireView', 'stSort', 'planOrder', 'saver', 'pos', 'night', 'priv']) expect(s[k], k).toBeUndefined();
     expect(s.lang).toBe('no'); expect(!!s.field).toBe(false); expect(s.main).toBe('std');
     expect(s.lists[0].modes).toEqual({}); expect(s.std.done).toEqual({}); expect(s.std.modes).toEqual({}); expect(s.std.light).toEqual({});
     expect(JSON.stringify(s)).not.toContain('onerror');
@@ -17191,11 +17191,36 @@ test.describe('valg i sikkerhetskopien 0.99.23', () => {
     }
     await settle(p, err); await ctx.close();
   });
+  test('a copy locked with a password carries the choices too', async ({browser}) => {
+    const a = await open(browser, OLD());
+    await sheet(a.p);
+    await a.p.locator('#bkPwOn').check();
+    await a.p.locator('#bkPw1').fill('kopi-passord'); await a.p.locator('#bkPw2').fill('kopi-passord');
+    await a.p.locator('#bkPwLock').click();
+    await expect(a.p.locator('#bkStatus')).toContainText('låst med passord');
+    const locked = await a.p.locator('#bkOut').inputValue();
+    expect(JSON.parse(locked).enc).toBe(2);
+    for (const x of ['fjord', '"set"', '"theme"', 'Hytta']) expect(locked).not.toContain(x);   // nothing of it can be read
+    await settle(a.p, a.err); await a.ctx.close();
+    const {ctx, p, err} = await open(browser);
+    await put(p, locked);
+    await expect(p.locator('#bkRPwMsg')).toHaveText('Sikkerhetskopien er låst med passord');
+    await p.locator('#bkRPw').fill('galt-galt'); await p.locator('#bkRPwOk').click();
+    await expect(p.locator('#bkRPwSt')).toHaveText('Feil passord.');
+    for (const k of Object.keys(CHOICES)) expect((await stored(p))[k], k).toBeUndefined();
+    await p.locator('#bkRPw').fill('kopi-passord'); await p.locator('#bkRPwOk').click();
+    await expect(p.locator('#bkRStatus')).toContainText('Lagt til: 3 lister.');
+    await expect(p.locator('#bkRStatus')).toContainText(TXT.no);
+    await expect(p.locator('body')).toHaveAttribute('data-skin', 'fjord');
+    const s = await stored(p);
+    for (const [k, v] of Object.entries(CHOICES)) expect(s[k], k).toEqual(v);
+    await settle(p, err); await ctx.close();
+  });
   test('changing a choice does not start the backup reminder', () => {
     const sig = HTML.slice(HTML.indexOf('function personalSig(){'), HTML.indexOf('function hasOwnContent(){'));
     for (const k of Object.keys(CHOICES)) expect(sig).not.toContain('state.' + k);
   });
-  test('every choice kept by Start på nytt is weighed: in the backup or on the list of what stays out', () => {
+  test('every choice Start på nytt puts back is weighed: in the backup or on the list of what stays out', () => {
     const block = HTML.match(/const START_OVER_KEYS = \[([\s\S]*?)\];/)[1], keys = [...block.matchAll(/'(\w+)'/g)].map(m => m[1]);
     const OUT = ['skyHide', 'fgLast', 'saver', 'nightHue', 'sosHue', 'gOpen', 'cLast'];   // momentary
     expect(keys.filter(k => !OUT.includes(k)).sort()).toEqual(Object.keys(CHOICES).sort());
@@ -17463,6 +17488,178 @@ test.describe('bakgrunner 0.99.25', () => {
     await expect.poll(() => behind(p)).toBe('drawn,drawn'); await expect.poll(old).toBe(0);
     await p.locator(`#main .skin-btn[data-skin="${k}"]`).click();
     await expect.poll(() => behind(p)).toBe('pattern,pattern'); await expect.poll(old).toBeGreaterThan(0);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- build 266 (0.99.26): the fire in the forest ----------
+   The switch «Bål i skogen» in Innstillinger chooses between today's flames (Fire) and an old stone ring among the trees (FireWood);
+   only the chosen one runs. The forest is painted while the fire catches, burns down log by log, takes wood, sleeps, has the same
+   eight guests and a sound of its own, stands still with reduced motion, and gives its memory back. */
+test.describe('bål i skogen 0.99.26', () => {
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  // opens the app in Utemodus with the forest chosen; clock: the page's own clock, which the test runs forward
+  const open = async (browser, st, o = {}) => {
+    const {ctx, p, err} = await phone(browser, Object.assign({locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}, o.opts || {}));
+    await p.addInitScript(() => { window.__vardeTest = {}; });
+    if (o.init) await p.addInitScript(o.init);
+    if (o.clock) await p.clock.install();
+    await startApp(p, Object.assign({lists:[], introDone:true, lang:'no', field:true, fireGuests:'off', fireView:'wood'}, st || {}));
+    return {ctx, p, err};
+  };
+  const holdAt = async (p, x, y, ms) => { await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };
+  const light = async p => { const b = await p.locator('#main .lt-btn[data-light="fire"]').boundingBox(); await holdAt(p, b.x + b.width / 2, b.y + b.height / 2, 1200); await expect(p.locator('#slFireCv')).toBeVisible(); };
+  const slideOut = async p => {
+    await p.mouse.click(60, 300);   // a touch shows the handle again
+    const k = await p.locator('#slKnob').boundingBox(), tr = await p.locator('#slTrack').boundingBox();
+    await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down();
+    await p.mouse.move(tr.x + tr.width - 10, k.y + k.height / 2, {steps:12}); await p.mouse.up();
+    await expect(p.locator('#slight')).toBeHidden();
+  };
+  const info = p => p.evaluate(() => window.__vardeTest.FireWood.info());
+  const which = p => p.evaluate(() => [window.__vardeTest.Fire.running, window.__vardeTest.FireWood.running, document.getElementById('slight').classList.contains('wood')]);
+  const painted = p => expect.poll(async () => (await info(p)).ready, {timeout:45000}).toBe(true);
+  const pic = p => p.locator('#slFireCv').evaluate(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return h; });
+  // how light a band of the picture is (0–255), from y0 to y1 as shares of its height
+  const band = (p, y0, y1) => p.locator('#slFireCv').evaluate((c, [a, b]) => { const s = document.createElement('canvas'); s.width = 39; s.height = 20; const g = s.getContext('2d'); g.drawImage(c, 0, c.height * a, c.width, c.height * (b - a), 0, 0, 39, 20); const v = [...g.getImageData(0, 0, 39, 20).data].filter((x, i) => i % 4 < 3); return v.reduce((q, x) => q + x, 0) / v.length; }, [y0, y1]);
+
+  for (const lang of ['no', 'en']) test(`the switch: off from the start, over the visitors, kept, and off is a choice too (${lang})`, async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:1100}});
+    await startApp(p, {lists:[], introDone:true, lang});
+    await p.locator('#hdrSet').click();
+    const ute = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:lang === 'no' ? /^Utemodus$/ : /^Outdoor mode$/})}), sw = ute.locator('[data-act="fireView"]');
+    expect(await ute.locator('.role b').allTextContents()).toEqual(lang === 'no' ? ['Lås igjen av seg selv', 'Bål i skogen', 'Besøk ved bålet', 'Spar batteri'] : ['Lock again by itself', 'Fire in the forest', 'Visitors by the fire', 'Battery saver']);
+    await expect(ute).toContainText(lang === 'no' ? 'En gammel bålplass mellom trærne, i stedet for bare flammer.' : 'An old fire ring among the trees, not just flames.');
+    await expect(sw).toHaveAttribute('aria-pressed', 'false'); await expect(sw).toHaveAccessibleName(lang === 'no' ? 'Bål i skogen' : 'Fire in the forest');
+    expect((await stored(p)).fireView).toBeUndefined();
+    await sw.click(); await expect(sw).toHaveAttribute('aria-pressed', 'true'); expect((await stored(p)).fireView).toBe('wood');
+    await p.reload(); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    if (!await sw.count()) await p.locator('#hdrSet').click();
+    await expect(sw).toHaveAttribute('aria-pressed', 'true');
+    await sw.click(); await expect(sw).toHaveAttribute('aria-pressed', 'false'); expect((await stored(p)).fireView).toBe('');   // so a restored backup does not switch it on again
+    await settle(p, err); await ctx.close();
+  });
+  test('off, today’s flames burn; on, the forest does; never both', async ({browser}) => {
+    for (const [v, want] of [['', [true, false, false]], ['x', [true, false, false]], ['wood', [false, true, true]]]){
+      const {ctx, p, err} = await open(browser, {fireView:v});
+      await light(p); expect(await which(p), v).toEqual(want);
+      await slideOut(p); expect((await which(p)).slice(0, 2), v).toEqual([false, false]);
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('the forest is painted and alive, dark above and light by the fire, and gives its memory back', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await light(p); await painted(p); await p.waitForTimeout(1700);   // it comes forward over 1.4 s
+    expect(await p.locator('#slFireCv').evaluate(c => [c.width, c.height])).toEqual([390, 780]);
+    const sky = await band(p, .05, .3), fire = await band(p, .55, .8);
+    expect(fire, 'the fire lights the ground').toBeGreaterThan(60); expect(fire - sky, 'the forest above it is darker').toBeGreaterThan(25);
+    const was = await pic(p); await expect.poll(async () => await pic(p) !== was).toBe(true);
+    await slideOut(p);
+    expect(await info(p)).toBeNull(); expect(await p.locator('#slFireCv').evaluate(c => c.width * c.height), 'the memory is given back').toBe(1);
+    await settle(p, err); await ctx.close();
+  });
+  test('it burns down: the leaning logs fall one after the other, embers are left, and new wood stands again', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, null, {clock:true});
+    await light(p); await p.clock.runFor(9000);
+    let i = await info(p); expect(i.ready).toBe(true); expect(i.up).toBe(4); expect(i.life).toBeGreaterThan(.97);
+    const best = await band(p, .5, .85); let last = i.life;
+    for (const [min, up] of [['21:00', 3], ['07:00', 2], ['08:00', 0]]){   // 21, 28 and 36 minutes after it was lit
+      await p.clock.fastForward(min); await p.clock.runFor(4000);
+      i = await info(p); expect(i.up, min).toBe(up); expect(i.life).toBeLessThan(last); last = i.life;
+    }
+    expect(await band(p, .5, .85)).toBeLessThan(best * .8);
+    await holdAt(p, 195, 300, 1700); await p.clock.runFor(13000);
+    i = await info(p); expect(i.up, 'the new logs stand').toBe(4); expect(i.life).toBeGreaterThan(.97);
+    await settle(p, err); await ctx.close();
+  });
+  test('burned out it sleeps and lets go of the screen; a hold wakes it with new wood', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, null, {clock:true, init:() => {
+      window.__wl = {held:false, requests:0};
+      Object.defineProperty(navigator, 'wakeLock', {configurable:true, value:{request: async () => { window.__wl.requests++; window.__wl.held = true; const fns = []; return {addEventListener: (t, f) => fns.push(f), release: async () => { window.__wl.held = false; fns.forEach(f => f()); }}; }}});
+      window.__z = 0; const ft = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(t, ...a){ if (t === 'Z') window.__z++; return ft.call(this, t, ...a); };
+    }});
+    const held = () => p.evaluate(() => window.__wl.held), asleep = () => p.evaluate(() => window.__vardeTest.FireWood.sleeping);
+    await light(p); await p.clock.runFor(2000); await expect.poll(held).toBe(true);
+    await p.clock.fastForward('45:30'); await p.clock.runFor(5000);
+    expect(await p.evaluate(() => window.__z)).toBeGreaterThan(0); expect(await held()).toBe(true); expect(await asleep()).toBe(false);
+    await p.clock.fastForward('02:05'); await p.clock.runFor(1000);
+    expect(await asleep()).toBe(true); await expect.poll(held).toBe(false);
+    const a = await pic(p); await p.clock.runFor(1500); expect(await pic(p)).toBe(a);
+    const n = await p.evaluate(() => window.__wl.requests);
+    await holdAt(p, 195, 300, 1700); await p.clock.runFor(1500);
+    expect(await asleep()).toBe(false); await expect.poll(held).toBe(true); expect(await p.evaluate(() => window.__wl.requests)).toBeGreaterThan(n);
+    const w = await pic(p); await p.clock.runFor(500); expect(await pic(p)).not.toBe(w);
+    await settle(p, err); await ctx.close();
+  });
+  // near: how far from the middle of the fire a guest's nearest edge may be, in shares of the ring's width; the fire in the forest fills shapes only for its guests, those who have a sheet of their own there, so a count tells that one is drawn, and not only its shadow
+  for (const [kind, dur, near] of [['troll', 15, .3], ['nisse', 13, .55], ['couple', 16, .45], ['fox', 12, .5], ['owl', 14], ['reindeer', 14], ['bat', 4.5], ['ghosts', 22]]) test(`the guest «${kind}» comes to the fire in the forest${near ? ', close to it' : ''}`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, null, {clock:true, init:() => { window.__fills = [0, 0]; const f = CanvasRenderingContext2D.prototype.fill; CanvasRenderingContext2D.prototype.fill = function(...a){ window.__fills[this.canvas.id === 'slFireCv' ? 0 : 1]++; return f.apply(this, a); }; }});
+    const fills = async ms => { await p.evaluate(() => { window.__fills = [0, 0]; }); await p.clock.runFor(ms); return p.evaluate(() => window.__fills); }, sheet = ['bat', 'ghosts'].includes(kind) ? 0 : 1;
+    await light(p); await p.clock.runFor(1500);
+    expect(await fills(1000), 'nobody there yet').toEqual([0, 0]);
+    await p.evaluate(k => window.__vardeTest.FireWood.show(k), kind); await p.clock.runFor(1000);
+    expect(await p.evaluate(() => window.__vardeTest.FireWood.guest)).toBe(kind);
+    for (let k = 0; k < 4; k++){
+      const a = await pic(p), n = await fills(dur * 230); if (k < 3) expect(n[sheet], 'drawn').toBeGreaterThan(20); expect(await pic(p)).not.toBe(a);   // the ghosts may have drifted away before the end
+      if (k !== 1) continue;   // half-way through the visit, when the fox has stopped
+      const [x, y, w, h] = (await info(p)).place, ring = 390 * .68 * .97;   // the ring is .97 m wide, and the picture has 68 % of the width to a metre
+      if (near) expect(Math.max(x - 195, 195 - x - w, 0) / ring, 'close to the fire').toBeLessThan(near);
+      if (['troll', 'nisse', 'couple'].includes(kind)){ expect(y + h, 'on the ground, not on the edge of the screen').toBeLessThan(780 * .97); expect(y + h, 'in front of the ring').toBeGreaterThan(780 * .8); }
+      if (kind === 'fox') expect(y + h, 'right behind the ring').toBeGreaterThan(780 * .69);
+    }
+    await p.evaluate(() => window.__vardeTest.FireWood.show()); await p.clock.runFor(500);   // back to chance
+    expect(await p.evaluate(() => window.__vardeTest.FireWood.guest)).toBeNull();
+    await settle(p, err); await ctx.close();
+  });
+  test('how often guests come follows the same choice: Av never, Ofte within 3 minutes', async ({browser}) => {
+    for (const [mode, within] of [['off', null], ['often', 3]]){
+      const {ctx, p, err} = await open(browser, {fireGuests:mode}, {clock:true});
+      await light(p); let first = null;
+      for (let m = 1; m <= 12 && first === null; m++){ await p.clock.fastForward('01:00'); await p.clock.runFor(200); if (await p.evaluate(() => window.__vardeTest.FireWood.guest)) first = m; }
+      if (within === null) expect(first).toBeNull(); else { expect(first).not.toBeNull(); expect(first).toBeLessThanOrEqual(within); }
+      await settle(p, err); await ctx.close();
+    }
+  });
+  test('reduced motion: one still picture of the forest, and holding changes nothing', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, null, {opts:{reducedMotion:'reduce'}});
+    await light(p); await painted(p); await p.waitForTimeout(300);
+    expect(await band(p, .55, .8) - await band(p, .05, .3)).toBeGreaterThan(25);   // the fire and the dark forest, not one colour
+    const a = await pic(p); await holdAt(p, 195, 300, 1700); await p.waitForTimeout(600); expect(await pic(p)).toBe(a);
+    await slideOut(p); await settle(p, err); await ctx.close();
+  });
+  test('turned on its side, the forest is painted again in the new size', async ({browser}) => {
+    // GitHub's browser goes to real full screen, and such a window can't be given a new size; here the phone has none, as an iPhone
+    const {ctx, p, err} = await open(browser, null, {init:() => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; }});
+    await light(p); await painted(p);
+    await p.setViewportSize({width:780, height:390});
+    await expect.poll(() => p.locator('#slFireCv').evaluate(c => [c.width, c.height].join())).toBe('780,390');
+    await painted(p); await p.waitForTimeout(1700);
+    expect(await band(p, .5, .85)).toBeGreaterThan(await band(p, 0, .2));
+    await settle(p, err); await ctx.close();
+  });
+  test('its sound: a limiter, no hiss at the start, every part connected; wood, a log that falls and the owl are heard', async ({browser}) => {
+    // every sound node is counted, with how many times it is led on to another; the sound's clock is said to run, as a machine without a loudspeaker may never start it
+    const {ctx, p, err} = await open(browser, null, {clock:true, init:() => {
+      Object.defineProperty(AudioContext.prototype, 'state', {get:() => 'running'});
+      window.__nodes = []; const P = BaseAudioContext.prototype, C = AudioNode.prototype.connect;
+      for (const m of ['Gain', 'BiquadFilter', 'Convolver', 'StereoPanner', 'BufferSource', 'DynamicsCompressor']){ const f = P['create' + m]; P['create' + m] = function(...a){ const n = f.apply(this, a); window.__nodes.push({m, n, out:0}); return n; }; }
+      AudioNode.prototype.connect = function(...a){ const q = window.__nodes.find(x => x.n === this); if (q) q.out++; return C.apply(this, a); };
+      window.__bufs = []; const B = P.createBuffer; P.createBuffer = function(c, n, r){ window.__bufs.push(r === 32000 ? 'owl' : Math.round(n / r * 1000)); return B.call(this, c, n, r); };   // its small sounds, by length in ms; the owl's voice is made at 32 kHz
+    }});
+    const nodes = () => p.evaluate(() => ({rooms:window.__nodes.filter(x => x.m === 'Convolver').length, loose:window.__nodes.filter(x => !x.out).map(x => x.m)}));
+    const heard = async (b, what) => { expect(await p.evaluate(b => window.__bufs.filter(x => x === b).length, b), what).toBeGreaterThan(0); expect((await nodes()).loose, what).toEqual([]); };
+    await light(p); await p.clock.runFor(3000);
+    const s = await p.evaluate(() => window.__vardeTest.FireWood.soundInfo());
+    expect(s).toMatchObject({limiter:true, hiss:0, mid:true, fizz:true}); expect(s.bed).toBeLessThan(.2); expect(s.fizzMax).toBeLessThan(.02);
+    expect(await nodes()).toEqual({rooms:1, loose:[]});
+    for (const b of [260, 420, 'owl']) expect(await p.evaluate(b => window.__bufs.includes(b), b), `${b} not yet`).toBe(false);
+    await holdAt(p, 195, 300, 1700); await p.clock.runFor(3000); await heard(260, 'new wood knocks');
+    await p.evaluate(() => window.__vardeTest.FireWood.show('owl')); await p.clock.runFor(6000); await heard('owl', 'the owl calls'); await p.evaluate(() => window.__vardeTest.FireWood.show());
+    await p.clock.fastForward('18:20'); await p.clock.runFor(2000);
+    for (let k = 0; k < 40 && (await info(p)).up === 4; k++) await p.clock.runFor(5000);   // until the first log falls, which is seen and heard
+    await p.clock.runFor(1500); expect((await info(p)).up).toBe(3); await heard(420, 'a log falls');
+    await slideOut(p); expect(await p.evaluate(() => window.__vardeTest.FireWood.soundInfo())).toBeNull();
     await settle(p, err); await ctx.close();
   });
 });

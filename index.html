@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ShBTBUmH6tNbWLJycOoUCNSTJX80Oc/vCJhizWWUog8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gezbs2o5AdnX8Myutff77bRYaraAtBnrIMvqg19BCXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1264,6 +1264,7 @@ body.night .sos-btn .fill{background:currentColor;opacity:.3}
 .slight canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .slight canvas[hidden]{display:none}
 .slight.fire .sl-note{white-space:pre-line;color:rgba(255,244,228,.95);text-shadow:0 1px 3px rgba(40,8,0,.7)}
+.slight.fire.wood .sl-note{color:rgba(255,246,232,.97);text-shadow:0 1px 2px rgba(20,8,0,.85),0 0 7px rgba(20,8,0,.8),0 0 18px rgba(20,8,0,.6)}
 .slight.fire .sl-track{background:rgba(40,10,0,.35);border-color:rgba(255,230,200,.25)}
 .slight.fire .sl-track span{color:rgba(255,240,220,.9)}
 .slight.fire .sl-knob{background:rgba(255,245,230,.9)}
@@ -1737,8 +1738,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.25';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 265;         // raised on every commit, together with CACHE ('varde-b265') in sw.js
+const APP_VERSION = '0.99.26';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 266;         // raised on every commit, together with CACHE ('varde-b266') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1806,7 +1807,7 @@ const UI = {
     mainBadge:'Main list', stdHint:'The standard list follows the app language. To change it, make your own copy.',
     useMain:'Use as main list', useMainHint:'Shown on the front page instead of the current main list. One list at a time.', isMainHint:'This is the list on the front page now.', isMainOwnHint:'This list is on the front page now. Switch off to go back to the standard list.',
     useTrip:'Add as trip type', useTripHint:'Its items are added to the main list when you switch the trip type on under Trip type.',
-    fieldSec:'Outdoor mode', fgLbl:'Campfire', fgOn:'Visitors by the fire', fgOnHint:'Animals, people and creatures from folk tales may drop by the fire.', batLbl:'Battery', saverOn:'Battery saver', saverHint:'Dark and true black, no motion, and the screen may sleep in Outdoor mode. Brightness is set on your [[g:phone#battery|phone]].', saverMsg:'Battery saver is on – the screen may sleep', saverTag:'battery saver',
+    fieldSec:'Outdoor mode', fgLbl:'Campfire', fwOn:'Fire in the forest', fwHint:'An old fire ring among the trees, not just flames.', fgOn:'Visitors by the fire', fgOnHint:'Animals, people and creatures from folk tales may drop by the fire.', batLbl:'Battery', saverOn:'Battery saver', saverHint:'Dark and true black, no motion, and the screen may sleep in Outdoor mode. Brightness is set on your [[g:phone#battery|phone]].', saverMsg:'Battery saver is on – the screen may sleep', saverTag:'battery saver',
     skySec:'The sky', skyLineOn:'Notice on Pakkliste', skyLineHint:'A line about supermoons, big meteor showers and eclipses the day before and on the day.', icsLbl:'In your calendar', skyActive:(a, b) => `active ${a}\u2060–\u2060${b}`,
     stdTrips:'Trip types', stdTripsOn:'Show under Trip type', stdTripsHint:"The standard list's trip types are shown under Trip type in your main list. The ones switched on always show.", stdTripsAlways:'Always on with the standard list.', stdTripsLock:'Use one of your own lists as main list to change this', stdTripsN:n => `${n} on`,
     makeCopy:'Make my own copy', share:'Share', stdList:'Standard list', ownLists:'Your own lists',
@@ -1906,7 +1907,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
       ['Cold and battery','<p>Cold drains the battery fast, and the phone can shut down even with charge left. Keep it in an inner pocket close to your body, and keep the power bank warm too. Low power mode, lower brightness and flight mode when you do not need coverage all save battery. Lower brightness saves the most. On phones with an OLED screen, dark screens also use a little less power, so a <b>night light</b> helps as well. <b>Battery saver</b> in Settings makes the app dark and still.</p>', 'battery'],
       ['Gloves and cold fingers','<p>Thin touchscreen gloves work on most phones. Many Android phones have a glove mode in the display settings that makes the screen more sensitive. In this app, <b>Outdoor mode</b> gives larger text and buttons.</p>'],
       ['Before you go','<p>Download offline maps and charge everything. This app works without coverage once it is installed. But never depend on the phone for safety: bring map and compass, and a satellite messenger or emergency beacon for areas without coverage.</p>'],
-      ['Outdoor mode in this app','<p><b>Outdoor mode</b> gives larger text and buttons, keeps the screen on, and locks editing so nothing can be deleted by accident. Only clear, single taps count, so water drops are less likely to tick anything. A mountain sign at the top shows that it is on.</p><p>The list is folded into one box with the list’s name and how much is packed. Tap it to open the list. Trip types are not shown in Outdoor mode: choose them before the trip, with Outdoor mode off.</p><p><b>Lock list</b> switches on with Outdoor mode, so a wet screen or a glove cannot tick anything. Tap Lock list when you want to tick while you pack; it goes back to how it was when Outdoor mode is switched off.</p><p><b>Rain lock</b>, the button with the blue outline at the top, stops all changes, but you can still scroll and read. While it is on, the button shines blue. Use it in rain, with gloves and whenever the phone is in a pocket or the pack with the app open.</p><ul><li>Hold <b>Navigate</b> to change page, open sections or read your notes. Navigation stays open for a few seconds, and each tap extends it. Ticks and changes stay locked the whole time.</li><li>Hold <b>Unlock</b> at the bottom, or the Rain lock button itself, to turn it off.</li><li>Holding a night light or Campfire still gives light. To change the colour with a tap, hold <b>Navigate</b> first.</li><li>If you tap something while it is locked, a message under the header says what you can do.</li><li>In Settings (the gear at the top) you can let Rain lock come back on by itself 30 seconds after you unlock.</li></ul><p><b>Battery:</b> Outdoor mode keeps the screen on, which drains the battery in a pocket. Press the power button before the phone goes in a pocket or the pack: the app is where you left it when you turn the screen on again, and Rain lock is still on.</p><p><b>Red night light</b> turns the app red so you keep your night vision; it is also the best light before sleep. <b>Green night light</b> is easier to read at low brightness, but costs a little more night vision. Hold either of them, or <b>Campfire</b>, to use the whole screen as a light; slide the handle at the bottom to unlock. Brightness is set on the phone.</p><p><b>Campfire</b> turns the screen into a small fire that crackles. The sound comes in slowly; set the volume with the phone’s buttons. The fire burns down to embers over 45 minutes: hold one finger still on the screen to add wood. When it has burned out, the sound fades, soft Z’s rise from the embers, and the phone may turn off the screen as usual; the embers are still there when you wake it. Sit long enough and you may get a visitor (set how often in Settings). Want the fire on the TV at the cabin? Turn the phone sideways and mirror the screen to the TV.</p>'],
+      ['Outdoor mode in this app','<p><b>Outdoor mode</b> gives larger text and buttons, keeps the screen on, and locks editing so nothing can be deleted by accident. Only clear, single taps count, so water drops are less likely to tick anything. A mountain sign at the top shows that it is on.</p><p>The list is folded into one box with the list’s name and how much is packed. Tap it to open the list. Trip types are not shown in Outdoor mode: choose them before the trip, with Outdoor mode off.</p><p><b>Lock list</b> switches on with Outdoor mode, so a wet screen or a glove cannot tick anything. Tap Lock list when you want to tick while you pack; it goes back to how it was when Outdoor mode is switched off.</p><p><b>Rain lock</b>, the button with the blue outline at the top, stops all changes, but you can still scroll and read. While it is on, the button shines blue. Use it in rain, with gloves and whenever the phone is in a pocket or the pack with the app open.</p><ul><li>Hold <b>Navigate</b> to change page, open sections or read your notes. Navigation stays open for a few seconds, and each tap extends it. Ticks and changes stay locked the whole time.</li><li>Hold <b>Unlock</b> at the bottom, or the Rain lock button itself, to turn it off.</li><li>Holding a night light or Campfire still gives light. To change the colour with a tap, hold <b>Navigate</b> first.</li><li>If you tap something while it is locked, a message under the header says what you can do.</li><li>In Settings (the gear at the top) you can let Rain lock come back on by itself 30 seconds after you unlock.</li></ul><p><b>Battery:</b> Outdoor mode keeps the screen on, which drains the battery in a pocket. Press the power button before the phone goes in a pocket or the pack: the app is where you left it when you turn the screen on again, and Rain lock is still on.</p><p><b>Red night light</b> turns the app red so you keep your night vision; it is also the best light before sleep. <b>Green night light</b> is easier to read at low brightness, but costs a little more night vision. Hold either of them, or <b>Campfire</b>, to use the whole screen as a light; slide the handle at the bottom to unlock. Brightness is set on the phone.</p><p><b>Campfire</b> turns the screen into a small fire that crackles. The sound comes in slowly; set the volume with the phone’s buttons. The fire burns down to embers over 45 minutes: hold one finger still on the screen to add wood. When it has burned out, the sound fades, soft Z’s rise from the embers, and the phone may turn off the screen as usual; the embers are still there when you wake it. Sit long enough and you may get a visitor (set how often in Settings). You can also choose a fire in the forest there, an old fire ring among the trees. Want the fire on the TV at the cabin? Turn the phone sideways and mirror the screen to the TV.</p>'],
       ['Emergency functions on your phone','<p>Your phone has its own emergency functions. Learn them at home, since they work a little differently from phone to phone.</p><p><b>Emergency SOS:</b> on most Android phones, five quick presses on the power button start Emergency SOS, which can call the emergency number, alert your emergency contacts and play an alarm. On iPhone, hold the side button and a volume button, or press the side button five times if that is turned on. Check the settings: some phones call after a short countdown, so five presses by accident can become an emergency call. On Android, Emergency SOS does not work with Battery Saver or flight mode on: turn them off when it is urgent, or call the emergency number directly.</p><p><b>Emergency SOS via satellite:</b> on iPhone 14 or later with iOS 26.4 or later you can text 110, 112 and 113 by satellite when you have no phone or Wi-Fi coverage. In Norway this is a trial from 29 September 2026. Your position is sent with the message. You must be outdoors with a clear view of the sky and the horizon; dense foliage, mountains and canyons can block it. North of latitude 62° it may not work. Try the demo under Emergency SOS in Settings before the trip.</p><p><b>Emergency information on the lock screen:</b> add emergency contacts and medical information, in the settings under safety and emergency (Android) or as Medical ID in the Health app (iPhone), and turn on showing it when the screen is locked. Rescuers can then see it without unlocking the phone, but so can anyone else who finds it.</p><p><b>Torch:</b> in the quick settings (Android) and in Control Centre (iPhone). The light can be used for the signals in Emergency.</p><p><b>Emergency mode in this app:</b> open Emergency mode once at home and allow location when the phone asks. Emergency mode fetches your position as soon as it opens, so you do not meet the question for the first time when it matters.</p><p>[[g:emergency#signals|Emergency: Signals]]</p>', 'sos']
     ],
     sunCond:['Overcast','Partly cloudy','Normal sun','Strong sun','High mountains and sea'], sunCat:'Cat.', sunVlt:'VLT is how much visible light the lens lets through. The categories follow the EU standard for sunglasses.',
@@ -2076,7 +2077,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     mainBadge:'Hovedliste', stdHint:'Standardlisten følger språket i appen. Vil du endre den, lag din egen kopi.',
     useMain:'Bruk som hovedliste', useMainHint:'Vises på forsiden i stedet for nåværende hovedliste. Én liste om gangen.', isMainHint:'Dette er listen som vises på forsiden nå.', isMainOwnHint:'Denne listen vises på forsiden nå. Slå av for å gå tilbake til standardlisten.',
     useTrip:'Legg til i turtype', useTripHint:'Tingene i listen legges til i hovedlisten når du slår på turtypen under Turtype.',
-    fieldSec:'Utemodus', fgLbl:'Bål', fgOn:'Besøk ved bålet', fgOnHint:'Dyr, folk og eventyrvesener kan komme innom bålet.', batLbl:'Batteri', saverOn:'Spar batteri', saverHint:'Mørk og helsvart, ingen bevegelse, og skjermen kan slukne i Utemodus. Lysstyrken stiller du på [[g:phone#battery|mobilen]].', saverMsg:'Spar batteri er på – skjermen kan slukne', saverTag:'spar batteri',
+    fieldSec:'Utemodus', fgLbl:'Bål', fwOn:'Bål i skogen', fwHint:'En gammel bålplass mellom trærne, i stedet for bare flammer.', fgOn:'Besøk ved bålet', fgOnHint:'Dyr, folk og eventyrvesener kan komme innom bålet.', batLbl:'Batteri', saverOn:'Spar batteri', saverHint:'Mørk og helsvart, ingen bevegelse, og skjermen kan slukne i Utemodus. Lysstyrken stiller du på [[g:phone#battery|mobilen]].', saverMsg:'Spar batteri er på – skjermen kan slukne', saverTag:'spar batteri',
     skySec:'Himmelen', skyLineOn:'Varsel på Pakkliste', skyLineHint:'En linje om supermåner, store stjerneskudd og formørkelser dagen før og på dagen.', icsLbl:'I kalenderen', skyActive:(a, b) => `aktive ${a}\u2060–\u2060${b}`,
     stdTrips:'Turtyper', stdTripsOn:'Vis under Turtype', stdTripsHint:'Turtypene fra standardlisten vises under Turtype i hovedlisten din. De som er slått på, vises alltid.', stdTripsAlways:'Alltid på med standardlisten.', stdTripsLock:'Bruk en egen liste som hovedliste for å endre', stdTripsN:n => `${n} på`,
     makeCopy:'Lag egen kopi', share:'Del', stdList:'Standardliste', ownLists:'Dine egne lister',
@@ -2176,7 +2177,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
       ['Kulde og batteri','<p>Kulde tapper batteriet raskt, og mobilen kan slå seg av selv med strøm igjen. Ha den i en innerlomme tett inntil kroppen, og hold powerbanken varm også. Strømsparemodus, lavere lysstyrke og flymodus når du ikke trenger dekning sparer batteri. Lavere lysstyrke sparer mest. På mobiler med OLED-skjerm bruker mørke skjermer i tillegg litt mindre strøm, så <b>nattlyset</b> hjelper også. <b>Spar batteri</b> i Innstillinger gjør appen mørk og stille.</p>', 'battery'],
       ['Hansker og kalde fingre','<p>Tynne hansker for berøringsskjerm fungerer på de fleste mobiler. Mange Android-mobiler har hanskemodus i skjerminnstillingene, som gjør skjermen mer følsom. I appen gir <b>Utemodus</b> større tekst og knapper.</p>'],
       ['Før turen','<p>Last ned offline kart og lad alt. Denne appen virker uten dekning når den er installert. Men vær aldri avhengig av mobilen for sikkerheten: ha med kart og kompass, og satellittkommunikator eller nødpeilesender der det ikke er dekning.</p>'],
-      ['Utemodus i appen','<p><b>Utemodus</b> gir større tekst og knapper, holder skjermen påslått, og låser redigering så ingenting kan slettes ved et uhell. Bare tydelige enkelttrykk teller, så vanndråper krysser sjeldnere av noe. Et fjellmerke øverst viser at den er på.</p><p>Listen er samlet i én boks med listens navn og hvor mye som er pakket. Trykk på den for å åpne listen. Turtypene vises ikke i Utemodus: velg dem før turen, med Utemodus av.</p><p><b>Lås listen</b> slås på sammen med Utemodus, så våt skjerm eller hansker ikke krysser av noe. Trykk Lås listen når du vil krysse av mens du pakker; den går tilbake til slik den var når Utemodus slås av.</p><p><b>Regnlås</b>, knappen med blå ramme øverst, stopper alle endringer, men du kan fortsatt rulle og lese. Mens den er på, lyser knappen blått. Bruk den i regn, med hansker og hver gang mobilen ligger i lomma eller sekken med appen åpen.</p><ul><li>Hold <b>Naviger</b> for å bytte side, åpne seksjoner eller lese notatene. Navigeringen er åpen i noen sekunder, og hvert trykk forlenger den. Avkrysning og endringer er låst hele tiden.</li><li>Hold <b>Lås opp</b> nederst, eller selve Regnlås-knappen, for å slå den av.</li><li>Et hold på nattlysene eller Bål gir fortsatt lys. Vil du bytte farge med et trykk, holder du <b>Naviger</b> først.</li><li>Trykker du på noe mens alt er låst, sier en melding under toppen hva du kan gjøre.</li><li>Under Innstillinger (tannhjulet øverst) kan du la Regnlås slå seg på igjen av seg selv 30 sekunder etter at du har låst opp.</li></ul><p><b>Batteri:</b> Utemodus holder skjermen på, og det tapper batteriet i lomma. Trykk av/på-knappen før mobilen går i lomma eller sekken: appen er der du forlot den når du slår på skjermen igjen, og Regnlås er fortsatt på.</p><p><b>Rødt nattlys</b> gjør appen rød, så du beholder nattsynet; det er også best før du skal sove. <b>Grønt nattlys</b> er lettere å lese ved lav lysstyrke, men koster litt mer av nattsynet. Hold en av dem, eller <b>Bål</b>, for å bruke hele skjermen som lys; dra knappen nederst for å låse opp. Lysstyrken stiller du på mobilen.</p><p><b>Bål</b> gjør skjermen til et lite bål som knitrer. Lyden kommer sakte; volumet stiller du med knappene på mobilen. Bålet brenner ned til glør i løpet av 45 minutter: hold en finger stille på skjermen for å legge på ved. Når bålet har brent ut, stilner lyden, myke Z-er stiger fra glørne, og mobilen kan slå av skjermen som vanlig; glørne er der fortsatt når du vekker den. Sitter du lenge nok, kan du få besøk (hvor ofte stiller du under Innstillinger). Vil du ha bålet på TV-en på hytta? Snu mobilen og speil skjermen til TV-en.</p>'],
+      ['Utemodus i appen','<p><b>Utemodus</b> gir større tekst og knapper, holder skjermen påslått, og låser redigering så ingenting kan slettes ved et uhell. Bare tydelige enkelttrykk teller, så vanndråper krysser sjeldnere av noe. Et fjellmerke øverst viser at den er på.</p><p>Listen er samlet i én boks med listens navn og hvor mye som er pakket. Trykk på den for å åpne listen. Turtypene vises ikke i Utemodus: velg dem før turen, med Utemodus av.</p><p><b>Lås listen</b> slås på sammen med Utemodus, så våt skjerm eller hansker ikke krysser av noe. Trykk Lås listen når du vil krysse av mens du pakker; den går tilbake til slik den var når Utemodus slås av.</p><p><b>Regnlås</b>, knappen med blå ramme øverst, stopper alle endringer, men du kan fortsatt rulle og lese. Mens den er på, lyser knappen blått. Bruk den i regn, med hansker og hver gang mobilen ligger i lomma eller sekken med appen åpen.</p><ul><li>Hold <b>Naviger</b> for å bytte side, åpne seksjoner eller lese notatene. Navigeringen er åpen i noen sekunder, og hvert trykk forlenger den. Avkrysning og endringer er låst hele tiden.</li><li>Hold <b>Lås opp</b> nederst, eller selve Regnlås-knappen, for å slå den av.</li><li>Et hold på nattlysene eller Bål gir fortsatt lys. Vil du bytte farge med et trykk, holder du <b>Naviger</b> først.</li><li>Trykker du på noe mens alt er låst, sier en melding under toppen hva du kan gjøre.</li><li>Under Innstillinger (tannhjulet øverst) kan du la Regnlås slå seg på igjen av seg selv 30 sekunder etter at du har låst opp.</li></ul><p><b>Batteri:</b> Utemodus holder skjermen på, og det tapper batteriet i lomma. Trykk av/på-knappen før mobilen går i lomma eller sekken: appen er der du forlot den når du slår på skjermen igjen, og Regnlås er fortsatt på.</p><p><b>Rødt nattlys</b> gjør appen rød, så du beholder nattsynet; det er også best før du skal sove. <b>Grønt nattlys</b> er lettere å lese ved lav lysstyrke, men koster litt mer av nattsynet. Hold en av dem, eller <b>Bål</b>, for å bruke hele skjermen som lys; dra knappen nederst for å låse opp. Lysstyrken stiller du på mobilen.</p><p><b>Bål</b> gjør skjermen til et lite bål som knitrer. Lyden kommer sakte; volumet stiller du med knappene på mobilen. Bålet brenner ned til glør i løpet av 45 minutter: hold en finger stille på skjermen for å legge på ved. Når bålet har brent ut, stilner lyden, myke Z-er stiger fra glørne, og mobilen kan slå av skjermen som vanlig; glørne er der fortsatt når du vekker den. Sitter du lenge nok, kan du få besøk (hvor ofte stiller du under Innstillinger). Der kan du også velge bål i skogen, en gammel bålplass mellom trærne. Vil du ha bålet på TV-en på hytta? Snu mobilen og speil skjermen til TV-en.</p>'],
       ['Nødfunksjoner på mobilen','<p>Mobilen har egne nødfunksjoner. Lær dem hjemme, for de virker litt ulikt fra mobil til mobil.</p><p><b>Nød-SOS:</b> på de fleste Android-mobiler starter fem raske trykk på av/på-knappen Nød-SOS, som kan ringe nødnummeret, varsle nødkontaktene dine og spille av en alarm. På iPhone holder du inne sideknappen og en volumknapp, eller trykker sideknappen fem ganger hvis det er slått på. Sjekk innstillingene: noen mobiler ringer etter en kort nedtelling, så fem trykk ved et uhell kan bli en nødsamtale. På Android virker ikke Nød-SOS med strømsparemodus eller flymodus på: slå dem av når det haster, eller ring nødnummeret direkte.</p><p><b>Nød-SOS via satellitt:</b> på iPhone 14 eller nyere med iOS 26.4 eller nyere kan du sende melding til 110, 112 og 113 via satellitt når du er uten mobil- og wifi-dekning. I Norge er dette en prøveordning fra 29. september 2026. Posisjonen din sendes med meldingen. Du må være ute med fri sikt mot himmelen og horisonten; tett løv, fjell og kløfter kan stenge. Nord for 62. breddegrad virker den kanskje ikke. Prøv demoen under Nød-SOS i Innstillinger før turen.</p><p><b>Nødinformasjon på låseskjermen:</b> legg inn nødkontakter og medisinsk informasjon, i innstillingene under sikkerhet og nød (Android) eller som Medisinsk ID i Helse-appen (iPhone), og slå på at den vises når skjermen er låst. Da kan redningsfolk se den uten å låse opp mobilen, men det kan også alle andre som finner den.</p><p><b>Lommelykt:</b> ligger i hurtiginnstillingene (Android) og i Kontrollsenter (iPhone). Lyset kan brukes til signalene i Nødsituasjon.</p><p><b>Nødmodus i appen:</b> åpne Nødmodus én gang hjemme og tillat posisjon når mobilen spør. Nødmodus henter posisjonen med en gang den åpnes, og da slipper du å møte spørsmålet for første gang når det haster.</p><p>[[g:emergency#signals|Nødsituasjon: Signaler]]</p>', 'sos']
     ],
     sunCond:['Overskyet','Delvis skyet','Vanlig sol','Sterk sol','Høyfjell og sjø'], sunCat:'Kat.', sunVlt:'VLT er hvor mye synlig lys glasset slipper gjennom. Kategoriene følger EU-standarden for solbriller.',
@@ -2572,7 +2573,7 @@ const onOff = v => typeof v === 'boolean';
 const BK_SET = {
   skin:['fjell', v => typeof v === 'string' && own(SKINS, v)], theme:['', v => v === 'dark' || v === 'light'],
   black:[false, onOff], pattern:[false, onOff], patMove:[false, onOff], skinSound:[true, onOff],
-  autoRelock:[false, onOff], fireGuests:['rare', v => FG_MODES.includes(v)], skyOff:[false, onOff], stdTrips:[true, onOff],
+  autoRelock:[false, onOff], fireGuests:['rare', v => FG_MODES.includes(v)], fireView:['', v => v === 'wood'], skyOff:[false, onOff], stdTrips:[true, onOff],
   moonRS:[true, onOff], skyRiseSet:[true, onOff], skyNow:[true, onOff], stSort:['bright', v => v === 'bright' || v === 'high']
 };
 // the choices in src that differ from the standard, checked; used both for writing a backup and for reading one
@@ -2860,7 +2861,7 @@ document.addEventListener('visibilitychange', () => {
 /* Start på nytt resets everything that does not delete anything the user has added. These settings
    are deleted, so the app's defaults apply. Kept: lists, notes, noteColors, priv/privFail, links, packW, every Planlegg figure
    (calc, fuelCalc, foodCalc, wind, drinkCalc), pos, the backup record (bkLast, bkSig, bkDirtyT, bkSnooze), lang, introDone. */
-const START_OVER_KEYS = ['skin', 'pattern', 'patMove', 'theme', 'black', 'skinSound', 'skyOff', 'skyHide', 'autoRelock', 'fireGuests', 'fgLast',
+const START_OVER_KEYS = ['skin', 'pattern', 'patMove', 'theme', 'black', 'skinSound', 'skyOff', 'skyHide', 'autoRelock', 'fireGuests', 'fgLast', 'fireView',
   'saver', 'nightHue', 'sosHue', 'stdTrips', 'planOrder', 'gOpen', 'stSort', 'skyNow', 'skyRiseSet', 'moonRS', 'cLast'];
 function foldStart(){
   state.std = state.std || {done:{}, modes:{}, light:{}, open:{}};
@@ -2906,7 +2907,7 @@ let extraFrom = new Map(), tripGrp = new Map(), tripMark = new Set();
 // A built-in trip type is one category (tripMark: the small «turtype» mark); an own list added as a trip type is
 // its own group (tripGrp: category id → list id), drawn under its name with its own count.
 const builtinModes = () => [...new Set(stdList().cats.filter(c => c.mode && own(MODES, c.mode)).map(c => c.mode))];
-// the Turtyper card's switch in Dine lister (a setting: not in the backup; Start på nytt switches it on again); on unless set to false
+// the Turtyper card's switch in Dine lister (a setting: in the backup; Start på nytt switches it on again); on unless set to false
 const stdTripsOn = () => state.stdTrips !== false;
 function visibleCats(l){
   const m = l.modes || {};
@@ -3180,7 +3181,7 @@ var bgSync = null;   // set by the backgrounds behind the pages (below), called 
 let skinView = null;   // the skin shown in full screen (held in Utseende), or null
 let metaKey = '';   // what the theme-color meta was last read for (bodyClasses)
 function bodyClasses(){
-  document.body.setAttribute('data-skin', SKINS[state.skin] ? state.skin : 'fjell');
+  document.body.setAttribute('data-skin', own(SKINS, state.skin) ? state.skin : 'fjell');
   document.body.classList.toggle('notlist', tab !== 'list');
   document.body.classList.toggle('field', !!state.field);
   document.body.classList.toggle('black', !!(state.black || state.saver));   // true black in dark mode; always with Spar batteri
@@ -4083,12 +4084,14 @@ function renderSettings(){
       hid.map(n => `<button class="sky-hidden" data-nav data-act="openGuide" ${skyGuideAttr(n.ev)}>${esc(n.text)} <span aria-hidden="true">›</span></button>`).join('') +
       `<span class="f-lbl">${T.icsLbl}</span><div class="ics-set"><p class="tool-tip">${T.icsSecTxt}</p>${far ? `<p class="tool-tip ics-far">${T.icsFar}</p>` : ''}<div class="row-btns"><button class="btn${lit && !skyLit ? ' runlight' : ''}" data-act="skyIcs">${T.icsBtn}</button></div><p class="calc-basis">${T.icsNote}</p></div>`);
   }
-  // one «Utemodus» section: Regnlås (auto-relock, off by default), Bål (how often a guest comes by)
-  // and Batteri (Spar batteri, state.saver); all three are settings: not in the backup, and Start på nytt puts them back
+  // one «Utemodus» section: Regnlås (auto-relock, off by default), Bål (which fire, and how often a guest comes by)
+  // and Batteri (Spar batteri, state.saver). All are settings that Start på nytt puts back; they are in the backup, apart from Spar batteri
   const fg = fireGuests();
   html += sec(T.fieldSec, `<span class="f-lbl ute-first" data-ute>${T.lockScreen}</span><div class="role"><button class="switch" data-act="autoRelock" aria-pressed="${!!state.autoRelock}" aria-label="${T.relockOn}"><i></i></button>
     <div><b>${T.relockOn}</b><span>${T.relockHint}</span></div></div>
-    <span class="f-lbl">${T.fgLbl}</span><div class="role"><button class="switch" data-act="fireOn" aria-pressed="${fg !== 'off'}" aria-label="${esc(T.fgOn)}"><i></i></button>
+    <span class="f-lbl">${T.fgLbl}</span><div class="role"><button class="switch" data-act="fireView" aria-pressed="${fireWood()}" aria-label="${esc(T.fwOn)}"><i></i></button>
+    <div><b>${T.fwOn}</b><span>${T.fwHint}</span></div></div>
+    <div class="role"><button class="switch" data-act="fireOn" aria-pressed="${fg !== 'off'}" aria-label="${esc(T.fgOn)}"><i></i></button>
     <div><b>${T.fgOn}</b><span>${T.fgOnHint}</span></div></div>
     <div class="seg fg-seg${fg === 'off' ? ' off' : ''}" role="group" aria-label="${esc(T.fgOn)}">${FG_MODES.filter(v => v !== 'off').map(v => `<button data-act="fireGuests" data-v="${v}" aria-pressed="${(fg === 'off' ? fgLast() : fg) === v}"${fg === 'off' ? ' disabled' : ''}>${T.fg[v]}</button>`).join('')}</div>
     <span class="f-lbl">${T.batLbl}</span><div class="role"><button class="switch" data-act="saver" aria-pressed="${!!state.saver}" aria-label="${esc(T.saverOn)}"><i></i></button>
@@ -4121,7 +4124,7 @@ const fireGuests = () => FG_MODES.indexOf(state.fireGuests) >= 0 ? state.fireGue
 // the step to come back to when «Besøk ved bålet» is switched on again (state.fgLast; Sjelden if none)
 const fgLast = () => ['rare', 'some', 'often'].indexOf(state.fgLast) >= 0 ? state.fgLast : 'rare';
 /* the calculators on Planlegg in the order the user dragged them to (state.planOrder, a setting:
-   not in the backup; Start på nytt deletes it). Unknown keys are dropped, missing ones follow in the default order. */
+   in the backup; Start på nytt deletes it). Unknown keys are dropped, missing ones follow in the default order. */
 const PLAN_ORDER = ['food', 'fuel', 'drinking', 'weight', 'water', 'wind'];
 function planOrder(){
   const got = Array.isArray(state.planOrder) ? state.planOrder.filter((k, i, a) => PLAN_ORDER.indexOf(k) >= 0 && a.indexOf(k) === i) : [];
@@ -9967,8 +9970,9 @@ main.addEventListener('click', async e => {
     return;
   }
   if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
-  if ((act === 'fireGuests' || act === 'fireOn') && state.field){ lockToast(t().fieldEditMsg, true); return; }   // Utemodus guard, as on the other switches (note from the #113 review)
+  if ((act === 'fireGuests' || act === 'fireOn' || act === 'fireView') && state.field){ lockToast(t().fieldEditMsg, true); return; }   // Utemodus guard, as on the other switches (note from the #113 review)
   if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0 && fireGuests() !== 'off'){ state.fireGuests = b.dataset.v; if (b.dataset.v !== 'off') state.fgLast = b.dataset.v; save(); render(); } return; }
+  if (act === 'fireView'){ state.fireView = fireWood() ? '' : 'wood'; save(); render(); return; }
   if (act === 'fireOn'){ const g = fireGuests(); if (g === 'off') state.fireGuests = fgLast(); else { state.fgLast = g; state.fireGuests = 'off'; } save(); render(); return; }
   if (act === 'resetRate'){ const f = fuelState(); delete f.perLc[f.fuel]; save(); render(); return; }
   if (act === 'drinkNight'){ const d = drinkState(); d.night = !d.night; save(); render(); return; }
@@ -11526,7 +11530,7 @@ function slFs(){
   const d = document.documentElement;
   try { if (d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({navigationUI:'hide'}).catch(() => {}); } catch(e){}
 }
-function slStop(){ if (slRaf) cancelAnimationFrame(slRaf); slRaf = null; clearTimeout(slTimer); slTimer = null; Fire.stop(); }
+function slStop(){ if (slRaf) cancelAnimationFrame(slRaf); slRaf = null; clearTimeout(slTimer); slTimer = null; fireNow.stop(); }
 /* SOS on the screen, white: • • • — — — • • • (short 1 unit, long 3, gap 1, between letters 3, before repeating 7).
    One unit is 300 ms, so it never flashes more than about twice a second. */
 const SOS_SEQ = [1, 1, 1, 1, 1, 3, 3, 1, 3, 1, 3, 3, 1, 1, 1, 1, 1, 7];
@@ -12325,6 +12329,451 @@ document.addEventListener('visibilitychange', () => {
 function show(kind){ FORCE = GUESTS[kind] ? kind : null; visitor = null; if (FORCE) nextVisitor = lastT + .3; else planNext(lastT, false); }
 return { start, stop, addWood, resumeAudio, show, soundInfo, get guest(){ return visitor && visitor.kind; }, get running(){ return running; }, get sleeping(){ return sleeping; } };
 })();
+
+/* ---------- Bål i skogen ----------
+   The other campfire (state.fireView 'wood', the switch «Bål i skogen» in Innstillinger): an old stone ring in the forest at night, drawn by the
+   scene «bal» in SkinArt, with a sound of its own, a burn-down to embers over 45 minutes, and the same guests, who sit by the ring. It has the
+   same calls as Fire, and only the one that is chosen runs. Reduced motion: one still picture. */
+const FireWood = (() => {
+/* ---------- sound: generated, no files ----------
+   The crackles have the shape of those in Fire: about ten a second at full fire, spread over 30 dB, 2.5–7.5 kHz, dry and short, each with a small
+   low body. They come from where they happen (left or right in the pile), a strong one throws up a spark, some come as a spatter from one
+   pocket of sap, and some have the tone of wood in them. The low breath follows the flames on the screen and goes with them, so that the
+   last hour of embers is a thin, light tinkling and no rumble. A log that falls or is put on is heard as it is seen. */
+let ac = null, master = null, limiter = null, bedG = null, midG = null, fizzG = null, hissG = null, room = null, popTimer = null, nextPop = 0, life = 1, sndFrom = 0, sndLevel = .75;
+let near = null, nextBreath = 0, nextHiss = 0, nextFizz = 0, cues = [];   // cues: what the picture shall show, and when it is heard
+const BED = .14, MID = BED * .5, FIZZ = .005;
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), rn = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v;
+function noiseBuf(brown, sec = 2.7){
+  const n = ac.sampleRate * sec | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let last = 0;
+  for (let i = 0; i < n; i++){ const w = Math.random() * 2 - 1; if (brown){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  if (brown){ const f = ac.sampleRate * .3 | 0; for (let i = 0; i < f; i++) d[i] = d[i] * i / f + d[n - f + i] * (1 - i / f); }   // the ends meet without a step
+  return b;
+}
+function sFilt(type, f, q){ const x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+const pan = p => { if (!ac.createStereoPanner) return ac.createGain(); const n = ac.createStereoPanner(); n.pan.value = cl(p, -1, 1); return n; };
+const drone = (buf, at, ...ch) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; let n = s; for (const c of ch){ n.connect(c); n = c; } n.connect(master); s.start(0, at); return s; };
+function startSound(){
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    limiter = ac.createDynamicsCompressor(); limiter.threshold.value = -14; limiter.knee.value = 8; limiter.ratio.value = 4; limiter.attack.value = .002; limiter.release.value = .15; limiter.connect(ac.destination);
+    master = ac.createGain(); master.connect(limiter); near = ac.createGain(); near.gain.value = .72; near.connect(master); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(.75, ac.currentTime + 12);   // builds slowly, like a fire catching
+    sndFrom = performance.now(); sndLevel = .75; cues = [];
+    const white = noiseBuf(false), brown = noiseBuf(true), brown2 = noiseBuf(true); bedG = ac.createGain(); midG = ac.createGain(); fizzG = ac.createGain(); hissG = ac.createGain(); for (const g of [bedG, midG, fizzG, hissG]) g.gain.value = 0;
+    // the breath of the flames: low, a little different on each side; the layer over it is what a phone's speaker can play
+    for (const [b, p, at] of [[brown, -.55, 0], [brown2, .55, 1.1]]){ drone(b, at, sFilt('highpass', 60, .7), sFilt('lowpass', 150, .7), pan(p), bedG); drone(b, at + .9, sFilt('highpass', 170, .7), sFilt('lowpass', 520, .7), pan(p), midG); }
+    drone(white, .5, sFilt('highpass', 1800, .7), sFilt('lowpass', 9000, .7), fizzG); drone(white, 1.3, sFilt('bandpass', 4200, 2), hissG);
+    // the forest answers, short and faint
+    const n = ac.sampleRate * .55 | 0, rb = ac.createBuffer(2, n, ac.sampleRate); let e = 0; for (let c = 0; c < 2; c++){ const d = rb.getChannelData(c); let l = 0; for (let i = 0; i < n; i++){ const u = i / n; l += ((Math.random() * 2 - 1) - l) * (.5 - .34 * u); d[i] = l * Math.pow(1 - u, 2.8) * Math.min(1, i / 300); e += d[i] * d[i]; } } e = Math.sqrt(e / 2); for (let c = 0; c < 2; c++){ const d = rb.getChannelData(c); for (let i = 0; i < n; i++) d[i] /= e; }
+    const rv = ac.createConvolver(), wet = ac.createGain(); rv.normalize = false; rv.buffer = rb; wet.gain.value = .1; rv.connect(wet); wet.connect(master); room = rv;
+    nextPop = ac.currentTime + .3; nextBreath = nextFizz = ac.currentTime; nextHiss = ac.currentTime + 8 + Math.random() * 15; popTimer = setInterval(schedulePops, 60);
+  } catch(e){ ac = null; }
+}
+/* small sounds are made sample by sample, each its own; x is where in the pile (−1 left – 1 right) */
+function play(d, at, x, g, wet){ const b = ac.createBuffer(1, d.length, ac.sampleRate); b.getChannelData(0).set(d); const s = ac.createBufferSource(), v = ac.createGain(), p = pan(x * .75); s.buffer = b; v.gain.value = g; s.connect(v); v.connect(p); p.connect(near); if (wet && room) v.connect(room); s.start(Math.max(ac.currentTime, at)); }
+const grain = ms => new Float32Array(ms * .001 * ac.sampleRate | 0);
+// a narrow band that rings when it is struck
+function ring(d, i0, f, q, len, a, ms){ const sr = ac.sampleRate, k = 2 * Math.sin(Math.PI * Math.min(f, sr * .16) / sr), n = len * sr | 0, dc = Math.exp(-1 / (ms * .001 * sr)); let lo = 0, bp = 0, env = 1; for (let i = i0; i < d.length; i++){ const j = i - i0, w = j < n ? (Math.random() * 2 - 1) * a : 0; for (let o = 0; o < 2; o++){ lo += k * .5 * 2 * bp * .5; bp += k * (w - lo - bp / q) * .5; } if (j > n) env *= dc; d[i] += bp * env; } }
+function low(d, i0, a, len, f = 300){ const sr = ac.sampleRate, k = 1 - Math.exp(-6.283 * f / sr), dc = Math.exp(-1 / (len / 3 * sr)); let z = 0, z2 = 0, e = a; for (let i = i0; i < d.length; i++){ z += ((Math.random() * 2 - 1) * e - z) * k; z2 += (z - z2) * k; d[i] += z2; e *= dc; } }
+// one crackle: a dry tick, its low body, sometimes the tone of the wood; pk = how strong
+function crackle(at, pk, x, f = 1900 * Math.pow(3.6, Math.random())){
+  const d = grain(26 + 60 * Math.min(1, pk * 2)); ring(d, 0, f, rn(1.6, 4), rn(.001, .003), 1.9, rn(1, 5)); if (Math.random() < .6) ring(d, 0, rn(600, 1700), rn(2, 4), .0016, rn(.5, 1.5), rn(3, 9)); d[0] += .35; d[1] -= .3; low(d, 0, 2.9 * (.6 + .4 * life), rn(.008, .022));
+  play(d, at, x, pk, pk > .1); if (pk > .13) cues.push({at, x, n: 1 + (Math.random() * 5 * pk / .35 | 0)});
+}
+// a pocket of sap gives way: a spatter of small ticks from one place
+function spatter(at, x, pk){ const m = 3 + Math.random() * 10 | 0, f = rn(2400, 5600), len = m * 22 + 60, d = grain(len); let t = .001; for (let i = 0; i < m; i++){ const i0 = t * ac.sampleRate | 0; if (i0 > d.length - 200) break; ring(d, i0, f * rn(.8, 1.25), rn(2, 5), rn(.0006, .002), rn(.4, 2.2), rn(.7, 3)); t += -Math.log(1 - Math.random()) * rn(.008, .024); } play(d, at, x, pk, true); if (Math.random() < .7) cues.push({at, x, n: 2 + (Math.random() * 4 | 0)}); }
+// a knock of wood on wood, and the pile giving way: a thud, wood against wood, and embers that crumble
+function knock(at, x, k = 1){ if (!ac) return; const d = grain(260), f = rn(430, 640); for (const [q, a, ms] of [[1, 1, 26], [2.35, .7, 15], [3.9, .45, 9], [6.2, .3, 5]]) ring(d, 0, f * q * rn(.97, 1.03), 9, .0012, a * 3, ms); low(d, 0, 16, .11, 170); play(d, at, x, .2 * k, true); if (Math.random() < .8) knock2(at + rn(.07, .15), x, f * rn(1.1, 1.4), .4 * k); }
+function knock2(at, x, f, k){ const d = grain(120); for (const [q, a, ms] of [[1, 1, 16], [2.4, .7, 9], [4.1, .4, 5]]) ring(d, 0, f * q, 8, .001, a * 3, ms); play(d, at, x, .2 * k, true); }
+function settle(at, x){ if (!ac) return; const d = grain(420); low(d, 0, 26, .16, 150); for (const [q, a, ms] of [[1, 1, 18], [2.6, .6, 10]]) ring(d, 0, 380 * q, 7, .0015, a * 2.4, ms); const m = 26; for (let i = 0; i < m; i++){ const u = Math.pow(Math.random(), 1.6), i0 = u * .36 * ac.sampleRate | 0; ring(d, i0, rn(900, 5200), rn(1.5, 4), rn(.0006, .002), (1 - u) * rn(.2, 1.3), rn(1, 4)); } play(d, at, x, .22, true); for (let i = 0; i < 6; i++) crackle(at + rn(.02, .5), rn(.04, .2), cl(x + rn(-.4, .4), -1, 1)); }
+let breath = () => 1;   // how the flames on the screen stand right now, against what is usual for the fire's age
+function schedulePops(){
+  if (!ac) return; const t = ac.currentTime, lf = Math.pow(life, 1.5), lk = .3 + .7 * life;
+  if (t >= nextBreath){ const k = Math.pow(cl(breath(), .5, 1.4), .5) * Math.pow(10, gauss() * .8 / 20), tc = .09 + Math.random() * .08; bedG.gain.setTargetAtTime(BED * .5 * lf * k, t, tc); midG.gain.setTargetAtTime(MID * .42 * lf * k, t, tc); nextBreath = t + .1 + Math.random() * .1; }
+  nextFizz = Math.max(nextFizz, t); while (nextFizz < t + .15){ fizzG.gain.setTargetAtTime(FIZZ * lk * Math.min(3, Math.pow(10, gauss() * 3 / 20)), nextFizz, .006 + Math.random() * .014); nextFizz += .015 + Math.random() * .03; }   // the fizz flickers on its own, about 3 dB, a new level every 15–45 ms
+  if (t >= nextHiss){ if (life > .3){ const d = 1 + Math.random() * 2; hissG.gain.setTargetAtTime(.018 * life, t, .3); hissG.gain.setTargetAtTime(0, t + d, .4); } nextHiss = t + 20 + Math.random() * 40; }   // sap hiss now and then, only while the fire is going well
+  const lv = .75 * Math.min(1, life / .15); if (performance.now() - sndFrom > 12500 && Math.abs(lv - sndLevel) > .01){ master.gain.setTargetAtTime(lv, t, 1.5); sndLevel = lv; }   // as the last embers die the crackle fades to silence; adding wood brings it back
+  while (nextPop < t + .15){ const x = cl(gauss() * .42, -1, 1), r = Math.random();
+    if (r < .025){ crackle(nextPop, .3 * lk, x, rn(900, 2400)); crackle(nextPop + rn(.004, .03), .2 * lk, x); } else if (r < .075) spatter(nextPop, x, rn(.05, .16) * lk); else if (r < .3) crackle(nextPop, .05 * Math.pow(10, -Math.random()) * (.5 + .5 * life), x, rn(4600, 9000)); else crackle(nextPop, .35 * Math.pow(10, -Math.random() * 1.5) * (.2 + .8 * life), x);
+    nextPop += -Math.log(1 - Math.random()) / (13 * (.22 + .78 * life)); }
+}
+function stopSound(){ clearInterval(popTimer); popTimer = null; cues = []; if (!ac) return; const a = ac; master.gain.setTargetAtTime(0, a.currentTime, .15); setTimeout(() => a.close().catch(() => {}), 700); ac = null; }
+// for the smoke test: the shape of the sound graph (limiter on, no steady hiss)
+function soundInfo(){ return ac ? {limiter: !!limiter, hiss: hissG.gain.value, bed: BED, mid: !!midG, fizz: !!fizzG, fizzMax: FIZZ * 3} : null; }
+
+/* ---------- guests ----------
+   Those who sit with us (the troll, the pair, the nisse) sit on the ground by the stone ring: dark, with the light along the side that turns to it, and a shadow behind them.
+   Those who come by behind the fire (the fox right behind the stones, the reindeer at the edge of the forest) and the owl in the tree are lit from the front, so their own colours show.
+   Each is drawn on a sheet of its own, no larger than the guest. */
+const R = Math.random, lerp = (a, b, k) => a + (b - a) * k, c01 = v => v < 0 ? 0 : v > 1 ? 1 : v, smo = x => { x = c01(x); return x * x * (3 - 2 * x); };
+const INK = '#160600';
+let GA = 1, EYES = [], FORCE = null, lastT = 0;   // FORCE: a guest asked for by show() (smoke test)
+const sheetC = () => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; }, off = sheetC(), lit = sheetC(), rimc = sheetC(), ox = off.getContext('2d'), lx = lit.getContext('2d'), rx = rimc.getContext('2d');
+let gx = 0, gy = 0, gw = 0, gh = 0;   // where the guest's sheet lies on the screen
+function guestSheet(x, y, w, h){ const x1 = Math.min(W + 2, x + w), y1 = Math.min(H + 2, y + h); x = Math.max(-2, x); y = Math.max(-2, y); w = Math.max(4, x1 - x); h = Math.max(4, y1 - y); gx = Math.floor(x * DPR) / DPR; gy = Math.floor(y * DPR) / DPR; const pw = Math.ceil(w * DPR), ph = Math.ceil(h * DPR); gw = pw / DPR; gh = ph / DPR; for (const c of [off, lit, rimc]) if (c.width !== pw || c.height !== ph){ c.width = pw; c.height = ph; } ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, pw, ph); ox.setTransform(DPR, 0, 0, DPR, -gx * DPR, -gy * DPR); return ox; }
+// shine: eyes with a reflecting layer (fox, reindeer) glow with a halo; otherwise just a small glint of the fire in the eye
+const eye = (c, x, y, r, rgb, a, glint) => { if (a <= .01) return; const m = c.getTransform(), q = m.transformPoint(new DOMPoint(x, y)), k = Math.hypot(m.a, m.b); EYES.push({x: q.x / DPR + gx, y: q.y / DPR + gy, r: Math.max(1.2, r * k / DPR), rgb, a, h: glint ? 1.8 : 3.2}); };
+// reindeer eyes reflect gold in summer and deep blue in the dark season (the tapetum changes colour with the season)
+const REIN_EYE = (() => { const mo = new Date().getMonth(); return mo >= 10 || mo <= 2 ? '110,165,255' : '255,205,110'; })();
+const env = (p, inn, out) => Math.min(1, p / inn, (1 - p) / out), U0 = () => Math.min(W, H);
+let glow = 1; const tone = (r, g, b, k = 1) => { k *= .1 + .9 * glow; return `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`; };   // a colour as it looks in the firelight right now
+/* They sit as close to the fire as the width of the screen allows: they would like to be at the angle a (90: beside the fire, 0: straight towards us),
+   and move round towards us until they fit. m: their size in metres, r: metres from the middle of the fire, w: how much of them must fit, to the outside. */
+const SEATS = {troll: {m: .44, r: .87, a: 66, w: .42}, nisse: {m: .36, r: .8, a: 62, w: .42}, couple: {m: .38, r: .87, a: 56, w: .5}};
+function seat(kind, side){
+  const q = SEATS[kind]; let a = q.a, X = 0, Z = 0; for (;; a -= 1){ X = q.r * Math.sin(a * RAD); Z = -q.r * Math.cos(a * RAD); if (a < 8 || X + q.w * q.m <= W / 2 * (Z + P.dc) / P.F) break; }
+  return [P.SX(side * X, Z), P.SY(0, Z), q.m * P.F / (Z + P.dc), side * X, Z, q.m];
+}
+function sitAt(c, side, [x, y, s]){ c.translate(x, y); c.scale(side < 0 ? s : -s, s); }   // facing the fire
+/* their shadow on the ground, away from the flames; it moves a little with them */
+function shade(c, kind, side, k){
+  const [, , , X, Z, m] = seat(kind, side), lx = lerp(-.13, .14, P.light[1]), dx = X - lx, dz = Z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, len = Math.min(.8, (Z + P.dc - .45) / Math.max(.05, -uz)), at = (q, w) => [P.SX(X + ux * q - uz * w, Z + uz * q + ux * w), P.SY(0, Z + uz * q + ux * w)], A = at(-.1 * m, 0), B = at(len, 0);
+  const f = c.createLinearGradient(A[0], A[1], B[0], B[1]); f.addColorStop(0, `rgba(10,4,1,${.095 * k})`); f.addColorStop(.35, `rgba(10,4,1,${.07 * k})`); f.addColorStop(1, 'rgba(10,4,1,0)'); c.fillStyle = f;
+  for (let i = 0; i < 12; i++){ const w = m * (.56 - .036 * i), n = -.24 * m + .018 * m * i, v = [at(n, 0), at(n + .07 * m, w * .6), at(.12 * m, w), at(len, w * (2.4 - .06 * i)), at(len, -w * (2.4 - .06 * i)), at(.12 * m, -w), at(n + .07 * m, -w * .6)]; c.beginPath(); v.forEach((q, j) => j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); }   // many faint layers: a soft edge without a blur filter
+}
+function drawTroll(c, p, side, t){
+  const a = env(p, .2, .2); GA = a;
+  c.save(); sitAt(c, side, seat('troll', side)); c.scale(1, 1 + .012 * Math.sin(t * 1.3));
+  c.fillStyle = INK; c.strokeStyle = INK;
+  c.beginPath();
+  c.moveTo(-.48, -.06);
+  c.bezierCurveTo(-.55, -.3, -.42, -.58, -.18, -.62);
+  c.bezierCurveTo(-.2, -.78, -.05, -.9, .08, -.8);
+  c.bezierCurveTo(.14, -.76, .16, -.7, .18, -.66);
+  c.bezierCurveTo(.3, -.66, .42, -.6, .43, -.53);
+  c.bezierCurveTo(.43, -.49, .36, -.5, .3, -.53);
+  c.bezierCurveTo(.24, -.55, .2, -.52, .18, -.48);
+  c.bezierCurveTo(.17, -.43, .13, -.41, .1, -.4);
+  c.bezierCurveTo(.2, -.36, .32, -.33, .42, -.31);
+  c.bezierCurveTo(.47, -.33, .53, -.3, .5, -.26);
+  c.bezierCurveTo(.47, -.23, .42, -.25, .38, -.24);
+  c.bezierCurveTo(.28, -.22, .2, -.22, .14, -.2);
+  c.bezierCurveTo(.26, -.2, .36, -.14, .34, -.04);
+  c.bezierCurveTo(.33, .03, .25, .05, .15, .04); c.bezierCurveTo(.09, .03, .04, .045, -.04, .06); c.bezierCurveTo(-.2, .085, -.46, .08, -.48, -.06); c.closePath(); c.fill();
+  // ear and tufts
+  c.beginPath(); c.moveTo(-.07, -.73); c.lineTo(-.15, -.84); c.lineTo(.0, -.77); c.fill();
+  // shaggy hair: thick locks that puff up from the crown and hang down, longest over the back
+  [[62, .1], [80, .14], [98, .18], [116, .22], [134, .28], [150, .33], [166, .38], [182, .36], [198, .3]].forEach(([deg, len], i) => {
+    const th = deg * RAD, nx = Math.cos(th), ny = -Math.sin(th), tx = -ny, ty = nx, w = .05;
+    const rx = -.05 + nx * .13, ry = -.69 + ny * .13, puff = .13 + .05 * (i % 2);
+    const tipx = rx + nx * puff - .1 - .06 * (i % 3), tipy = ry + Math.max(.03, ny * puff + len);
+    c.beginPath(); c.moveTo(rx - tx * w, ry - ty * w);
+    c.quadraticCurveTo(rx + nx * (puff + .06) - tx * w, ry + ny * (puff + .06) - ty * w, tipx, tipy);
+    c.quadraticCurveTo(rx + nx * puff * .6 + tx * w, ry + ny * puff * .6 + ty * w, rx + tx * w, ry + ty * w);
+    c.closePath(); c.fill();
+  });
+  // a few stray wisps on top
+  c.lineWidth = .022; c.lineCap = 'round';
+  [[-.02, -.86, -.05, -.94, -.11, -.94], [-.1, -.85, -.15, -.92, -.21, -.9]].forEach(([x1, y1, cx, cy, x2, y2]) => {
+    c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(cx, cy, x2, y2); c.stroke();
+  });
+  // tail with a tuft
+  const tw = .035 * Math.sin(t * .8) + .015 * Math.sin(t * 2.1); // the tail sways
+  c.lineWidth = .035; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-.42, -.04); c.bezierCurveTo(-.62, -.02, -.72 + tw * .5, -.12, -.68 + tw, -.24 + tw * .3); c.stroke();
+  c.beginPath(); c.ellipse(-.68 + tw, -.27 + tw * .3, .035, .055, -.3 + tw * 2, 0, 6.283); c.fill();
+  { const bl = (t % 4.3) < .14 ? 0 : 1; eye(c, .11, -.675, .011, '255,225,180', .9 * a * bl, true); } // a glint of fire in the eye
+  c.restore();
+}
+function drawNisse(c, p, side, t){
+  const a = env(p, .2, .2); GA = a;
+  c.save(); sitAt(c, side, seat('nisse', side));
+  c.fillStyle = INK; c.strokeStyle = INK; c.lineCap = 'round';
+  c.beginPath(); c.ellipse(0, -.2, .17, .21, 0, 0, 6.283); c.fill();
+  c.beginPath(); c.ellipse(.13, -.06, .15, .07, 0, 0, 6.283); c.fill();
+  c.beginPath(); c.arc(.03, -.45, .1, 0, 6.283); c.fill();
+  c.beginPath(); c.moveTo(.0, -.44); c.lineTo(.16, -.38); c.lineTo(.04, -.27); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(.135, -.455, .03, .024, .2, 0, 6.283); c.fill(); // a small round nose
+  const hb = .018 * Math.sin(t * 1.6), hx2 = .012 * Math.sin(t * .9); // the pompom bobs
+  c.beginPath(); c.moveTo(-.1, -.47); c.quadraticCurveTo(-.08, -.72, -.3 + hx2, -.7 + hb); c.quadraticCurveTo(-.04, -.84, .14, -.49); c.closePath(); c.fill();
+  c.beginPath(); c.arc(-.31 + hx2, -.69 + hb, .035, 0, 6.283); c.fill();
+  { const bl = (t % 3.7) < .13 ? 0 : 1; eye(c, .075, -.475, .012, '255,225,180', .85 * a * bl, true); }
+  // arms in sleeves, mittens held out to the fire; they rise and sink slowly, like hands being warmed
+  const lift = .015 * Math.sin(t * 1.2), turn = .08 * Math.sin(t * 1.2 + 1);
+  [[.0, -.31, -.02, .9], [.03, -.29, .015, 1]].forEach(([sx, sy, oy, k]) => {
+    const wx = .25, wy = -.25 + oy + lift * k;
+    c.beginPath(); c.moveTo(sx - .03, sy - .04); c.quadraticCurveTo(.13, sy - .07 + lift, wx, wy - .035);
+    c.lineTo(wx, wy + .035); c.quadraticCurveTo(.12, sy + .06 + lift, sx, sy + .06); c.closePath(); c.fill();
+    c.save(); c.translate(wx, wy); c.rotate(-.25 + turn);
+    c.beginPath(); c.ellipse(.045, 0, .055, .042, 0, 0, 6.283); c.fill();             // mitten
+    c.beginPath(); c.ellipse(.025, -.045, .018, .03, -.5, 0, 6.283); c.fill();       // thumb
+    c.restore();
+  });
+  c.restore();
+}
+function drawCouple(c, p, side, t){
+  const a = env(p, .18, .18), [sx, sy, s] = seat('couple', side); GA = a;
+  c.save(); c.fillStyle = INK; c.strokeStyle = INK; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.translate(sx, sy); c.scale(s, s); c.rotate(.012 * Math.sin(t * .8));
+  if (side < 0) c.scale(-1, 1); // he faces the fire on either side; she leans on his outer shoulder
+  c.scale(1, 1 + .012 * Math.sin(t * 1.1)); // they breathe
+  const ear = (x, y, ang, len) => { // a pointed troll ear, leaf-shaped, angled up and out
+    const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca, w = len * .32;
+    c.beginPath(); c.moveTo(x + px * w, y + py * w);
+    c.quadraticCurveTo(x + ca * len * .55 + px * w * 1.3, y + sa * len * .55 + py * w * 1.3, x + ca * len, y + sa * len);
+    c.quadraticCurveTo(x + ca * len * .5 - px * w * .6, y + sa * len * .5 - py * w * .6, x - px * w, y - py * w);
+    c.closePath(); c.fill();
+  };
+  // him: broad, sloping shoulders, head set low between them, curly mop of hair
+  c.beginPath(); c.moveTo(-.46, -.08); c.bezierCurveTo(-.45, -.26, -.4, -.4, -.2, -.42); c.bezierCurveTo(-.04, -.42, .03, -.25, .03, .0); c.bezierCurveTo(-.0, .06, -.1, .085, -.22, .085); c.bezierCurveTo(-.36, .085, -.46, .04, -.46, -.08); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(-.19, -.42, .1, .08, 0, 0, 6.283); c.fill();
+  c.beginPath(); c.arc(-.19, -.53, .115, 0, 6.283); c.fill();
+  // the nose: long, heavy and drooping, like the lone troll's
+  c.beginPath(); c.moveTo(-.27, -.6);
+  c.bezierCurveTo(-.35, -.62, -.45, -.58, -.48, -.5);
+  c.bezierCurveTo(-.5, -.45, -.45, -.43, -.4, -.46);
+  c.bezierCurveTo(-.36, -.48, -.32, -.47, -.28, -.44); c.closePath(); c.fill();
+  // wild hair: a big shaggy mop over the crown and the back of the head, its edge broken into tufts that stick out every way
+  const mx = -.18, my = -.6, mrx = .13, mry = .11;
+  c.beginPath(); c.ellipse(mx, my, mrx, mry, -.15, 0, 6.283); c.fill();
+  for (let k = 0; k < 17; k++){
+    const th = (-35 + k * 11) * RAD, nx = Math.cos(th), ny = -Math.sin(th), px = -ny, py = nx;
+    const len = [.05, .08, .06, .1, .07, .09, .05, .08][k % 8] * (th > 1.9 ? .7 : 1.4), w = .03 + .01 * (k % 2);
+    const ex = mx + nx * mrx * .85, ey = my + ny * mry * .85, tx = ex + nx * len + .015 * (k % 3 - 1), ty = ey + ny * len + .02;
+    const bend = (k % 2 ? .4 : -.4) * len;
+    c.beginPath(); c.moveTo(ex + px * w, ey + py * w);
+    c.quadraticCurveTo((ex + tx) / 2 + px * (w * .6 + bend), (ey + ty) / 2 + py * (w * .6 + bend), tx, ty);
+    c.quadraticCurveTo((ex + tx) / 2 - px * (w * .6 - bend), (ey + ty) / 2 - py * (w * .6 - bend), ex - px * w, ey - py * w);
+    c.closePath(); c.fill();
+  }
+  // no eye: seen from behind they should feel calm, not watchful
+  // her, leaning in with her head on his shoulder; hair in a bun and down her back
+  c.beginPath(); c.moveTo(-.02, .0); c.bezierCurveTo(-.03, -.2, .0, -.38, .15, -.39); c.bezierCurveTo(.3, -.39, .36, -.24, .37, -.08); c.bezierCurveTo(.375, .02, .3, .062, .18, .062); c.bezierCurveTo(.08, .062, .0, .05, -.02, .0); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(.0, -.36); c.lineTo(.08, -.48); c.lineTo(.17, -.42); c.lineTo(.16, -.33); c.closePath(); c.fill();
+  c.beginPath(); c.arc(.03, -.48, .11, 0, 6.283); c.fill();
+  { const sw = .012 * Math.sin(t * .9); // the ends sway a little
+    c.beginPath(); c.moveTo(-.07, -.52);
+    c.bezierCurveTo(-.09, -.63, .0, -.7, .1, -.67);                    // full over the crown
+    c.bezierCurveTo(.2, -.64, .25, -.56, .27, -.48);                   // down the back of the head
+    c.bezierCurveTo(.29, -.41, .37, -.39, .38, -.32);                  // first wave, out over her shoulder
+    c.bezierCurveTo(.39, -.25, .43, -.22, .44 + sw, -.15);             // second wave
+    c.quadraticCurveTo(.45 + sw, -.09, .41 + sw, -.1);                 // curled end
+    c.quadraticCurveTo(.39 + sw, -.13, .38 + sw, -.15);
+    c.quadraticCurveTo(.36 + sw, -.1, .33 + sw, -.13);                 // a second, shorter curl
+    c.quadraticCurveTo(.31, -.2, .3, -.27);
+    c.bezierCurveTo(.26, -.33, .16, -.36, .1, -.42);                   // inner edge, along her neck
+    c.closePath(); c.fill();
+    // two separate locks hanging below the rest, with soft points
+    [[.36, -.2, .4, -.04, .33, -.12], [.41, -.17, .47, -.03, .4, -.08]].forEach(([x1, y1, x2, y2, x3, y3]) => {
+      c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(x1 + .04, (y1 + y2) / 2, x2 + sw, y2); c.quadraticCurveTo(x3 + .01, y3 - .03, x3, y3 - .1); c.closePath(); c.fill(); });
+    // a little flower over her ear: five round petals
+    const fx = .16, fy = -.67;
+    for (let k = 0; k < 5; k++){ const an = k * 1.2566 - .3; c.beginPath(); c.arc(fx + Math.cos(an) * .03, fy + Math.sin(an) * .03, .022, 0, 6.283); c.fill(); }
+  }
+  ear(.13, -.5, -Math.PI * .2, .12);
+  // sitting close: no light between them
+  c.beginPath(); c.moveTo(-.08, .04); c.lineTo(-.08, -.36); c.quadraticCurveTo(0, -.42, .08, -.38); c.lineTo(.08, .035); c.closePath(); c.fill();
+  // his arm around her
+  c.lineWidth = .07; c.beginPath(); c.moveTo(-.06, -.36); c.quadraticCurveTo(.15, -.44, .3, -.3); c.stroke();
+  // two tails rising behind them, each making one half of a heart
+  const hx = -.07, hy = -.96, h = .085, B = [hx, hy + h];
+  c.lineWidth = .028;
+  c.beginPath(); c.moveTo(-.16, -.02); c.bezierCurveTo(-.4, -.35, -.26, -.72, B[0], B[1]);
+  c.bezierCurveTo(hx - 1.7 * h, hy - .1 * h, hx - .9 * h, hy - 1.5 * h, hx, hy - .4 * h); c.stroke();
+  c.beginPath(); c.moveTo(.1, -.02); c.bezierCurveTo(.36, -.35, .14, -.72, B[0], B[1]);
+  c.bezierCurveTo(hx + 1.7 * h, hy - .1 * h, hx + .9 * h, hy - 1.5 * h, hx, hy - .4 * h); c.stroke();
+  c.restore();
+}
+function drawBat(c, p, side, t, v){
+  const s = Math.min(W, H) * .1, dir = side < 0 ? 1 : -1, ph = t * 2 * Math.PI * 2.6; // about 2.6 wing beats a second
+  const x = side < 0 ? lerp(-s * 2, W + s * 2, p) : lerp(W + s * 2, -s * 2, p);
+  const y = H * v.y + Math.sin(p * 7) * H * .035 - Math.sin(ph) * s * .12;
+  const up = Math.sin(ph), fold = .8 + .2 * Math.cos(ph); // wings raise and fold a little on the upstroke
+  c.save(); c.fillStyle = tone(118, 70, 38); c.translate(x, y); c.scale(dir * s, s);
+  c.beginPath(); c.ellipse(0, .02, .1, .17, 0, 0, 6.283); c.fill();                       // body
+  c.beginPath(); c.arc(0, -.17, .08, 0, 6.283); c.fill();                                  // head
+  c.beginPath(); c.moveTo(-.07, -.19); c.lineTo(-.09, -.33); c.lineTo(-.01, -.22); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(.07, -.19); c.lineTo(.09, -.33); c.lineTo(.01, -.22); c.closePath(); c.fill();
+  [1, -1].forEach(sg => {
+    c.save(); c.translate(.06 * sg, -.06); c.scale(sg * fold, 1); c.rotate(-.55 * up);
+    // leading edge to the wrist and the longest finger, then the scalloped membrane between finger tips
+    c.beginPath(); c.moveTo(0, 0);
+    c.quadraticCurveTo(.2, -.16, .38, -.14);
+    c.quadraticCurveTo(.68, -.16, .95, -.04);
+    c.quadraticCurveTo(.76, .0, .82, .2);
+    c.quadraticCurveTo(.62, .12, .56, .3);
+    c.quadraticCurveTo(.4, .16, .05, .2);
+    c.closePath(); c.fill();
+    c.restore();
+  });
+  c.restore();
+}
+const OWL = () => U0() * .2, owlAt = side => P.perch(side) || [W * (side < 0 ? .2 : .8), H * .2];   // its size, and the bare branch it sits on
+/* the owl in the old tree: brown feathers with dark streaks, lit from below; it looks about, and once it calls */
+function drawOwl(c, p, side, t, v){
+  const a = env(p, .16, .16), s = OWL(), q0 = owlAt(side); GA = a; c.save(); c.translate(q0[0], q0[1] + s * .015); c.scale(s, s); c.lineCap = 'round';
+  const hu = v.hoot ? t - v.hoot : -1, puff = (hu > 0 && hu < .7 ? Math.sin(Math.PI * hu / .7) : hu > 1.75 && hu < 3.3 ? .5 + .5 * Math.sin(Math.PI * (hu - 1.75) / 1.55) : 0) * .02, body = c.createLinearGradient(0, -.95, 0, .3); body.addColorStop(0, tone(92, 62, 34)); body.addColorStop(.55, tone(142, 96, 52)); body.addColorStop(1, tone(120, 80, 44));
+  c.fillStyle = tone(84, 58, 34); c.beginPath(); c.moveTo(-.1, -.1); c.lineTo(-.085, .3); c.lineTo(.085, .3); c.lineTo(.1, -.1); c.fill();   // the tail, behind the branch
+  c.fillStyle = body; c.beginPath(); c.moveTo(0, -.68); c.bezierCurveTo(-.22 - puff, -.66, -.25 - puff, -.2, -.1, .015); c.lineTo(.1, .015); c.bezierCurveTo(.25 + puff, -.2, .22 + puff, -.66, 0, -.68); c.fill();
+  c.strokeStyle = tone(58, 36, 20); c.lineWidth = .013; for (let i = 0; i < 26; i++){ const r = i / 5 | 0, x = -.13 + (i % 5) * .065 + (r % 2) * .03, y = -.56 + r * .1; if (Math.abs(x) > .17 - Math.max(0, y + .2) * .3) continue; c.beginPath(); c.moveTo(x, y); c.lineTo(x + .004, y + .055); c.stroke(); }
+  c.fillStyle = tone(74, 48, 27); for (const e of [-1, 1]){ c.beginPath(); c.moveTo(e * .13, -.6); c.bezierCurveTo(e * (.25 + puff), -.5, e * .235, -.14, e * .085, .06); c.bezierCurveTo(e * .13, -.16, e * .15, -.4, e * .13, -.6); c.fill(); }
+  { const q = (t % 6) / 6, quick = q > .55 && q < .75 ? Math.sin((q - .55) / .2 * Math.PI) : 0, turn = .12 * Math.sin(t * .6) + .22 * quick * (side < 0 ? 1 : -1); c.translate(0, -.6); c.rotate(turn); c.translate(0, .6); }   // a slow tilt of the head, and now and then a quick turn
+  c.fillStyle = body; c.beginPath(); c.ellipse(0, -.64, .185, .15, 0, 0, 6.283); c.fill(); c.fillStyle = tone(70, 45, 25); for (const e of [-1, 1]){ c.beginPath(); c.moveTo(e * .155, -.7); c.lineTo(e * .205, -.88); c.lineTo(e * .055, -.765); c.closePath(); c.fill(); }
+  for (const e of [-1, 1]){ const f = c.createRadialGradient(e * .078, -.63, .02, e * .078, -.63, .1); f.addColorStop(0, tone(196, 146, 88)); f.addColorStop(.75, tone(150, 104, 58)); f.addColorStop(1, tone(70, 44, 24)); c.fillStyle = f; c.beginPath(); c.ellipse(e * .078, -.63, .086, .1, e * .2, 0, 6.283); c.fill(); }
+  const bl = (t % 3.1) < .16; for (const e of [-1, 1]){ c.fillStyle = tone(bl ? 120 : 255, bl ? 80 : 168, bl ? 44 : 44); c.beginPath(); c.ellipse(e * .075, -.635, .044, bl ? .008 : .044, 0, 0, 6.283); c.fill(); if (!bl){ c.fillStyle = '#080403'; c.beginPath(); c.arc(e * .075, -.635, .023, 0, 6.283); c.fill(); eye(c, e * .075 - .012, -.648, .007, '255,226,180', .8 * a, true); } }
+  c.fillStyle = tone(44, 32, 24); c.beginPath(); c.moveTo(-.02, -.605); c.lineTo(.02, -.605); c.lineTo(0, -.54); c.fill(); c.restore();
+  c.fillStyle = tone(96, 74, 48); for (const e of [-.06, .05]){ c.beginPath(); c.ellipse(q0[0] + e * s, q0[1] + .012 * s, .035 * s, .022 * s, 0, 0, 6.283); c.fill(); }
+}
+const inGrass = (c, y, h) => { c.save(); c.globalCompositeOperation = 'destination-out'; const f = c.createLinearGradient(0, y - h, 0, y + h * .2); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.94)'); c.fillStyle = f; c.fillRect(gx, y - h, gw, h * 1.6); c.restore(); };   // feet that stand in the heather
+/* the fox: past the fire, right behind the stones; it stops, looks into the light, and goes on */
+function drawFox(c, p, side, t){
+  const Z = .74, s = .68 * P.F / (Z + P.dc), yf = P.SY(0, Z), dir = side < 0 ? 1 : -1, stop = (W * (W > H ? .3 : .17) + s * 1.2) / (W + s * 2.4);   // Z: metres behind the middle of the fire
+  const q = p < .35 ? p / .35 * stop : p < .68 ? stop : stop + (p - .68) / .32 * (1 - stop), x = side < 0 ? lerp(-s * 1.2, W + s * 1.2, q) : lerp(W + s * 1.2, -s * 1.2, q), ph = q * 68;   // the walk is mapped so the fox stops for a few seconds (legs still, since the stride follows the distance)
+  const look = c01(Math.min((p - .38) / .05, (.66 - p) / .05)), near = .55 + .45 * Math.exp(-Math.pow((x - W / 2) / (P.PM * 1.2), 2)); GA = 1;
+  { const g = P.g; g.save(); g.translate(x, yf - s * .012); g.scale(s * .52, s * .06); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(10,4,1,${.2 + .3 * glow})`); q.addColorStop(.55, `rgba(10,4,1,${.12 + .18 * glow})`); q.addColorStop(1, 'rgba(10,4,1,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 6.283); g.fill(); g.restore(); }   // its shadow on the ground
+  c = guestSheet(x - s * 1.05, yf - s * .86, s * 2.1, s * .94);
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.translate(x, yf + Math.abs(Math.sin(ph)) * -s * .012); c.scale(dir * s, s);
+  const FUR = (r, g, b, m = 1) => tone(r, g, b, near * m), leg = ([hx, hy, o, front], dk) => { const a = .42 * Math.sin(ph + o), lift = Math.max(0, Math.cos(ph + o)), kx = hx + Math.sin(a) * .14, ky = hy + Math.cos(a) * .14, b = a + (front ? -1 : 1) * .9 * lift * (front ? 1 : .7), fx = kx + Math.sin(b) * .15, fy = Math.min(0, ky + Math.cos(b) * .15);
+    c.strokeStyle = FUR(204, 112, 54, dk); c.lineWidth = .055; c.beginPath(); c.moveTo(hx, hy); c.lineTo(kx, ky); c.stroke(); c.strokeStyle = c.fillStyle = FUR(52, 30, 22, dk); c.lineWidth = .034; c.beginPath(); c.moveTo(kx, ky); c.lineTo(fx, fy); c.stroke(); c.beginPath(); c.ellipse(fx + .012, fy - .008, .026, .016, 0, 0, 6.283); c.fill(); };
+  leg([.15, -.27, Math.PI, true], .6); leg([-.24, -.3, Math.PI * 1.5, false], .6);
+  const tw = .03 * Math.sin(ph * .5) + (look ? .05 * look * Math.sin(t * 3) : 0), tl = c.createLinearGradient(-.85, 0, -.3, 0); tl.addColorStop(0, FUR(244, 214, 170)); tl.addColorStop(.2, FUR(236, 200, 150)); tl.addColorStop(.32, FUR(176, 80, 30)); tl.addColorStop(1, FUR(206, 98, 36)); c.fillStyle = tl;   // the brush, with its pale tip
+  c.beginPath(); c.moveTo(-.29, -.41); c.bezierCurveTo(-.45, -.5, -.64, -.44 + tw, -.8, -.34 + tw); c.quadraticCurveTo(-.9, -.27 + tw, -.8, -.2 + tw); c.bezierCurveTo(-.62, -.17 + tw, -.45, -.24, -.31, -.3); c.closePath(); c.fill();
+  const bd = c.createLinearGradient(0, -.62, 0, -.18); bd.addColorStop(0, FUR(196, 92, 34)); bd.addColorStop(.55, FUR(222, 110, 42)); bd.addColorStop(1, FUR(198, 128, 78)); c.fillStyle = bd;
+  c.beginPath(); c.moveTo(-.3, -.42); c.bezierCurveTo(-.1, -.47, .12, -.46, .24, -.44); c.bezierCurveTo(.3, -.48, .34, -.55, .38, -.6); c.bezierCurveTo(.42, -.64, .47, -.63, .5, -.6); c.bezierCurveTo(.55, -.57, .62, -.54, .68, -.52); c.bezierCurveTo(.7, -.5, .67, -.48, .62, -.48); c.bezierCurveTo(.56, -.47, .5, -.46, .46, -.44); c.bezierCurveTo(.42, -.4, .38, -.33, .33, -.28); c.bezierCurveTo(.3, -.22, .24, -.2, .18, -.21); c.bezierCurveTo(.05, -.2, -.12, -.22, -.22, -.24); c.bezierCurveTo(-.3, -.26, -.36, -.32, -.34, -.38); c.closePath(); c.fill();
+  c.fillStyle = FUR(238, 206, 164); c.beginPath(); c.moveTo(.665, -.5); c.bezierCurveTo(.58, -.525, .52, -.53, .455, -.52); c.bezierCurveTo(.44, -.44, .4, -.36, .33, -.285); c.bezierCurveTo(.4, -.34, .43, -.4, .465, -.442); c.bezierCurveTo(.52, -.462, .58, -.472, .64, -.482); c.closePath(); c.fill(); c.fillStyle = '#0d0705'; c.beginPath(); c.arc(.683, -.508, .013, 0, 6.283); c.fill();   // cheek and throat, and the nose
+  c.fillStyle = FUR(60, 32, 20); c.beginPath(); c.moveTo(.35, -.56); c.lineTo(.4, -.75); c.lineTo(.47, -.57); c.closePath(); c.fill(); c.fillStyle = FUR(188, 88, 34); c.beginPath(); c.moveTo(.42, -.56); c.lineTo(.49, -.76); c.lineTo(.54, -.555); c.closePath(); c.fill(); c.fillStyle = FUR(240, 208, 168, .8); c.beginPath(); c.moveTo(.45, -.575); c.lineTo(.488, -.7); c.lineTo(.515, -.575); c.closePath(); c.fill();
+  { const bl = look && ((p - .38) * 11 % 1.6) < .1 ? 0 : 1; c.fillStyle = '#120a06'; c.beginPath(); c.arc(.515, -.572, .014, 0, 6.283); c.fill(); if (look) eye(c, .515, -.572, .011, '200,255,150', look * bl); }
+  leg([.19, -.27, 0, true], 1); leg([-.2, -.3, Math.PI / 2, false], 1); c.restore();
+}
+/* where the reindeer stands: size, place, feet and which way it looks: away from the fire, so the antlers stand clear of the flames */
+function reinAt(side){ const s = 1.12 * P.F / (3.4 + P.dc), x = Math.max(W * (W > H ? .27 : .235), s * .78); return [s, side < 0 ? x : W - x, P.SY(0, 3.4), side < 0 ? -1 : 1]; }
+/* a reindeer at the edge of the forest: grazing, then it lifts its head and shows its antlers */
+function drawReindeer(c, p, side, t){
+  const [s, X0, yf, dir] = reinAt(side), raise = smo((p - .22) / .15); GA = env(p, .15, .15);
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.translate(X0, yf + .02 * s); c.scale(dir * s, s);
+  const K = (r, g, b) => { c.fillStyle = c.strokeStyle = tone(r, g, b, .8); };
+  R_LEGS.forEach(([pts, w1, w2], i) => { i < 2 ? K(58, 36, 22) : K(98, 62, 38); rLine(c, pts.slice(0, 2), w1); rLine(c, pts.slice(1), w2); const [hx, hy] = RP(pts[3][0], pts[3][1]); K(34, 22, 15); c.beginPath(); c.ellipse(hx + .012, hy - .006, .036, .02, 0, 0, 6.283); c.fill(); });
+  K(116, 74, 44); rSmooth(c, R_BODY); K(255, 214, 158); rPoly(c, R_TAIL); K(106, 67, 40); rSmooth(c, R_THIGH); rSmooth(c, R_ARM);
+  c.save(); c.globalCompositeOperation = 'source-atop'; { const b = c.createLinearGradient(0, -.82, 0, -.3); b.addColorStop(0, tone(70, 42, 24, .8)); b.addColorStop(.35, 'rgba(70,42,24,0)'); b.addColorStop(.75, 'rgba(220,164,100,0)'); b.addColorStop(1, 'rgba(238,186,124,.5)'); c.fillStyle = b; c.fillRect(-.6, -1, 1.2, 1); } c.restore();   // darker along the back, paler under the belly
+  // neck, head and antlers turn as one about the shoulder (grazing: down), the head nods about the poll; a slow toss once it is up
+  const toss = raise * .08 * Math.sin(Math.max(0, p - .4) * 14); c.save(); rAbout(c, R_PIV, 1.0 * (1 - raise)); K(176, 128, 84); { const [X, Y] = RP(R_PIV[0], R_PIV[1]); c.beginPath(); c.arc(X, Y, .075, 0, 6.283); c.fill(); } K(255, 206, 142); rSmooth(c, R_NECK);
+  rAbout(c, R_POLL, .4 * (1 - raise) + toss); K(120, 78, 48); rSmooth(c, R_HEAD); const fl = raise > .9 ? Math.max(0, Math.sin((p * 14 % 1) * Math.PI * 6)) * ((p * 14 % 1) < .17 ? 1 : 0) : 0;   // a quick ear flick now and then
+  K(168, 118, 76); c.save(); rAbout(c, [1745, 1000], -.35 * fl); rPoly(c, R_EAR); c.restore(); K(96, 62, 38); rPoly(c, R_EAR2);
+  K(236, 178, 112); c.save(); c.translate(0, 45 * RK); rAbout(c, R_ABASE, 0, 1.3); R_ANT.forEach(([pts, w]) => rLine(c, pts, w * 1.35)); c.restore(); rLine(c, [[1825, 990], [1838, 960], [1850, 935]], 64); rLine(c, [[1880, 1000], [1888, 968], [1896, 945]], 58);
+  { const [ex, ey] = RP(R_EYE[0], R_EYE[1]); c.fillStyle = '#0c0705'; c.beginPath(); c.arc(ex, ey, .012, 0, 6.283); c.fill(); if (raise > .3) eye(c, ex, ey, .008, REIN_EYE, Math.min(1, (raise - .3) / .4) * (((p * 20) % 1) < .05 ? 0 : .9)); } c.restore(); c.restore();
+  inGrass(c, yf, s * .13);
+}
+/* sparks that turn into little ghosts of light, and drift away over the trees */
+function drawGhosts(c, p, side, t, v){
+  if (!v.gs){ const n = 3 + (R() * 3 | 0); v.gs = Array.from({length: n}, (_, i) => ({at: i * 2 + R() * .8, x: W / 2 + (R() - .5) * P.PM * .5, ph: R() * 6.3, life: 10 + R() * 2, k: .8 + R() * .45})); }
+  const el = p * GUESTS.ghosts.dur, base = P.fy - P.PM * .85; GA = 1;
+  v.gs.forEach(g => { const age = el - g.at; if (age < 0 || age > g.life) return; const grow = smo(age / 1.4), fade = Math.min(1, (g.life - age) / 3.5), al = .8 * grow * fade, r = U0() * .034 * g.k * (.2 + .8 * grow), x = g.x + Math.sin(age * .9 + g.ph) * U0() * .05 + (g.x - W / 2) * age * .05, y = base - age * H * .032, sw = Math.sin(age * 2.1 + g.ph);
+    { const h = c.createRadialGradient(x, y, 0, x, y, r * 4.2); h.addColorStop(0, `rgba(255,190,110,${.34 * al})`); h.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = h; c.fillRect(x - r * 4.2, y - r * 4.2, r * 8.4, r * 8.4); }
+    c.save(); c.translate(x, y); c.rotate(.14 * Math.sin(age * 1.6 + g.ph + 1)); c.scale(r, r); const f = c.createLinearGradient(0, -1.1, 0, 3); f.addColorStop(0, `rgba(255,246,222,${al})`); f.addColorStop(.4, `rgba(255,226,172,${.82 * al})`); f.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = f;
+    c.beginPath(); c.moveTo(-.98, .1); c.bezierCurveTo(-1, -1.35, 1, -1.35, .98, .1); c.bezierCurveTo(1.04, .9, .72 + .2 * sw, 1.5, .5 + .5 * sw, 2.2); c.quadraticCurveTo(.3 + .8 * sw, 2.75, .1 + 1.1 * sw, 3); c.quadraticCurveTo(-.05 + .55 * sw, 2.4, -.35 + .35 * sw, 1.9); c.bezierCurveTo(-.8 + .15 * sw, 1.4, -1.02, .85, -.98, .1); c.fill();   // a round head that thins out into a tail of light
+    for (const e of [-1, 1]){ c.beginPath(); c.moveTo(e * .9, .35); c.quadraticCurveTo(e * 1.5, .5 + .2 * sw * e, e * 1.62, .95 + .25 * sw * e); c.quadraticCurveTo(e * 1.2, .95, e * .82, .95); c.fill(); }
+    if (grow > .6){ const q = (grow - .6) / .4 * fade; c.fillStyle = `rgba(92,36,8,${.9 * q})`; const bl = (age % 3.4) < .14 ? .12 : 1; for (const e of [-1, 1]){ c.beginPath(); c.ellipse(e * .34 + .08 * sw, -.24, .14, .22 * bl, 0, 0, 6.283); c.fill(); } c.beginPath(); c.ellipse(.08 * sw, .2, .1, .07 + .05 * Math.sin(age * 1.2), 0, 0, 6.283); c.fill(); }
+    c.restore(); });
+}
+/* where each may be seen, so that its sheet is no larger than it needs to be: x, y, width, height */
+const sitBox = (kind, side, a) => { const [x, y, s] = seat(kind, side); return [side < 0 ? x - a[0] * s : x - a[1] * s, y - a[2] * s, (a[0] + a[1]) * s, (a[2] + .1) * s]; };
+const GUESTS = {
+  reindeer: {dur: 14, draw: drawReindeer, behind: true, box: sd => { const [s, X, y] = reinAt(sd); return [X - s * 1.15, y - s * 1.42, s * 2.3, s * 1.5]; }},
+  ghosts: {dur: 22, draw: drawGhosts, free: true}, couple: {dur: 16, draw: drawCouple, box: sd => sitBox('couple', sd, [.62, .62, 1.16])},
+  troll: {dur: 15, draw: drawTroll, box: sd => sitBox('troll', sd, [.82, .62, 1.0])}, nisse: {dur: 13, draw: drawNisse, box: sd => sitBox('nisse', sd, [.42, .42, .88])},
+  owl: {dur: 14, draw: drawOwl, behind: true, box: sd => { const s = OWL(), q = owlAt(sd); return [q[0] - s * .4, q[1] - s * 1.02, s * .8, s * 1.4]; }},
+  fox: {dur: 12, draw: drawFox, behind: true, own: true}, bat: {dur: 4.5, draw: drawBat, behind: true, free: true}
+};
+/* how often (Innstillinger → Bål): seconds to the first guest and between guests, as [from, spread] */
+const G_TIMES = {rare: [[240, 240], [720, 480]], some: [[90, 120], [240, 300]], often: [[30, 60], [90, 90]]};
+let gMode = 'some';
+function planNext(now, first){ const g = G_TIMES[gMode]; if (!g){ nextVisitor = Infinity; return; } const [a, w] = g[first ? 0 : 1]; nextVisitor = now + a + R() * w; }   // Av: no guests; Av og til: first after 1.5–3.5 min, then every 4–9 min
+function comes(t){   // has someone come, or gone?
+  if (!visitor && t > nextVisitor && life > .2){ const kinds = Object.keys(GUESTS).filter(k => k !== lastKind), kind = FORCE || kinds[R() * kinds.length | 0]; visitor = {kind, start: t, side: R() < .5 ? -1 : 1, y: .12 + R() * .2}; lastKind = kind; }
+  if (visitor && t - visitor.start >= GUESTS[visitor.kind].dur){ visitor = null; if (FORCE) nextVisitor = t + 1.2; else planNext(t, false); }
+  if (visitor && visitor.kind === 'owl' && !visitor.hoot && t - visitor.start > 4.5){ visitor.hoot = t + .1; hoot(.1, visitor.side); }
+}
+const DARK = [[.014, '255,120,30', .24], [.0075, '255,160,70', .5], [.0035, '255,215,150', .95]];
+function drawGuest(t){
+  const v = visitor, g = GUESTS[v.kind], p = (t - v.start) / g.dur; GA = 1; EYES = []; glow = P.light[0]; const c = P.g;
+  if (g.free){ gx = gy = 0; c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); g.draw(c, p, v.side, t, v); c.restore(); }   // drawn straight on the picture: nothing of it overlaps
+  else if (g.behind){ g.draw(g.own ? null : guestSheet(...g.box(v.side)), p, v.side, t, v); edges(ox, [[.007, '255,196,120', .34], [.003, '255,224,164', .6]]); c.globalAlpha = GA; c.drawImage(off, gx, gy, gw, gh); c.globalAlpha = 1; }
+  else { if (!v.lit || (v.n = (v.n || 0) + 1) % 2 === 0){ g.draw(guestSheet(...g.box(v.side)), p, v.side, t, v); firelight(v); v.lit = GA; v.eyes = EYES; } GA = v.lit; EYES = v.eyes; shade(c, v.kind, v.side, GA * (.35 + .65 * glow)); c.globalAlpha = GA; c.drawImage(lit, gx, gy, gw, gh); c.globalAlpha = 1; }   // those who sit still are drawn 15 times a second
+  if (EYES.length){ c.globalCompositeOperation = 'lighter'; for (const e of EYES){ const a = e.a * GA * (.75 + .25 * Math.min(1, life * 1.5)), gr = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * e.h); gr.addColorStop(0, `rgba(${e.rgb},${.95 * a})`); gr.addColorStop(.25, `rgba(${e.rgb},${.55 * a})`); gr.addColorStop(1, `rgba(${e.rgb},0)`); c.fillStyle = gr; c.beginPath(); c.arc(e.x, e.y, e.r * e.h, 0, 6.283); c.fill(); c.fillStyle = `rgba(255,255,235,${.9 * a})`; c.beginPath(); c.arc(e.x, e.y, e.r * .45, 0, 6.283); c.fill(); } c.globalCompositeOperation = 'source-over'; }
+}
+/* the light on those who sit with us: a little warm light over the whole figure, and an edge of light towards the fire
+   (the figure minus itself moved away from the fire), wide and faint to thin and bright, so it is soft without a blur filter */
+function edges(to, L){
+  const u = U0(), pw = off.width, ph = off.height; let dx = W / 2 + (P.light[1] - .5) * P.PM * .3 - (gx + gw / 2), dy = P.SY(.32, 0) - (gy + gh * .45); const dl = Math.hypot(dx, dy) || 1, amp = .12 + .88 * glow; dx /= dl; dy /= dl; to.setTransform(1, 0, 0, 1, 0, 0); to.globalCompositeOperation = 'source-atop';
+  for (const [d, rgb, a] of L){ rx.setTransform(1, 0, 0, 1, 0, 0); rx.globalCompositeOperation = 'copy'; rx.drawImage(off, 0, 0); rx.globalCompositeOperation = 'source-in'; rx.fillStyle = `rgba(${rgb},${a * amp})`; rx.fillRect(0, 0, pw, ph); rx.globalCompositeOperation = 'destination-out'; rx.drawImage(off, -dx * d * u * DPR, -dy * d * u * DPR); to.drawImage(rimc, 0, 0); } to.globalCompositeOperation = 'source-over';
+}
+function firelight(v){
+  const fxp = W / 2 + (P.light[1] - .5) * P.PM * .3, fyp = P.SY(.32, 0), amp = .12 + .88 * glow, pw = lit.width, ph = lit.height;
+  lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, pw, ph); lx.drawImage(off, 0, 0); lx.globalCompositeOperation = 'source-atop';
+  const X = (fxp - gx) * DPR, Y = (fyp - gy) * DPR, gb = lx.createRadialGradient(X, Y, 0, X, Y, Math.max(W, H) * DPR * .5); gb.addColorStop(0, `rgba(168,70,18,${.6 * amp})`); gb.addColorStop(.5, `rgba(96,38,12,${.3 * amp})`); gb.addColorStop(1, 'rgba(30,10,2,0)'); lx.fillStyle = gb; lx.fillRect(0, 0, pw, ph);
+  edges(lx, DARK);
+}
+
+/* ---------- the life of the fire ----------
+   The place is drawn by its scene (SkinArt «bal»); this part keeps the time: the fire catches while the sound builds, burns down to embers
+   over 45 minutes, grows back when wood is put on, and sleeps two minutes after it has burned out. */
+let cv = null, P = null, W = 0, H = 0, DPR = 1, raf = null, running = false, t0 = 0, lastFrame = 0, burnMs = 0, burnStart = 0, woodAt = -1e9, woodFrom = 1;   // adding wood: the fire grows back from woodFrom over 10 s
+let visitor = null, nextVisitor = 0, lastKind = null;
+/* two minutes after the fire has burned out, it sleeps: the drawing and the sound stop and the app stops keeping the screen on
+   (onSleep → updateWake), so the phone turns it off as usual. The embers stay on the screen; holding the screen to add wood wakes it all again. */
+const BURN_MS = 45 * 60000, OUT_MS = 2 * 60000; let outSince = 0, sleeping = false, onSleep = null, zs = [], lastZ = 0;   // zs: soft glowing Z's rising from the embers while the fire is about to sleep
+function drawZ(x, y, size, a, tilt){ const c = P.g; c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.translate(x, y); c.rotate(tilt); c.font = `600 ${size}px 'Barlow Condensed', 'Barlow', system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = `rgba(255,140,60,${a})`; c.shadowBlur = size * DPR * .6; c.fillStyle = `rgba(255,170,100,${a})`; c.fillText('Z', 0, 0); c.restore(); }
+function drawZs(now, dt){
+  const u = U0() / 390, y0 = P.fy - P.PM * .12; if (now - lastZ > 3000){ lastZ = now; zs.push({x: W / 2 + (R() - .5) * P.PM * .16, age: 0, life: 7, ph: R() * 6.3}); }
+  zs = zs.filter(z => (z.age += dt) <= z.life); for (const z of zs){ const k = z.age / z.life, a = .7 * Math.min(1, k / .2, (1 - k) / .35); drawZ(z.x + Math.sin(z.age * .9 + z.ph) * 14 * u + k * 30 * u, y0 - k * H * .32, (22 + 30 * k) * u, a, -.15 + .1 * Math.sin(z.age + z.ph)); }
+}
+const reduced = () => window.matchMedia && rmOn();
+/* the picture tells what happens, and the sound plays just that, at the same moment and from the same side */
+function heard(n, o){ if (!ac) return; const at = ac.currentTime + Math.max(0, o.at - lastT), x = cl((o.x || 0) * 2.6, -1, 1); if (n === 'knock') knock(at, x); if (n === 'settle') settle(at, x); }
+function hoot(wait, side){ if (!ac) return; try { const o = Voices.V.owl(32000, CAL.owl), b = ac.createBuffer(1, o.x.length, 32000), s = ac.createBufferSource(), v = ac.createGain(), p = pan(side * .6), f = sFilt('lowpass', 2400, .5); b.getChannelData(0).set(o.x); s.buffer = b; v.gain.value = .06; s.connect(f); f.connect(v); v.connect(p); p.connect(master); if (room){ const w = ac.createGain(); w.gain.value = 3; v.connect(w); w.connect(room); } s.start(ac.currentTime + wait); } catch(e){} }
+function size(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  P = SkinArt.make('bal', {cv, W, H, D: DPR, dark: true, say: heard}); breath = P.breath;
+}
+let sizeT = null; window.addEventListener('resize', () => { if (!running || !cv || (cv.clientWidth === W && cv.clientHeight === H)) return; clearTimeout(sizeT); sizeT = setTimeout(() => { if (!running || (cv.clientWidth === W && cv.clientHeight === H)) return; size(); if (reduced()) drawStatic(); else if (sleeping) asleep(); }, 120); });   // turned sideways: painted anew for that shape
+let age = 1;   // how far the wood has burned, 1 = just put on
+function lifeAt(now){
+  const burnL = age = burnMs ? Math.max(0, 1 - Math.pow(Math.min(1, Math.max(0, now - burnStart) / burnMs), 1.4)) : 1, wk = Math.min(1, Math.max(0, now - woodAt) / 10000);
+  return Math.min(burnL, lerp(woodFrom, 1, 1 - Math.pow(1 - wk, 2)));
+}
+function loop(now){
+  if (!running) return; raf = requestAnimationFrame(loop); if (now - lastFrame < 31) return;   // about 30 frames a second, kinder to the battery
+  const dt = Math.min(.1, (now - (lastFrame || now)) / 1000) || .033, t = (now - t0) / 1000; lastFrame = now; lastT = t; life = lifeAt(now); comes(t);
+  P.build(18);   // the place is painted a few milliseconds at a time, until it stands there
+  if (ac) while (cues.length && cues[0].at <= ac.currentTime + .02){ const q = cues.shift(); if (ac.currentTime - q.at < .3) P.burst(q.x * .3, .14, q.n); }
+  const behind = visitor && GUESTS[visitor.kind].behind;
+  P.frame(t, dt, {life: life * (.42 + .58 * smo(t / 8)), age, wind: .16 * Math.sin(t * .21 + 1) * Math.sin(t * .083) + .07 * Math.sin(t * .61), ember: outSince ? lerp(1, .4, smo((now - outSince) / OUT_MS)) : 1, own: !ac || ac.state !== 'running', under: behind ? () => drawGuest(t) : null});
+  if (visitor && !behind && P.ready) drawGuest(t);
+  if (life <= .001){ if (!outSince){ outSince = now; lastZ = now - 2000; } drawZs(now, dt); if (now - outSince > OUT_MS) goSleep(t); } else { outSince = 0; zs = []; }
+}
+function asleep(){ P.build(); P.frame(lastT, 0, {life: 0, ember: .4, still: true}); const u = U0() / 390, y0 = P.fy - P.PM * .2; [[-.08, 0, 22, .45], [0, .07, 30, .5], [.09, .16, 40, .55]].forEach(([dx, y, sz, a]) => drawZ(W / 2 + dx * W, y0 - y * H, sz * u, a, -.12)); }   // one still picture of the embers, with a faint z Z Z so it is clear the fire sleeps
+function goSleep(){
+  sleeping = true; cancelAnimationFrame(raf); raf = null; visitor = null; zs = []; asleep(); clearInterval(popTimer); popTimer = null; cues = [];
+  try { if (ac) ac.suspend(); } catch(e){} if (onSleep) onSleep();
+}
+function wake(){
+  if (!sleeping) return; sleeping = false; outSince = 0; lastFrame = 0;
+  try { if (ac){ ac.resume(); if (!popTimer){ nextPop = ac.currentTime + .1; popTimer = setInterval(schedulePops, 60); } } } catch(e){}
+  raf = requestAnimationFrame(loop); if (onSleep) onSleep();
+}
+/* reduced motion: one still picture of the fire burning well; plain warm light until it is painted */
+function drawStatic(){ const c = P.g; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#f08a14'; c.fillRect(0, 0, cv.width, cv.height); const me = P; (function step(){ if (!running || P !== me) return; if (!P.build(12)){ setTimeout(step, 16); return; } P.warm(70, 1); P.frame(1, 0, {life: 1, still: true}); })(); }
+function start(canvas, sleepChanged, guestMode){
+  gMode = G_TIMES[guestMode] || guestMode === 'off' ? guestMode : 'some'; cv = canvas; onSleep = sleepChanged || null; sleeping = false; outSince = 0; cv.hidden = false; burnMs = BURN_MS; running = true;
+  visitor = null; lastKind = null; life = 1; lastFrame = 0; lastT = 0; t0 = burnStart = performance.now(); woodAt = -1e9; woodFrom = 1; zs = []; startSound(); size();
+  if (reduced()) drawStatic(); else { P.warm(45, .42); planNext(0, true); raf = requestAnimationFrame(loop); }
+}
+function stop(){ if (!cv) return; running = false; cancelAnimationFrame(raf); raf = null; clearTimeout(sizeT); stopSound(); visitor = null; sleeping = false; outSince = 0; cv.hidden = true; P = null; cv.width = cv.height = 1; for (const c of [off, lit, rimc]) c.width = c.height = 1; }   // the picture's memory is given back
+/* hold the screen 1.5 s: add wood. New logs drop in one by one, the flames grow back to full over about 10 s and the burn-down starts over. */
+function addWood(){
+  if (!running || reduced()) return; const was = sleeping; wake(); const now = performance.now(); if (was) lastT = (now - t0) / 1000;
+  woodFrom = life; woodAt = now; burnStart = now; P.wood(lastT); P.burst(0, .1, 14); if (ac) for (let k = 0; k < 9; k++) crackle(ac.currentTime + .05 + R() * 1.3, .05 + .25 * R() * R(), R() * 1.2 - .6);
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch(e){}
+}
+// sound pauses when the app goes to the background and comes back with it; a touch resumes it where the phone wants a gesture
+function resumeAudio(){ try { if (ac && !sleeping && ac.state === 'suspended') ac.resume(); } catch(e){} }
+document.addEventListener('visibilitychange', () => { if (!ac) return; try { if (document.visibilityState === 'hidden') ac.suspend(); else if (!sleeping) ac.resume(); } catch(e){} });
+// for the smoke test: show(kind) brings that guest now and again after each visit; show() goes back to chance; info() tells how far the fire has come and where the guest stands
+function show(kind){ FORCE = GUESTS[kind] ? kind : null; visitor = null; if (FORCE) nextVisitor = lastT + .3; else planNext(lastT, false); }
+return {start, stop, addWood, resumeAudio, show, soundInfo, info: () => P ? Object.assign({life, ready: P.ready, place: visitor && [gx, gy, gw, gh]}, P.info()) : null, get guest(){ return visitor && visitor.kind; }, get running(){ return running; }, get sleeping(){ return sleeping; }};
+})();
+const fireWood = () => state.fireView === 'wood';
+let fireNow = Fire;   // the fire that burns, or burned last
 /* ---------- the sounds of the places, only in the full-screen skin view (see «The looks as places in full screen» in the notes) ----------
    Made in the app with Web Audio, no sound files (the CSP keeps media-src 'none'). Voices builds the birds, SkinSnd the places,
    and SkinSound starts and stops them with the view. What you see decides what you hear: a scene tells of a wave, a drop or a
@@ -12527,20 +12976,20 @@ return { start, stop, resume, info, ev };
 // the phone switching light/dark: Innstillinger redraws Mørk modus while it follows the phone, and the top colour follows
 try { if (DARK_MQ && DARK_MQ.addEventListener) DARK_MQ.addEventListener('change', () => { if (view === 'settings' && !themeFix() && !state.saver && overlay.hidden) render(); else bodyClasses(); }); } catch(e){}
 // smoke test only: a test sets window.__vardeTest before the app starts and gets the fire's handle, go() and a copy of the guide groups; nothing else is exposed
-try { if (window.__vardeTest && typeof window.__vardeTest === 'object'){ window.__vardeTest.Fire = Fire; window.__vardeTest.SkinSound = SkinSound; window.__vardeTest.go = go; window.__vardeTest.groups = GUIDE_GROUPS.map(g => [g.key, g.items.slice()]); } } catch(e){}  // go and the guide groups for «vis i guider 0.59.3»
+try { if (window.__vardeTest && typeof window.__vardeTest === 'object'){ window.__vardeTest.Fire = Fire; window.__vardeTest.FireWood = FireWood; window.__vardeTest.SkinSound = SkinSound; window.__vardeTest.go = go; window.__vardeTest.groups = GUIDE_GROUPS.map(g => [g.key, g.items.slice()]); } } catch(e){}  // go and the guide groups for «vis i guider 0.59.3»
 function openLight(m){
   const T = t(), el = $('slight');
   slStop(); slMode = m; $('slSnd').hidden = true;
   $('slNote').textContent = m === 'fire' ? T.fireWood + '\n' + T.lampNote : T.lampNote;
   $('slTxt').textContent = T.lampSlide;
-  el.classList.toggle('fire', m === 'fire');
+  el.classList.toggle('fire', m === 'fire'); el.classList.toggle('wood', m === 'fire' && fireWood());
   $('slKnob').style.transition = 'none'; $('slKnob').style.transform = '';
   if (m === 'fire') el.style.background = '#000';
   else if (m === 'sos') slSos();
   else if (m === 'six') slSix();
   else el.style.background = SL_COL[m];
   el.hidden = false; slDragging = false; slShow(3000);
-  if (m === 'fire') Fire.start($('slFireCv'), updateWake, fireGuests()); // after the light is shown, so the canvas has its size; tells us when it sleeps or wakes
+  if (m === 'fire'){ fireNow = fireWood() ? FireWood : Fire; fireNow.start($('slFireCv'), updateWake, fireGuests()); } // after the light is shown, so the canvas has its size; tells us when it sleeps or wakes
   history.pushState(Object.assign({}, history.state || {}, {light:true}), '');
   slFs(); updateWake();
 }
@@ -12591,7 +13040,7 @@ function closeLight(){
   // Bål: one steady finger for 1.5 s adds wood; a second finger, a slide or lifting early cancels it, so rain cannot do it
   let wT = null, wx = 0, wy = 0;
   const wCancel = () => { clearTimeout(wT); wT = null; };
-  const wStart = (x, y) => { wCancel(); if (slMode !== 'fire') return; wx = x; wy = y; wT = setTimeout(() => { wT = null; if (slMode === 'fire') Fire.addWood(); }, 1500); };
+  const wStart = (x, y) => { wCancel(); if (slMode !== 'fire') return; wx = x; wy = y; wT = setTimeout(() => { wT = null; if (slMode === 'fire') fireNow.addWood(); }, 1500); };
   el.addEventListener('touchstart', e => {
     if (e.target.closest('#slKnob, #slSnd')) return;
     if (e.cancelable) e.preventDefault();
@@ -12599,7 +13048,7 @@ function closeLight(){
     if (e.touches.length === 1) wStart(e.touches[0].clientX, e.touches[0].clientY); else wCancel();
   }, {passive:false});
   el.addEventListener('touchmove', e => { if (wT && Math.hypot(e.touches[0].clientX - wx, e.touches[0].clientY - wy) > 12) wCancel(); }, {passive:true});
-  el.addEventListener('touchend', () => { wCancel(); Fire.resumeAudio(); SkinSound.resume(); }); el.addEventListener('touchcancel', wCancel);
+  el.addEventListener('touchend', () => { wCancel(); fireNow.resumeAudio(); SkinSound.resume(); }); el.addEventListener('touchcancel', wCancel);
   el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && !e.target.closest('#slKnob, #slSnd')) wStart(e.clientX, e.clientY); });
   el.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') wCancel(); });
   // the speaker button (the first touch on a faded view only shows the controls, since the faded button takes no taps)
@@ -12609,7 +13058,7 @@ function closeLight(){
     state.skinSound = state.skinSound === false; save(); sndBtn();
     if (state.skinSound) SkinSound.start(skinView, el.classList.contains('dk')); else SkinSound.stop();
   });
-  el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); slFs(); Fire.resumeAudio(); SkinSound.resume(); if (!e.target.closest('#slKnob')) slShow(4000); });
+  el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); slFs(); fireNow.resumeAudio(); SkinSound.resume(); if (!e.target.closest('#slKnob')) slShow(4000); });
   el.addEventListener('contextmenu', e => e.preventDefault());
 })();
 /* hold a skin button in Utseende to see the skin in full screen (one rule for every hold: the whole button fills
@@ -12636,7 +13085,7 @@ let skinNoClick = false;
 /* tap or hold on the light buttons (delegated, since the row is redrawn with the page) */
 holdOn(main, '.lt-btn', {
   onHold: b => openLight(b.dataset.light),
-  onLift: () => { slFs(); Fire.resumeAudio(); },   // the finger lifted after the hold is the gesture full screen needs
+  onLift: () => { slFs(); fireNow.resumeAudio(); },   // the finger lifted after the hold is the gesture full screen needs
   onTap: (b, quick) => {
     if (multi) return;   // two fingers on the screen: no tap
     const m = b.dataset.light, f = b.querySelector('.fill'), w = f ? getComputedStyle(f).width : '0px';
@@ -12836,7 +13285,7 @@ let wakeLock = null;
 async function updateWake(){
   try {
     // a burned-out Bål lets go of the screen, even in Utemodus, so the phone can turn it off
-    if (((state.field && !state.saver) || slMode) && !(slMode === 'fire' && Fire.sleeping) && document.visibilityState === 'visible'){
+    if (((state.field && !state.saver) || slMode) && !(slMode === 'fire' && fireNow.sleeping) && document.visibilityState === 'visible'){
       if (!wakeLock && navigator.wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
     } else if (wakeLock){ await wakeLock.release(); wakeLock = null; }
   } catch(e){}
@@ -12943,7 +13392,7 @@ function starField(E, o){
   const col = [[255, 255, 255], [205, 222, 255], [255, 236, 214]];
   const still = sheet(W, yh, D, g => out.forEach(s => { const b = clamp((6.4 - s[2]) / 6), r = .35 + 1.15 * b * b, c = s[3] ? pick(col) : col[0]; if (s[2] < 1.6) glow(g, s[0], s[1], r * 6, c, .28); g.fillStyle = css(c, .25 + .75 * b); g.beginPath(); g.arc(s[0], s[1], r, 0, TAU); g.fill(); }));
   const tw = out.filter(s => s[2] < 4.2).slice(0, 34).map(s => ({x: s[0], y: s[1], r: .5 + 1.2 * clamp((6 - s[2]) / 6), p: R() * TAU, w: rnd(1.1, 3.2)}));
-  return {draw(g, t, a){ g.globalAlpha = a; g.drawImage(still, 0, 0, W, yh); g.fillStyle = '#fff'; for (const s of tw){ g.globalAlpha = a * Math.pow(.5 + .5 * Math.sin(t * s.w + s.p) * Math.sin(t * s.w * .37 + s.p * 2), 3); g.fillRect(s.x - s.r, s.y - s.r * .3, s.r * 2, s.r * .6); g.fillRect(s.x - s.r * .3, s.y - s.r, s.r * .6, s.r * 2); } g.globalAlpha = 1; }};
+  return {tw, draw(g, t, a){ g.globalAlpha = a; g.drawImage(still, 0, 0, W, yh); g.fillStyle = '#fff'; for (const s of tw){ g.globalAlpha = a * Math.pow(.5 + .5 * Math.sin(t * s.w + s.p) * Math.sin(t * s.w * .37 + s.p * 2), 3); g.fillRect(s.x - s.r, s.y - s.r * .3, s.r * 2, s.r * .6); g.fillRect(s.x - s.r * .3, s.y - s.r, s.r * .6, s.r * 2); } g.globalAlpha = 1; }};
 }
 // now and then a shooting star; more of them while a strong shower is on (rate per minute from outside)
 function meteors(W, yh, rate = .5){
@@ -12998,7 +13447,7 @@ function deer(g, x, y, h, dir, head, bull){
 }
 const S = {}, T = {deer, TAU, clamp, mix, ss, R, rnd, pick, gauss, hex, mixC, css, ramp, noise1, noise2, fbm, sheet, points, skyFill, glow, softDot, moonSheet, starField, meteors, breeze, bird};
 return {T,   // the tools, shared with the backgrounds behind the pages
-  add(k, fn){ S[k] = fn; }, has: k => !!S[k],
+  add(k, fn){ S[k] = fn; }, has: k => own(S, k),
   make(k, E){ const g = E.cv.getContext('2d'); g.setTransform(E.D, 0, 0, E.D, 0, 0); E.g = g; E.say = E.say || (() => {}); return S[k](E, T); }
 };
 })();
@@ -13879,6 +14328,265 @@ return {
 };
 });
 
+/* ---------- Bål: an old stone ring in a glade in the forest, at night ----------
+   Everything stands in a small world measured in metres, with the fire in the middle, so that the light falls as it would:
+   the ground, the trunks and the stones are painted once for each of two places the light can come from, and the flames
+   decide from moment to moment how much there is of each. So the trees brighten when the fire flares, and the shadows move.
+   The picture is painted in small pieces while the fire catches (build), so the light is there at once. */
+SkinArt.add('bal', (E, T) => {
+const {g, W, H, D} = E, {TAU, clamp, mix, ss, R, rnd, gauss, sheet, glow, starField} = T;
+const wide = W > H, EXP = 1.8, PM = Math.min(W * .68, H * .56), cx = W / 2, fy = H * (wide ? .8 : .785), hc = wide ? .74 : .94, dc = 2.6, F = PM * dc, yh = fy - PM * hc;   // PM: pixels to a metre at the fire; the eye sits hc above the ground, dc from the fire
+const SX = (X, Z) => cx + F * X / (Z + dc), SY = (Y, Z) => yh + F * (hc - Y) / (Z + dc), KS = Math.min(2, D), KB = Math.min(1.5, D);
+const rng = s => { s = (s * 7919 + 13) % 2147483647; return (a = 0, b = 1) => a + ((s = s * 16807 % 2147483647) / 2147483647) * (b - a); };   // the place looks the same every time
+const r0 = rng(99), nt = Float32Array.from({length: 16384}, () => r0()), nz = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, h = y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), a = i & 127, b = (i + 1) & 127, c = (j & 127) << 7, d = ((j + 1) & 127) << 7, q = nt[a + c], r = nt[a + d], p = q + (nt[b + c] - q) * u; return p + (r + (nt[b + d] - r) * u - p) * v; };
+const nz3 = (x, y) => (nz(x, y) * 4 + nz(x * 2, y * 2) * 2 + nz(x * 4, y * 4)) / 7;
+/* ---- light: from the colour of a thing and how much fire falls on it to what the screen shows ---- */
+const GM = new Uint8Array(4097), EX = new Float32Array(4097); for (let i = 0; i <= 4096; i++){ GM[i] = 255 * Math.pow(i / 4096, 1 / 2.2); EX[i] = i ? (1 - Math.exp(-i / 512)) / (i / 512) : 1; }
+const soft = m => m >= 8 ? 1 / m : EX[m * 512 | 0], gam = v => GM[v >= 1 ? 4096 : v * 4096 | 0], tm = v => gam(v * soft(v));   // strong light is held back without changing its colour
+const FC = [1, .4, .1], NC = [.0085, .0145, .025];   // the fire's colour, and the night's
+const LA = [-.13, .3, .02], LB = [.14, .46, -.04];   // the two places the light can come from
+const lamp = (l, X, Y, Z, nx, ny, nw, wrap = .03, p = .74) => { const lx = l[0] - X, ly = l[1] - Y, lz = l[2] - Z, d2 = lx * lx + ly * ly + lz * lz, nl = (nx * lx + ny * ly + nw * lz) / Math.sqrt(d2); return Math.max(0, nl * (1 - wrap) + wrap) / Math.pow(d2 + .1, p); };
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+/* a piece of the picture, painted point by point three times: lit from A, lit from B, and in the light of the night */
+function buf(x0, y0, w, h, k){
+  x0 = Math.floor(x0 * D) / D; y0 = Math.floor(y0 * D) / D; const nx = Math.ceil(w * k), ny = Math.ceil(h * k), I = [0, 1, 2].map(() => new ImageData(nx, ny)), a = I[0].data, b = I[1].data, n = I[2].data;
+  return {x0, y0, k, nx, ny, put(i, r, gr, bl, ea, eb, sky, al = 1){ const q = i * 4, o = n[q + 3] / 255, u = al + o * (1 - al); if (u <= 0) return; const v = al / u, z = 1 - v;
+    r *= EXP; gr *= EXP; bl *= EXP; const r1 = r * FC[0], g1 = gr * FC[1], b1 = bl * FC[2], m = r1 > g1 ? r1 : g1, sa = ea * soft(m * ea), sb = eb * soft(m * eb); a[q] = a[q] * z + gam(r1 * sa) * v; a[q + 1] = a[q + 1] * z + gam(g1 * sa) * v; a[q + 2] = a[q + 2] * z + gam(b1 * sa) * v;
+    b[q] = b[q] * z + gam(r1 * sb) * v; b[q + 1] = b[q + 1] * z + gam(g1 * sb) * v; b[q + 2] = b[q + 2] * z + gam(b1 * sb) * v; sky /= EXP;
+    n[q] = n[q] * z + tm(r * NC[0] * sky) * v; n[q + 1] = n[q + 1] * z + tm(gr * NC[1] * sky) * v; n[q + 2] = n[q + 2] * z + tm(bl * NC[2] * sky) * v; a[q + 3] = b[q + 3] = n[q + 3] = u * 255; },
+    done(){ const S = I.map(im => { const c = canvas(nx, ny); c.getContext('2d').putImageData(im, 0, 0); return c; }); return {A: S[0], B: S[1], N: S[2], x0, y0, w: nx / k, h: ny / k}; }};
+}
+/* ---- the stones round the fire ---- */
+const r1 = rng(5), STONES = Array.from({length: 13}, (_, i) => { const a = i / 13 * TAU + r1(-.09, .09), q = .485 + r1(-.02, .03), s = r1(.085, .125) * (i % 4 === 1 ? 1.2 : 1); return {X: Math.cos(a) * q, Z: Math.sin(a) * q, s, h: s * r1(.72, 1.05), w: s * r1(1.05, 1.4), sd: r1(0, 90), t: r1(-.22, .22), c: r1(.75, 1.2)}; });
+// how much of the light from L reaches the ground at X, Z past the stones
+function past(X, Z, l){ const dx = X - l[0], dz = Z - l[2], hl = l[1], d = Math.hypot(dx, dz); if (d < .4 || d > 1.3) return 1; let k = 1; for (const s of STONES){ const sx = s.X - l[0], sz = s.Z - l[2], along = (sx * dx + sz * dz) / d; if (along <= 0 || along > d) continue; const off = Math.abs(sx * dz - sz * dx) / d * along / d, w = s.w * .5, soft = .01 + .09 * (d - along) * along / d; if (off > w + soft) continue; const reach = along * hl / Math.max(.02, hl - s.h * .95); k = Math.min(k, 1 - (1 - ss(w - soft, w + soft, off)) * (1 - ss(reach * .75, reach * 1.2, d))); } return k; }
+function stone(B, s){   // a rounded block with worn faces, sooty towards the fire
+  const k = F / (s.Z + dc), X = SX(s.X, s.Z), Y = SY(s.h * .42, s.Z), a = s.w * .62 * k, b = s.h * .66 * k, dl = Math.hypot(s.X, s.Z);
+  for (let j = Math.max(0, Math.floor((Y - b * 1.25 - B.y0) * B.k)); j <= Math.min(B.ny - 1, Math.ceil((Y + b * 1.2 - B.y0) * B.k)); j++) for (let i = Math.max(0, Math.floor((X - a * 1.25 - B.x0) * B.k)); i <= Math.min(B.nx - 1, Math.ceil((X + a * 1.25 - B.x0) * B.k)); i++){
+    let u = ((i + .5) / B.k + B.x0 - X) / a, v = ((j + .5) / B.k + B.y0 - Y) / b; const uu = u * Math.cos(s.t) - v * Math.sin(s.t); v = u * Math.sin(s.t) + v * Math.cos(s.t); u = uu; if (v > .55) v = .55 + (v - .55) * 1.35;
+    const an = Math.atan2(v, u), rr = Math.pow(Math.pow(Math.abs(u), 2.5) + Math.pow(Math.abs(v), 2.5), .4) / (.93 + .32 * (nz(Math.cos(an) * 1.6 + s.sd, Math.sin(an) * 1.6 + s.sd * 2) - .5)); if (rr >= 1) continue;
+    const U = u * 5 + s.sd, V = v * 5 + s.sd, f = nz3(U, V), dome = Math.pow(rr, 2.2); let nx = u * dome * 1.15 - (nz3(U + .35, V) - f) * 2.2, ny = -v * dome * 1.15 + (nz3(U, V + .35) - f) * 2.2 + .12, nw = -Math.sqrt(Math.max(.04, 1 - dome * dome)); const nl = Math.hypot(nx, ny, nw); nx /= nl; ny /= nl; nw /= nl;
+    const Xw = s.X + u * s.w * .55, Yw = s.h * (.42 - v * .6), Zw = s.Z + nw * s.w * .4, soot = clamp(ss(.2, -.6, (nx * s.X + nw * s.Z) / dl) * .75), al = (.1 + .52 * f) * s.c * (1 - soot * .6) + (nz(u * 30 + s.sd, v * 30) > .8 ? .08 : 0), kf = 1.7 * (.45 + .55 * ss(1, .1, v + .45)), bounce = .05 + .05 * ss(-.2, .9, v);
+    B.put(j * B.nx + i, al, al * .97, al * .92, lamp(LA, Xw, Yw, Zw, nx, ny, nw, .1) * kf + bounce, lamp(LB, Xw, Yw, Zw, nx, ny, nw, .1) * kf + bounce, .6 * (.4 + .6 * clamp(ny + .4)), clamp((1 - rr) * b * B.k * .8)); }
+}
+/* ---- the ground: needles and earth, moss where nobody walks, ash and soot inside the ring ---- */
+const hgt = (X, Z, far) => .06 * nz(X * 2.1 + 3, Z * 2.1) + .03 * nz(X * 5.3 + 7, Z * 5.3 + 1) + (far < 5.5 ? .015 * nz(X * 15, Z * 15) + (far < 3.6 ? .008 * nz(X * 37 + 5, Z * 37) + .0035 * nz(X * 84, Z * 84) : .004) : .01);
+const shadeB = (X, Z) => Z < .1 ? 1 : 1 - .45 * ss(.1, .5, Z) * Math.exp(-X * X / (.09 + .05 * Z * Z));
+const wild = (X, Z) => { const big = nz3(X * 1.15 + 20, Z * 1.15 + 11); return [big, ss(1.5, .75, Math.hypot(X, Z) + (big - .5) * 1.3)]; };   // how worn it is: 1 by the fire, 0 where nobody walks
+function ground(B, j0, j1){
+  for (let j = j0; j < j1; j++){ const y = (j + .5) / B.k; if (y <= yh + 2) continue; const Zc = F * hc / (y - yh), Z = Zc - dc; if (Z > 9) continue;
+    for (let i = 0; i < B.nx; i++){ const X = ((i + .5) / B.k - cx) * Zc / F, e = .008 + Zc * .0012, h0 = hgt(X, Z, Zc), sx = (hgt(X + e, Z, Zc) - h0) / e, sz = (hgt(X, Z + e, Zc) - h0) / e;
+      const [big, tr] = wild(X, Z), tex = nz3(X * 21, Z * 21), ash = ss(.56, .34, Math.hypot(X, Z) + (tex - .5) * .16), moss = ss(.45, .6, big) * (1 - tr), lt = ss(.62, .88, nz(X * 60 + 9, Z * 60)) * .12;
+      let cr = .2 + .15 * tex + lt, cg = .13 + .1 * tex + lt * .8, cb = .075 + .055 * tex + lt * .45;
+      cr = mix(cr, .1 + .11 * tex, moss); cg = mix(cg, .125 + .15 * tex, moss); cb = mix(cb, .035 + .04 * tex, moss);
+      cr = mix(cr, .26 + .1 * tex, tr * .5); cg = mix(cg, .19 + .08 * tex, tr * .5); cb = mix(cb, .125 + .05 * tex, tr * .5);
+      const as = .075 + .09 * tex; cr = mix(cr, as, ash); cg = mix(cg, as * .95, ash); cb = mix(cb, as * .9, ash);
+      const nn = Math.sqrt(1 + sx * sx + sz * sz), L = l => { const lx = l[0] - X, ly = l[1] - h0 + .03, lz = l[2] - Z, d2 = lx * lx + ly * ly + lz * lz; return Math.max(0, (-sx * lx + ly - sz * lz) / Math.sqrt(d2) / nn + .04) / Math.pow(d2 + .12, .86) * past(X, Z, l) * 3.3 * sb + .012; }, sb = shadeB(X, Z);
+      B.put(j * B.nx + i, cr, cg, cb, L(LA), L(LB), 1.1); } }
+}
+/* ---- the trunks: old pines and spruces, round, with bark in plates; lit on the side that turns to the fire ---- */
+const TR = [[-3.9, 7.5, .3], [3.2, 8.2, .32], [-1.7, 9, .3], [1.5, 7.2, .26], [.35, 10, .3], [-2.7, 5.2, .27], [2.35, 5.0, .3], [-.85, 6.6, .24], [4.4, 6.4, .3], [-1.6, 3.0, .27], [1.56, 2.7, .3], [-2.9, 1.6, .36], [2.7, .9, .4], [5.2, 4.4, .34], [-5.1, 4.9, .33]].sort((a, b) => b[1] - a[1]).map(([X, Z, w], i) => ({X, Z, w, sd: i * 13.7, lean: ((i * 37) % 11 - 5) * .005}));
+function trunk(B, q){
+  const Zc = q.Z + dc, k = F / Zc, yf = SY(0, q.Z), x0 = SX(q.X, q.Z), w = q.w * k, fog = ss(5, 13, Zc) * .6; if (x0 + w * 2 < 0 || x0 - w * 2 > W) return;
+  for (let j = 0; j <= Math.min(B.ny - 1, Math.ceil((yf + w * .3) * B.k)); j++){ const y = (j + .5) / B.k, Y = (yf - y) / k, hw = w * .5 * (1 + .85 * Math.exp(-Math.max(0, Y) / .13)) * (1 - Math.min(.45, Y * .05)), xc = x0 + q.lean * (yf - y) + w * .06 * (nz(Y * .9 + q.sd, q.sd) - .5);
+    for (let i = Math.max(0, Math.floor((xc - hw) * B.k)); i <= Math.min(B.nx - 1, Math.ceil((xc + hw) * B.k)); i++){ const u = ((i + .5) / B.k - xc) / hw; if (Math.abs(u) >= 1) continue;
+      if (y > yf + w * .13 * Math.sqrt(1 - u * u) + w * .1 * (nz(u * 3 + q.sd, 7) - .5)) continue;
+      const pu = Math.asin(u) * q.w * 5, f1 = nz(pu * 7 + q.sd, Y * 3.1 + q.sd), f2 = nz(pu * 15 + q.sd * 2, Y * 7.5), dk = mix(.22, 1, ss(.02, .2, Math.abs(nz(pu * 5.2 + q.sd * 3, Y * 1.6) - .5) * 2)), bx = (nz(pu * 7 + q.sd + .25, Y * 3.1 + q.sd) - f1) * 1.7;
+      const nx = clamp(u - bx * .9, -1, 1), nw = Math.sqrt(1 - nx * nx * .98), up = ss(1.2, 3.2, Y), v = .55 + .6 * f1 + .2 * f2, m = ss(.45, .0, Y) * ss(.35, .7, f2 + .25) * .7;   // higher up the pine bark is thin and red; moss at the foot
+      const X = q.X + u * q.w * .5, Z = q.Z - nw * q.w * .5, kf = 7 * dk * (1 - fog * .5); B.put(j * B.nx + i, mix(mix(.27, .44, up) * v, .1, m), mix(mix(.18, .2, up) * v, .15, m), mix(mix(.115, .09, up) * v, .04, m), lamp(LA, X, Y, Z, nx, 0, -nw) * kf, lamp(LB, X, Y, Z, nx, 0, -nw) * kf, (.8 + fog * 2) * (.7 + .3 * nw), clamp((1 - Math.abs(u)) * hw * B.k * .9)); } }
+}
+/* ---- plants are drawn with strokes, on all three pictures at once ---- */
+let ctx = null; const fire = (al, e) => { const r = al[0] * EXP * FC[0] * e, q = al[1] * EXP * FC[1] * e, b = al[2] * EXP * FC[2] * e, k = soft(Math.max(r, q)); return `rgb(${gam(r * k)},${gam(q * k)},${gam(b * k)})`; };
+const lit = (al, ea, eb, sky) => [fire(al, ea), fire(al, eb), `rgb(${tm(al[0] * NC[0] * sky)},${tm(al[1] * NC[1] * sky)},${tm(al[2] * NC[2] * sky)})`];
+const line = (c, w, f) => { for (let i = 0; i < 3; i++){ const q = ctx[i]; q.strokeStyle = c[i]; q.lineWidth = w; q.beginPath(); f(q); q.stroke(); } };
+function spruce(X, Z, h, sd){   // a young spruce: whorls of drooping boughs, needles lit where they turn to the fire
+  const r = rng(sd), k = F / (Z + dc), n = Math.round(9 + h * 5), P = []; if (SX(X, Z) < -h * .3 * k || SX(X, Z) > W + h * .3 * k) return; line(lit([.2, .14, .09], .5, .5, .6), Math.max(1, .035 * h * k), q => { q.moveTo(SX(X, Z), SY(0, Z)); q.lineTo(SX(X, Z), SY(h * .97, Z)); });
+  for (let i = n; i >= 0; i--){ const u = (i + .3) / (n + .3), Y = h * (1 - Math.pow(u, .93)) * .98 + .03, l = h * (.02 + .3 * Math.pow(u, .85)), m = 5 + Math.round(u * 5); for (let j = 0; j < m; j++){ const a = (j + r(-.3, .3)) / m * TAU + i * 1.3; P.push([Math.sin(a), a, Y + r(-.03, .03) * h, l * r(.8, 1.12), i]); } }
+  P.sort((a, b) => b[4] - a[4] || b[0] - a[0]);
+  for (const [s, a, Y, l] of P){ const c = Math.cos(a), dr = l * .34, m = Math.max(3, Math.round(l * k / 5)), tw = l * .3, L = p => lamp(p, X + c * l * .7, Y, Z + s * l * .7, c * .8, -.25, s * .8, .2) * 13, ea = L(LA), eb = L(LB);
+    for (let i = 0; i <= m; i++){ const u = (i + .4) / (m + .4), Zu = Z + s * l * u, x = SX(X + c * l * u, Zu), y = SY(Y - dr * u * u + l * .1 * u, Zu), w = tw * k * (1.05 - u) * r(.7, 1.2) + 1.6, v = r(.5, 1.3), a1 = r(.3, .75), a2 = r(.3, .75), b = w * (.55 + .3 * Math.abs(s)), o = c * w; line(lit([.055 * v, .095 * v, .03 * v], ea * (.35 + .95 * u), eb * (.35 + .95 * u), .75), Math.max(.8, .011 * k * r(.8, 1.4)), q => { q.moveTo(x, y); q.quadraticCurveTo(x - b * .6 + o * .3, y + w * a1 * .2, x - b + o * .5, y + w * a1); q.moveTo(x, y); q.quadraticCurveTo(x + b * .6 + o * .3, y + w * a2 * .2, x + b + o * .5, y + w * a2); }); } }
+}
+/* a big bough that hangs in from a tree beside us, lit from below; x, y on the screen, about Z = .7 away */
+function bough(x, y, l, a, sd, th = 4){
+  const U = PM / 262, r = rng(sd), n = Math.round(l / 5 / U), kz = F / (.7 + dc); let px = x, py = y, an = a; const dir = Math.cos(a) >= 0 ? 1 : -1;
+  for (let i = 0; i < n; i++){ const u = i / n; an += (Math.PI / 2 - an) * .016 * (dir > 0 ? 1 : 1); const nx = px + Math.cos(an) * 5 * U, ny = py + Math.sin(an) * 5 * U, X = (px - cx) / kz, Y = hc - (py - yh) / kz, L = p => lamp(p, X, Y, .7, 0, -.8, -.35, .25) * 8, ea = L(LA), eb = L(LB); line(lit([.16, .11, .07], ea * .6, eb * .6, .5), (th * (1 - u) + .8) * U, q => { q.moveTo(px, py); q.lineTo(nx, ny); });
+    if (i % 2 === 0 && i > 1) for (const s of [-1, 1]){ const hl = l * .3 * Math.sin(Math.PI * clamp(u * .86 + .13)) * r(.6, 1.1), ha = an + s * r(.6, .95) + (s * dir < 0 ? .3 : .1) * dir, ex = px + Math.cos(ha) * hl, ey = py + Math.sin(ha) * hl + hl * .32, v = r(.55, 1.35), N = []; for (let j = 1; j < hl / .9 / U; j++){ const f = j * .9 * U / hl; N.push([mix(px, ex, f), mix(py, ey, f) - Math.sin(Math.PI * f) * hl * .08, r(-5.4, 5.4) * U, r(-1.6, 6.8) * U]); }
+      line(lit([.075 * v, .1 * v, .034 * v], ea, eb, .6), 1.25 * U, q => { q.moveTo(px, py); q.quadraticCurveTo(px + Math.cos(ha) * hl * .6, py + Math.sin(ha) * hl * .5, ex, ey); for (const p of N){ q.moveTo(p[0], p[1]); q.lineTo(p[0] + p[2], p[1] + p[3]); } }); }
+    px = nx; py = ny; }
+}
+/* bilberry, heather and grass at the edge of the forest */
+function growth(i0, i1){ const r = rng(400 + i0); for (let i = i0; i < i1; i++){ const f = i / 760, Z = mix(7.2, 1.15, Math.pow(f, .72)) + r(-.1, .1), k = F / (Z + dc), X = (r(-.04, 1.04) * W - cx) / k, [big, tr] = wild(X, Z); if (r() < tr * 1.15 || Math.hypot(X, Z) < 1.15) continue;
+  const h = r(.07, .19) * (big > .52 ? .7 : 1.1), dry = r() < .28, x = SX(X, Z), y = SY(-.01, Z), dl = Math.hypot(X, Z), L = p => lamp(p, X, .1, Z, -X / dl * .8, .2, -Z / dl * .8, .12) * 7 * shadeB(X, Z), ea = L(LA), eb = L(LB), n = Math.round(r(4, 8)); for (let j = 0; j < n; j++){ const v = r(.5, 1.4), dx = r(-.7, .7) * h * k, hh = h * k * r(.55, 1.1), bx = r(-.05, .05) * k; line(lit(dry ? [.2 * v, .13 * v, .05 * v] : [.075 * v, .11 * v, .03 * v], ea * r(.5, 1.1), eb * r(.5, 1.1), .8), Math.max(.7, .006 * k * (dry ? .8 : 1.5)), q => { q.moveTo(x + bx, y); q.quadraticCurveTo(x + bx + dx * .2, y - hh * .7, x + bx + dx, y - hh); }); } } }
+/* what lies on the worn ground: fallen needles, a few twigs and pebbles, each with its small shadow away from the fire */
+function litter(){ const r = rng(901); for (let i = 0; i < 620; i++){ const y = mix(SY(0, 1.3), H + 4, Math.pow(r(), .8)), Zc = F * hc / (y - yh), Z = Zc - dc, x = r(0, W), X = (x - cx) * Zc / F, d = Math.hypot(X, Z); if (d < .74) continue; const k = F / Zc, tw = i % 41 === 0, pb = i % 29 === 5, l = (tw ? r(.07, .16) : r(.035, .065)) * k, a = r(0, TAU), fl = .38, dx = Math.cos(a) * l, dy = Math.sin(a) * l * fl, sx = X / d * .012 * k, sy = -Z / d * .012 * k * fl, e = p => lamp(p, X, .01, Z, 0, 1, 0, .1) * 4.2, ea = e(LA), eb = e(LB), v = r(.6, 1.3);
+  if (pb){ const s = r(.008, .02) * k; for (let c = 0; c < 3; c++){ const q = ctx[c]; q.fillStyle = lit([.03, .02, .015], ea, eb, .4)[c]; q.beginPath(); q.ellipse(x + sx * 1.6, y + sy * 1.6, s * 1.15, s * .55, 0, 0, TAU); q.fill(); q.fillStyle = lit([.3 * v, .27 * v, .24 * v], ea, eb, .9)[c]; q.beginPath(); q.ellipse(x, y - s * .3, s, s * .62, 0, 0, TAU); q.fill(); } continue; }
+  const w = tw ? .0055 * k : .0011 * k + .42, bx = r(-.12, .12) * l; line(lit([.035, .022, .015], ea, eb, .4), w * 1.3, q => { q.moveTo(x + sx, y + sy); q.quadraticCurveTo(x + sx + dx / 2 + bx, y + sy + dy / 2, x + sx + dx, y + sy + dy); }); line(lit(tw ? [.2 * v, .14 * v, .09 * v] : [.34 * v, .2 * v, .09 * v], ea, eb, .8), w, q => { q.moveTo(x, y); q.quadraticCurveTo(x + dx / 2 + bx, y + dy / 2, x + dx, y + dy); if (!tw){ q.moveTo(x, y); q.quadraticCurveTo(x + dx * .5 + dy * .3, y + dy * .5 - dx * .05, x + dx * .96 + dy * .4, y + dy * .96 - dx * .11); } }); } }
+/* an old bare branch on the tree at each side: the owl's place */
+const PERCH = {};
+function branch(sd){ const q = TR.find(t => sd < 0 ? t.X === -1.6 : t.X === 1.56), k = F / (q.Z + dc), yb = wide ? Math.max(H * .16, Math.min(W, H) * .2 + 6) : H * .215, x0 = SX(q.X, q.Z) + q.lean * (SY(0, q.Z) - yb), l = Math.min(1.05 * k, W * .3), r = rng(sd + 60); let px = x0, py = yb + .02 * k, a = -.12; const P = []; const L = p => lamp(p, q.X - sd * .5, hc - (yb - yh) / k, q.Z, -sd * .2, -.8, -.5, .2) * 7, c = lit([.2, .15, .11], L(LA), L(LB), .7);
+  for (let i = 0; i < 11; i++){ a += r(-.13, .15); const nx = px - sd * Math.cos(a) * l / 11, ny = py + Math.sin(a) * l / 11; line(c, .05 * k * (1 - i / 12) + 1, p => { p.moveTo(px, py); p.lineTo(nx, ny); }); if (i === 7 || i === 9) line(c, 1.4, p => { p.moveTo(nx, ny); p.lineTo(nx - sd * .12 * k, ny - .13 * k); }); P.push([nx, ny]); px = nx; py = ny; } PERCH[sd] = P[5]; }
+/* ---- glowing things: from how hot to which colour ---- */
+const heatC = h => { h = clamp(h); return [tm(3.2 * Math.pow(h, 1.5)), tm(1.5 * Math.pow(h, 3.2)), tm(.5 * Math.pow(h, 6))]; };
+/* ---- the bed of coals: lumps of glowing wood under a skin of ash; the glow lies on three sheets that breathe in turn ---- */
+const EMB = {}, NP = 3; function coals(part){
+  if (!part){ const x0 = cx - .42 * PM, y0 = fy - .2 * PM, B = buf(x0, y0, .84 * PM, .36 * PM, KS), G = [0, 1, 2].map(() => new ImageData(B.nx, B.ny)), r = rng(77), P = Array.from({length: 576}, () => [r(-.42, .42), r(-.42, .42), r(), r()]), cell = .032; Object.assign(EMB, {B, G, P, cell}); return; }
+  const {B, G, P, cell} = EMB;
+  if (part <= NP) for (let j = Math.floor(B.ny * (part - 1) / NP); j < Math.floor(B.ny * part / NP); j++) for (let i = 0; i < B.nx; i++){ const x = (i + .5) / B.k + B.x0, y = (j + .5) / B.k + B.y0; let hh = .03, X = 0, Z = 0, q = 0; for (let n = 0; n < 3; n++){ const Zc = F * (hc - hh) / (y - yh); Z = Zc - dc; X = (x - cx) * Zc / F; q = Math.hypot(X, Z * 1.05) / .37; hh = .062 * Math.max(0, 1 - q * q); }
+    q += (nz(X * 9 + 3, Z * 9) - .5) * .3; if (q > 1.02) continue; const wx = (nz(X * 30, Z * 30) - .5) * .9 + (nz(X * 75, Z * 75 + 4) - .5) * .5, wz = (nz(X * 30 + 40, Z * 30) - .5) * .9 + (nz(X * 75 + 30, Z * 75) - .5) * .5, gx = X / cell * .8 + 12 + wx, gz = Z / cell + 12 + wz, ix = Math.floor(gx), iz = Math.floor(gz); let d1 = 9, d2 = 9, c = null, ox = 0, oz = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++){ const p = P[((iz + b + 48) % 24) * 24 + (ix + a + 48) % 24], ax = ix + a + .5 + p[0] - gx, az = iz + b + .5 + p[1] - gz, d = ax * ax + az * az; if (d < d1){ d2 = d1; d1 = d; c = p; ox = ax; oz = az; } else if (d < d2) d2 = d; }
+    d1 = Math.sqrt(d1); d2 = Math.sqrt(d2); const ed = d2 - d1, tx = nz3(X * 60, Z * 60), nx = -ox * 1.1, nw = -oz * 1.1, f = ss(1, .82, q), ashy = ss(.35, .8, c[2] + (tx - .5) * .5), al = mix(.035, .3, ashy) * (.6 + .8 * tx) * (.35 + .65 * ss(.02, .22, ed));
+    B.put(j * B.nx + i, al, al * .96, al * .92, lamp(LA, X, hh, Z, nx, .75, nw, .1) * .4, lamp(LB, X, hh, Z, nx, .75, nw, .1) * .4, .8, f); const gap = ss(.34, .0, ed), hot = clamp((1.15 - q) * (.3 + .5 * c[3] + .75 * ss(.25, .75, nz(X * 11 + 5, Z * 11 + 2)))), o = heatC(clamp(hot * (.26 + .62 * gap + .5 * (tx - .5) - ashy * .2 * (1 - gap))) * 1.04), k = (j * B.nx + i) * 4; for (let n = 0; n < 3; n++){ const wt = Math.max(0, .34 + .66 * Math.cos(c[2] * 40 + n * TAU / 3)), d = G[n].data; d[k] = o[0] * wt; d[k + 1] = o[1] * wt; d[k + 2] = o[2] * wt; d[k + 3] = 255 * f; } }
+  if (part <= NP) return; const S = B.done(); S.G = G.map(im => { const c = canvas(B.nx, B.ny); c.getContext('2d').putImageData(im, 0, 0); return c; }); return S;
+}
+/* ---- the logs: birch with white bark, and pine; black where the fire has had them, with thin glowing cracks ---- */
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const hsh = (a, b, c) => nt[((a & 127) + ((b & 127) << 7) + c) & 16383];
+function logJob(L, burn, P0 = L.a, P1 = L.b, plain){
+  const {r, sd, birch} = L, d = unit(sub(P1, P0)), len = Math.hypot(...sub(P1, P0)), mid = [0, 1, 2].map(i => (P0[i] + P1[i]) / 2), c = unit(sub([0, hc, -dc], mid)), side = unit(cross(d, c)), front = cross(side, d), face = dot(d, c);
+  const s0 = [SX(P0[0], P0[2]), SY(P0[1], P0[2])], s1 = [SX(P1[0], P1[2]), SY(P1[1], P1[2])], k0 = F / (P0[2] + dc), k1 = F / (P1[2] + dc), sl = Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) || 1, ex = (s1[0] - s0[0]) / sl, ey = (s1[1] - s0[1]) / sl, R0 = r * Math.max(k0, k1) * 1.3, sg = (-ey * side[0] - ex * side[1]) >= 0 ? 1 : -1;
+  const B = buf(Math.min(s0[0], s1[0]) - R0, Math.min(s0[1], s1[1]) - R0, Math.abs(s1[0] - s0[0]) + 2 * R0, Math.abs(s1[1] - s0[1]) + 2 * R0, KS), G = new ImageData(B.nx, B.ny), gd = G.data, near = face > 0 ? 1 : 0, fa = Math.abs(face); let row = 0;
+  const rows = j => { for (let i = 0; i < B.nx; i++){
+    const x = (i + .5) / B.k + B.x0 - s0[0], y = (j + .5) / B.k + B.y0 - s0[1]; const along = x * ex + y * ey, perp = -x * ey + y * ex; if (Math.abs(perp) > R0) continue; const uc = clamp(along / sl), kk = mix(k0, k1, uc), al0 = uc * len;
+    const wx = P0[0] + d[0] * al0, wy = P0[1] + d[1] * al0, wz = P0[2] + d[2] * al0, ch = plain ? 0 : ss(.36, .1, Math.hypot(wx, (wy - .1) * .5, wz) - burn * .22 + (nz(al0 * 14 + sd * 3, 3) - .5) * .12) * ss(0, .25, burn + .12), rr = r * (1 - .42 * burn * ch + (nz(al0 * 9 + sd, sd) - .5) * .16) * kk, v = perp / rr, cap = Math.max(.5, fa * rr), endD = near ? along - sl : -along;   // endD > 0: beyond the end that turns to us
+    const e2 = v * v + (endD / cap) ** 2; let N, al, cov, isCap = false;
+    if (e2 < 1){ isCap = true; cov = clamp((1 - Math.sqrt(e2)) * rr * B.k); } else { if (Math.abs(v) >= 1 || endD > 0) continue; const far = near ? -along : along - sl, q = far > 0 ? Math.sqrt(v * v + (far / cap) ** 2) : Math.abs(v); if (q > 1) continue; cov = clamp((1 - Math.abs(v)) * rr * B.k * .9) * (far > 0 ? clamp((1 - q) * cap * B.k) : 1); }
+    const vs = v * sg, th0 = Math.asin(clamp(vs, -1, 1)) * r; let gl = 0;
+    if (isCap){ const q = Math.sqrt(e2), an = Math.atan2(endD / cap, v), w = .82 + .18 * (.5 + .5 * Math.sin(q * r * 520 + 3 * nz(an * 2 + sd, 1))) - ss(.03, 0, Math.abs(Math.sin(an * 2.5 + sd)) * q) * .5; N = near ? d : [-d[0], -d[1], -d[2]]; al = q > .87 ? (birch ? [.4, .36, .3] : [.12, .08, .05]) : [.52 * w, .36 * w, .2 * w]; }
+    else { const z = Math.sqrt(1 - v * v), th = th0 * 60; N = [side[0] * vs + front[0] * z, side[1] * vs + front[1] * z, side[2] * vs + front[2] * z];
+      if (birch){ let b = .4 + .2 * nz3(al0 * 60, th * 6 + sd); if (nz(al0 * 170 + sd, th * 1.1 + sd) > .74 && nz(al0 * 22 + sd, th * 2.2) > .35) b *= .28; b *= 1 - .75 * ss(.66, .74, nz(al0 * 16 + sd * 5, th * .5)); al = [b, b * .93, b * .82]; }
+      else { const b = (.5 + .7 * nz(al0 * 26 + sd, th * 7)) * (Math.abs(nz(al0 * 70, th * 16 + sd) - .5) < .07 ? .35 : 1); al = [.21 * b, .135 * b, .08 * b]; } }
+    if (ch > .01 && !(isCap && ch < .4)){ const gu = al0 * 46 + sd * 3, gt = (isCap ? v * r * 50 : th0 * 50) + sd, iu = Math.floor(gu), it = Math.floor(gt); let d1 = 9, d2 = 9;
+      for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++){ const ax = iu + a + hsh(iu + a, it + b, sd * 131) - gu, ay = it + b + hsh(iu + a, it + b, sd * 131 + 5077) - gt, q = ax * ax + ay * ay; if (q < d1){ d2 = d1; d1 = q; } else if (q < d2) d2 = q; } const ed = Math.sqrt(d2) - Math.sqrt(d1) + (nz(gu * 3.1, gt * 3.1) - .5) * .12;
+      const nn = nz(gu * .35, gt * .35 + 9), p2 = ss(.42, .74, nz(al0 * 13 + sd, vs * 1.4 + sd * 2)), edge = ss(.3, .75, ch + (nz(gu * .8, gt * .8) - .5) * .5), cc = .022 + .05 * ss(.1, .4, ed) * nn + ss(.62, .8, nn) * ss(.35, .9, burn) * .3; al = [mix(al[0], cc, edge), mix(al[1], cc * .95, edge), mix(al[2], cc * .9, edge)];
+      gl = edge * clamp(ss(.12, 0, ed) * p2 * (.3 + .55 * nn) * (.6 + .4 * burn) + ss(.5, 1, ch) * p2 * (.12 + .5 * nz(gu * .8 + 7, gt * .8)) * (.35 + .65 * burn)) * ss(-.2, .35, burn + ch * .4); }
+    const Px = wx + N[0] * r, Py = wy + N[1] * r, Pz = wz + N[2] * r, i4 = j * B.nx + i, wr = plain ? .03 : .16, kl = plain ? 2.4 : .55; const e = (lamp(LA, Px, Py, Pz, N[0], N[1], N[2], wr, .62) + lamp(LB, Px, Py, Pz, N[0], N[1], N[2], wr, .62)) * .5 * kl; B.put(i4, al[0], al[1], al[2], e, e, plain ? 1 : .4, cov); if (gl > 0){ const h = heatC(gl * .78); gd[i4 * 4] = h[0]; gd[i4 * 4 + 1] = h[1]; gd[i4 * 4 + 2] = h[2]; } gd[i4 * 4 + 3] = 255 * cov; } };
+  return ms => { const t0 = performance.now(); while (row < B.ny){ rows(row++); if (ms != null && row % 4 === 0 && performance.now() - t0 > ms) return null; } const S = B.done(); S.one = true; S.G = canvas(B.nx, B.ny); S.G.getContext('2d').putImageData(G, 0, 0); return S; };   // gives the finished sheet, or nothing yet
+}
+const logSheet = (...a) => logJob(...a)();
+/* ---- the pile: three logs lying, four leaning on each other over them. A leaning one falls when its time comes (life < at),
+   with a thud and sparks, and the last two hold each other up, so they go together; new wood drops in from above, log by log, and what was there before burns away under it ---- */
+const LYING = [{a: [-.36, .045, .2], b: [.24, .055, -.1], r: .052, sd: 3, birch: true, z: .06}, {a: [.37, .05, .16], b: [-.22, .06, -.14], r: .056, sd: 8, z: .04}, {a: [-.3, .04, -.02], b: [.31, .045, .02], r: .046, sd: 44, birch: true, z: .03}];
+const LEAN = [{a: [.3, .05, .05], b: [-.03, .4, .02], r: .038, sd: 21, birch: true, z: .02, at: .7, fa: [.3, .05, .05], fb: [-.02, .1, -.1]}, {a: [-.27, .05, -.12], b: [.02, .37, 0], r: .037, sd: 27, birch: true, z: -.05, at: .54, fa: [-.28, .045, -.13], fb: [.05, .09, -.15]}, {a: [-.2, .05, .26], b: [.06, .36, .02], r: .036, sd: 13, z: .1, at: .33, fa: [-.24, .05, .2], fb: [.1, .1, .08]}, {a: [.12, .045, -.27], b: [-.02, .33, 0], r: .034, sd: 34, z: -.1, at: .33, fa: [.17, .045, -.22], fb: [-.13, .08, -.1]}];
+const PILE = LYING.concat(LEAN).sort((a, b) => b.z - a.z), scr = p => [SX(p[0], p[2]), SY(p[1], p[2])]; let lastFall = -9, gone = [];
+const burnOf = (l, life) => l.at == null ? .06 + (1 - .06) * Math.pow(1 - life, .9) : l.down ? .6 + .4 * clamp((l.at - life) / l.at) : .05 + .55 * clamp((1 - life) / (1 - l.at));
+const jobOf = (l, b, down) => down ? logJob(l, b, l.fa, l.fb) : logJob(l, b), make = (l, b) => { l.b0 = b; l.S = jobOf(l, b, l.down)(); };
+const later = [], paintLater = (l, b, down, then) => { later.push({l, b, go: jobOf(l, b, down), then}); };   // sheets that are being painted while the fire burns
+function work(ms){ if (!later.length) return; const q = later[0], S = q.go(ms); if (!S) return; later.shift(); if (q.then) q.then(S); else { q.l.S = S; q.l.b0 = q.b; q.l.busy = false; } }
+function tend(t, life, still){
+  for (const l of PILE){ if (l.new) continue; const b = burnOf(l, life);
+    if (l.at != null && !l.down && !l.fall && life < l.at){
+      if (still || life < l.at - .06){ l.down = true; make(l, burnOf(l, life)); continue; }   // a long time has passed unseen: it lies there already
+      if (t - lastFall > 1.6 && !l.wait){ lastFall = t; l.wait = true; l.down = true; const bd = burnOf(l, life); l.down = false; paintLater(l, bd, true, S => { l.wait = false; l.next = S; l.b1 = bd; const p = scr(l.a), q = scr(l.b), u = scr(l.fa), v = scr(l.fb), t1 = clk + .05; let da = Math.atan2(v[1] - u[1], v[0] - u[0]) - Math.atan2(q[1] - p[1], q[0] - p[0]); da -= TAU * Math.round(da / TAU); l.fall = {t0: t1, d: .42, da, p}; E.say('settle', {at: t1 + .4, x: l.fb[0]}); }); } }
+    if (l.fall && t >= l.fall.t0 + l.fall.d){ gone.push({S: l.S, t0: t, d: .15, turn: l.fall, z: l.z}); l.fall = null; l.down = true; l.S = l.next; l.b0 = l.b1; burst(l.fb[0] * .5 + l.fa[0] * .2, .12, 16, 1); }
+    if (!l.fall && !l.wait && !l.busy && Math.abs(b - l.b0) > .07){ if (still) make(l, b); else { l.busy = true; paintLater(l, b, l.down); } } }
+}
+function wood(t){   // the old logs burn away under the new
+  later.length = 0; PILE.forEach(l => { l.busy = l.wait = false; }); LEAN.forEach((l, i) => { const old = l.fall ? null : l.S; l.fall = null; l.down = false; l.new = {t0: 1e9, d: .34};
+    paintLater(l, .03, false, S => { const t1 = Math.max(clk + .03, t + .1 + i * .34); if (old) gone.push({S: old, t0: t1 + .2, d: 6, z: l.z}); l.S = S; l.b0 = .03; l.new.t0 = t1; E.say('knock', {at: t1 + l.new.d, x: l.a[0] * .5, i}); }); if (old) l.was = old; });
+  LYING.forEach(l => paintLater(l, .06, false, S => { gone.push({S: l.S, t0: clk + .5, d: 7, z: l.z}); l.S = S; l.b0 = .06; }));
+}
+/* ---- sparks: thrown up with a crackle, carried by the hot air, cooling as they go ---- */
+let SP = []; const fsp = () => rnd(0, TAU);
+function burst(x, y, n, k = 1){ for (let i = 0; i < n && SP.length < 90; i++) SP.push({x: x + gauss() * .035, y: y + rnd(0, .08), z: rnd(-.1, .1), vx: gauss() * .3 * k, vy: rnd(.7, 2.1) * k, a: 0, l: rnd(.7, 2.6) * (R() < .15 ? 1.5 : 1), s: rnd(.7, 1.9), p: fsp(), w: rnd(1.6, 4)}); }
+function drawSparks(dt, wind){ if (!SP.length) return; g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const U = PM / 262;
+  for (const q of SP){ const x0 = q.x, y0 = q.y; q.a += dt; q.vy += (.95 - q.vy) * dt * .9; q.vx += (wind * .5 + Math.sin(q.a * q.w + q.p) * .42 - q.vx) * dt * 2.2; q.x += q.vx * dt; q.y += q.vy * dt; const u = 1 - q.a / q.l; if (u <= 0) continue; const f = (.6 + .4 * Math.sin(q.a * 23 + q.p)) * Math.min(1, u * 2.2); g.strokeStyle = `rgba(255,${92 + 112 * u | 0},${24 + 116 * u * u | 0},${f.toFixed(2)})`; g.lineWidth = q.s * U * (.6 + .5 * u); g.beginPath(); g.moveTo(SX(x0, q.z), SY(y0, q.z)); g.lineTo(SX(q.x, q.z) + .1, SY(q.y, q.z)); g.stroke(); }
+  SP = SP.filter(q => q.a < q.l); plainMode(); }
+/* ---- thin smoke, lit from below ---- */
+const PUFF = [0, 1, 2].map(i => { const n = 72, c = canvas(n, n), q = c.getContext('2d'), im = q.createImageData(n, n), d = im.data; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){ const u = (x - n / 2) / (n / 2), v = (y - n / 2) / (n / 2), r = Math.hypot(u, v), k = (y * n + x) * 4, a = clamp(ss(1, .1, r + (nz3(x * .055 + i * 9, y * .055) - .5) * 1.1) * (.35 + 1.1 * (nz3(x * .09 + 40, y * .09 + i * 7) - .2))) * ss(1, .55, r); d[k] = 236; d[k + 1] = 176; d[k + 2] = 128; d[k + 3] = a * 255; } q.putImageData(im, 0, 0); return c; }); let SM = [], nextSm = 0;
+function drawSmoke(t, dt, life, wind){ if (t > nextSm && SM.length < 3){ SM.push({x: rnd(-.08, .08), y: .75 * (.4 + .6 * life), a: 0, l: rnd(3.6, 5), i: R() * 3 | 0, r: fsp(), s: rnd(.8, 1.2), dx: gauss() * .06}); nextSm = t + rnd(1.3, 2.2); }
+  g.globalCompositeOperation = 'screen'; for (const q of SM){ q.a += dt; const u = q.a / q.l; if (u >= 1) continue; q.y += dt * mix(.62, .34, u); q.x += dt * (q.dx + wind * .3 + .05 * Math.sin(q.a * 1.3 + q.r)); const w = mix(.26, .9, Math.pow(u, .8)) * q.s * PM; g.globalAlpha = .16 * Math.sin(Math.PI * Math.pow(u, .6)) * (.35 + .65 * life); g.drawImage(PUFF[q.i], SX(q.x, 0) - w / 2, SY(q.y, 0) - w / 2, w, w); } SM = SM.filter(q => q.a < q.l); plainMode(); }
+/* Flames as they are made: each moment the wood gives off gas along its length, and every row of the picture shows what left the
+   wood a little earlier, the higher the longer ago. So a tongue grows, leans, is pinched off and lets go by itself. The whole fire pulses
+   about twice a second, as a fire half a metre wide does (1.5 / √width, Cetegen and Ahmed 1993), a little quicker as it gets smaller.
+   nx, ny: points in the field, 1.25 m wide */
+const flameField = () => {
+  const nx = 116, ny = 152, M = 64, PACE = 1.6, HR = 30 / PACE, dt = PACE / 30, FW = .55, PT = .62;
+  const tex = new Float32Array(16384); { const a = Float32Array.from({length: 16384}, R); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++){ let s = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) s += a[((x + i) & 127) + ((y + j) & 127) * 128] * (i || j ? 1 : 2); tex[x + y * 128] = s / 10; } let lo = 1, hi = 0; for (const v of tex){ lo = Math.min(lo, v); hi = Math.max(hi, v); } for (let i = 0; i < 16384; i++) tex[i] = (tex[i] - lo) / (hi - lo) * 2 - 1; }
+  const n2 = (x, y) => { x += 4096; y += 4096; const i = x | 0, j = y | 0, a = x - i, b = y - j, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b), i0 = i & 127, i1 = (i + 1) & 127, j0 = (j & 127) << 7, j1 = ((j + 1) & 127) << 7, p = tex[i0 + j0], q = tex[i0 + j1], r = p + (tex[i1 + j0] - p) * u; return r + (q + (tex[i1 + j1] - q) * u - r) * w; };
+  const givers = (n, sp, h, w) => Array.from({length: n}, (_, i) => { const r = (i - (n - 1) / 2) / ((n - 1) / 2 || 1); return {x: r * sp + rnd(-.015, .015), w: w * rnd(.86, 1.2), h: h * (1 - .4 * Math.pow(Math.abs(r), 1.6)) * rnd(.93, 1.09), f: rnd(1.2, 2.1), p: rnd(0, 99), o: rnd(-.7, .7)}; });
+  const v0 = .34, acc = 1.2, L = [
+    {g: givers(5, .2, 1.1, .09), b: [20, 11], c1: .6, sway: .34, curl: .06, a: .86, f: 10},
+    {g: givers(6, .245, 1.04, .082), b: [14, 8], c1: .64, sway: .4, curl: .06, a: .8, f: 10},
+    {g: givers(7, .275, .74, .068), b: [4, 4], c1: .76, sway: .4, curl: .055, a: .74, f: 15}].map((s, i) => ({...s, S: new Float32Array(M * nx), D: new Float32Array(M * nx), sd: i * 37.7}));
+  const tau = new Float32Array(ny + 2); for (let y = 0; y < tau.length; y++){ const h = y / ny; tau[y] = (-v0 + Math.sqrt(v0 * v0 + 2 * acc * h)) / acc; }
+  let t = 0, head = 0, ph = 0; const OUT = [0, 1].map(() => ({A: new Float32Array(nx * ny), x0: nx, x1: 0, y1: 0}));   // the body of the flames, and the low flames that lick up in front of the logs
+  return {nx, ny, OUT, step(E){
+    t += dt; head = (head + 1) % M; const lf = Math.pow(E.life, .62), wd = .6 + .4 * lf, slow = 1 + .1 * n2(t * 1.3, 3.3), am = .12 * (.75 + .5 * n2(t * .6, 57.1)); ph += TAU / 30 * 1.5 / Math.sqrt(FW * wd) * (1 + .4 * n2(t * .8, 71.3));
+    for (const s of L){ const S = s.S, D = s.D, b = head * nx; for (let x = 0; x < nx; x++) S[b + x] = 0;
+      for (const q of s.g){ const X0 = q.x * (.55 + .45 * lf) + .05 * n2(t * .55, q.p), w = q.w * wd, a = q.h * (slow + am * Math.sin(ph + q.o)) * lf * (.72 + .44 * n2(t * q.f, q.p) + .34 * n2(t * q.f * 2.4, q.p + 50)); if (a <= 0) continue;
+        for (let x = Math.max(0, Math.ceil((X0 - w) * nx + nx / 2 - .5)); x < nx; x++){ const d = ((x + .5 - nx / 2) / nx - X0) / w, k = 1 - d * d; if (d > 1) break; if (k > 0){ const v = a * Math.pow(k, PT); if (v > S[b + x]) S[b + x] = v; } } }
+      for (let x = 0; x < nx; x++){ const X = (x + .5 - nx / 2) / nx; let v = S[b + x]; if (v > 0){ if (v > .6) v = .6 + .22 * (1 - Math.exp((.6 - v) / .22)); S[b + x] = v * (.87 + .29 * n2(X * 32 + s.sd, t * 4.5)); } D[b + x] = s.sway * (n2(X * 4 + s.sd * 2, t * 1.7) + .7 * n2(X * 10 + s.sd, t * 3.3)) + E.wind * .5; } }
+  }, render(){
+    for (const o of OUT){ o.A.fill(0); o.x0 = nx; o.x1 = o.y1 = 0; }
+    for (const s of L){ const o = OUT[s === L[L.length - 1] ? 1 : 0], out = o.A, S = s.S, D = s.D, b0 = s.b[0], b1 = s.b[1], c1 = s.c1, sd = s.sd;
+      for (let y = Math.floor(b0 - b1); y < ny; y++){
+        const hm = y - b0 + b1, Tm = tau[Math.max(0, Math.min(ny, hm | 0))]; if (Tm * HR >= M - 3) break;   // the oldest gas this row can hold
+        // which part of the wood can still be burning up here: only that part of the row is drawn
+        const T0 = y - b0 > 0 ? tau[(y - b0) | 0] : 0, ka = T0 * HR | 0, kb = Math.min(M - 2, (Tm * HR | 0) + 1); let xa = nx, xb = -1; for (let k = ka; k <= kb; k++){ const r = ((head - k + M) % M) * nx, lim = Math.max(0, (k - 1) / HR); for (let x = 0; x < xa; x++) if (S[r + x] > lim){ xa = x; break; } for (let x = nx - 1; x > xb; x--) if (S[r + x] > lim){ xb = x; break; } }
+        if (xb < xa) continue; const cm = c1 + (1 - c1) * Math.exp(-T0 / .3), gm = Math.pow(Tm, 1.5) * nx * s.sway * 1.1, wm = Math.min(1, Tm * 2.6) * nx * s.curl * 1.4; const x0 = Math.max(0, Math.floor((xa - nx / 2) * (xa < nx / 2 ? cm : c1) + nx / 2 - gm - wm - 1)), x1 = Math.min(nx - 1, Math.ceil((xb - nx / 2) * (xb > nx / 2 ? cm : c1) + nx / 2 + gm + wm + 1)), row = y * nx, ya = y * .036 - t * 3.3, yb = y * .1 - t * 7.6;
+        for (let x = x0; x <= x1; x++){ const xm = (x - nx / 2) / nx, hy = y - b0 + b1 * Math.min(1, xm * xm * 14); if (hy < 0) continue; const i0 = hy | 0, T = tau[i0] + (tau[i0 + 1] - tau[i0]) * (hy - i0), back = T * HR, k0 = back | 0; if (k0 >= M - 2) continue;
+          const kf = back - k0, r0 = ((head - k0 + M) % M) * nx, r1 = ((head - k0 - 1 + M) % M) * nx, c = c1 + (1 - c1) * Math.exp(-T / .3), g = T * Math.sqrt(T) * nx, w = (T * 2.6 < 1 ? T * 2.6 : 1) * nx * s.curl;
+          const nb = n2(x * .18 + sd, yb), xs = x - nx / 2 + w * (n2(x * .062 + sd, ya) + .5 * nb); let X = xs / c + nx / 2; for (let it = 0; it < 2; it++){ const i = X < 0 ? 0 : X > nx - 1 ? nx - 1 : X | 0; X = (xs - (D[r0 + i] + (D[r1 + i] - D[r0 + i]) * kf) * g) / c + nx / 2; }
+          if (X < 0 || X >= nx - 1) continue; const i = X | 0, a = X - i, q0 = S[r0 + i] + (S[r0 + i + 1] - S[r0 + i]) * a, q1 = S[r1 + i] + (S[r1 + i + 1] - S[r1 + i]) * a, q = q0 + (q1 - q0) * kf - T; if (q > 0){ const k = row + x, v = q * s.a * (hy < s.f ? .12 + .88 * hy / s.f : 1) * (X < 5 ? X / 5 : X > nx - 6 ? (nx - 1 - X) / 5 : 1); out[k] = 1 - (1 - out[k]) * (1 - (v > .97 ? .97 : v)); if (x < o.x0) o.x0 = x; if (x > o.x1) o.x1 = x; if (y > o.y1) o.y1 = y; } } } }
+    return OUT;
+  }};
+};
+// from how much burning gas (0–1) to a colour
+const flameC = a => { const i = ss(0, .15, a); return [Math.min(255, 255 * i), 255 * i * (.3 + .42 * ss(.05, .5, a) + .2 * ss(.45, .95, a)), 255 * i * (.035 + .16 * ss(.25, .65, a) + .5 * ss(.55, .97, a))]; };
+const FL = flameField(), fw = FL.nx * 2, fh = FL.ny * 2, FS = [0, 1].map(() => { const c = canvas(fw, fh), q = c.getContext('2d'), im = q.createImageData(fw, fh); return {c, q, im, d: new Uint32Array(im.data.buffer), b: [0, 0, 0, 0]}; }), LUT = new Uint32Array(1025); for (let i = 0; i <= 1024; i++){ const c = flameC(i / 1024); LUT[i] = 255 << 24 | c[2] << 16 | c[1] << 8 | c[0]; }
+const FK = 1.25 * PM / fw, FX = cx - fw / 2 * FK, FY = fy + .06 * PM - fh * FK;   // where the flames stand on the screen
+function flames(i, a){ const nx = FL.nx, ny = FL.ny, o = FL.OUT[i], A = o.A, {c, q: fq, im, d: f32} = FS[i], x0 = Math.max(0, (o.x0 - 1) * 2), x1 = Math.min(fw, (o.x1 + 2) * 2), y0 = Math.max(0, fh - (o.y1 + 2) * 2); if (o.x1 < o.x0) return; f32.fill(0xFF000000);
+  for (let y = y0; y < fh; y++){ const Y = Math.min(ny - 1.001, Math.max(0, (fh - 1 - y) / 2 - .25)), j = Y | 0, f = Y - j, r = j * nx, o = y * fw; for (let x = x0; x < x1; x++){ const X = x === 0 ? 0 : (x - .5) / 2, i = X > nx - 2 ? nx - 2 : X | 0, a = X - i > 1 ? 1 : X - i, p = A[r + i] + (A[r + i + 1] - A[r + i]) * a, q = A[r + nx + i] + (A[r + nx + i + 1] - A[r + nx + i]) * a, v = p + (q - p) * f; if (v > .001) f32[o + x] = LUT[v >= 1 ? 1024 : v * 1024 | 0]; } }
+  fq.putImageData(im, 0, 0, x0, y0, x1 - x0, fh - y0); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.drawImage(c, x0, y0, x1 - x0, fh - y0, FX + x0 * FK, FY + y0 * FK, (x1 - x0) * FK, (fh - y0) * FK); }
+/* ---- the pieces are made in this order; the fire first, then the place round it ---- */
+let EM, FRONT, BACK, NIGHT, LITA, LITB, TW = [], back = null; const jobs = []; let typ = 215;   // how much flame there usually is, learned as it burns, so every fire gives the same light
+for (let i = 0; i <= NP; i++) jobs.push(() => coals(i)); jobs.push(() => { EM = coals(NP + 1); }); PILE.forEach(l => { let go = null; let b = .06; jobs.push(() => { if (!go){ if (l.late != null) b = burnOf(l, l.late); go = jobOf(l, b, l.down); } const S = go(9); if (!S) return false; l.S = S; l.b0 = b; }); });
+{ const N = STONES.filter(s => s.Z <= .06).sort((a, b) => b.Z - a.Z), b = N.map(s => { const k = F / (s.Z + dc), x = SX(s.X, s.Z), y = SY(s.h * .42, s.Z); return [x - s.w * .8 * k, y - s.h * .86 * k, x + s.w * .8 * k, y + s.h * .82 * k]; }), x0 = Math.min(...b.map(q => q[0])), y0 = Math.min(...b.map(q => q[1])); let f = null; N.forEach(s => jobs.push(() => { f = f || buf(x0, y0, Math.max(...b.map(q => q[2])) - x0, Math.max(...b.map(q => q[3])) - y0, KS); stone(f, s); })); jobs.push(() => { FRONT = f.done(); }); }
+jobs.push(() => { back = buf(0, 0, W, H, KB); }); for (let i = 0; i < 16; i++) jobs.push(() => { const a = Math.max(0, Math.floor(yh * KB)), n = back.ny - a; ground(back, a + Math.floor(n * i / 16), a + Math.floor(n * (i + 1) / 16)); });
+TR.forEach(q => jobs.push(() => trunk(back, q))); jobs.push(() => { STONES.filter(s => s.Z > .06).sort((a, b) => b.Z - a.Z).forEach(s => stone(back, s)); });
+jobs.push(() => { BACK = back.done(); back = null; ctx = [BACK.A, BACK.B, BACK.N].map((c, i) => { const q = c.getContext('2d'); q.scale(KB, KB); q.lineCap = 'round'; return q; }); });
+[[-2.3, 7.4, 2.6, 3], [2.5, 7.6, 3.0, 5], [.75, 7.9, 2.0, 8], [-.35, 8.6, 2.6, 11], [-3.1, 6.2, 2.2, 21], [3.5, 5.6, 2.4, 23], [-1.05, 5.4, 1.15, 31], [1.32, 5.1, 1.5, 37], [-2.25, 3.9, 1.5, 41], [2.55, 3.7, 1.25, 43], [-4.6, 5.8, 2.6, 47], [5, 6.4, 2.9, 51], [-3.7, 3.1, 1.3, 53], [4.1, 3.3, 1.6, 57]].sort((a, b) => b[1] - a[1]).forEach(q => jobs.push(() => spruce(...q)));
+for (let i = 0; i < 8; i++) jobs.push(() => growth(i * 95, i * 95 + 95)); jobs.push(litter, () => { branch(-1); branch(1); const seat = logSheet({r: .12, sd: 71}, 0, [1.75, .115, 1.3], [.86, .115, .78], true); ctx.forEach((q, i) => q.drawImage([seat.A, seat.B, seat.N][i], seat.x0, seat.y0, seat.w, seat.h)); });
+(wide ? [[-.02, -.02, 210, .4, 3], [.1, -.04, 150, .8, 4], [1.02, -.02, 230, 2.75, 5], [.9, -.04, 160, 2.3, 6]] : [[-.03, .035, 175, .42, 3], [.1, -.02, 150, .8, 4], [-.03, .12, 105, .5, 5], [1.03, .02, 190, 2.72, 6], [.88, -.02, 150, 2.3, 7], [1.03, .115, 120, 2.7, 8], [.36, -.03, 84, 1.25, 9], [.66, -.03, 92, 1.85, 10]]).forEach(([x, y, l, a, s]) => jobs.push(() => bough(W * x, H * y, l * PM / 262, a, s * 17)));
+jobs.push(() => { ST = starField(E, {yh: H * .62, az: 0, k: H * .62 / 66, per: 1700}); }, () => { const bw = BACK.N.width, md = ctx[2].getImageData(0, 0, bw, Math.ceil(H * .62 * KB)).data; TW = (ST.tw || []).filter(s => s.y < H * .42 && s.x >= 0 && s.x < W && s.y >= 0 && md[((s.y * KB | 0) * bw + (s.x * KB | 0)) * 4 + 3] < 20);   // the stars that no tree hides twinkle
+  NIGHT = sheet(W, H, D, q => { const l = q.createLinearGradient(0, 0, 0, H * .62); l.addColorStop(0, 'rgb(6,9,18)'); l.addColorStop(1, 'rgb(15,21,33)'); q.fillStyle = l; q.fillRect(0, 0, W, H); ST.draw(q, 0, .8); { const f = q.createLinearGradient(0, H * .4, 0, H * .56); f.addColorStop(0, 'rgba(13,18,29,0)'); f.addColorStop(1, 'rgba(13,18,29,1)'); q.fillStyle = f; q.fillRect(0, H * .4, W, H * .3); } grain(q, 4); q.drawImage(BACK.N, 0, 0, W, H); }); });
+let ST = null;
+const grain = (q, k) => { const c = canvas(128, 128), w = c.getContext('2d'), im = w.createImageData(128, 128); for (let i = 0; i < im.data.length; i += 4){ im.data[i] = im.data[i + 1] = im.data[i + 2] = R() * k; im.data[i + 3] = 255; } w.putImageData(im, 0, 0); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'lighter'; q.fillStyle = q.createPattern(c, 'repeat'); q.fillRect(0, 0, W * D, H * D); q.restore(); };   // so that soft light has no steps in the dark
+/* the lit pictures carry the glow in the air round the fire too */
+const air = (c, l) => sheet(W, H, D, q => { q.fillStyle = '#000'; q.fillRect(0, 0, W, H); q.drawImage(c, 0, 0, W, H); q.globalCompositeOperation = 'screen'; q.drawImage(sheet(W, H, .25, w => glow(w, SX(l[0], 0), SY(.34, 0), PM * 2.5, [255, 122, 36], Math.min(.95, .45 + .17 * EXP), .3)), 0, 0, W, H); grain(q, 5); });
+jobs.push(() => { LITA = air(BACK.A, LA); }, () => { LITB = air(BACK.B, LB); BACK = ctx = null; });
+/* ---- drawing ---- */
+const add = (S, a, b, k = 1) => { g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; g.drawImage(S.N, S.x0, S.y0, S.w, S.h); g.globalCompositeOperation = 'lighter'; if (S.one){ g.globalAlpha = (a + b) * k; g.drawImage(S.A, S.x0, S.y0, S.w, S.h); return; } g.globalAlpha = a * k; g.drawImage(S.A, S.x0, S.y0, S.w, S.h); g.globalAlpha = b * k; g.drawImage(S.B, S.x0, S.y0, S.w, S.h); };
+const plainMode = () => { g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
+let flick = 1, bri = .5, lat = .5, wa = .4, wb = .4, first = -1, shown = 0, clk = 0;
+const drawLog = (S, t, sd, k, em) => { add(S, wa, wb, k); g.globalAlpha = k * em * (.8 + .2 * Math.sin(t * 1.3 + sd)); g.drawImage(S.G, S.x0, S.y0, S.w, S.h); };
+const turned = (f, u, fn) => { g.save(); g.translate(f.p[0], f.p[1]); g.rotate(f.da * u); g.translate(-f.p[0], -f.p[1]); fn(); g.restore(); };
+function log(l, t, em){
+  if (l.new){ const u = (t - l.new.t0) / l.new.d; if (u < 0){ if (l.was) drawLog(l.was, t, l.sd, 1, em); return; } l.was = null; if (u >= 1){ burst(l.a[0] * .5, .16, 9, 1.1); l.new = null; } else { const h = (1 - u * u) * .62 * PM; g.save(); g.translate(0, -h); g.globalAlpha = 1; drawLog(l.S, t, l.sd, clamp(u * 5), em); g.restore(); return; } }
+  if (l.fall){ const u = clamp((t - l.fall.t0) / l.fall.d); turned(l.fall, u * u, () => drawLog(l.S, t, l.sd, 1, em)); return; }
+  drawLog(l.S, t, l.sd, 1, em);
+}
+return {
+  build(ms){ const t0 = performance.now(); while (jobs.length && (ms == null || performance.now() - t0 < ms)) if (jobs[0]() !== false) jobs.shift(); return !jobs.length; },
+  get ready(){ return !jobs.length; }, g, warm(n, life){ for (let i = 0; i < n; i++) FL.step({life, wind: 0}); }, breath: () => flick, again(life){ later.length = 0; gone = []; for (const l of PILE){ l.busy = l.wait = false; l.fall = l.new = l.was = null; l.down = l.at != null && life < l.at; if (l.S) make(l, burnOf(l, life)); else l.late = life; } }, perch: s => PERCH[s], get light(){ return [bri, lat]; }, SX, SY, PM, fy, F, dc, hc, wood, burst, info: () => ({left: jobs.length, sparks: SP.length, up: LEAN.filter(l => !l.down).length, bri}),
+  /* st: life 0–1 (how much the fire burns), ember 0–1, wind, under(): draws what stands behind the fire, still: one picture for reduced motion */
+  frame(t, dt, st){
+    const life = st.life, wind = st.wind || 0; clk = t; if (!jobs.length && !st.still) work(7); g.setTransform(D, 0, 0, D, 0, 0); plainMode(); if (FRONT) tend(t, st.age == null ? life : st.age, st.still);
+    FL.step({life, wind}); const [oa, ob] = FL.render(), nx = FL.nx; let sum = 0, sx = 0; for (let y = 0; y < FL.ny; y += 2) for (let x = 0; x < nx; x += 2){ const i = y * nx + x, v = oa.A[i] + ob.A[i] * .6; sum += v; sx += v * x; } const mid = sum > 1 ? sx / sum / nx : .5;
+    // how bright: a level that follows the life of the fire, and the flicker of the flames as they are right now
+    const l7 = Math.pow(life, 1.75), rel = sum / (typ * l7 + 1.5); if (l7 > .05) typ *= 1 + (rel - 1) * Math.min(.02, dt / 12); flick = Math.min(1.12, Math.pow(rel, .9)); const want = Math.min(1, (.23 + .77 * Math.pow(life, .55)) * (life > .01 ? Math.max(.7, .15 + .79 * flick) : .94)) * (st.ember == null ? 1 : mix(st.ember, 1, clamp(life * 4)));
+    if (first < 0 || st.still){ first = t; bri = want; if (st.still && !jobs.length) shown = 1; } bri += (want - bri) * Math.min(1, dt * 4.5); lat += (clamp((mid - .5) * 5 + .5) - lat) * Math.min(1, dt * 4); wa = bri * (1 - lat); wb = bri * lat;
+    if (!jobs.length && shown < 1) shown = Math.min(1, shown + dt / 1.4);
+    if (shown < 1){ g.fillStyle = '#0c0603'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; glow(g, cx, SY(.3, 0), Math.max(W, H) * .95, [255, 138, 40], (.55 + .45 * bri) * (1 - shown), .5); plainMode(); }
+    if (shown > 0){ g.globalAlpha = shown; g.drawImage(NIGHT, 0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.globalAlpha = wa * shown; g.drawImage(LITA, 0, 0, W, H); g.globalAlpha = wb * shown; g.drawImage(LITB, 0, 0, W, H); plainMode(); for (const s of TW){ g.fillStyle = '#fff'; g.globalAlpha = .8 * shown * Math.pow(.5 + .5 * Math.sin(t * s.w + s.p) * Math.sin(t * s.w * .37 + s.p * 2), 3); g.fillRect(s.x - s.r, s.y - s.r * .3, s.r * 2, s.r * .6); g.fillRect(s.x - s.r * .3, s.y - s.r, s.r * .6, s.r * 2); } plainMode(); if (st.under) st.under(); }
+    if (!FRONT) return; const em = st.ember == null ? 1 : st.ember, ek = (.45 + .55 * ss(1, .75, life)) * em;
+    add(EM, wa, wb); for (let n = 0; n < 3; n++){ g.globalAlpha = (.66 + .34 * Math.sin(t * (.7 + n * .23) + n * 2)) * Math.max(.6, ek); g.drawImage(EM.G[n], EM.x0, EM.y0, EM.w, EM.h); }
+    const old = z => gone.forEach(q => { if (q.z == null ? !z : (q.z > 0) === z){ const k = 1 - clamp((t - q.t0) / q.d); if (k > 0) q.turn ? turned(q.turn, 1, () => drawLog(q.S, t, 0, k, em)) : drawLog(q.S, t, 0, k, em); } }); gone = gone.filter(q => t < q.t0 + q.d);
+    old(true); PILE.forEach(l => { if (l.z > 0) log(l, t, em); }); flames(0, 1);
+    old(false); PILE.forEach(l => { if (l.z <= 0) log(l, t, em); });
+    flames(1, .92); add(FRONT, wa, wb); plainMode(); if (!st.still){ drawSmoke(t, dt, life, wind); if (R() < dt * (st.own ? 3 : .8) * life) burst(rnd(-.2, .2), .15, 1 + (R() * 2 | 0)); drawSparks(dt, wind); }
+  }};
+});
+
 /* ---------- the looks as places in the full-screen view (see «The looks as places in full screen» in the notes) ----------
    Each look is a place, drawn by its scene (SkinArt) on one canvas (#slSkinCv) 30 times a second, and the scene tells SkinSound
    what happens. With reduced motion it is one still picture (the scene still runs, unseen, so the sound goes on). Nothing is drawn
@@ -13914,7 +14622,7 @@ const S = {}, T = SkinArt.T; let LIB = null;
 // the app's ridge lines as heights about their own mean, 513 points each
 const ridges = () => LIB || (LIB = LAND_RIDGES.map(s => { const p = s.replace(/^M/, '').split(/ L1037\.7,1040/)[0].trim().split(/\s+/).map(q => q.split(',').map(Number)).filter(q => q.length === 2 && !isNaN(q[0])), ys = p.map(q => q[1]), m = ys.reduce((a, b) => a + b, 0) / ys.length, h = Math.max(...ys) - Math.min(...ys) || 1; let i = 0;
   return Float32Array.from({length: 513}, (_, k) => { const x = k * 2; while (i < p.length - 2 && p[i + 1][0] < x) i++; const a = p[i], b = p[i + 1]; return (T.mix(a[1], b[1], T.clamp((x - a[0]) / (b[0] - a[0] || 1))) - m) / h * 2; }); }));
-return {add(k, f){ S[k] = f; }, has: k => !!S[k], make: (k, E) => { E.ridges = ridges(); return S[k](E, T); }};
+return {add(k, f){ S[k] = f; }, has: k => own(S, k), make: (k, E) => { E.ridges = ridges(); return S[k](E, T); }};
 })();
 /* ---------- Fjell: ridge after ridge comes slowly towards you, each with its own line and the mist lying at its foot ----------
    The shapes are the app's own ridge lines with rock added as they come near, so a near ridge has as much relief as a far one. */

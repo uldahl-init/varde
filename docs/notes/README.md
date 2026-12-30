@@ -2,7 +2,7 @@
 
 How each feature works and why, by build. The rules are in `CLAUDE.md`; open only the file a task needs, or find a section with `grep -rn "## <title>" docs/notes`. Text moved from `CLAUDE.md` on 5 Dec 2026 and split by topic the same day, word for word. A new build adds its section to the file for its topic (newest first where the file is ordered that way).
 
-## `testing.md` – Smoke test and test history (97 KB)
+## `testing.md` – Smoke test and test history (98 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
@@ -139,7 +139,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - A new guide, Posisjon og koordinater, after Kart og kompass: the numbers in Nødmodus, three formats, reading them out, AML, UTM (with a new section in Kart og kompass), satellite SOS in Mobilen på tur (build 194, 0.73.0)
 - Word links and afterglow (build 111, 0.37.0)
 
-## `look.md` – Look and feel: skins, light, folds, messages (76 KB)
+## `look.md` – Look and feel: skins, light, folds, messages (80 KB)
+- The fire in the forest: a second Bål, chosen with a switch in Innstillinger, an old stone ring among the trees with its own sound; the first one untouched (build 266, 0.99.26)
 - The quiet backgrounds behind the pages: one drawing per look instead of a tile, the grey text on them, the way back to an old one (build 265, 0.99.25)
 - The looks as places in full screen: eight drawn places by day and by night, with a sound that follows the picture; the originals kept in design/looks-original/ (build 264, 0.99.24)
 - The looks and the night light: colours that never follow the skin, Berg's pattern, Rødt nattlys (build 261, 0.99.21)
