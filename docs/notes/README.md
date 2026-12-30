@@ -52,7 +52,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Notes save themselves (build 81, 0.22.1)
 - Long notes while editing (build 110, 0.36.1)
 
-## `sky-compass.md` – Kompass, Himmelen and the sky guides (104 KB)
+## `sky-compass.md` – Kompass, Himmelen and the sky guides (105 KB)
 - The compass held sideways (build 249, 0.99.9)
 - The corners glint first on all three modes (build 248, 0.99.8)
 - The next full and new moon in the Moon text (build 247, 0.99.7)
@@ -70,6 +70,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - From the phone check of 0.85.0 (build 217, 0.85.1)
 - The compass review: one place for the Milky Way, a highlight and the moon's rise and set (build 216, 0.85.0)
 - The start button's text in Utemodus (build 146, 0.58.6)
+- The Utemodus section in groups: no line inside, each label close to its own switches (build 267, 0.99.27)
 - Settings lines and the Bål guard (build 164, 0.66.2)
 - The Utemodus section polished (build 163, 0.66.1)
 - One Utemodus section, Spar batteri and Himmelen (build 162, 0.66.0)
