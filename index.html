@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gezbs2o5AdnX8Myutff77bRYaraAtBnrIMvqg19BCXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iFzvE0jD+7wxmKfxF9DkV/PDuM2ONGL5EbF2m74QjYA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1372,11 +1372,16 @@ body.saver .lcard.act.glow,body.saver .act-pill.glow{animation:none}
 body.saver *{transition:none!important}
 .sky-hidden{display:block;width:100%;text-align:left;margin:2px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font:inherit;font-size:.92rem;line-height:1.45;cursor:pointer}
 .sky-hidden span{color:var(--ink)}
-.pg-sec .f-lbl.ute-first{margin-top:0}
-/* no lines inside the Utemodus section; the three-part button (one tap) for how often a guest comes by */
-/* a switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line
-   (replaces 163's Utemodus-only exception; Utseende keeps its lines) */
+/* a switch row followed by a field label, its own three-part button or Himmelen's hidden event draws no line; Utseende keeps its lines */
 .role:has(+ .f-lbl, + .seg, + .sky-hidden){border-bottom:0}
+/* the Utemodus section: its field labels make the groups, and no line stands inside it, since a line reads as a new section.
+   A label stands close to its own switches and well apart from the group above, and the switches of one group stand together */
+.pg-sec:has(> [data-ute]) > .role{border-bottom:0}
+.pg-sec:has(> [data-ute]) > .f-lbl{margin:24px 0 0}
+.pg-sec:has(> [data-ute]) > .ute-first{margin-top:0}
+.pg-sec:has(> [data-ute]) > .f-lbl + .role{padding-top:8px}
+.pg-sec:has(> [data-ute]) > .role + .role{padding-top:4px}
+.pg-sec:has(> [data-ute]) > .fg-seg + .f-lbl{margin-top:36px}   /* as after a switch row, whose own room is 12 */
 .seg{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 6px 62px;padding:3px;border:1px solid var(--line-strong);border-radius:26px}
 .seg button{flex:1 1 auto;white-space:nowrap;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -1738,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.26';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 266;         // raised on every commit, together with CACHE ('varde-b266') in sw.js
+const APP_VERSION = '0.99.27';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 267;         // raised on every commit, together with CACHE ('varde-b267') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},

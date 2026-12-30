@@ -9955,10 +9955,10 @@ test.describe('utemodus-seksjon 0.66.1', () => {
     return {ctx, p, err};
   };
   const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  test('a line only between two switches in a row; the visitors’ switch and three steps; off keeps the step and on brings it back (0.66.1)', async ({browser}) => {
+  test('no lines inside; the visitors’ switch and three steps; off keeps the step and on brings it back (0.66.1)', async ({browser}) => {
     const {ctx, p, err} = await open(browser);
     const ute = p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:/^Utemodus$/})});
-    expect(await ute.locator('.role').evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle))).toEqual(['none', 'solid', 'none', 'none']);   // only between Bål's two switches
+    expect(await ute.locator('.role').evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle))).toEqual(['none', 'none', 'none', 'none']);
     expect(await ute.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('solid');
     await expect(ute.locator('.role b', {hasText:'Besøk ved bålet'})).toHaveCount(1);
     await expect(ute).toContainText('Dyr, folk og eventyrvesener kan komme innom bålet.');
@@ -10009,12 +10009,12 @@ test.describe('innstillinger-linjer 0.66.2', () => {
   };
   const secBy = (p, name) => p.locator('#main section.pg-sec', {has:p.locator('h2.sec-lbl', {hasText:new RegExp('^' + name + '$')})});
   const borders = loc => loc.evaluateAll(els => els.map(e => getComputedStyle(e).borderBottomStyle));
-  test('no line under a switch before a field label or its own steps; two switches in a row have one between them (0.66.2)', async ({browser}) => {
+  test('no line under a switch before a field label or its own steps, and none inside Utemodus; Utseende keeps its lines (0.66.2)', async ({browser}) => {
     const {ctx, p, err} = await open(browser, {}, true);
     const sky = secBy(p, 'Himmelen');
     await expect(sky.locator('.sky-role + .f-lbl')).toHaveCount(1);
     expect(await borders(sky.locator('.role'))).toEqual(['none']);
-    expect(await borders(secBy(p, 'Utemodus').locator('.role'))).toEqual(['none', 'solid', 'none', 'none']);   // Regnlås, Bål i skogen, Besøk ved bålet, Spar batteri
+    expect(await borders(secBy(p, 'Utemodus').locator('.role'))).toEqual(['none', 'none', 'none', 'none']);   // Regnlås, Bål i skogen, Besøk ved bålet, Spar batteri
     expect(await borders(secBy(p, 'Utseende').locator('.role'))).toEqual(['solid', 'solid', 'none']);   // Mørk modus first
     // with the notice off, a hidden event's box under the switch: no line between them either
     await sky.evaluate(s => { const b = document.createElement('button'); b.className = 'sky-hidden'; b.textContent = 'x'; s.querySelector('.sky-role').after(b); });
@@ -17661,5 +17661,44 @@ test.describe('bål i skogen 0.99.26', () => {
     await p.clock.runFor(1500); expect((await info(p)).up).toBe(3); await heard(420, 'a log falls');
     await slideOut(p); expect(await p.evaluate(() => window.__vardeTest.FireWood.soundInfo())).toBeNull();
     await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- the Utemodus section in groups ----------
+   From the phone check of 0.99.26: «Bål i skogen» stood under Bål, but a line right below it made it look like a part of Regnlås. */
+test.describe('utemodus-grupper 0.99.27', () => {
+  const open = async (browser, lang, width, size) => {
+    const {ctx, p, err} = await phone(browser, {locale: lang === 'en' ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width, height:1100}});
+    await seed(p, {lists:[], introDone:true, lang});
+    await p.goto('./'); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    await p.evaluate(z => { document.documentElement.style.fontSize = z; }, size);
+    await p.locator('#hdrSet').click(); await expect(p.locator('[data-ute]')).toBeVisible();
+    return {ctx, p, err};
+  };
+  // each label with the switches after it, and the room in px: over the label, from the label to its first switch, and between its switches
+  const groups = p => p.evaluate(() => {
+    const out = []; let g = null, end = 0;
+    for (const e of document.querySelector('[data-ute]').closest('.pg-sec').children){
+      const r = e.getBoundingClientRect(), sw = e.querySelector('.switch');
+      if (e.matches('.f-lbl')) out.push(g = {label:e.textContent, acts:[], over:r.top - end, first:0, between:[], from:r.bottom});
+      if (sw){ const t = e.querySelector('b').getBoundingClientRect().top; if (g.acts.length) g.between.push(t - end); else g.first = t - g.from; g.acts.push(sw.dataset.act); }
+      end = r.bottom - (e.matches('.role') ? parseFloat(getComputedStyle(e).paddingBottom) : 0);
+    }
+    return out;
+  });
+  for (const [lang, width, size] of [['no', 390, '100%'], ['en', 390, '100%'], ['en', 360, '150%']]) test(`each switch stands with its own label, and no line comes between (${lang}, ${width} px, text ${size})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, lang, width, size), g = await groups(p);
+    expect(g.map(x => [x.label, ...x.acts])).toEqual(lang === 'en' ? [['Rain lock', 'autoRelock'], ['Campfire', 'fireView', 'fireOn'], ['Battery', 'saver']] : [['Regnlås', 'autoRelock'], ['Bål', 'fireView', 'fireOn'], ['Batteri', 'saver']]);
+    expect(g[0].over).toBeLessThan(14);   // the first label right under the heading
+    for (const x of g.slice(1)) expect(x.over, x.label + ': apart from the group above').toBeGreaterThan(2.5 * x.first);
+    for (const x of g) expect(x.first, x.label + ': close to its own switches').toBeLessThan(12);
+    expect(g[1].between[0], 'Bål\'s two switches stand together').toBeLessThan(.6 * g[1].over);
+    expect(Math.abs(g[1].over - g[2].over), 'the same room over both').toBeLessThan(1.5);
+    const seen = await p.evaluate(() => { const s = document.querySelector('[data-ute]').closest('.pg-sec'), w = e => { const k = getComputedStyle(e); return parseFloat(k.borderTopWidth) + parseFloat(k.borderBottomWidth); };
+      return {inside:[...s.children].filter(e => !e.matches('.seg')).map(w), over:w(s), next:w(s.nextElementSibling), sw:[...s.querySelectorAll('.switch')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; })}; });
+    expect(Math.max(...seen.inside), 'no line inside').toBe(0);
+    expect([seen.over, seen.next], 'a line where a section starts').toEqual([1, 1]);
+    for (let k = 1; k < seen.sw.length; k++) expect(seen.sw[k][0] - seen.sw[k - 1][1], 'room for two tap areas').toBeGreaterThanOrEqual(12);   // each reaches 6 px out over and under its switch
+    expect(err).toEqual([]); await ctx.close();
   });
 });
