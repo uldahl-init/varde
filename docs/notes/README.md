@@ -182,7 +182,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (63 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (64 KB)
 - A full phone says so every time (build 269, 0.99.29)
 - All or nothing: a safer restore (build 268, 0.99.28)
 - Lasting choices in the backup (build 263, 0.99.23)

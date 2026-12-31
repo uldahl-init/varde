@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GX0ib1ezK8gnVBAQST3VNs8uYd0g2sjcTtyInwVO0Dg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G8tjzOg+ES6GFcmZCf6e/eCTloI7kuf18MLrX+nBcuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -9611,8 +9611,10 @@ async function askEdit(title, value, ok, allowEmpty, apply){
   const r = await askText(title, value, ok, allowEmpty, true);
   return settleTyped(r, v => v !== (value || '').trim(), apply);
 }
-// a notice with nothing to choose: one button (confirmBox() is for questions)
+// a notice with nothing to choose: one button (confirmBox() is for questions). It can come late, when the sheet it belongs to has closed
+// and something is being typed in another one; that is saved first, as with ✕
 function infoBox(title, msg){
+  if (!overlay.hidden && (panel.dataset.auto || panel.dataset.newnote)) dismissSheet();
   return new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="btn primary" data-s="ok">${t().ok}</button></div>`);
@@ -9814,11 +9816,14 @@ function backupSheet(){
   // an optional password; the copy is locked first (Lås kopien), so Del still runs straight from the tap
   const pwOn = () => CRYPTO_OK && $('bkPwOn').checked;
   const unseal = () => { sealed = false; data = plain; $('bkOut').value = plain; };
-  // the copy is made again when it is taken, and after a restore in this same sheet, which adds to what is here. One that was locked
-  // before the restore lacks it too, so it opens again and waits for «Lås kopien»
+  // the copy is made again when it is taken, and after a restore in this same sheet, which adds to what is here. One that is locked
+  // cannot be made again without the password, so when something here has changed since, also from outside the sheet («Bytt passord»
+  // or a slow restore that is done now), it opens again and waits for «Lås kopien»
   const renew = () => { plain = bkData(); unseal(); };
   const renewed = () => { if (!panel.contains(status)) return; if (sealed) say('', false); renew(); };
-  const waitLock = () => { if (sealed) return false; if (pwOn()){ say(T.bkPwFirst, false); return true; } renew(); return false; };
+  // is this text what is here now, apart from the time it was made?
+  const isNow = x => { const all = s => s.slice(s.indexOf('"lists"')); return all(x) === all(bkData()); };
+  const waitLock = () => { if (sealed){ if (isNow(plain)) return false; renewed(); } if (pwOn()){ say(T.bkPwFirst, false); return true; } renew(); return false; };
   if (CRYPTO_OK){
     $('bkPwOn').onchange = e => { $('bkPwBox').hidden = !e.target.checked; unseal(); say('', false); if (e.target.checked) $('bkPw1').focus(); };
     pwMeter($('bkPw1'), $('bkPw1M'));
@@ -9828,14 +9833,14 @@ function backupSheet(){
       const a = $('bkPw1').value, st = $('bkPwSt');
       if (pwLen(a) < PW_MIN){ st.textContent = T.pwShort; return; }
       if (a !== $('bkPw2').value){ st.textContent = T.pwDiff; return; }
-      st.textContent = ''; const btn = $('bkPwLock'), was = plain; btn.disabled = true;
+      st.textContent = ''; const btn = $('bkPwLock'), was = bkData(); btn.disabled = true;
       let out = null; try { out = await bkSeal(was, a); } catch(e){}
       if (!panel.contains(btn)) return;   // the sheet was closed meanwhile
       btn.disabled = false;
       if (!out){ say(T.bkManual, false); return; }
-      // something was restored in that second, another password was typed or the password was turned off: this is not the copy asked for
-      if (plain !== was || !pwOn() || $('bkPw1').value !== a) return;
-      data = out; sealed = true; $('bkOut').value = data; say(T.bkPwDone, true);
+      // something here changed in that second, another password was typed or the password was turned off: this is not the copy asked for
+      if (!isNow(was) || !pwOn() || $('bkPw1').value !== a || $('bkPw2').value !== a) return;
+      plain = was; data = out; sealed = true; $('bkOut').value = data; say(T.bkPwDone, true);
     };
   }
   if (canShare) $('bkShare').onclick = async () => {
@@ -9885,9 +9890,10 @@ function backupSheet(){
     let o = null; try { o = JSON.parse(text); } catch(e){}
     const sealed = bkIsSealed(o), plain = !sealed && bkIs(o);
     if (!sealed && !plain){
-      // a pasted share link (#share= or #note=) is added the same way as when the link is opened
+      // a pasted share link (#share= or #note=) is added the same way as when the link is opened. A file can be read late, with
+      // something being typed in another sheet by then; dismissSheet() saves that
       const m = /#(share|note)=([A-Za-z0-9_-]+)/.exec(text || '');
-      if (m){ closeSheet(null); render(); importHash('#' + m[1] + '=' + m[2]); return; }
+      if (m){ dismissSheet(); render(); importHash('#' + m[1] + '=' + m[2]); return; }
     }
     rPend = null; rBox(null);
     if (sealed){

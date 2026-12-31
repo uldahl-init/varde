@@ -19,7 +19,7 @@ From the security review of build 268, and a check of its points against the cod
 - `privClose()` also empties `RegExp.$_`, where an automatic lock could leave the note that was on the screen.
 - **«Lagret» for a private note** comes before the text is encrypted and stored. If there is no room for it then, that is always said, also in the minute after another message (`noteCommit()`).
 - **Known, and left as it is:** when a damaged note is here, or the private notes change in the second it takes, «Bytt passord» keeps the old data key (above). Somebody with an old backup and the old password could then open newer copies too. With the damaged note deleted, changing the password again gives a new key.
-- Smoke tests: nineteen in `privat`, marked 0.99.29.
+- Smoke tests: twenty-two in `privat`, marked 0.99.29.
 
 ## The sender's name in an edit, and a received note that closes (build 268, 0.99.28)
 From the quarter-end review of 30 Dec 2026.

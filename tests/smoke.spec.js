@@ -3049,7 +3049,7 @@ test.describe('privat', () => {
   const wc = globalThis.crypto.subtle, enc8 = x => new TextEncoder().encode(x), b64 = u => Buffer.from(u).toString('base64url');
   const rand = n => globalThis.crypto.getRandomValues(new Uint8Array(n));
   const kdf = async (pw, salt) => wc.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:600000},
-    await wc.importKey('raw', enc8(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']), {name:'AES-GCM', length:256}, false, ['encrypt']);
+    await wc.importKey('raw', enc8(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']), {name:'AES-GCM', length:256}, false, ['encrypt', 'decrypt']);
   const gcm = async (key, bytes) => { const iv = rand(12); return {iv, ct:new Uint8Array(await wc.encrypt({name:'AES-GCM', iv}, key, bytes))}; };
 
   test('the strength line where a new password is chosen, shown from the start (0.25.0, 0.25.1)', async ({page, browser}) => {
@@ -3695,6 +3695,8 @@ test.describe('privat', () => {
   };
   const own = async (n = ['Hytta', 'Bilen'], pw = PW) => { const v = await vault(pw); return {v, st:{priv:v.priv, notes:await Promise.all(n.map(ti => v.note(ti, 'tekst ' + ti)))}}; };
   const file = (v, notes) => JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes, priv:v.priv});
+  // a copy locked with a password, opened here
+  const openCopy = async (o, pw) => JSON.parse(Buffer.from(await wc.decrypt({name:'AES-GCM', iv:Buffer.from(o.iv, 'base64url'), additionalData:enc8([o.app, o.enc, o.kdf, o.iter, o.salt].join('|'))}, await kdf(pw, Buffer.from(o.salt, 'base64url')), Buffer.from(o.ct, 'base64url'))).toString('utf8'));
   const titles = p => p.locator('#main .notes-ix .ix-t').allInnerTexts().then(a => a.map(x => x.trim()));
   const LOCKED = 'Privat notat';
   const toNotes = async p => { await goTab(p, 'notes'); if (await p.locator('#main [data-act="back"]').count()) await p.locator('#main [data-act="back"]').first().click(); await expect(p.locator('#main .notes-ix')).toBeVisible(); };
@@ -4027,13 +4029,39 @@ test.describe('privat', () => {
     // something is restored while the copy is being locked: it is not called locked. Then the sheet closes on the way
     await p.locator('#bkPw1').fill(COPY_PW + 'x'); await p.locator('#bkPw2').fill(COPY_PW + 'x'); await hold(p); await p.locator('#bkPwLock').click(); await held(p); await restore(list('Tredje')); await expect(rsay).toHaveText('Lagt til: 1 liste.'); await letGo(p);
     await expect(p.locator('#bkPwLock')).toBeEnabled(); await expect(say).toBeHidden(); expect((await out()).lists.map(l => l.name)).toEqual(['Første', 'Andre', 'Tredje']);
-    // the same when another password is typed, or the password is turned off, in the second it takes
-    for (const [what, act] of [['another password', () => p.locator('#bkPw1').fill(COPY_PW)], ['turned off', () => p.locator('#bkPwOn').uncheck()]]){
+    // the same when another password is typed, in one box or the other, or the password is turned off, in the second it takes
+    const names = (...n) => ({app:'trip-checklist', version:4, t:1, lists:[], notes:[], noteColors:n});
+    for (const [what, act] of [['another password', () => p.locator('#bkPw1').fill(COPY_PW)], ['another in the second box', () => p.locator('#bkPw2').fill(COPY_PW)], ['turned off', () => p.locator('#bkPwOn').uncheck()], ['colour names alone', () => restore(names('Fiske'))]]){
       await hold(p); await p.locator('#bkPwLock').click(); await held(p); await act(); await letGo(p); await expect(p.locator('#bkPwLock'), what).toBeEnabled(); await expect(say, what).toBeHidden(); expect((await out()).enc, what).toBeUndefined();
-      await p.locator('#bkPwOn').check(); await p.locator('#bkPw1').fill(COPY_PW + 'x');
+      await p.locator('#bkPwOn').check(); for (const id of ['#bkPw1', '#bkPw2']) await p.locator(id).fill(COPY_PW + 'x');
     }
+    // colour names alone, after the copy was locked: the restore has nothing to tell, but the copy lacks them
+    await lock(); await restore(names('Fiske', 'Turer')); await expect(rsay).toHaveText('Alt i denne sikkerhetskopien finnes her fra før.');
+    await p.locator('#bkSave').click(); await expect(say).toHaveText('Trykk Lås kopien først, eller slå av passordet.'); await lock();
+    expect((await openCopy(await save(), COPY_PW + 'x')).noteColors.slice(0, 3)).toEqual(['Fiske', 'Turer', '']);
     await hold(p); await p.locator('#bkPwLock').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await letGo(p); await p.waitForTimeout(200);
     await settle(p, err); await ctx.close();
+  });
+
+  for (const what of ['«Bytt passord»', '«Gjør privat»', 'a slow restore']) test(`a locked copy holds what is here when it is taken: ${what} is done while the sheet is open, before the copy is locked or after (0.99.29)`, async ({browser}) => {
+    const COPY_PW = 'kopi-passord-5', {v, st} = await own(['Hytta']);
+    const [start, go, done] = {
+      '«Bytt passord»': [st, async p => { await unlock(p); await inSettings(p); await newPw(p, NEW_PW, true); }, 'Passordet er byttet'],
+      '«Gjør privat»': [{notes:[{id:'n1', title:'Kode', text:'hemmelig', t:1767000000000}]}, async p => { await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await hold(p); await p.locator('#main [data-act="notePriv"]').click(); await pwOk(p, PW, true); await held(p); }, 'privat og kryptert'],
+      'a slow restore': [st, async p => { await unlock(p); await openBackup(p); await p.locator('#bkIn').fill(file(v, [await v.note('Naustet', 'tekst')])); await hold(p, 'decrypt'); await p.locator('#bkRestore').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); }, 'Lagt til: 1 notat']
+    }[what];
+    for (const when of ['before', 'after']){
+      const {ctx, p, err} = await at(browser, start), say = p.locator('#bkStatus'), lock = async () => { await p.locator('#bkPwLock').click(); await expect(say, when).toContainText('Kopien er låst'); };
+      await go(p); await expect(sheet(p)).toBeHidden(); await openBackup(p); await p.locator('#bkPwOn').check(); for (const id of ['#bkPw1', '#bkPw2']) await p.locator(id).fill(COPY_PW);
+      if (when === 'after') await lock();
+      await letGo(p); await expect(p.locator('#toast'), when).toContainText(done);
+      if (when === 'after'){ await p.locator('#bkSave').click(); await expect(say, when).toHaveText('Trykk Lås kopien først, eller slå av passordet.'); }
+      await lock(); const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#bkSave').click()]);
+      // everything that is stored now is in the copy, so its private notes open with the password they have now
+      const c = await openCopy(JSON.parse(fs.readFileSync(await dl.path(), 'utf8')), COPY_PW), now = await stored(p);
+      for (const k of ['lists', 'notes', 'priv']) expect(c[k], `${when}: ${k}`).toEqual(now[k]);
+      await settle(p, err); await ctx.close();
+    }
   });
 
   test('after the automatic lock the browser does not keep the note that was on the screen (0.99.29)', async ({browser}) => {
@@ -18552,6 +18580,25 @@ test.describe('full mobil 0.99.29', () => {
     const st = await stored(p); expect([st.lists.map(l => l.name), st.notes.length]).toEqual([['Tur'], 0]);
     await goTab(p, 'notes'); await expect(p.locator('#main .notes-ix')).toHaveCount(0); await goTab(p, 'list'); await p.locator('#listBtn').click(); await expect(p.locator('#main [data-sel="A"]')).toBeVisible(); expect(await n()).toBe(before);
     await settle(p, err); await ctx.close();
+  });
+
+  test('an answer that comes after the backup sheet has closed never takes away what is being typed', async ({browser}) => {
+    // the file is read slowly, as one from a cloud drive can be; meanwhile the sheet is closed and something else is being typed
+    const tooBig = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[{name:'For stor', cats:Array.from({length:301}, (_, i) => ({name:'k' + i, items:[]}))}], notes:[]}), link = '#note=j' + Buffer.from(JSON.stringify({v:1, k:'note', ti:'Fra lenken', tx:'tekst', n:''})).toString('base64url');
+    const typing = {
+      'a new note': async p => { await goTab(p, 'notes'); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteText').fill('halvferdig'); return st => st.notes.some(n => n.text === 'halvferdig'); },
+      'the name of a list': async p => { await p.locator('#main [data-la="new"]').click(); await p.locator('#overlay .choices button').first().click(); await expect(p.locator('#askInput')).toBeFocused(); await p.locator('#askInput').fill('Ny tur'); return st => st.lists.some(l => l.name === 'Ny tur'); }
+    };
+    for (const [file, said] of [[tooBig, '1 liste var for stor og ble ikke lagt til.'], [link, 'Legg til i notatene dine?']]) for (const [what, type] of Object.entries(typing)){
+      const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}}), name = `${what}, ${said}`; await startApp(p, ST());
+      await p.evaluate(() => { const read = FileReader.prototype.readAsText; FileReader.prototype.readAsText = function(f){ window.__read = () => read.call(this, f); }; });
+      await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await p.locator('#bkFileIn').setInputFiles({name:'kopi.txt', mimeType:'text/plain', buffer:Buffer.from(file)}); await p.waitForFunction(() => !!window.__read);
+      await p.locator('#overlay [data-s="cancel"]').click(); await expect(p.locator('#overlay')).toBeHidden();
+      const kept = await type(p); expect(kept(await stored(p)), name).toBe(false);
+      await p.evaluate(() => window.__read()); await expect(p.locator('#panel'), name).toContainText(said); expect(kept(await stored(p)), name).toBe(true);
+      await p.locator('#overlay [data-s="ok"], #overlay [data-s="cancel"]').first().click(); await expect(p.locator('#overlay')).toBeHidden(); expect(kept(await stored(p)), name).toBe(true);
+      await settle(p, err); await ctx.close();
+    }
   });
 
   test('a very old backup with the same note in a list and in the notepad keeps the notepad\'s pin, colour and sender', async ({browser}) => {
