@@ -2,6 +2,20 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## All or nothing: a safer restore (build 268, 0.99.28)
+From the quarter-end review of 30 Dec 2026. Approved 31 Dec 2026.
+- **The fault:** `bkRestore()` put the content into `state` and saved afterwards. A backup with more than there is room for stayed in memory after «Kunne ikke lagre», so every later save in that session failed too, and new ticks and notes were gone at the next start. Content that throws, such as `{"text":{"toString":1,"valueOf":1}}`, stopped it halfway with no message, and the next save stored the half.
+- **`allOrNothing(add)`** keeps a copy of `state`, runs `add()`, saves without the usual message (`save(true)`), and puts the copy back if `add()` threw (`'bad'`) or the save failed (`'full'`). `notAdded(why, bad)` gives the words (`addFull`, `addBad`, or a link's own text). Used for a backup, private notes from it, a received list, a received note, and lines pasted in Rediger. `add()` must be synchronous; private notes are sealed first and go in afterwards (`privPut()`).
+- **A private password made only for notes that then found no room** goes too (`made`), so the phone stands as it did.
+- **No limit on a backup's size or number of things:** a limit could refuse someone's own content. Sekkvekt things and own links are now compared through sets, as notes already were: 40,000 things took 4 to 6 s with one search each, now a fraction of a second. The limits of 1 MB and 100,000 characters are for links only.
+- **Calculators:** `bkPlanClean()` goes through the fields of `planFill(k)` instead of the file's, so unknown names are dropped. A new field needs a standard value in `PLAN_STD`, or a backup drops it; a test fills in every field on every calculator and restores it.
+- **Messages on a full phone:** `withUndo()` saves quietly, since it says itself that there was no room; before, the plain message took the place of the one with Angre the first time.
+- **Private notes in a backup that cannot be read** (damaged) are counted in the message (`bkPrivOut`), and when none can be read, no private password is asked for. Before, they were left out without a word.
+- **A very old backup**, from before the notepad, may hold a list with a note of its own. It now goes in with the other notes, so it is added once and not at every restore.
+- **Checks:** `tools/build-up.js` runs on every pull request (step «The build number goes up when the app changes»): when a file the app holds offline has changed, `APP_BUILD` must be higher than on `main`. A static test says that every GitHub Action is pinned to a full SHA.
+- **Also:** the README says when the position is fetched and what is encrypted; `astronomy-engine` has an exact version; rules 1 and 4 in CLAUDE.md follow the app again.
+- Smoke tests: `alt eller ingenting 0.99.28`, and seven in `privat`.
+
 ## Lasting choices in the backup (build 263, 0.99.23)
 After a restore on a new phone the app looks and works as on the old one. Step 1 of the move to a new address, and useful to anyone changing phones. Approved 25 Dec 2026.
 - **The rule:** lasting choices go in the backup, momentary ones stay out. In (`BK_SET` and `planOrder`): skin, theme, true black, the pattern and its motion, the skin sound, auto-relock, Bål visits, the sky line, the built-in trip types' switch, the compass choices. Out: Utemodus, Regnlås, the lights and their colour, Spar batteri, Nødmodus choices, folds, the backup record, the language (the introduction asks) and the position (backups are often kept in a cloud service). A new lasting choice gets a row in `BK_SET` with its standard value and a check; a test compares the list with `START_OVER_KEYS`.

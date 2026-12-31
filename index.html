@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iFzvE0jD+7wxmKfxF9DkV/PDuM2ONGL5EbF2m74QjYA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UpLEl1vnhUalHAzMV4TkPEbZjJV7lf9QmAbR52s3Ezo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1743,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.27';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 267;         // raised on every commit, together with CACHE ('varde-b267') in sw.js
+const APP_VERSION = '0.99.28';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 268;         // raised on every commit, together with CACHE ('varde-b268') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1838,6 +1838,7 @@ const UI = {
     bkPaste:'Paste a backup or a shared link here', bkFile:'Choose file', bkAdd:'Add from the text', bkCut:'The text seems to have been cut off. Use Choose file to read the backup straight from the file.', bkRestoreNote:'Restoring adds what is missing and never overwrites anything.',
     bkAddedAll:a=>'Added: ' + [a.l && `${a.l} list${a.l>1?'s':''}`, a.n && `${a.n} note${a.n>1?'s':''}`, a.w && `${a.w} in Pack weight`, a.k && `${a.k} link${a.k>1?'s':''}`, a.p && 'the figures in Plan'].filter(Boolean).join(', ') + '.',
     bkNothing:'Everything in this backup is already here.',
+    addFull:'Nothing was added: there is no room on the phone. Your lists and notes are as before.', addBad:'Nothing was added: the file is damaged. Your lists and notes are as before.',
     saveFail:'Could not save. The phone may be full. Free up space, and take a backup.',
     rescueQ:'Saved data could not be read', rescueMsg:'The app has started with an empty list. A copy of the old data is kept on this phone. If you have a backup, restore it under Back up or restore.',
     rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing for now. Under Back up or restore, copy the data, then choose «Start with an empty list». Deleting older copies there can also free up space', rescueFresh:'Start with an empty list', rescueFreshQ:'The data that could not be read is deleted from this phone, and the app saves again. Have you copied it?', rescueDelQ:'Delete the copy of the data that could not be read?',
@@ -2108,6 +2109,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     bkPaste:'Lim inn en sikkerhetskopi eller en delt lenke her', bkFile:'Velg fil', bkAdd:'Legg til fra teksten', bkCut:'Teksten ser ut til å være kuttet av underveis. Bruk Velg fil og hent sikkerhetskopien rett fra filen.', bkRestoreNote:'Gjenoppretting legger til det som mangler, og overskriver aldri noe.',
     bkAddedAll:a=>'Lagt til: ' + [a.l && `${a.l} ${a.l>1?'lister':'liste'}`, a.n && `${a.n} ${a.n>1?'notater':'notat'}`, a.w && `${a.w} i Sekkvekt`, a.k && `${a.k} ${a.k>1?'lenker':'lenke'}`, a.p && 'tallene i Planlegg'].filter(Boolean).join(', ') + '.',
     bkNothing:'Alt i denne sikkerhetskopien finnes her fra før.',
+    addFull:'Ingenting ble lagt til, for det er ikke plass på mobilen. Listene og notatene dine er som før.', addBad:'Ingenting ble lagt til, for filen er skadet. Listene og notatene dine er som før.',
     saveFail:'Kunne ikke lagre. Mobilen kan være full. Frigjør plass, og ta en sikkerhetskopi.',
     rescueQ:'Lagrede data kunne ikke leses', rescueMsg:'Appen har startet med tom liste. En kopi av de gamle dataene er tatt vare på på denne mobilen. Har du en sikkerhetskopi, gjenoppretter du den under Sikkerhetskopi.',
     rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting foreløpig. Under Sikkerhetskopi kopierer du dataene og velger så «Start med tom liste». Å slette eldre kopier der kan også frigjøre plass', rescueFresh:'Start med tom liste', rescueFreshQ:'Dataene som ikke kunne leses, slettes fra denne mobilen, og appen lagrer igjen. Har du kopiert dem?', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
@@ -2460,16 +2462,33 @@ function load(){
 // never shows «Lagret ✓»; while noSave holds, nothing is written until the person chooses «Start med tom liste»
 let saveOk = true;
 let dcMemo = null, dcMaps = null;   // one drawing's counts and look-up maps (dcScope, further down)
-function persist(){
+// quiet: the caller says itself that there was no room
+function persist(quiet){
   if (noSave){ saveOk = false; return false; }
   try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
-  catch(e){ saveOk = false; if (!saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
+  catch(e){ saveOk = false; if (!quiet && !saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
 }
 // Angre puts back a copy of the whole state, so any other change saved while it shows would be
 // rolled back with it. The Angre message therefore closes as soon as anything else is saved.
-function save(){ dcForget(); groupSync(); bkTrack(); persist(); undoEnd(); }   // a save inside a drawing forgets its counts
+function save(quiet){ dcForget(); groupSync(); bkTrack(); persist(quiet); undoEnd(); }   // a save inside a drawing forgets its counts
 // a fold only changes what you see, so it saves without closing Angre
 function saveView(){ bkTrack(); persist(); }
+/* All or nothing, for everything that comes from outside: a backup, the private notes in it, a received list or note, and lines
+   pasted in Rediger. A copy of it all is kept first. If the content stops add() on the way, or the phone has no room for the
+   result, everything is put back as it was; otherwise what did not fit would stay in memory, and every later save would fail
+   with it. Returns '' when all of it is in and stored, else 'full' (no room) or 'bad' (the content stopped it), which notAdded()
+   turns into words. add() must not wait for anything, or changes made in the meantime would be put back too. The copy goes
+   straight back, not through undoRestore() as with Angre: nothing else can have changed, and undoRestore() keeps private notes
+   that have come in since. */
+function allOrNothing(add){
+  const snap = JSON.stringify(state);
+  let why = '';
+  try { add(); stdCache = null; save(true); if (!saveOk) why = 'full'; } catch(e){ why = 'bad'; }
+  if (why){ state = JSON.parse(snap); stdCache = null; persist(); render(); }
+  return why;
+}
+// bad: the words for a link that cannot be read; without it the content came from a file
+const notAdded = (why, bad) => why === 'full' ? t().addFull : bad || t().addBad;
 function undoEnd(){ const el = document.getElementById('toast'); if (el && el.classList.contains('ud')){ toastHeld = null; toastHide(); } }
 // every kept copy, newest first: {k, at, raw}; at is 0 for the older single copy (RESCUE_KEY) and for unsaved KEY data
 function rescueList(){
@@ -2616,7 +2635,6 @@ function bkData(){
     set:bkSetClean(state), main:state.main || 'std', std:{done:state.std.done, modes:state.std.modes, light:state.std.light}}, state.priv ? {priv:state.priv} : {}));
 }
 function bkFileName(){ return APP_NAME.toLowerCase() + '-' + (state.lang === 'no' ? 'sikkerhetskopi' : 'backup') + '-' + new Date().toISOString().slice(0, 10) + '.json'; }
-// Adds what is new; never overwrites. Returns counts, or null if the text is not a backup.
 /* pinned state and share tags, copied from a backup; only known fields, cleaned */
 function noteMeta(nn, src){
   if (src.pin) nn.pin = true;
@@ -2626,34 +2644,35 @@ function noteMeta(nn, src){
   if (Number.isInteger(+src.c) && +src.c >= 1 && +src.c <= NC_N) nn.c = +src.c;   // seven colours; whole numbers only (review nit)
   return nn;
 }
-// planner figures from a file keep only what the planners store themselves: finite numbers, true/false,
-// the known choices (mode, fuel, season) and the nested figures under their known keys.
+// planner figures from a file keep only the fields the calculators have (those of planFill), each of its own kind: finite numbers,
+// true/false, the known choices (mode, fuel, season, method) and the nested figures under their known keys
 function bkPlanClean(k, src){
-  const out = {}, okNum = v => typeof v === 'number' && isFinite(v);
+  const out = {}, std = planFill(k), okNum = v => typeof v === 'number' && isFinite(v);
   const pick = {calc:{mode:['mix', 'temp']}, fuelCalc:{fuel:Object.keys(FUELS), mode:['overnight', 'day']}, foodCalc:{season:['summer', 'winter']}, wind:{}, drinkCalc:{mode:['carry', 'refill'], method:DRINK_METHODS}}[k] || {};
   const nest = k === 'fuelCalc' ? {bottle:Object.keys(FUELS), perLc:Object.keys(FUELS), water:USE_KEYS} : {};
-  // true/false only where the calculator has a switch; everywhere else numbers only
-  const bools = {foodCalc:['reserve', 'dog'], fuelCalc:['snow', 'dog'], drinkCalc:['night']}[k] || [];
-  Object.keys(src).forEach(f => {
-    const v = src[f];
+  Object.keys(std).forEach(f => {
+    const v = own(src, f) ? src[f] : undefined;
     if (own(pick, f)){ if (pick[f].includes(v)) out[f] = v; }
     else if (own(nest, f)){ if (v && typeof v === 'object'){ const o = {}; nest[f].forEach(x => { if (okNum(v[x])) o[x] = v[x]; }); out[f] = o; } }
-    else if (/^\w+$/.test(f) && f !== '__proto__' && (okNum(v) || (typeof v === 'boolean' && bools.includes(f)))) out[f] = v;
+    else if (typeof v === typeof std[f] && (okNum(v) || typeof v === 'boolean')) out[f] = v;
   });
   return out;
 }
-function bkRestore(text){
-  let obj;
-  try { obj = JSON.parse(text); } catch(e){ return null; }
-  if (!obj || !Array.isArray(obj.lists)) return null;
+const bkIs = o => !!o && Array.isArray(o.lists);   // parsed text that is a backup
+// Adds what is new in a backup; never overwrites. Returns counts. Wrong content can stop it anywhere, so it runs inside
+// allOrNothing(). A file may hold any number of things, so what is here already is found through sets, not one search for each.
+function bkRestore(obj){
   const a = {l:0, n:0, w:0, k:0, p:0, s:0, big:0, pv:0};
   const empty = !hasOwnContent();   // nothing of the user's own here before this restore
   const have = new Map((state.lists || []).map(L => [JSON.stringify(listSig(L)), L.id]));   // what is in a list, and its id here
   const ids = new Map(), added = [];   // a list's id in the file and here; the lists this restore adds
+  const inList = [];   // notes that stood in a list, from before the notepad: they go in with the other notes, each only once
   obj.lists.forEach(l => {
     if (!l || typeof l.name !== 'string' || !Array.isArray(l.cats)) return;
     if (rxTooBig(l.cats, c => c && c.items)){ a.big++; return; }   // a list over the limits is left out
-    const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn; notesFromList(c);
+    const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn;
+    if (c.notes.trim()) inList.push({title:c.name, text:c.notes});
+    c.notes = '';
     if (!(obj.version >= 4)) legacyHeads(c);   // a backup from before 0.53.0 keeps its groups as headings
     const sig = JSON.stringify(listSig(c));
     if (!have.has(sig)){ have.set(sig, c.id); state.lists.push(c); added.push([l, c]); a.l++; }
@@ -2677,7 +2696,7 @@ function bkRestore(text){
   // the notes already here are found through two sets (id, and title with text), not one search per note
   const nIds = new Set(), nSig = new Set(), sigOf = (ti, tx) => JSON.stringify([ti, tx]);
   state.notes.forEach(x => { if (!x.priv){ nIds.add(x.id); nSig.add(sigOf(x.title, x.text)); } });
-  if (Array.isArray(obj.notes)) obj.notes.forEach(n => {
+  inList.concat(Array.isArray(obj.notes) ? obj.notes : []).forEach(n => {
     if (!n || n.priv || typeof n.text !== 'string' || nIds.has(n.id) || nSig.has(sigOf(n.title, n.text))) return;
     // a fresh id, never the one from the file (ids go into HTML attributes)
     const nn = noteMeta({id:uid(), title:String(n.title || ''), text:n.text, t:+n.t || Date.now()}, n);
@@ -2686,18 +2705,23 @@ function bkRestore(text){
   // colour names: only fill names that are empty here, never overwrite
   if (Array.isArray(obj.noteColors)) obj.noteColors.slice(0, NC_N).forEach((nm, k) => { if (typeof nm === 'string' && nm.trim() && !state.noteColors[k]) state.noteColors[k] = nm.trim().slice(0, 20); });
   if (obj.packW && Array.isArray(obj.packW.items)){
-    const pw = packW();
+    const pw = packW(), wIds = new Set(), wSig = new Set(), sig = x => JSON.stringify([x.name, x.g, x.cat, !!x.cons, !!x.dog]);
+    pw.items.forEach(x => { wIds.add(x.id); wSig.add(sig(x)); });
     obj.packW.items.forEach(i => {
       const it = {id:uid(), name:i && i.name, g:+(i && i.g), cat:String((i && i.cat) || ''), cons:!!(i && i.cons), dog:!!(i && i.dog)};
       // a fresh id (as for notes); identical items already here are skipped, so a second restore adds nothing
-      if (!i || typeof i.name !== 'string' || !isFinite(it.g) || it.g < 0 || pw.items.some(x => x.id === i.id || (x.name === it.name && x.g === it.g && x.cat === it.cat && !!x.cons === it.cons && !!x.dog === it.dog))) return;
-      pw.items.push(it); a.w++;
+      if (!i || typeof i.name !== 'string' || !isFinite(it.g) || it.g < 0 || wIds.has(i.id) || wSig.has(sig(it))) return;
+      pw.items.push(it); wIds.add(it.id); wSig.add(sig(it)); a.w++;
     });
   }
-  if (Array.isArray(obj.links)) obj.links.forEach(l => {
-    if (!l || typeof l.u !== 'string' || !/^https?:\/\//.test(l.u) || (state.links || []).some(x => x.u === l.u)) return;
-    state.links = (state.links || []).concat([{n:String(l.n || hostOf(l.u)), u:l.u}]); a.k++;
-  });
+  if (Array.isArray(obj.links)){
+    const links = (state.links || []).slice(), urls = new Set(links.map(x => x.u));
+    obj.links.forEach(l => {
+      if (!l || typeof l.u !== 'string' || !/^https?:\/\//.test(l.u) || urls.has(l.u)) return;
+      links.push({n:String(l.n || hostOf(l.u)), u:l.u}); urls.add(l.u); a.k++;
+    });
+    if (a.k) state.links = links;
+  }
   // Planner figures only where this phone has none of its own: nothing stored, or the standard figures untouched.
   if (obj.plan && typeof obj.plan === 'object') BK_PLAN.forEach(k => {
     if (!obj.plan[k] || typeof obj.plan[k] !== 'object' || Array.isArray(obj.plan[k]) || !planUntouched(k)) return;
@@ -5285,7 +5309,7 @@ function noteCommit(ed){
     const o = privOpen.get(n.id);
     if (o && privKey && (ti || tx.trim()) && (ti !== o.title || tx !== o.text)){
       changed = true;
-      privOpen.set(n.id, {title:ti, text:tx});   // shown at once; the sealed copy follows
+      privOpen.set(n.id, Object.assign({}, o, {title:ti, text:tx}));   // shown at once, the sender's name (rn) with it; the sealed copy follows
       noteSeal(n, ti, tx).then(() => { n.t = Date.now(); save(); }).catch(() => {});
     }
   } else if ((ti || tx.trim()) && (ti !== n.title || tx !== n.text)){ n.title = ti; n.text = tx; n.t = Date.now(); changed = true; }
@@ -5877,7 +5901,7 @@ function askAddNote(p, sealed){
       <div class="sh-prev"><b>${esc(p.ti || T.untitled)}</b><div>${esc(p.tx)}</div></div>
       ${pv ? `<p class="sh-hint">${T.noteImportPrivHint}</p>` : ''}
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn${pv ? '' : ' primary'}" data-s="ok">${T.noteImportOk}</button>${pv ? `<button class="btn primary" data-s="priv">${T.noteImportPriv}</button>` : ''}</div>`, true);
-    if (sealed) panel.dataset.priv = '1';
+    if (sealed){ panel.dataset.priv = '1'; privTouch(); }   // it closes like the private notes (privLock); the link can be opened again
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
     if (pv) panel.querySelector('[data-s=priv]').onclick = () => closeSheet('priv');
     panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(false);
@@ -5909,20 +5933,24 @@ async function receiveNote(code){
   const how = await askAddNote(p, code[0] === 'e');
   if (!how) return;
   if (how === 'priv'){
-    if (!state.priv){
-      const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate});
+    const made = !state.priv;
+    if (made){
+      const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
       if (!pw) return;
       await privCreate(pw);
     } else if (!(await privEnsure())) return;
     const now = Date.now(), nn = {id:uid(), title:'', text:'', t:now, rcv:{n:p.n, t:now}};
     await noteSeal(nn, p.ti, p.tx);
-    noteAddTop(nn); save(); go('notes', 'note:' + nn.id); showToast(T.privMade);
+    const why = privPut([nn], made, noteAddTop);
+    if (why){ await infoBox(T.share, notAdded(why, T.noteBad)); return; }
+    go('notes', 'note:' + nn.id); showToast(T.privMade);
     return;
   }
   const old = state.notes.find(x => !x.priv && x.title === p.ti && x.text === p.tx);
   if (old){ showToast(T.noteHave); go('notes', 'note:' + old.id); return; }
-  const now = Date.now(), nn = {id:uid(), title:p.ti, text:p.tx, t:now, rcv:{n:p.n, t:now}};
-  noteAddTop(nn); save(); go('notes', 'note:' + nn.id);
+  const now = Date.now(), nn = {id:uid(), title:p.ti, text:p.tx, t:now, rcv:{n:p.n, t:now}}, why = allOrNothing(() => noteAddTop(nn));
+  if (why){ await infoBox(T.share, notAdded(why, T.noteBad)); return; }
+  go('notes', 'note:' + nn.id);
 }
 function renderPhone(){
   const T = t();
@@ -6414,8 +6442,18 @@ async function privUnlock(pw){
   delete state.privFail; save();
   return true;
 }
+// the key and every opened text leave memory, also what the last message holds: a note's title in its words, or a thrown-away
+// text in its Angre
+function privClose(){
+  if (privRaw) privRaw.fill(0);
+  privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer);
+  toastHide(); $('toast').textContent = '';
+}
+// something private is on the screen or could be: the notes are open, or a sheet shows one (also a received note that a link had
+// locked with a password, whether or not the private notes are open)
+const privSheet = () => !overlay.hidden && !!panel.dataset.priv, privShown = () => !!privKey || privSheet();
 async function privLock(){
-  if (!privKey && !privOpen.size) return;
+  if (!privKey && !privOpen.size){ if (privSheet()) closeSheet(null); return; }
   // an open edit of a private note is saved (encrypted) first, so nothing is lost
   const ed = noteEdit, n = ed && state.notes.find(x => x.id === ed.id);
   if (n && n.priv && privKey){
@@ -6424,15 +6462,14 @@ async function privLock(){
     if ((ed.c || 0) !== (n.c || 0)){ if (ed.c) n.c = ed.c; else delete n.c; }
     noteEdit = null;
   }
-  if (privRaw) privRaw.fill(0);
-  privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer);
-  if (!overlay.hidden && panel.dataset.priv) closeSheet(null);
+  privClose();
+  if (privSheet()) closeSheet(null);
   save();
   if (tab === 'notes' || tab === 'list') render();
 }
 function privTouch(){ privLastT = Date.now(); }
-['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (privKey) privTouch(); }, true));
-setInterval(() => { if (privKey && Date.now() - privLastT > PRIV_IDLE_MS) privLock(); }, 5000);
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (privShown()) privTouch(); }, true));
+setInterval(() => { if (privShown() && Date.now() - privLastT > PRIV_IDLE_MS) privLock(); }, 5000);
 // the phone sending the app to the background saves an open note at once (the edit stays open)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
@@ -6442,10 +6479,12 @@ document.addEventListener('visibilitychange', () => {
   if (!overlay.hidden && panel.dataset.auto) dismissSheet();
   if (editing){ const d = addDraftsTake(); if (d){ main.querySelectorAll('input[data-add]').forEach(i => { i.value = ''; }); if (addFlush(d)) render(); } }
 });
+// a minute in the background locks. The time is noted also when nothing private is open yet, since a password may be on its way
+// through the check, and the note then opens after the app was left
 document.addEventListener('visibilitychange', () => {
-  if (!privKey) return;
-  if (document.hidden){ privHiddenT = Date.now(); clearTimeout(privBgTimer); privBgTimer = setTimeout(() => { if (document.hidden) privLock(); }, PRIV_BG_MS); }
-  else { clearTimeout(privBgTimer); if (privHiddenT && Date.now() - privHiddenT >= PRIV_BG_MS) privLock(); else privTouch(); privHiddenT = 0; }
+  clearTimeout(privBgTimer);
+  if (document.hidden){ privHiddenT = Date.now(); privBgTimer = setTimeout(() => { if (document.hidden && privShown()) privLock(); }, PRIV_BG_MS); return; }
+  if (privShown()){ if (privHiddenT && Date.now() - privHiddenT >= PRIV_BG_MS) privLock(); else privTouch(); }
 });
 // Wrong tries: after PRIV_FREE_TRIES wrong passwords a 30 s wait, doubled for each further one, at most an hour.
 // Stored, so a restart does not reset it; a right password clears it.
@@ -6458,8 +6497,8 @@ function privFailed(){
 }
 function fmtWait(ms){ const T = t(), s = Math.ceil(ms / 1000); return s < 90 ? T.waitS(s) : T.waitM(Math.ceil(s / 60)); }
 /* One sheet for every password: set (twice, at least PW_MIN), unlock, open a link, restore. check(pw) runs while the
-   sheet stays open and returns an error text, or null when the password is right. Resolves with the password, null,
-   or 'forgot'. */
+   sheet stays open and returns an error text, or null when the password is right. priv: opened private notes wait for the
+   password, so the sheet closes like they do (privLock). Resolves with the password, null, or 'forgot'. */
 function pwSheet(o){
   const T = t();
   return new Promise(res => {
@@ -6472,6 +6511,7 @@ function pwSheet(o){
       <p class="pw-st" id="pwSt" role="alert"></p>
       ${o.forgot ? `<p><button class="pw-forgot" data-s="forgot">${T.pwForgot}</button></p>` : ''}
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${esc(o.ok)}</button></div>`);
+    if (o.priv){ panel.dataset.priv = '1'; privTouch(); }
     const p1 = $('pw1'), p2 = $('pw2'), st = $('pwSt'), okB = panel.querySelector('[data-s=ok]');
     let busy = false;
     if (o.twice) pwMeter(p1, $('pw1M'));
@@ -6518,8 +6558,7 @@ async function privEnsure(){
 async function privForgot(){
   const T = t();
   if (!(await confirmBox(T.pwForgotT, T.pwForgotMsg, T.privDelAll))) return;
-  if (privRaw) privRaw.fill(0);
-  privRaw = null; privKey = null; privOpen.clear();
+  privClose();
   view = null;
   withUndo(T.privDeleted, () => { state.notes = state.notes.filter(n => !n.priv); delete state.priv; delete state.privFail; });
 }
@@ -6602,15 +6641,31 @@ async function privAddForeign(pend, pw){
   for (const n of pend.notes){ const o = await noteOpenWith(key, n); if (o) out.push({n, o}); }
   return out;
 }
-async function privStoreOpened(list){
-  let k = 0;
-  for (const {n, o} of list){
-    if ([...privOpen.values()].some(x => x.title === o.title && x.text === o.text)) continue;
-    const nn = noteMeta({id:uid(), title:'', text:'', t:n.t || Date.now()}, n);
-    await noteSeal(nn, o.title, o.text, undefined, o.rn || ''); state.notes.push(nn); k++;
+// Seals the opened notes again and puts them in, all or nothing; those that are here already are left out. made: the private
+// password was made for them just now. lost: how many in the file could not be read. Returns what to say: {ok, msg}
+async function privStoreOpened(list, lost, made){
+  const T = t(), sig = o => JSON.stringify([o.title, o.text]), have = new Set([...privOpen.values()].map(sig)), add = [];
+  try {
+    for (const {n, o} of list){
+      if (have.has(sig(o))) continue;
+      have.add(sig(o));
+      const nn = noteMeta({id:uid(), title:'', text:'', t:n.t || Date.now()}, n);
+      await noteSeal(nn, o.title, o.text, undefined, o.rn || '');
+      add.push(nn);
+    }
+  } catch(e){ return {ok:false, msg:T.privSkipped}; }   // the private notes were locked meanwhile
+  const why = add.length ? privPut(add, made, n => { state.notes.push(n); }) : '';
+  return why ? {ok:false, msg:notAdded(why)} : {ok:!lost, msg:T.privAdded(add.length) + (lost ? ' ' + T.bkPrivOut(lost) : '')};
+}
+// puts sealed notes from outside in, all or nothing. When they did not go in, their opened texts leave memory, and so does a
+// private password made only for them (made)
+function privPut(notes, made, add){
+  const why = allOrNothing(() => notes.forEach(add));
+  if (why){
+    notes.forEach(n => privOpen.delete(n.id));
+    if (made && !state.notes.some(n => n.priv)){ privClose(); delete state.priv; persist(); render(); }
   }
-  if (k) save();
-  return k;
+  return why;
 }
 async function encodeList(L){ return encodePacked(packList(L)); }
 async function decodeList(code){ return unpackList(await decodePacked(code)); }
@@ -6671,7 +6726,9 @@ async function importHash(h){
   try { L = unpackList(p); } catch(e){ await infoBox(T.share, T.shareBad); return; }
   const n = dcScope(() => countCats(L.cats).t);
   if (await confirmBox(T.importQ(L.name), T.importMsg(n), T.importOk)){
-    L.sharedIn = true; notesFromList(L); state.lists.push(L); selList = L.id; save();
+    const why = allOrNothing(() => { L.sharedIn = true; notesFromList(L); state.lists.push(L); });
+    if (why){ await infoBox(T.share, notAdded(why, T.shareBad)); return; }
+    selList = L.id;
     go('list', 'lists');
   }
 }
@@ -6868,8 +6925,8 @@ function sunMarks(){
   return riseSetMark(sd.rAz, true) + riseSetMark(sd.sAz, false);
 }
 function moonAzAlt(date, lat, lon){
-  const d = toDays(date), c = moonEq(d), phi = RAD * lat;
-  const H = RAD * (280.16 + 360.9856235 * d) + RAD * lon - c.ra;
+  const d = toDays(date), c = moonAt(d), phi = RAD * lat;
+  const H = moonHa(d, lon, c.ra);
   const alt = Math.asin(Math.sin(phi) * Math.sin(c.dec) + Math.cos(phi) * Math.cos(c.dec) * Math.cos(H)) / RAD;
   const az = Math.atan2(-Math.sin(H), Math.tan(c.dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(H)) / RAD;
   return {az: (az + 360) % 360, alt};
@@ -6888,7 +6945,7 @@ function skyNowMarks(){
   const now = new Date(), p = state.pos, s = sunPos(now, p.lat, p.lon), m = moonAzAlt(now, p.lat, p.lon);
   const rays = [0,45,90,135,180,225,270,315].map(a => `<line x1="0" y1="-9.5" x2="0" y2="-12.5" transform="rotate(${a})"/>`).join('');
   const sun = `<g opacity="${s.el > -0.833 ? 1 : .35}">${upr(s.az, 48, `<circle r="6.5" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="2" stroke-linecap="round">${rays}</g>`)}</g>`;
-  const moon = `<g opacity="${m.alt > MOON_H0 ? 1 : .4}">${upr(m.az, 24, moonGlyph(moonIllum(now).phase, 0, 0, 7.5, p.lat < 0, 16, moonOrient(now, p.lat, p.lon).limb))}</g>`;
+  const moon = `<g opacity="${m.alt > moonH0(now) ? 1 : .4}">${upr(m.az, 24, moonGlyph(moonIllum(now).phase, 0, 0, 7.5, p.lat < 0, 16, moonOrient(now, p.lat, p.lon).limb))}</g>`;
   return moon + sun;
 }
 /* ---------- moon (calculated on the phone, standard low-precision formulas) ---------- */
@@ -6901,14 +6958,20 @@ function sunEq(d){
   const L = M + C + RAD * 102.9372 + Math.PI;
   return {ra: raOf(L, 0), dec: decOf(L, 0)};
 }
+// the Moon by the short formula (up to 2.6° off): only for the phase, moonIllum()
 function moonEq(d){
   const L = RAD * (218.316 + 13.176396 * d), M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.229350 * d);
   const l = L + RAD * 6.289 * Math.sin(M), b = RAD * 5.128 * Math.sin(F);
   return {ra: raOf(l, b), dec: decOf(l, b), dist: 385001 - 20905 * Math.cos(M)};
 }
+// where the Moon stands, by the fuller formula in moonEcl()
+function moonAt(d){ const e = moonEcl(d); return {ra: raOf(e.lam, e.bet), dec: decOf(e.lam, e.bet)}; }
+// its hour angle (radians) at longitude lon. The Moon is counted from today's equinox, so the Earth's turn must be too: mean
+// sidereal time (USNO, Computing Approximate Sidereal Time). From the equinox of 2000 every rise and set comes two minutes late
+const moonHa = (d, lon, ra) => RAD * (280.46062 + 360.98564737 * d + lon) - ra;
 function moonAlt(date, lat, lon){
-  const d = toDays(date), c = moonEq(d), phi = RAD * lat;
-  const H = RAD * (280.16 + 360.9856235 * d) + RAD * lon - c.ra;
+  const d = toDays(date), c = moonAt(d), phi = RAD * lat;
+  const H = moonHa(d, lon, c.ra);
   return Math.asin(Math.sin(phi) * Math.sin(c.dec) + Math.cos(phi) * Math.cos(c.dec) * Math.cos(H)) / RAD;
 }
 function moonIllum(date){
@@ -6935,7 +6998,7 @@ function moonEvents(target, t, n){
   return out;
 }
 // the Moon's distance from Earth in km: the twelve largest terms of the standard series (Meeus ch. 47), about 100 km
-// from published values; used only for supermoons, so moonEq keeps its short formula and the phase and moonrise do not change
+// from published values; used for supermoons and for how low the Moon still shows (moonH0)
 function moonDist(d){
   const M = RAD * (134.963 + 13.064993 * d), D = RAD * (297.850 + 12.190749 * d), Ms = RAD * (357.529 + 0.98560028 * d);
   return 385001 - 20905 * Math.cos(M) - 3699 * Math.cos(2 * D - M) - 2956 * Math.cos(2 * D) - 570 * Math.cos(2 * M)
@@ -6955,7 +7018,7 @@ function moonPeri(t){
   }
   return per && apo ? (apo.r - r(t)) / (apo.r - per.r) : 0.5;
 }
-// a full (0.5) or new (0) moon time from moonEvents (the short Moon, a few hours off) made exact to within about 20
+// a full (0.5) or new (0) moon time from moonEvents (the short Moon, a few hours off) made exact to within about 6
 // minutes: the fuller Moon (moonEcl) stands opposite the Sun, or in the same direction
 function moonPhaseAt(t, target){
   const f = ms => { const d = toDays(new Date(ms)), M = RAD * (357.529 + 0.98560028 * d);
@@ -6994,12 +7057,14 @@ function moonName(t){
   if (pd && pd.getMonth() === mo && pd.getFullYear() === y) return 'Blue Moon';
   return FM_NAMES[mo];
 }
-const MOON_H0 = 0.125;
+// how high the Moon's middle stands (degrees, seen from the middle of the Earth) when its upper edge is on the horizon: the air
+// lifts it 34′, and seen from the ground it stands lower the nearer it is (0.7275 × its parallax; Meeus ch. 15; USNO)
+const moonH0 = date => 0.7275 * Math.asin(6378.14 / moonDist(toDays(date))) / RAD - 34 / 60;
 function moonDay(dateStr, lat, lon){
   const p = dateStr.split('-').map(Number), base = new Date(p[0], p[1] - 1, p[2]).getTime(), step = 600000;
   let rise = null, set = null, prev = null;
   for (let k = 0; k <= 144; k++){
-    const tm = base + k * step, h = moonAlt(new Date(tm), lat, lon) - MOON_H0;
+    const tm = base + k * step, h = moonAlt(new Date(tm), lat, lon) - moonH0(new Date(tm));
     if (prev){
       const f = prev.h / (prev.h - h), at = new Date(prev.t + f * (tm - prev.t));
       if (prev.h < 0 && h >= 0 && !rise) rise = at;
@@ -7028,14 +7093,18 @@ function moonIcon(phase, size, south){
    (position angle of the axis P minus the parallactic angle q); limb = the direction of the lit side the same way
    (bright limb angle chi minus q); l, b = optical libration; k = lit fraction; alt = height. After Meeus,
    Astronomical Algorithms ch. 53 (optical libration, P; physical libration left out, under 0.04°), ch. 48 (chi) and
-   ch. 14 (q). moonEcl() is a fuller low-precision Moon (main terms, about 0.3°) used only here, so the Moon's place in
-   the rest of the app is unchanged. Checked 19 Nov 2026 against PyEphem and the owner's photo of 27 Dec 2023. */
+   ch. 14 (q). moonEcl() gives the Moon's place everywhere in the app but in the phase: the largest terms of Meeus ch. 47,
+   at most 0.1° off. Rise and set are then within a minute in Southern Norway and three in Tromsø. Checked against
+   Astronomy Engine, the Norwegian Meteorological Institute, PyEphem and the owner's photo of 27 Dec 2023. */
 const MOON_I = 1.54242 * RAD;
 function moonEcl(d){
   const L = 218.316 + 13.176396 * d, M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.229350 * d);
   const D = RAD * (297.850 + 12.190749 * d), Ms = RAD * (357.529 + 0.98560028 * d);
-  const lam = RAD * (L + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(Ms) - 0.114 * Math.sin(2 * F));
-  const bet = RAD * (5.128 * Math.sin(F) + 0.281 * Math.sin(M + F) + 0.278 * Math.sin(M - F) + 0.173 * Math.sin(2 * D - F));
+  const lam = RAD * (L + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(Ms) - 0.114 * Math.sin(2 * F)
+    + 0.059 * Math.sin(2 * D - 2 * M) + 0.057 * Math.sin(2 * D - Ms - M) + 0.053 * Math.sin(2 * D + M) + 0.046 * Math.sin(2 * D - Ms) - 0.041 * Math.sin(Ms - M)
+    - 0.035 * Math.sin(D) - 0.030 * Math.sin(Ms + M) + 0.015 * Math.sin(2 * D - 2 * F) - 0.013 * Math.sin(M + 2 * F) + 0.011 * Math.sin(M - 2 * F));
+  const bet = RAD * (5.128 * Math.sin(F) + 0.281 * Math.sin(M + F) + 0.278 * Math.sin(M - F) + 0.173 * Math.sin(2 * D - F)
+    + 0.055 * Math.sin(2 * D - M + F) + 0.046 * Math.sin(2 * D - M - F) + 0.033 * Math.sin(2 * D + F) + 0.017 * Math.sin(2 * M + F));
   return {lam, bet, F, Om: RAD * (125.045 - 0.0529538 * d)};
 }
 function moonOrient(date, lat, lon){
@@ -7046,7 +7115,7 @@ function moonOrient(date, lat, lon){
   const b = Math.asin(-Math.sin(W) * cb * sI - sb * cI);
   const X = sI * Math.sin(e.Om), Y = sI * Math.cos(e.Om) * Math.cos(E_OBL) - cI * Math.sin(E_OBL), w = Math.atan2(X, Y);
   const P = Math.asin(Math.max(-1, Math.min(1, Math.hypot(X, Y) * Math.cos(ra - w) / Math.cos(b))));
-  const phi = RAD * lat, H = RAD * (280.16 + 360.9856235 * d) + RAD * lon - ra;
+  const phi = RAD * lat, H = moonHa(d, lon, ra);
   const q = Math.atan2(Math.sin(H), Math.tan(phi) * Math.cos(dec) - Math.sin(dec) * Math.cos(H));
   const sn = sunEq(d);
   const chi = Math.atan2(Math.cos(sn.dec) * Math.sin(sn.ra - ra), Math.sin(sn.dec) * Math.cos(dec) - Math.cos(sn.dec) * Math.sin(dec) * Math.cos(sn.ra - ra));
@@ -7331,7 +7400,7 @@ function skyEvents(from, to){
     if (p){
       const md = moonDay(day, p.lat, p.lon);
       if (md.rise){ e.rise = md.rise.getTime(); e.az = moonOrient(md.rise, p.lat, p.lon).az; }
-      else e.upAll = moonAlt(new Date(day + 'T22:00:00'), p.lat, p.lon) > MOON_H0;
+      else e.upAll = moonAlt(new Date(day + 'T22:00:00'), p.lat, p.lon) > moonH0(new Date(day + 'T22:00:00'));
     }
     out.push(e);
   }
@@ -8268,7 +8337,7 @@ function skyVisible(now){
   const p = state.pos, objs = skyObjects(now, p.lat, p.lon).concat(meteorsNow(now)), m = moonAzAlt(now, p.lat, p.lon);
   objs.push({k:'moon', kind:'moon', az:m.az, alt:m.alt});
   const rank = o => o.kind === 'moon' ? -10 : o.kind === 'planet' ? -9 + ST_PLANETS.indexOf(o.k) : o.kind === 'meteor' ? -5 + (1 - o.near) * 0.5 : o.k === 'polaris' ? -4 : o.mag;
-  return objs.filter(o => o.alt > (o.kind === 'moon' ? MOON_H0 : 0)).sort((a, b) => rank(a) - rank(b));
+  return objs.filter(o => o.alt > (o.kind === 'moon' ? moonH0(now) : 0)).sort((a, b) => rank(a) - rank(b));
 }
 function stSym(o, x, y){
   // a meteor shower's radiant as a small burst, stronger near the peak; the Andromeda Galaxy as a soft oval
@@ -8292,71 +8361,126 @@ function starMarks(objs){
   objs.forEach(o => {
     dots += o.kind === 'star' ? stSym(o, ...rosePt(o.az, 162).map(v => +v.toFixed(1))) : upr(o.az, 162, stSym(o, 0, 0));
     const tier = !near(used[0], o.az) ? 0 : !near(used[1], o.az) ? 1 : -1;
-    if (tier < 0) return;
-    used[tier].push(o.az);
+    if (tier >= 0) used[tier].push(o.az);
+    else if (!STL_FIRST.includes(o.k)) return;   // three names within 15° are too many, except for those that are placed first
     // each name has a thin line to its own dot (set in placeStarLabels) and an outline in the page colour;
     // the names come first, so the dots are drawn on top of them
-    names += `<g class="stl" data-az="${o.az.toFixed(1)}" data-t="${tier}" data-big="${o.kind === 'moon' || o.kind === 'gc' ? 1 : 0}"><line class="stll" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><text dominant-baseline="central" font-size="12" font-weight="600" fill="${o.kind === 'star' || o.kind === 'meteor' ? 'var(--ink)' : 'var(--muted)'}" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(T.starS[o.k] || T.starN[o.k] || o.k)}</text></g>`;
+    names += `<g class="stl" data-k="${o.k}" data-az="${o.az.toFixed(1)}" data-t="${Math.max(0, tier)}" data-big="${o.kind === 'moon' || o.kind === 'gc' ? 1 : 0}"><line class="stll" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><text text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="${o.kind === 'star' || o.kind === 'meteor' ? 'var(--ink)' : 'var(--muted)'}" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(T.starS[o.k] || T.starN[o.k] || o.k)}</text></g>`;
   });
   return names + dots;
 }
-/* Names stay inside the ring whichever way the dial has turned: at the top and bottom they are centred on the ring
-   (two rings for close neighbours); at the sides they run inwards from the outer edge, just above or below their own
-   dot. At the sides the name is placed from its dot (not from the outer edge); when two named dots are close,
-   the higher dot's name goes above it and the lower one's below it. A place that would cover another dot, a Milky Way
-   triangle or a name already placed is swapped for the other one (other side of the dot, or the other ring), if that
-   one is free. A thin line runs from the dot to the nearest point of its name, unless the name is right next to it. */
-const PAIR_DEG = 9;  // dots closer than this (about 25 px on the ring) count as a close pair
+/* The names on the ring stay inside it whichever way the dial has turned. Each name has some places to choose from
+   (stlPlaces), and each place a cost (0 is best; the numbers are weights, found by counting faults over many evenings):
+   - another dot under the name, or a dot without a name of its own right beside it, costs most, so that a name never
+     seems to belong to the wrong dot
+   - the place a name had a moment ago costs less, so the names sit still while the dial turns
+   A name takes its cheapest free place: one where no two names meet and no line runs through a name. With no free place,
+   the one name in the way may move to another place of its own; only then is a name left out (the list has them all).
+   Polaris, the Moon and the planets are placed first and take any free place, however dear. If names are left out,
+   everything is placed once more, now knowing which dots stand without a name. A thin line runs from the dot to the
+   nearest point of its name, unless the name is right next to it. */
+const PAIR_DEG = 9;    // dots closer than this (about 25 px on the ring) count as a close pair
+const STL_AIR = 3;     // the least room between two names side by side, px
+const STL_MAX = 2.9;   // a place that costs this much or more is not used, except by those that are placed first
+const STL_STAY = 1.2;  // how much cheaper a name's last place is
+const STL_FIRST = ['polaris', 'moon', 'venus', 'jupiter', 'mars', 'saturn'];
+let stlWas = {};       // the place (its number) each name had last, by the dot's key; kept when the ring is drawn anew
+// does the line [x1, y1, x2, y2] run through the box [left, top, right, bottom]? 2 px at its top and bottom hold no letters
+function lineInBox(l, b){
+  const dx = l[2] - l[0], dy = l[3] - l[1];
+  let from = 0, to = 1;   // the part of the line that is inside, cut by one edge at a time
+  for (const [p, q] of [[-dx, l[0] - b[0]], [dx, b[2] - l[0]], [-dy, l[1] - b[1] - 2], [dy, b[3] - 2 - l[1]]]){
+    if (!p){ if (q < 0) return false; }
+    else if (p < 0) from = Math.max(from, q / p);
+    else to = Math.min(to, q / p);
+  }
+  return from < to;
+}
+// how far a point is from a box, 0 inside it
+const toBox = (p, b) => Math.hypot(Math.max(b[0] - p[0], 0, p[0] - b[2]), Math.max(b[1] - p[1], 0, p[1] - b[3]));
+/* the places a name can have, on the screen and counted from the middle of the dial: k its number, x and y the middle of the
+   text, base the cost of the place in itself, box the text's box, line from the dot to the name (null when it is right next to it) */
+function stlPlaces(n){
+  const [ux, uy] = n.u, [dx, dy] = n.dot, out = [], within = (v, a, b) => Math.max(a, Math.min(b, v));
+  const at = (k, x, y, base) => {
+    const box = [x - n.w / 2, y + n.top, x + n.w / 2, y + n.top + n.h];
+    if (k > 1 && [box[0], box[2]].some(a => [box[1], box[3]].some(b => Math.hypot(a, b) > 212))) return;   // would stick out of the ring
+    const nx = within(dx, box[0] - 2, box[2] + 2), ny = within(dy, box[1] - 1, box[3] + 1), len = Math.hypot(nx - dx, ny - dy);
+    out.push({k, x, y, base, box, line: len < n.r + 5 ? null : [dx + (nx - dx) / len * n.r, dy + (ny - dy) / len * n.r, nx, ny]});
+  };
+  if (Math.abs(ux) > 0.6){
+    // at the sides: above or below the dot, inwards from the outer edge; in a close pair the higher dot's name goes above
+    // it and the lower one's below it. A short name can also stand straight out from its dot
+    const side = Math.sign(ux), up = (n.nb ? uy < n.nb.u[1] : !n.tier) ? -14 : 14, x = 207 * ux - side * n.w / 2;
+    at(0, x, dy + up, 0);
+    at(1, x, dy - up, n.nb ? 3 : 0);
+    if (n.w < 45 * Math.abs(ux) - n.r - 2) at(2, dx + side * (n.r + 3 + n.w / 2), dy, 1);
+  } else {
+    // at the top and bottom: centred on the inner or the outer ring, or to the left or right of the dot, wholly or halfway;
+    // in a close pair the left dot's name goes to the left and the right one's to the right
+    const gap = n.nb ? Math.abs(dx - n.nb.dot[0]) : 99, away = n.nb ? Math.sign(dx - n.nb.dot[0]) || (n.i < n.nb.i ? 1 : -1) : 0;
+    (n.tier ? [197, 178] : [178, 197]).forEach((r, i) => at(i, r * ux, r * uy, away ? 0.6 + i * 0.5 : i * 0.3));
+    [178, 197].forEach((r, j) => [-1, 1].forEach((side, m) => {
+      at(2 + j * 2 + m, dx + side * (n.w / 2 - Math.min(5, gap / 2 - STL_AIR)), r * uy, !away ? 0.5 + j * 0.5 : side === away ? j * 0.8 : 2 + j);
+      at(6 + j * 2 + m, dx + side * n.w / 4, r * uy, 0.4 + j * 0.5);
+    }));
+  }
+  return out;
+}
 function placeStarLabels(){
   const h = cHeading || 0, ch = Math.cos(h * RAD), sh = Math.sin(h * RAD);
-  const gs = [...document.querySelectorAll('#skyStars .stl')];
-  const scr = az => [Math.sin((az - h) * RAD), -Math.cos((az - h) * RAD)];  // screen direction of an azimuth
-  const toScr = (x, y) => { const dx = x - 160, dy = y - 160; return [dx * ch + dy * sh, -dx * sh + dy * ch]; }; // dial point, centre 0
+  const toScr = (x, y) => { const dx = x - 160, dy = y - 160; return [dx * ch + dy * sh, -dx * sh + dy * ch]; };   // a point on the dial, as it stands on the screen
   const dots = [...document.querySelectorAll('#skyStars > circle')].map(c => toScr(+c.getAttribute('cx'), +c.getAttribute('cy')))
     .concat([...document.querySelectorAll('#skyStars > .upr')].map(e => toScr(+e.dataset.x, +e.dataset.y)));
-  const boxes = [];
-  // cost of a place: covering a name is never allowed; another dot costs 2, a triangle 1, and for a close pair the
-  // side towards the other dot 3
-  const cost = (bx, own) => boxes.some(o => bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) ? Infinity
-    : 2 * dots.filter(d => Math.hypot(d[0] - own[0], d[1] - own[1]) > 1 && d[0] > bx[0] - 4 && d[0] < bx[2] + 4 && d[1] > bx[1] - 4 && d[1] < bx[3] + 4).length;
-  const close = g => gs.some(o => o !== g && Math.abs(((+o.dataset.az - +g.dataset.az + 540) % 360) - 180) < PAIR_DEG);
-  // names of close pairs are placed first, so their rule (higher dot's name above) wins; then the rest in order
-  gs.filter(close).concat(gs.filter(g => !close(g))).forEach(g => {
-    const az = +g.dataset.az, tier = +g.dataset.t, u = scr(az), tx = g.querySelector('text'), ln = g.querySelector('line');
-    const own = [162 * u[0], 162 * u[1]], side = Math.abs(u[0]) > 0.6;
-    let cands;
-    if (side){
-      const nb = gs.find(o => o !== g && Math.abs(((+o.dataset.az - az + 540) % 360) - 180) < PAIR_DEG);
-      const above = nb ? u[1] < scr(+nb.dataset.az)[1] : !tier;
-      cands = [above, !above].map((up, i) => ({r: 207, anc: u[0] > 0 ? 'end' : 'start', dy: (162 - 207) * u[1] + (up ? -14 : 14), base: nb && i ? 3 : 0}));
-    } else cands = [tier ? 197 : 178, tier ? 178 : 197].map(r => ({r, anc: 'middle', dy: 0}));
-    let c = null;
-    for (const k of cands){
-      tx.setAttribute('text-anchor', k.anc); tx.setAttribute('y', k.dy.toFixed(1));
-      let bb; try { bb = tx.getBBox(); } catch(e){ bb = null; }
-      const o = [k.r * u[0], k.r * u[1]];
-      k.bb = bb; k.box = bb && bb.width ? [o[0] + bb.x, o[1] + bb.y, o[0] + bb.x + bb.width, o[1] + bb.y + bb.height] : null;
-      k.cost = (k.box ? cost(k.box, own) : 0) + (k.base || 0);
-      if (!c || k.cost < c.cost) c = k;
-      if (!k.cost) break;
+  const names = [...document.querySelectorAll('#skyStars .stl')].map((g, i) => {
+    const az = +g.dataset.az, u = [Math.sin((az - h) * RAD), -Math.cos((az - h) * RAD)];
+    let b = null; try { b = g.querySelector('text').getBBox(); } catch(e){}
+    return {g, i, k:g.dataset.k, az, u, dot:[162 * u[0], 162 * u[1]], tier:+g.dataset.t, r:g.dataset.big === '1' ? 10 : 6, w:b ? b.width : 0, h:b ? b.height : 0, top:b ? b.y : 0};
+  });
+  const deg = (a, b) => Math.abs(((a.az - b.az + 540) % 360) - 180), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  names.forEach(n => { n.nb = names.filter(o => o !== n && deg(o, n) < PAIR_DEG).sort((a, b) => deg(a, n) - deg(b, n))[0]; });   // the nearest dot of a close pair
+  const first = n => STL_FIRST.includes(n.k);
+  // Polaris, the Moon and the planets, then the rest; close pairs before single dots, since they have the least to choose from.
+  // Within each, the names keep their order (the brightest first)
+  const rank = n => (n.k === 'polaris' ? 0 : first(n) ? 2 : 4) - (n.nb ? 1 : 0), order = names.slice().sort((a, b) => rank(a) - rank(b));
+  const clash = (a, b) => (a.box[0] - STL_AIR < b.box[2] && a.box[2] + STL_AIR > b.box[0] && a.box[1] < b.box[3] && a.box[3] > b.box[1])
+    || (!!a.line && lineInBox(a.line, b.box)) || (!!b.line && lineInBox(b.line, a.box));
+  const nameless = has => dots.filter(p => !names.some(n => has(n) && far(p, n.dot) < 1));
+  let put, lone = nameless(() => true);   // put: each name's place; lone: the dots that stand without a name
+  for (let pass = 0; pass < 2; pass++){
+    put = new Map();
+    const cost = (n, c) => { const own = toBox(n.dot, c.box);
+      return c.base - (stlWas[n.k] === c.k ? STL_STAY : 0) + 2 * dots.filter(p => far(p, n.dot) > 1 && toBox(p, c.box) < 4).length
+        + 2 * lone.filter(p => { const d = toBox(p, c.box); return d < 10 && d <= own + 1; }).length; };
+    names.forEach(n => { n.at = stlPlaces(n); n.at.forEach(c => { c.cost = cost(n, c); }); n.at.sort((a, b) => a.cost - b.cost); });
+    const fits = (n, c) => c.cost < STL_MAX || first(n);
+    const free = n => n.at.find(c => fits(n, c) && ![...put].some(([o, p]) => o !== n && clash(c, p)));   // the cheapest free place
+    for (const n of order){
+      const c = free(n);
+      if (c){ put.set(n, c); continue; }
+      for (const want of n.at){
+        if (!fits(n, want)) break;
+        const inWay = [...put].filter(([, p]) => clash(want, p));
+        if (inWay.length !== 1) continue;
+        const [o, was] = inWay[0];
+        put.delete(o); put.set(n, want);
+        const to = free(o);
+        if (to){ put.set(o, to); break; }
+        put.delete(n); put.set(o, was);
+      }
     }
-    // no place without covering another name: the name is left out (the list has them all)
-    g.setAttribute('visibility', c.cost === Infinity ? 'hidden' : 'visible');
-    if (c.cost === Infinity){ return; }
-    const q = rosePt(az, c.r);
-    tx.setAttribute('text-anchor', c.anc); tx.setAttribute('y', c.dy.toFixed(1));
-    g.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${h.toFixed(1)})`);
-    if (c.box) boxes.push(c.box);
-    if (!ln) return;
-    const bb = c.bb;
-    if (!bb || !bb.width){ ln.setAttribute('visibility', 'hidden'); return; }
-    // the dot in the name's own (upright) frame, and the nearest point of the name's box
-    const d = [(162 - c.r) * u[0], (162 - c.r) * u[1]], cl = (v, a, b) => Math.max(a, Math.min(b, v));
-    const nx = cl(d[0], bb.x - 2, bb.x + bb.width + 2), ny = cl(d[1], bb.y - 1, bb.y + bb.height + 1);
-    const L = Math.hypot(nx - d[0], ny - d[1]), s0 = g.dataset.big === '1' ? 10 : 6;
-    if (L < s0 + 5){ ln.setAttribute('visibility', 'hidden'); return; }
-    ln.setAttribute('x1', (d[0] + (nx - d[0]) / L * s0).toFixed(1)); ln.setAttribute('y1', (d[1] + (ny - d[1]) / L * s0).toFixed(1));
-    ln.setAttribute('x2', nx.toFixed(1)); ln.setAttribute('y2', ny.toFixed(1)); ln.setAttribute('visibility', 'visible');
+    if (put.size === names.length) break;
+    lone = nameless(n => put.has(n));
+  }
+  stlWas = {};
+  names.forEach(n => {
+    const c = put.get(n), ln = n.g.querySelector('line');
+    n.g.setAttribute('visibility', c ? 'visible' : 'hidden');
+    ln.setAttribute('visibility', c && c.line ? 'visible' : 'hidden');
+    if (!c) return;
+    stlWas[n.k] = c.k;
+    n.g.setAttribute('transform', `translate(${(160 + c.x * ch - c.y * sh).toFixed(1)} ${(160 + c.x * sh + c.y * ch).toFixed(1)}) rotate(${h.toFixed(1)})`);
+    if (c.line) ['x1', 'y1', 'x2', 'y2'].forEach((a, i) => ln.setAttribute(a, (c.line[i] - (i % 2 ? c.y : c.x)).toFixed(1)));   // in the name's own frame, which stands upright
   });
 }
 /* the list in three groups (the moon and planets, stars, the Milky Way), each sorted by the switch above the
@@ -8469,7 +8593,7 @@ function mwRow(mw, now){
   const sym = '<svg class="st-sym" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M-12 8 C-4 2 4 -2 12 -8" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" opacity=".28" fill="none"/></svg>';
   if (mw.low) return `<li class="st-row">${sym}<span class="st-name">${T.mwName}</span><span class="st-pos"><small>${T.mwLow}</small></span></li>`;
   const h = Math.round(mw.top.alt), f = Math.max(1, Math.round(mw.top.alt / 10));
-  const moon = moonAlt(now, state.pos.lat, state.pos.lon) > MOON_H0 && moonIllum(now).fraction > 0.5;
+  const moon = moonAlt(now, state.pos.lat, state.pos.lon) > moonH0(now) && moonIllum(now).fraction > 0.5;
   return `<li class="st-row">${sym}<span class="st-name">${T.mwName}</span><span class="st-pos">${T.mwFrom(d(mw.cross[0]), d(mw.cross[1]))}<small>${h > 80 ? T.mwTopHigh : T.mwTop(d(mw.top.az), h, f)}</small>${moon ? `<small>${T.mwMoon}</small>` : ''}</span></li>`;
 }
 // the ring's marks: stars, planets and the moon, with the centre of the Milky Way after the planets when it is up
@@ -8482,7 +8606,7 @@ function ringObjs(objs, now){
 // the moon in the middle of the dial: its phase now, upright, faded below the horizon
 // drawn as it stands (lit side towards the Sun, turned and rocked), with the seas and Tycho, as an image
 function centreMoon(now){
-  const p = state.pos, o = moonOrient(now, p.lat, p.lon), up = moonAlt(now, p.lat, p.lon) > MOON_H0;
+  const p = state.pos, o = moonOrient(now, p.lat, p.lon), up = moonAlt(now, p.lat, p.lon) > moonH0(now);
   const size = Math.round(124 * Math.min(3, Math.max(1, window.devicePixelRatio || 1)));
   return `<g${up ? '' : ' opacity=".35"'}><image class="mn-big" x="98" y="98" width="124" height="124" href="${moonDataUrl(o, size)}" data-rot="${(o.rot / RAD).toFixed(1)}" data-limb="${(o.limb / RAD).toFixed(1)}"/><circle cx="160" cy="160" r="62" fill="none" stroke="var(--muted)" stroke-width="1.4"/></g>`;
 }
@@ -8491,6 +8615,7 @@ function renderStars(){
   $('listName').textContent = T.stTitle;
   document.title = T.stTitle + ' · ' + T.app;
   const now = new Date(), objs = state.pos ? skyVisible(now) : [], say = state.pos ? starSay(now) : '';
+  if (cViewSeen !== 'stars') stlWas = {};   // a new visit: every name takes its best place again
   const hint = cViewSeen !== 'stars' && stHlNow === 'off';   // the planets glow once on arrival; then the three brightest stars, also in Utemodus
   const wait = hint && cOn;   // the reading's corners glint first, as on the other modes; before Start there are none to wait for
   main.innerHTML = `${cNav(backBtn(T.tabCompass), T.mwg.skyTitle, 'mwSky')}
@@ -8619,7 +8744,7 @@ function sunHtml(){
   }
   const p = state.pos, sd = sunData(), ev = sd.ev, md = moonDay(date, p.lat, p.lon);
   const big = sunLine(sd, isToday);
-  const up = isToday ? moonAlt(new Date(), p.lat, p.lon) > MOON_H0 : null;
+  const up = isToday ? moonAlt(new Date(), p.lat, p.lon) > moonH0(new Date()) : null;
   // 1. at a glance
   h += sunArc(sd, isToday);
   if (big) h += `<p class="sun-big">${big}</p>`;
@@ -9356,6 +9481,7 @@ function closeSheet(val){
   sheetOnDismiss = null;
   delete panel.dataset.priv; delete panel.dataset.newnote; delete panel.dataset.auto; delete panel.dataset.bkpop;
   panel.innerHTML = '';
+  /^/.test('');   // the browser keeps the last text a pattern matched, here the whole sheet; an empty one takes its place
   if (sheetResolve){ const r = sheetResolve; sheetResolve = null; r(val); }
   setTimeout(() => {
     if (overlay.hidden) sheetFocusBack();
@@ -9676,8 +9802,8 @@ function backupSheet(){
     // a backup is read as a backup first (a password backup's unlocked contents too), so a
     // share or note link written inside one of its notes or items never takes over the restore
     let o = null; try { o = JSON.parse(text); } catch(e){}
-    const sealed = bkIsSealed(o), a = sealed ? null : bkRestore(text);
-    if (!sealed && !a){
+    const sealed = bkIsSealed(o), plain = !sealed && bkIs(o);
+    if (!sealed && !plain){
       // a pasted share link (#share= or #note=) is added the same way as when the link is opened
       const m = /#(share|note)=([A-Za-z0-9_-]+)/.exec(text || '');
       if (m){ closeSheet(null); render(); importHash('#' + m[1] + '=' + m[2]); return; }
@@ -9687,16 +9813,21 @@ function backupSheet(){
       if (!CRYPTO_OK){ sayR(T.bkBad, false); return; }
       sayR('', false); rPend = {kind:'enc', o}; rBox(T.bkLockedMsg, false); return;
     }
-    if (!a){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
+    if (!plain){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
+    let a;
+    const why = allOrNothing(() => { a = bkRestore(o); });
+    if (why){ sayR(notAdded(why), false); return; }   // a pasted text stays, for another try
     $('bkIn').value = '';
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
     const pv = a.pv ? ' ' + T.bkPrivOut(a.pv) : '', big = (a.big ? ' ' + T.bkBig(a.big) : '') + pv;   // lists over the limits were left out
     const got = a.l || a.n || a.w || a.k || a.p;
     if (!got && !a.s){ sayR(a.big || a.pv ? big.trim() : a.pend ? '' : T.bkNothing, !(a.big || a.pv)); return; }
-    save(); render();
-    sayR(saveOk ? [got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big : T.saveFail, saveOk);   // never «added» when nothing could be stored
+    render();
+    sayR([got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big, true);
   };
   $('bkRPwSkip').onclick = () => { rPend = null; rBox(null); };
+  // after the sheet has closed: a short message when all the private notes are in, a box to read when they are not
+  const tellPriv = r => { render(); if (r.ok) showToast(r.msg); else infoBox(T.restore, r.msg); };
   $('bkRPwOk').onclick = async () => {
     const pw = $('bkRPw').value, st = $('bkRPwSt'), btn = $('bkRPwOk');
     if (!rPend || !pw || btn.disabled) return;
@@ -9709,23 +9840,25 @@ function backupSheet(){
       }
       const opened = await privAddForeign(rPend.p, pw);
       if (!opened){ st.textContent = T.pwWrong; return; }
+      const lost = rPend.p.notes.length - opened.length;   // damaged in the file
       rPend = null;
+      if (!opened.length){ rBox(null); sayR(T.bkPrivOut(lost), false); return; }
       // the backup's password only opens its notes. With no private password here yet, this
       // phone's own is asked for now (twice, PW_MIN), and the notes are sealed under it; Avbryt leaves them out.
       if (!state.priv){
         closeSheet(null); render();
-        const np = await pwSheet({title:T.privNewT, msg:T.privOwnPw, warn:T.privNewWarn, twice:true, ok:T.privCreate});
+        const np = await pwSheet({title:T.privNewT, msg:T.privOwnPw, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
         if (!np || state.priv){ showToast(T.privSkipped); return; }
         await privCreate(np);
-        const k = await privStoreOpened(opened); render(); showToast(T.privAdded(k)); return;
+        tellPriv(await privStoreOpened(opened, lost, true)); return;
       }
       if (!privKey){
         // this phone's own private notes must be open to seal the new ones with its key
         closeSheet(null); render();
         if (!(await privEnsure())){ showToast(T.privSkipped); return; }
-        const k = await privStoreOpened(opened); render(); showToast(T.privAdded(k)); return;
+        tellPriv(await privStoreOpened(opened, lost)); return;
       }
-      const k = await privStoreOpened(opened); rBox(null); render(); sayR(T.privAdded(k), true);
+      const r = await privStoreOpened(opened, lost); rBox(null); render(); sayR(r.msg, r.ok);
     } finally { if (panel.contains(btn)){ btn.disabled = false; if (st.textContent === T.pwBusy) st.textContent = ''; } }
   };
   $('bkRPw').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('bkRPwOk').click(); } });
@@ -10087,8 +10220,7 @@ main.addEventListener('click', async e => {
     if (state.field || !state.priv || !CRYPTO_OK || (state.notes || []).some(n => n.priv)) return;
     if (!(await confirmBox(T.privRemoveQ, T.privRemoveMsg, T.privRemove))) return;
     if (state.field || !state.priv || (state.notes || []).some(n => n.priv)) return;
-    if (privRaw) privRaw.fill(0);
-    privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer);
+    privClose();
     withUndo(T.privRemoved, () => { delete state.priv; });
     return;
   }
@@ -10196,13 +10328,15 @@ main.addEventListener('paste', e => {
   e.preventDefault();
   const key = inp.dataset.add, {cat: c, under} = addKey(key);
   if (!c) return;
-  withUndo(t().addedN(lines.length), () => {
+  const snap = JSON.stringify(state), why = allOrNothing(() => {
     lines.forEach((ln, n) => {
       const it = {id:uid(), text:ln.text, done:false, sub:false, link:null, light:false};
       if (under) addAt(c, under, it);
       else { it.sub = ln.sub && (n > 0 || c.items.length > 0); c.items.push(it); }
     });
   });
+  if (!why) render();
+  toastShow(why ? notAdded(why) : t().addedN(lines.length), why ? null : () => undoRestore(snap), 7000);
   const again = main.querySelector(`[data-add="${key}"]`); if (again) again.focus();
 });
 /* ---------- the lists update (Rediger: the grip moves, the pencil edits, the add line adds) ----------
@@ -10894,8 +11028,8 @@ function showToast(msg){ toastShow(msg, null, 3000); }
 function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
   const snap = JSON.stringify(state);
-  fn(); stdCache = null; save(); render();
-  // when the change could not be stored, say so; Angre still takes it back
+  fn(); stdCache = null; save(true); render();
+  // when the change could not be stored, say so; Angre still takes it back. save() is quiet, or its own message would come instead
   toastShow(saveOk ? msg : t().saveFail, () => undoRestore(snap), 7000, ok);
 }
 /* Angre puts back the copy taken before the change, but never a milder wrong-password

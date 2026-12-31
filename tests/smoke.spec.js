@@ -72,6 +72,32 @@ test.describe('static', () => {
     expect(missing).toEqual([]);
   });
 
+  test('every GitHub Action is pinned to a full commit SHA, with its tag in a comment', () => {
+    // A tag can be moved to other code, a commit cannot (see "Publishing" in CLAUDE.md).
+    const dir = path.join(ROOT, '.github', 'workflows');
+    const uses = fs.readdirSync(dir).filter(f => /\.ya?ml$/.test(f)).flatMap(f => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(l => /^\s*(?:-\s+)?uses\s*:/.test(l)).map(l => `${f}: ${l.trim()}`));
+    expect(uses.length).toBeGreaterThan(5);
+    expect(uses.filter(l => !/uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d/.test(l)), 'actions without a full SHA').toEqual([]);
+  });
+
+  test('the check on a pull request stops a change to the app without a higher build number', () => {
+    // tools/build-up.js, tried in a small repository of its own
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'varde-build-')), put = (f, x) => { fs.mkdirSync(path.dirname(path.join(dir, f)), {recursive:true}); fs.writeFileSync(path.join(dir, f), x); };
+    const git = (...a) => execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@localhost', ...a], {cwd:dir, stdio:'pipe'});
+    const check = () => { try { execFileSync(process.execPath, ['tools/build-up.js', 'HEAD'], {cwd:dir, stdio:'pipe'}); return ''; } catch(e){ return String(e.stderr); } };
+    const app = (n, x) => { put('index.html', `<script>const APP_BUILD = ${n}; ${x}</script>`); put('sw.js', `const CACHE = 'varde-b${n}'; const ASSETS = ['./', './index.html', './guides/a.svg'];`); };
+    put('tools/build-up.js', fs.readFileSync(path.join(ROOT, 'tools', 'build-up.js'), 'utf8')); put('README.md', 'one'); put('guides/a.svg', '<svg/>'); app(9, 'a()');
+    git('init', '-q'); git('add', '-A'); git('commit', '-q', '-m', 'first');
+    expect(check(), 'nothing changed').toBe('');
+    put('README.md', 'two'); expect(check(), 'only the README').toBe('');
+    app(9, 'b()'); expect(check(), 'the app, with the same number').toContain('index.html');
+    app(8, 'b()'); expect(check(), 'a lower number').toContain('it is 8, and was 9');
+    app(10, 'b()'); expect(check(), 'a higher number, also from one digit to two').toBe('');
+    app(9, 'a()'); put('guides/a.svg', '<svg><g/></svg>'); expect(check(), 'a drawing the app holds offline').toContain('guides/a.svg');
+    app(10, 'a()'); expect(check()).toBe('');
+    fs.rmSync(dir, {recursive:true, force:true});
+  });
+
   test('no comment in index.html starts with a build or version tag', () => {
     // Comments say what the code does and why; which build changed it goes in docs/notes.
     // Caught: «// build 123:», «/* build 123», «// 0.74.0:», «/* ---------- build 134: …». A version inside a
@@ -149,6 +175,22 @@ async function phone(browser, opts){
 const seed = (p, st) => p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
 async function seedGo(p, st){ await seed(p, st); await p.goto('./'); }
 async function startApp(p, st){ await seedGo(p, st); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); }
+// the app goes to the background, and comes back
+const setHidden = (p, h) => p.evaluate(h => {
+  Object.defineProperty(document, 'hidden', {configurable:true, get:() => h});
+  Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => h ? 'hidden' : 'visible'});
+  document.dispatchEvent(new Event('visibilitychange'));
+}, h);
+// loads the page again once a sheet that has just closed has taken its step back in the history; until then the step can stop it
+const reload = async p => { await p.waitForFunction(() => !(history.state && history.state.sheet)); await p.reload(); };
+
+// almost no room left on the phone: something else on the address fills the storage, and `leave` characters are free
+const fillUp = (p, leave) => p.evaluate(leave => {
+  const put = n => { try { localStorage.setItem('fill', 'x'.repeat(n)); return true; } catch(e){ return false; } };
+  let lo = 0, hi = 1 << 24;   // the most that goes in, found by halving
+  while (hi - lo > 64){ const m = (lo + hi) >> 1; if (put(m)) lo = m; else hi = m; }
+  put(lo - leave);
+}, leave);
 
 // what lies behind the page and in the header: 'drawn' (the look's own drawing is shown, with something on it), 'pattern' (an older
 // pattern in the styles, for a look that has been given its old one back; see design/looks-original), or nothing
@@ -3407,6 +3449,229 @@ test.describe('privat', () => {
     await settle(page, errors);
   });
 
+  // a note link locked with a password, made here (version 1, which every build opens)
+  const lockedLink = async (pw, ti, tx, n) => { const salt = rand(16), e = await gcm(await kdf(pw, salt), enc8(JSON.stringify({v:1, k:'note', ti, tx, n})));
+    return './#note=e' + Buffer.concat([Buffer.from([1, 0]), Buffer.from(salt), Buffer.from(e.iv), Buffer.from(e.ct)]).toString('base64url'); };
+  const LINK_PW = 'lenke-passord-3';
+
+  // a backup from another phone with private notes under that phone's own password; `bad` of them are damaged
+  const privCopy = async (pw, notes, bad = 0) => {
+    const raw = rand(32), ws = rand(16), w = await gcm(await kdf(pw, ws), raw), key = await wc.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const list = await Promise.all(notes.map(async ([ti, tx], i) => { const e = await gcm(key, enc8(JSON.stringify({ti, tx}))), ct = Buffer.from(e.ct); if (i < bad) ct[0] ^= 1; return {id:'x' + i, t:1, priv:1, iv:b64(e.iv), ct:b64(ct), title:'', text:''}; }));
+    return JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes:list, priv:{v:1, kdf:'pbkdf2-sha256', iter:600000, salt:b64(ws), iv:b64(w.iv), wrap:b64(w.ct)}});
+  };
+
+  test('a received private note keeps the sender\'s name through an edit, «Lås nå» and a reload (0.99.28)', async ({page}) => {
+    const errors = watchErrors(page);
+    await seed(page, {lists:[], introDone:true});
+    await page.goto(await lockedLink(LINK_PW, 'Til hytta', 'ta med ved', 'Kari'));
+    await pwOk(page, LINK_PW);
+    await page.locator('#overlay [data-s="priv"]').click();
+    await expect(page.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+    await pwOk(page, PW, true);
+    const note = page.locator('#main .note-full'), from = () => expect(note).toContainText('Delt fra Kari');
+    await from();
+    // edited twice, since the second edit starts from what the first one left
+    for (const tx of ['ta med ved og fyrstikker', 'ta med ved, fyrstikker og avis']){
+      await page.locator('#main .note-body').click();
+      await page.locator('#neText').fill(tx);
+      await page.locator('#main [data-act="noteSave"]').click();
+      await expect(page.locator('#main .note-body')).toHaveText(tx);
+      await from();
+    }
+    const unlock = async () => { await page.locator('#main [data-act="privOpen"]').click(); await pwOk(page, PW); await expect(page.locator('#main .note-body')).toHaveText('ta med ved, fyrstikker og avis'); };
+    await goTab(page, 'list'); await page.locator('#hdrSet').click();
+    await page.locator('#main [data-act="privLockNow"]').click();
+    await goTab(page, 'notes');
+    await page.locator('#main .notes-ix .priv-locked').click();
+    await unlock(); await from();
+    await reload(page);
+    await unlock(); await from();
+    expect(await page.evaluate(k => localStorage.getItem(k), KEY)).not.toContain('Kari');   // the name is encrypted with the text
+    await settle(page, errors);
+  });
+
+  test('a received note with a password closes after five minutes, and after a minute in the background, with no private notes open (0.99.28)', async ({browser}) => {
+    const {ctx, p:p0, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per');
+    await seedGo(p0, {lists:[], introDone:true});
+    // each time in a new tab, since closing a sheet goes back in the history a moment later
+    const open = async () => { const p = await ctx.newPage(), e = watchErrors(p); await p.clock.install(); await p.goto(url); await pwOk(p, LINK_PW); await expect(p.locator('#overlay .sh-prev')).toContainText('ved varden'); return {p, e}; };
+    const shut = async p => { await expect(p.locator('#overlay')).toBeHidden(); expect(await p.content()).not.toContain('ved varden'); expect((await stored(p)).notes || []).toEqual([]); };
+    let {p, e} = await open();
+    await p.clock.runFor(4 * 60000);
+    await expect(p.locator('#overlay .sh-prev')).toBeVisible();
+    await p.locator('#overlay .sh-prev').click();   // a touch starts the wait again
+    await p.clock.runFor(4 * 60000);
+    await expect(p.locator('#overlay .sh-prev')).toBeVisible();
+    await p.clock.runFor(70000);
+    await shut(p); expect(e).toEqual([]);
+    ({p, e} = await open());   // the link opens again
+    await setHidden(p, true); await p.clock.runFor(30000); await setHidden(p, false);
+    await expect(p.locator('#overlay .sh-prev')).toBeVisible();
+    await setHidden(p, true); await p.clock.runFor(61000);
+    await shut(p);   // at once, not only when the app comes back
+    await setHidden(p, false); await shut(p); expect(e).toEqual([]);
+    await settle(p0, err); await ctx.close();
+  });
+
+  test('no room for private notes from a backup or from a link: nothing is added, and no password is left behind (0.99.28)', async ({browser}) => {
+    const FULL = 'Ingenting ble lagt til, for det er ikke plass på mobilen. Listene og notatene dine er som før.', BIG = 'langt '.repeat(9000);
+    const backup = (pw, ti, tx) => privCopy(pw, [[ti, tx]]);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await startApp(p, {lists:[], introDone:true, bkLast:Date.now()});
+    const mine = async () => { const st = await stored(p); return [!!st.priv, (st.notes || []).map(n => n.priv ? 'privat' : n.title)]; };
+    const restore = async (text, pw) => {
+      await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click();
+      await p.locator('#bkIn').fill(text); await p.locator('#bkRestore').click();
+      await expect(p.locator('#bkRPwMsg')).toContainText('private notater');
+      await p.locator('#bkRPw').fill(pw); await p.locator('#bkRPwOk').click();
+    };
+    await fillUp(p, 20000);
+    const first = await backup('det-andre-passordet', 'Fra kopien', BIG);
+    await restore(first, 'det-andre-passordet');
+    await expect(p.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+    await pwOk(p, PW, true);
+    await expect(p.locator('#overlay')).toContainText(FULL);
+    expect(await mine()).toEqual([false, []]);
+    await p.locator('#overlay [data-s="ok"]').click();
+    // what is written afterwards is stored, also after a reload
+    await newNote(p, 'Etterpå', 'dette blir værende');
+    await reload(p); expect(await mine()).toEqual([false, ['Etterpå']]);
+    // the same for a note from a link, added as a private note
+    const p2 = await ctx.newPage(), err2 = watchErrors(p2);
+    await p2.goto(await lockedLink(LINK_PW, 'Fra lenken', BIG, 'Per'));
+    await pwOk(p2, LINK_PW);
+    await p2.locator('#overlay [data-s="priv"]').click();
+    await expect(p2.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+    await pwOk(p2, PW, true);
+    await expect(p2.locator('#overlay')).toContainText(FULL);
+    expect(await mine()).toEqual([false, ['Etterpå']]);
+    await p2.locator('#overlay [data-s="ok"]').click();
+    expect(err2).toEqual([]); await p2.close();
+    // from Innstillinger: the page behind the box shows at once that there is no password
+    const p3 = await ctx.newPage(), err3 = watchErrors(p3);
+    await p3.goto('./'); await goTab(p3, 'list'); await p3.locator('#hdrSet').click(); await expect(p3.locator('#listName')).toContainText('Innstillinger');
+    await p3.goto('about:blank'); await p3.goto(await lockedLink(LINK_PW, 'Fra lenken', BIG, 'Per'));
+    await pwOk(p3, LINK_PW); await p3.locator('#overlay [data-s="priv"]').click();
+    await expect(p3.locator('#overlay h3')).toHaveText('Lag passord for private notater'); await pwOk(p3, PW, true);
+    await expect(p3.locator('#overlay')).toContainText(FULL);
+    await expect(p3.locator('#listName')).toContainText('Innstillinger'); await expect(p3.locator('#main [data-act="privRemove"]')).toHaveCount(0);
+    await p3.locator('#overlay [data-s="ok"]').click(); expect(err3).toEqual([]); await p3.close();
+    // with room again the backup goes in
+    await reload(p); await p.evaluate(() => localStorage.removeItem('fill'));
+    await restore(first, 'det-andre-passordet');
+    await expect(p.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+    await pwOk(p, PW, true);
+    await expect(p.locator('#toast')).toContainText('1 privat notat lagt til');
+    expect(await mine()).toEqual([true, ['Etterpå', 'privat']]);
+    // the private notes are open now, so the sheet itself says that there was no room; those here already are untouched
+    await fillUp(p, 20000);
+    await restore(await backup('et-tredje-passord', 'Enda et', BIG + 'til'), 'et-tredje-passord');
+    await expect(p.locator('#bkRStatus')).toHaveText(FULL);
+    expect(await mine()).toEqual([true, ['Etterpå', 'privat']]);
+    await p.locator('#overlay [data-s="cancel"]').click();
+    await goTab(p, 'notes'); await expect(p.locator('#main .notes-ix')).toContainText('Fra kopien');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('«Lag passord for private notater» closes like the notes that wait behind it (0.99.28)', async ({browser}) => {
+    const {ctx, p:p0, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per');
+    await seedGo(p0, {lists:[], introDone:true, bkLast:Date.now()});
+    const head = p => p.locator('#overlay h3'), NEW = 'Lag passord for private notater';
+    // a note from a link, and the private notes of a backup; each in a new tab
+    const way = {
+      link: async p => { await p.goto(url); await pwOk(p, LINK_PW); await p.locator('#overlay [data-s="priv"]').click(); },
+      backup: async p => { await p.goto('./'); await goTab(p, 'list'); if (!(await p.locator('[data-la="backup"]').count())) await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await p.locator('#bkIn').fill(await privCopy('det-andre-passordet', [['Fra kopien', 'hemmelig']])); await p.locator('#bkRestore').click(); await p.locator('#bkRPw').fill('det-andre-passordet'); await p.locator('#bkRPwOk').click(); }
+    };
+    for (const k of ['link', 'backup']) for (const how of ['idle', 'away']){
+      const p = await ctx.newPage(), e = watchErrors(p), say = `${k}, ${how}`;
+      await p.clock.install(); await way[k](p); await expect(head(p), say).toHaveText(NEW);
+      if (how === 'idle'){
+        await p.clock.runFor(4 * 60000); await p.locator('#pw1').click();   // a touch starts the wait again
+        await p.clock.runFor(4 * 60000); await expect(head(p), say).toHaveText(NEW);
+        await p.clock.runFor(70000);
+      } else {
+        await setHidden(p, true); await p.clock.runFor(30000); await setHidden(p, false); await expect(head(p), say).toHaveText(NEW);
+        await setHidden(p, true); await p.clock.runFor(61000); await setHidden(p, false);
+      }
+      await expect(p.locator('#overlay'), say).toBeHidden();
+      const st = await stored(p); expect([st.notes || [], !!st.priv], say).toEqual([[], false]);
+      if (k === 'backup') await expect(p.locator('#toast'), say).toContainText('De private notatene ble ikke lagt til');
+      expect(e, say).toEqual([]); await p.close();
+    }
+    await settle(p0, err); await ctx.close();
+  });
+
+  test('the app is left while a password is checked: a long time away locks, a short one does not (0.99.28)', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per');
+    await p.clock.install(); await seedGo(p, {lists:[], introDone:true, bkLast:Date.now()});
+    await newNote(p, 'Skjult', 'hemmelig'); await makePrivate(p, PW, true);
+    // «Lås opp» is pressed and the app left in the same moment, before the check can be done; the note then opens behind the back.
+    // The time away passes with no clock running, as when the phone has put the app to sleep
+    const leave = async (p, pw, open, ms) => {
+      await p.locator('#pw1').fill(pw);
+      await p.evaluate(() => { document.querySelector('#panel [data-s="ok"]').click(); Object.defineProperty(document, 'hidden', {configurable:true, get:() => true}); Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => 'hidden'}); document.dispatchEvent(new Event('visibilitychange')); });
+      await expect(open).toBeVisible();
+      await p.clock.setSystemTime(await p.evaluate(ms => Date.now() + ms, ms)); await setHidden(p, false);
+    };
+    const note = p.locator('#main .note-body', {hasText:'hemmelig'}), locked = p.locator('#main [data-act="privOpen"]');
+    for (const [ms, shut] of [[30000, false], [3 * 3600000, true]]){
+      if (!(await locked.count())){ await goTab(p, 'list'); await p.locator('#hdrSet').click(); await p.locator('#main [data-act="privLockNow"]').click(); await goTab(p, 'notes'); if (await p.locator('#main .notes-ix .priv-locked').count()) await p.locator('#main .notes-ix .priv-locked').click(); }
+      await locked.click();
+      await leave(p, PW, note, ms);
+      if (shut){ await expect(locked).toBeVisible(); await expect(note).toHaveCount(0); } else { await p.waitForTimeout(300); await expect(note).toBeVisible(); }
+    }
+    for (const [ms, shut] of [[30000, false], [3 * 3600000, true]]){
+      const q = await ctx.newPage(), e = watchErrors(q), sheet = q.locator('#overlay .sh-prev', {hasText:'ved varden'});
+      await q.clock.install(); await q.goto(url); await leave(q, LINK_PW, sheet, ms);
+      if (shut) await expect(q.locator('#overlay')).toBeHidden(); else { await q.waitForTimeout(300); await expect(sheet).toBeVisible(); }
+      expect(e).toEqual([]); await q.close();
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('after «Lås nå», and after a received note, nothing private is left in the last message or in the browser\'s last match (0.99.28)', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seedGo(p, {lists:[], introDone:true, bkLast:Date.now()});
+    await newNote(p, 'Skjult', 'hemmelig'); await makePrivate(p, PW, true);
+    // a change thrown away: the text waits in the message's Angre
+    await p.locator('#main .note-body').click(); await p.locator('#neText').fill('hemmelig og mer'); await p.locator('#main [data-act="noteCancel"]').click();
+    await expect(p.locator('#toast')).toContainText('Endringene er forkastet'); await expect(p.locator('#toast button')).toHaveCount(1);
+    await goTab(p, 'list'); await p.locator('#hdrSet').click(); await p.locator('#main [data-act="privLockNow"]').click();
+    await expect(p.locator('#main')).toContainText('Private notater er låst.');
+    expect(await p.locator('#toast').evaluate(e => [e.hidden, e.childNodes.length])).toEqual([true, 0]);
+    // a received note: the browser keeps the last text a pattern matched, which must not be the closed sheet's
+    const q = await ctx.newPage(), err2 = watchErrors(q);
+    await q.goto(await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per')); await pwOk(q, LINK_PW);
+    await expect(q.locator('#overlay .sh-prev')).toContainText('ved varden'); expect(await q.evaluate(() => RegExp.$_)).toContain('ved varden');
+    await q.locator('#overlay [data-s="cancel"]').click(); await expect(q.locator('#overlay')).toBeHidden();
+    expect(await q.evaluate(() => RegExp.$_)).not.toContain('ved varden'); expect(err2).toEqual([]);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('private notes in a backup that cannot be read are counted, and with none left no password is asked for (0.99.28)', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), OTHER = 'det-andre-passordet';
+    await startApp(p, {lists:[], introDone:true, bkLast:Date.now()});
+    const three = [['A', 'en'], ['B', 'to'], ['C', 'tre']], priv = async () => { const st = await stored(p); return [!!st.priv, (st.notes || []).length]; };
+    const restore = async text => { await goTab(p, 'list'); if (!(await p.locator('[data-la="backup"]').count())) await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await p.locator('#bkIn').fill(text); await p.locator('#bkRestore').click(); await p.locator('#bkRPw').fill(OTHER); await p.locator('#bkRPwOk').click(); };
+    // none can be read: the sheet says so, and stays
+    await restore(await privCopy(OTHER, three, 3));
+    await expect(p.locator('#bkRStatus')).toHaveText('3 private notater i kopien kunne ikke leses og ble ikke lagt til.');
+    await expect(p.locator('#bkRPwBox')).toBeHidden(); expect(await priv()).toEqual([false, 0]);
+    await p.locator('#overlay [data-s="cancel"]').click();
+    // one of three: the other two go in, and a box says that one is missing
+    await restore(await privCopy(OTHER, three, 1));
+    await expect(p.locator('#overlay h3')).toHaveText('Lag passord for private notater'); await pwOk(p, PW, true);
+    await expect(p.locator('#overlay')).toContainText('2 private notater lagt til. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.');
+    expect(await priv()).toEqual([true, 2]);
+    await p.locator('#overlay [data-s="ok"]').click();
+    // the private notes are open now: the sheet itself says it
+    await restore(await privCopy(OTHER, [['D', 'fire'], ['E', 'fem']], 1));
+    await expect(p.locator('#bkRStatus')).toHaveText('1 privat notat lagt til. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.');
+    expect(await priv()).toEqual([true, 3]);
+    await settle(p, err); await ctx.close();
+  });
+
   test('Utemodus and Regnlås never ask for the password', async ({browser}) => {
     const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await seed(p, {lists:[], introDone:true});
@@ -4366,8 +4631,8 @@ test.describe('melkeveien guide 0.26', () => {
     const mdx = res.map(x => x[1]).sort((a, b) => a - b)[3];
     expect(Math.abs(mdx)).toBeLessThanOrEqual(2 * s);   // the median sits on the projection
   });
-  const TX = {no:{eso:'Bilde: ESO/S. Brunier (CC BY 4.0)', chg:'Beskåret, med navn lagt til', can:'Kanariøyene, Nepal', se:'Sør-Europa', m:{lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', m31:'Andromedagalaksen'}, title:'Melkeveien', guider:'Guider', show:'Vis navn', rift:'Den store riften', tri:'Sommertrekanten', sct:'Skjoldets stjernesky, lavt og rødlig', never:'aldri over horisonten', over:'nesten rett over deg', apr:'april', aug:'august', all:'hele året', search:['Melkeveien', 'Den store riften', 'Sommertrekanten'], cap:'Hjerkinn, Dovre, 26. september 2025'},
-    en:{eso:'Image: ESO/S. Brunier (CC BY 4.0)', chg:'Cropped, with labels added', can:'Canary Islands, Nepal', se:'Southern Europe', m:{lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', m31:'Andromeda Galaxy'}, title:'The Milky Way', guider:'Guides', show:'Show labels', rift:'The Great Rift', tri:'Summer Triangle', sct:'Scutum Star Cloud, low and reddened', never:'never rises above the horizon', over:'passes nearly overhead', apr:'April', aug:'August', all:'all year', search:['Milky Way', 'Great Rift', 'Summer Triangle'], cap:'Hjerkinn, Dovre, 26 September 2025'}};
+  const TX = {no:{eso:'Bilde: ESO/S. Brunier (CC BY 4.0)', chg:'Beskåret, med navn lagt til', can:'Kanariøyene, Nepal', se:'Sør-Europa', m:{lmc:'Den store magellanske sky', smc:'Den lille magellanske sky', m31:'Andromedagalaksen'}, title:'Melkeveien', guider:'Guider', show:'Vis navn', rift:'Den store riften', tri:'Sommertrekanten', sct:'Skjoldets stjernesky, lavt og rødlig', never:'aldri over horisonten', over:'nesten rett over deg', apr:'april', aug:'august', all:'hele året', search:['Melkeveien', 'Den store riften', 'Sommertrekanten'], cap:'Melkeveien fra Hjerkinn, Dovre, 26. september 2025, mot sør'},
+    en:{eso:'Image: ESO/S. Brunier (CC BY 4.0)', chg:'Cropped, with labels added', can:'Canary Islands, Nepal', se:'Southern Europe', m:{lmc:'Large Magellanic Cloud', smc:'Small Magellanic Cloud', m31:'Andromeda Galaxy'}, title:'The Milky Way', guider:'Guides', show:'Show labels', rift:'The Great Rift', tri:'Summer Triangle', sct:'Scutum Star Cloud, low and reddened', never:'never rises above the horizon', over:'passes nearly overhead', apr:'April', aug:'August', all:'all year', search:['Milky Way', 'Great Rift', 'Summer Triangle'], cap:'The Milky Way from Hjerkinn, Dovre, 26 September 2025, facing south'}};
   const sec = (p, k) => p.locator(`#main details[data-sec="${k}"]`);
   const openSec = async (p, k) => { if (!(await sec(p, k).getAttribute('open') !== null)) await sec(p, k).locator('> summary').click(); };
   for (const L of LANGS) test(`the guide: photo, labels, the whole band, places and darkness (${L.lang})`, async ({browser}) => {
@@ -4387,8 +4652,7 @@ test.describe('melkeveien guide 0.26', () => {
     await expect(p.locator('#main .mwp-l[data-k="sct"]')).not.toContainText(/Trolig|Probably/);
     await expect(p.locator('#main .mwp-l[data-k="rift"]')).toHaveText(X.rift);
     await expect(p.locator('#main .mwp-l[data-k="sct"]')).toContainText(X.sct);
-    await expect(p.locator('#main .mw-photo figcaption')).toContainText(X.cap);
-    await expect(p.locator('#main .mw-photo figcaption')).not.toContainText('Svein Atle Uldahl');   // the owner's photos are covered by Bildene in Innstillinger
+    await expect(p.locator('#main .mw-photo figcaption')).toHaveText(X.cap);   // the whole caption: it names no photographer, since Bildene in Innstillinger covers the owner's photos
     const tog = p.locator('#main [data-act="mwLabels"]');
     await expect(tog).toHaveText(X.show); await expect(tog).toHaveAttribute('aria-pressed', 'true');
     await tog.click();
@@ -8663,8 +8927,10 @@ test.describe('se listen 0.59.1', () => {
   });
 
   test('a backup lets true/false only into the calculators\' switches', () => {
-    const src = HTML.slice(HTML.indexOf('function bkPlanClean'), HTML.indexOf('function bkRestore'));
-    const fn = new Function('FUELS', 'USE_KEYS', 'DRINK_METHODS', 'own', src + '; return bkPlanClean;')({petrol:1, spirit:1}, ['drink'], ['boil'], (o, k) => Object.prototype.hasOwnProperty.call(o, k));
+    // the function with the standard figures it goes by
+    const cut = (from, to) => HTML.slice(HTML.indexOf(from), HTML.indexOf(to));
+    const src = cut('const PLAN_STD = {', '// earlier standard amounts in Mat') + cut('function planFill(', '// the same figures, whatever order') + cut('function bkPlanClean', 'function bkRestore');
+    const fn = new Function('FUELS', 'USE_KEYS', 'DRINK_METHODS', 'WATER_DEFAULT', 'own', src + '; return bkPlanClean;')({petrol:1, spirit:1}, ['drink'], ['boil'], {drink:0}, (o, k) => Object.prototype.hasOwnProperty.call(o, k));
     expect(fn('foodCalc', {days:true, reserve:false, people:2})).toEqual({reserve:false, people:2});
     expect(fn('drinkCalc', {night:true, hours:false})).toEqual({night:true});
     expect(fn('wind', {t:true, v:3})).toEqual({v:3});
@@ -14836,7 +15102,8 @@ test.describe('sikkerhetsskanning 0.95.1', () => {
 
   test('F1: a received note keeps at most 100,000 characters of text', async ({browser}) => {
     const {ctx, p, err} = await fresh(browser, 'no');
-    await p.goto('./#note=' + zCode({v:1, k:'note', ti:'Lang', tx:'b'.repeat(150000)}));
+    // words: one word of 100,000 letters takes some machines many seconds to lay out
+    await p.goto('./#note=' + zCode({v:1, k:'note', ti:'Lang', tx:'x' + 'bbbb '.repeat(30000)}));
     await p.locator('#overlay [data-s="ok"]').click();
     await expect(p.locator('#main .note-full h2')).toHaveText('Lang');
     const n = (await stored(p)).notes.find(x => x.title === 'Lang');
@@ -15298,9 +15565,16 @@ test.describe('hold by touch', () => {
     const pt = await at(p, RED);
     await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[pt]});
     await p.waitForTimeout(350);
-    const anims = p.locator(RED).evaluate(b => new Promise(r => setTimeout(() => r(b.getAnimations({subtree:true}).length), 30)));
+    // both move together, but only for 0.3 s, so the page itself waits for it, from before the finger is lifted
+    const both = p.locator(RED).evaluate(b => new Promise(done => {
+      const t0 = performance.now(), fill = b.querySelector('.fill');
+      (function look(){
+        const on = b.getAnimations({subtree:true}).filter(a => !(a instanceof CSSTransition)).map(a => a.effect.target), ok = on.includes(b) && on.includes(fill);
+        if (ok || performance.now() - t0 > 5000) done(ok); else requestAnimationFrame(look);
+      })();
+    }));
     await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
-    expect(await anims, 'the fill runs back and the button shakes').toBeGreaterThanOrEqual(2);
+    expect(await both, 'the fill runs back and the button shakes').toBe(true);
     await expect(p.locator('body')).not.toHaveClass(/night/);
     await expect(p.locator('#toast')).not.toBeVisible();
     await touch(T, RED, 1200, {move:20});
@@ -17409,7 +17683,8 @@ test.describe('bakgrunner 0.99.25', () => {
       await goTab(p, 'guide');
       await expect.poll(async () => (await info(p)).sun, say).toBeGreaterThan(200);
       const r = await p.evaluate(() => {
-        const x = window.__vardeTest.bg.info().sun, c = document.querySelector('.pfx-h canvas'), col = c.getContext('2d').getImageData(Math.round(x * c.width / innerWidth), 0, 1, c.height).data;
+        // the whole width of the disc: the moon stands as it does today, and with less than half of it lit its middle is dark
+        const x = window.__vardeTest.bg.info().sun, c = document.querySelector('.pfx-h canvas'), at = v => Math.round(v * c.width / innerWidth), col = c.getContext('2d').getImageData(at(x - 14), 0, at(28), c.height).data;
         // the words and icons of the header that would stand on it
         const inWay = [...document.querySelectorAll('header.top *')].filter(e => !e.closest('.pfx-h') && e.checkVisibility() && (e.matches('svg') || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()))).filter(e => { const r = document.createRange(); r.selectNodeContents(e); const b = (e.matches('svg') ? e : r).getBoundingClientRect(); return b.width > 1 && b.left < x + 20 && b.right > x - 20; }).map(e => e.id || String(e.className));
         return {disc:Math.max(...col.filter((v, i) => i % 4 === 3)), inWay};
@@ -17700,5 +17975,283 @@ test.describe('utemodus-grupper 0.99.27', () => {
     expect([seen.over, seen.next], 'a line where a section starts').toEqual([1, 1]);
     for (let k = 1; k < seen.sw.length; k++) expect(seen.sw[k][0] - seen.sw[k - 1][1], 'room for two tap areas').toBeGreaterThanOrEqual(12);   // each reaches 6 px out over and under its switch
     expect(err).toEqual([]); await ctx.close();
+  });
+});
+
+/* ---------- all or nothing: a restore that does not fit, or is stopped by the file ----------
+   Before, what did not fit stayed in memory, and every later save failed with it. The storage is really full here
+   (fillUp), nothing is mocked. */
+test.describe('alt eller ingenting 0.99.28', () => {
+  const TX = {no:{full:'Ingenting ble lagt til, for det er ikke plass på mobilen. Listene og notatene dine er som før.', bad:'Ingenting ble lagt til, for filen er skadet. Listene og notatene dine er som før.', added:'Lagt til: 1 liste, 1 notat.'},
+    en:{full:'Nothing was added: there is no room on the phone. Your lists and notes are as before.', bad:'Nothing was added: the file is damaged. Your lists and notes are as before.', added:'Added: 1 list, 1 note.'}};
+  const ST = lang => ({v:2, introDone:true, lang, headMig:1, noteOrder:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, main:'A', notes:[{id:'n1', title:'Mitt', text:'skrevet før', t:1}],
+    lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:[{id:'i1', text:'Kniv', done:false}, {id:'i2', text:'Kart', done:false}]}]}]});
+  const list = (name, items) => ({id:'f' + name, name, cats:[{id:'fc', name:'Ting', items}]});
+  const FILE = {
+    // more than there is room for
+    full:{app:'trip-checklist', version:4, t:1, lists:[list('Fra filen', [{id:'x', text:'Øks'}])], notes:[{id:'y', title:'Stort', text:'langt '.repeat(9000), t:1}]},
+    // the first list is fine; in the second, an object that cannot be read as text stands where a text should be
+    bad:{app:'trip-checklist', version:4, t:1, lists:[list('Fra filen', [{id:'x', text:'Øks'}]), list('Skadet', [{id:'z', text:{toString:1, valueOf:1}}])], notes:[{id:'y', title:'Fra filen', text:'hei', t:1}]}
+  };
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const open = async (browser, lang) => { const o = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}}); await startApp(o.p, ST(lang)); return o; };
+  const sheet = async p => { await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await expect(p.locator('#bkIn')).toBeVisible(); };
+  // a rename and a tick, stored as usual, are there after a reload, and nothing from outside is
+  const goesOn = async p => {
+    await goTab(p, 'list'); if (await p.locator('#main [data-act="back"]').count()) await p.locator('#main [data-act="back"]').first().click();
+    const sec = p.locator('#main section[data-cat="c1"]'); if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
+    await p.locator('#main li.item[data-item="i1"] [data-act="toggleItem"]').click();
+    await p.locator('#main [data-act="editMain"]').click();
+    await p.locator('#main li.item[data-item="i2"] [data-act="renameItem"]').click();
+    await expect(p.locator('#askInput')).toBeFocused();
+    await p.locator('#askInput').fill('Kart og kompass'); await p.locator('#askInput').press('Enter');
+    await expect(p.locator('#main li.item[data-item="i2"]')).toContainText('Kart og kompass');
+    await reload(p); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5);
+    const st = await stored(p);
+    expect(st.lists.map(l => [l.name, l.cats[0].items.map(i => i.text + (i.done ? ' ✓' : ''))])).toEqual([['Tur', ['Kniv ✓', 'Kart og kompass']]]);
+    expect(st.notes.map(n => n.title)).toEqual(['Mitt']);
+  };
+  for (const lang of ['no', 'en']) for (const kind of ['full', 'bad']) test(`a backup that ${kind === 'full' ? 'has no room' : 'stops halfway'}: a message, everything as before, and later changes are kept (${lang})`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, lang), text = JSON.stringify(FILE[kind]);
+    if (kind === 'full') await fillUp(p, 20000);
+    await sheet(p);
+    if (kind === 'full') await p.locator('#bkFileIn').setInputFiles({name:'b.json', mimeType:'application/json', buffer:Buffer.from(text)});
+    else { await p.locator('#bkIn').fill(text); await p.locator('#bkRestore').click(); }
+    await expect(p.locator('#bkRStatus')).toHaveText(TX[lang][kind]);
+    await expect(p.locator('#bkRStatus')).not.toHaveClass(/ok/);
+    await p.waitForTimeout(200); expect(await p.locator('#toast').isVisible(), 'one message, not two').toBe(false);
+    if (kind === 'bad') await expect(p.locator('#bkIn')).toHaveValue(text);   // a pasted text stays, for another try
+    await expect(p.locator('#main')).not.toContainText('Fra filen');
+    await p.locator('#panel [data-s="cancel"]').click();
+    await goesOn(p);
+    // with room, or without the damaged list, the same file goes in
+    await p.evaluate(() => localStorage.removeItem('fill'));
+    await sheet(p);
+    await p.locator('#bkIn').fill(JSON.stringify(Object.assign({}, FILE[kind], {lists:FILE[kind].lists.slice(0, 1)}))); await p.locator('#bkRestore').click();
+    await expect(p.locator('#bkRStatus')).toHaveText(TX[lang].added);
+    await expect(p.locator('#bkIn')).toHaveValue('');
+    await settle(p, err); await ctx.close();
+  });
+  const code = o => 'j' + Buffer.from(JSON.stringify(o)).toString('base64url');   // an uncompressed link, as an older phone makes it
+  const LINK = {
+    list:'./#share=' + code({v:1, n:'Fra lenken', o:'', c:[['Ting', '', '', 0, '', Array.from({length:2000}, (_, i) => ['En ting med et langt navn, nummer ' + i, 0, -1])]]}),
+    note:'./#note=' + code({v:1, k:'note', ti:'Fra lenken', tx:'langt '.repeat(9000), n:'Per'})
+  };
+  for (const [kind, lang] of [['list', 'no'], ['note', 'en']]) test(`a received ${kind} with no room: a message, everything as before, and later changes are kept`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, lang);
+    await fillUp(p, 20000);
+    const p2 = await ctx.newPage(), err2 = watchErrors(p2);
+    await p2.goto(LINK[kind]);
+    await expect(p2.locator('#panel')).toContainText('Fra lenken');
+    await p2.locator('#panel [data-s="ok"]').click();
+    await expect(p2.locator('#panel')).toContainText(TX[lang].full);
+    await p2.locator('#panel [data-s="ok"]').click(); await expect(p2.locator('#overlay')).toBeHidden();
+    await expect(p2.locator('#main')).not.toContainText('Fra lenken');
+    await p2.waitForTimeout(300);
+    await goesOn(p2);
+    await settle(p2, err2); expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('lines pasted in Rediger with no room: none goes in, and later changes are kept; Angre is there the first time too', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    const paste = n => p.evaluate(n => { const i = document.querySelector('#main [data-add="c1"]'), dt = new DataTransfer(); dt.setData('text/plain', Array.from({length:n}, (_, k) => 'En ting med et langt navn, nummer ' + k).join('\n')); i.dispatchEvent(new ClipboardEvent('paste', {clipboardData:dt, bubbles:true, cancelable:true})); }, n);
+    await fillUp(p, 20000);
+    await p.locator('#main [data-act="editMain"]').click();
+    const sec = p.locator('#main section[data-cat="c1"]'); if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
+    await paste(300);
+    await expect(p.locator('#toast')).toHaveText(TX.no.full.replace(/\.$/, '')); await expect(p.locator('#toast button')).toHaveCount(0);
+    await expect(p.locator('#main li.item')).toHaveCount(2);
+    await expect(p.locator('#main [data-add="c1"]')).toBeFocused();
+    // the list's copy finds no room either: the message says so and has Angre, also the first time
+    await p.evaluate(() => localStorage.removeItem('fill')); await fillUp(p, 100);
+    await goTab(p, 'list'); await p.locator('#listBtn').click();
+    const dup = p.locator('#main [data-la="dup"][data-id="A"]'); if (!(await dup.isVisible())) await p.locator('#main [data-sel="A"]').click();
+    await dup.click(); await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#toast')).toContainText('Kunne ikke lagre'); await p.locator('#toast button').click();
+    await p.evaluate(() => localStorage.removeItem('fill')); await fillUp(p, 20000);
+    await goesOn(p);
+    // with room they go in, with one Angre
+    await p.evaluate(() => localStorage.removeItem('fill'));
+    if (await p.locator('#main [data-act="editMain"]').count()) await p.locator('#main [data-act="editMain"]').click();
+    if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
+    await paste(300); await expect(p.locator('#main li.item')).toHaveCount(302); await expect(p.locator('#toast')).toContainText('Lagt til 300 ting');
+    await p.locator('#toast button').click(); await expect(p.locator('#main li.item')).toHaveCount(2);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a list\'s own note in a very old backup becomes one note, however often it is restored', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    const old = JSON.stringify({app:'trip-checklist', version:2, lists:[Object.assign(list('Gammel', [{id:'x', text:'Øks'}]), {notes:'sto i listen'})]});
+    await sheet(p);
+    for (const say of ['Lagt til: 1 liste, 1 notat.', 'Alt i denne sikkerhetskopien finnes her fra før.', 'Alt i denne sikkerhetskopien finnes her fra før.']){
+      await p.locator('#bkIn').fill(old); await p.locator('#bkRestore').click();
+      await expect(p.locator('#bkRStatus')).toHaveText(say);
+      const st = await stored(p); expect([st.lists.map(l => l.name), st.notes.map(n => [n.title, n.text])]).toEqual([['Tur', 'Gammel'], [['Mitt', 'skrevet før'], ['Gammel', 'sto i listen']]]);
+      await p.waitForTimeout(100);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('40,000 things and 5,000 own links are read without freezing the app, and only once', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    const text = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], packW:{items:Array.from({length:40000}, (_, i) => ({name:'v' + i, g:i % 900, cat:'x'}))}, links:Array.from({length:5000}, (_, i) => ({n:'l' + i, u:'https://a.no/' + i}))});
+    await sheet(p);
+    // the time the app itself is busy, from the tap until it has answered; with one search per thing it was 4 to 6 s
+    const read = () => p.evaluate(t => { document.getElementById('bkIn').value = t; const t0 = performance.now(); document.getElementById('bkRestore').click(); return [performance.now() - t0, document.getElementById('bkRStatus').textContent]; }, text);
+    const [ms, msg] = await read();
+    expect(msg).toBe('Lagt til: 40000 i Sekkvekt, 5000 lenker.');
+    expect(ms).toBeLessThan(2000);
+    const [ms2, msg2] = await read();
+    expect(msg2).toBe('Alt i denne sikkerhetskopien finnes her fra før.');
+    expect(ms2).toBeLessThan(2000);
+    const st = await stored(p); expect([st.packW.items.length, st.links.length]).toEqual([40000, 5000]);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('everything that can be set in the calculators survives a backup, and what they do not have is dropped', async ({browser}) => {
+    const STD = (() => { const a = HTML.indexOf('const PLAN_STD = {'); return new Function(HTML.slice(a, HTML.indexOf('\n};', a) + 3) + '\nreturn PLAN_STD;')(); })(), KEYS = Object.keys(STD);
+    // each calculator with the buttons that bring out all its fields; every field gets a number of its own each time
+    const STEPS = {water:['[data-calcmode="temp"]'], food:['[data-foodseason="winter"]', '[data-foodtoggle="reserve"]', '[data-foodtoggle="dog"]'], wind:[],
+      fuel:['[data-fueltype="spirit"]', '[data-act="fuelSnow"]', '[data-act="fuelDog"]', '[data-fuelmode="day"]', '[data-fueltype="gas"]'], drinking:['[data-drinkmethod="filter"]', '[data-drinkmode="carry"]', '[data-act="drinkNight"]']};
+    const {ctx, p, err} = await open(browser, 'no');
+    let n = 11;
+    for (const [tool, steps] of Object.entries(STEPS)){
+      await goTab(p, 'plan'); await openRow(p, tool);
+      for (const s of ['', ...steps]){
+        if (s) await p.locator('#main ' + s).click();
+        for (const f of await p.locator('#main input[inputmode="decimal"]').all()) await f.fill(String(n++));
+      }
+    }
+    const pick = st => Object.fromEntries(KEYS.map(k => [k, st[k]])), set = pick(await stored(p));
+    // no field still has its standard value, so a new one that this test does not reach is noticed
+    for (const k of KEYS) for (const [f, v] of Object.entries(STD[k]())) expect(set[k][f], `${k}.${f} is changed here`).not.toEqual(v);
+    await sheet(p);
+    const copy = JSON.parse(await p.locator('#bkOut').inputValue());
+    for (const k of KEYS) Object.assign(copy.plan[k], {evilnum:7, evilbool:true, eviltext:'x', constructor:3});
+    const {ctx:c2, p:p2, err:err2} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}});
+    await startApp(p2, {lists:[], introDone:true, lang:'no', bkLast:Date.now()});
+    await sheet(p2);
+    await p2.locator('#bkIn').fill(JSON.stringify(copy)); await p2.locator('#bkRestore').click();
+    await expect(p2.locator('#bkRStatus')).toContainText('tallene i Planlegg');
+    expect(pick(await stored(p2))).toEqual(set);
+    await settle(p, err); await ctx.close(); await settle(p2, err2); await c2.close();
+  });
+});
+
+/* ---------- a more exact Moon ----------
+   The app's own Moon code, run in Node, against Astronomy Engine (a devDependency, never in the app) through a year in
+   three places, and 24 December 2026 in Stavanger against the Norwegian Meteorological Institute (Sunrise API). */
+test.describe('månen 0.99.28', () => {
+  const AE = require('astronomy-engine');
+  const MOON = (() => {
+    const a = HTML.indexOf('/* ---------- moon (calculated on the phone'), b = HTML.indexOf('/* ---------- end of the Moon as it stands'), c = HTML.indexOf('function moonAzAlt(');
+    return new Function(HTML.slice(a, b) + '\n' + HTML.slice(c, HTML.indexOf('\n}', c) + 2) + '\nreturn {moonDay, moonAzAlt, moonEvents, moonPhaseAt};')();
+  })();
+  const day = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+  for (const [place, lat, lon, most, share] of [['Stavanger', 58.97, 5.73, 1.5, .98], ['Oslo', 59.91, 10.75, 1.5, .98], ['Tromsø', 69.65, 18.96, 4, .9]]) test(`up, down and direction through 2027 in ${place}`, () => {
+    const obs = new AE.Observer(lat, lon, 0), from = new Date(2027, 0, 1), to = new Date(2028, 0, 1), off = [], az = [];
+    for (const [k, dir] of [['rise', 1], ['set', -1]]){
+      const ref = [], mine = [];
+      for (let t = new Date(+from - 864e5); ;){ const r = AE.SearchRiseSet(AE.Body.Moon, obs, dir, t, 40); if (!r || r.date > +to + 864e5) break; ref.push(+r.date); t = new Date(+r.date + 60000); }
+      for (let d = new Date(from); d < to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)){ const m = MOON.moonDay(day(d), lat, lon)[k]; if (m) mine.push(+m); }
+      for (const m of mine) off.push(Math.min(...ref.map(r => Math.abs(m - r))) / 60000);
+      // and none is missing (in Tromsø the Moon can graze the horizon, up or down for a moment only, so a few differ there)
+      if (lat < 66) expect(ref.filter(r => r >= +from && r < +to && !mine.some(m => Math.abs(m - r) < 300000)).length, k + ' the app does not have').toBe(0);
+    }
+    const real = off.filter(x => x < 90);
+    expect(real.length).toBeGreaterThan(300); expect(off.length - real.length, 'times with nothing near them in the reference').toBeLessThanOrEqual(lat < 66 ? 0 : 2);
+    expect(Math.max(...real), 'the largest error in minutes').toBeLessThan(most);
+    expect(real.filter(x => x <= 1).length / real.length, 'at most a minute off').toBeGreaterThan(share);
+    for (let t = +from; t < +to; t += 5.3 * 36e5){
+      const d = new Date(t), q = AE.Equator(AE.Body.Moon, d, obs, true, true), h = AE.Horizon(d, obs, q.ra, q.dec, 'normal');
+      if (h.altitude > 0 && h.altitude < 60) az.push(Math.abs(((MOON.moonAzAlt(d, lat, lon).az - h.azimuth + 540) % 360) - 180));
+    }
+    expect(az.length).toBeGreaterThan(300);
+    expect(Math.max(...az), 'the direction in degrees').toBeLessThan(.2);
+  });
+  test('full and new moon to 2040 are within seven minutes', () => {
+    for (const [target, lon] of [[.5, 180], [0, 0]]) for (let t = new Date('2026-12-01T00:00:00Z'), n = 0; n < 170; n++){
+      const r = AE.SearchMoonPhase(lon, t, 40), at = MOON.moonPhaseAt(MOON.moonEvents(target, +r.date - 2 * 864e5, 1)[0], target);
+      expect(Math.abs(at - r.date) / 60000, r.date.toISOString()).toBeLessThan(7);
+      t = new Date(+r.date + 20 * 864e5);
+    }
+  });
+  test('24 December 2026 in Stavanger, on the page and against the Meteorological Institute', async ({browser}) => {
+    const met = {rise:Date.parse('2026-12-24T15:32:00+01:00'), set:Date.parse('2026-12-24T10:44:00+01:00')}, m = MOON.moonDay('2026-12-24', 58.97, 5.73);
+    for (const k of ['rise', 'set']) expect(Math.abs(m[k] - met[k]), k).toBeLessThan(90000);
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await p.clock.setFixedTime(new Date('2026-12-24T11:00:00Z'));
+    await startApp(p, {lists:[], introDone:true, lang:'no', pos:{lat:58.97, lon:5.73, t:Date.parse('2026-12-24T11:00:00Z')}});
+    await goTab(p, 'compass'); await openSky(p);
+    const row = t => p.locator('#main details[data-fold="sky"] li', {hasText:t}).locator('.q');
+    await expect(row('Måneoppgang')).toHaveText('15:31'); await expect(row('Månenedgang')).toHaveText('10:44');
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- the names on the star ring ----------
+   Six nights, the phone turned all the way round in each; on 17 May in Tromsø Polaris has no name in half of the turns
+   if it is not placed first. Read from the page as it is drawn. */
+test.describe('navnene på ringen 0.99.28', () => {
+  const NIGHTS = [['2026-12-24T18:00:00Z', 58.97, 5.73], ['2027-02-20T19:00:00Z', 58.97, 5.73], ['2027-05-17T03:00:00Z', 69.65, 18.96], ['2027-01-15T16:00:00Z', 69.65, 18.96], ['2027-08-12T20:00:00Z', 35.3, 24.9], ['2027-06-20T19:00:00Z', -33.9, 18.4]];
+  const open = async (browser, lang, [when, lat, lon], clock) => {
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}, reducedMotion:'reduce'});
+    if (clock) await p.clock.install({time:new Date(when)}); else await p.clock.setFixedTime(new Date(when));
+    await p.addInitScript(() => { if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = async () => 'granted'; });
+    await startApp(p, {lists:[], introDone:true, lang, pos:{lat, lon, t:Date.parse(when)}});
+    await goTab(p, 'compass'); await p.locator('#main [data-act="cStart"]').click(); await expect(p.locator('#cDeg')).toHaveCount(1);
+    await p.locator('#main .c-nav .fwd').click(); await settled(p); await expect(p.locator('#skyStars .stl').first()).toBeAttached();
+    return {ctx, p, err};
+  };
+  // the phone turned to each of these angles; the app smooths its readings, so it gets many. For each angle the names as they
+  // stand on the screen, in px from the middle of the ring
+  const turned = (p, angles) => p.evaluate(async angles => {
+    const out = [];
+    for (const alpha of angles){
+      for (let i = 0; i < 60; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', {alpha, beta:0, gamma:0, absolute:true}));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const h = -parseFloat(document.getElementById('dial').getAttribute('transform').match(/rotate\(([-\d.]+)/)[1]), C = Math.cos(h * Math.PI / 180), S = Math.sin(h * Math.PI / 180);
+      out.push([...document.querySelectorAll('#skyStars .stl')].map(g => {
+        const t = g.querySelector('text'), k = g.dataset.k; if (g.getAttribute('visibility') === 'hidden') return {k, name:t.textContent};
+        const m = g.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/), X = m[1] - 160, Y = m[2] - 160, x = X * C + Y * S, y = -X * S + Y * C, b = t.getBBox(), l = g.querySelector('line');
+        return {k, name:t.textContent, box:[x + b.x, y + b.y, x + b.x + b.width, y + b.y + b.height], line:l.getAttribute('visibility') === 'visible' ? ['x1', 'y1', 'x2', 'y2'].map((a, i) => +l.getAttribute(a) + (i % 2 ? y : x)) : null};
+      }));
+    }
+    return out;
+  }, angles);
+  // does the line pass through the box? tried at many points along it
+  const through = (l, b) => { for (let i = 0; i <= 200; i++){ const x = l[0] + (l[2] - l[0]) * i / 200, y = l[1] + (l[3] - l[1]) * i / 200; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true; } return false; };
+  for (const lang of ['no', 'en']) test(`no line runs through a name, no name stands on another, and Polaris has its name (${lang})`, async ({browser}) => {
+    const S = {views:0, names:0, lines:0};
+    for (const night of NIGHTS){
+      const {ctx, p, err} = await open(browser, lang, night), angles = Array.from({length:24}, (_, i) => i * 15), bad = [];
+      for (const [i, all] of (await turned(p, angles)).entries()){
+        const seen = all.filter(n => n.box); S.views++; S.names += seen.length;
+        const say = what => bad.push(`turned ${angles[i]}°: ${what}`);
+        for (const n of seen) for (const o of seen) if (o !== n){
+          const ink = [o.box[0] + 1.5, o.box[1] + 3, o.box[2] - 1.5, o.box[3] - 3];   // the letters, not the empty edge of the box
+          if (n.line){ S.lines++; if (through(n.line, ink)) say(`the line of ${n.name} runs through ${o.name}`); }
+          if (n.box[0] < o.box[2] - 1 && n.box[2] > o.box[0] + 1 && n.box[1] < o.box[3] - 1 && n.box[3] > o.box[1] + 1) say(`${n.name} stands on ${o.name}`);
+        }
+        if (night[1] > 0 && !seen.some(n => n.name === (lang === 'no' ? 'Polarstjernen' : 'Polaris'))) say('Polaris has no name');
+        if (seen.length < all.length - 2) say(`${all.length - seen.length} names are missing`);
+      }
+      expect(bad, night[0]).toEqual([]);
+      await settle(p, err); await ctx.close();
+    }
+    expect(S.views).toBe(144); expect(S.names).toBeGreaterThan(1000); expect(S.lines).toBeGreaterThan(1000);
+  });
+  test('the names sit still when the ring is drawn again each minute', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no', NIGHTS[0], true);
+    let moved = 0;
+    for (const a of [10, 75, 130, 200, 260, 325]){
+      const was = (await turned(p, Array.from({length:11}, (_, i) => (a + 40 - 4 * i) % 360))).pop(), first = await p.locator('#skyStars .stl').first().elementHandle();   // turned there little by little, as by hand
+      await p.clock.runFor(60000);
+      expect(await first.evaluate(e => e.isConnected), 'the ring is drawn again').toBe(false);
+      const [now] = await turned(p, [a]);
+      for (const n of now){ const w = was.find(o => o.k === n.k); if (!w || !n.box !== !w.box || (n.box && Math.hypot(n.box[0] - w.box[0], n.box[1] - w.box[1]) > 8)) moved++; }
+    }
+    expect(moved).toBeLessThanOrEqual(1);
+    await settle(p, err); await ctx.close();
   });
 });

@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## The sender's name in an edit, and a received note that closes (build 268, 0.99.28)
+From the quarter-end review of 30 Dec 2026.
+- **The sender's name** of a received private note (`rn`, encrypted with the text) was lost when the note was edited: `noteCommit()` showed the new text by replacing the note in `privOpen` with the title and the text only, and `noteSeal()` then found no name to seal. The name now follows. A name that is already lost cannot be brought back.
+- **A received note opened with a link's password** stayed on the screen after five minutes when the private notes were not open, since `privLock()` stopped at once without a key. `privShown()` (the notes are open, or a sheet marked `dataset.priv` is) now decides for the clock, the background and the lock; `askAddNote()` starts the clock. The link can be opened again.
+- **«Lag passord for private notater»** closes in the same way when opened private notes wait behind it, from a link or a backup (`pwSheet({priv:true})`). Before, it stayed open.
+- **The app left while a password is checked** (about a second): the time is noted every time the app is hidden, not only when something private is open already, so a note that opened behind the back is locked on return after a minute or more.
+- `privClose()`: the key and the opened texts leave memory, in one place (the lock, Glemt passordet, Fjern passordet, and a password that is taken back). It also empties the last message, which can hold a note's title or, in its Angre, a thrown-away text. `closeSheet()` lets go of the sheet's text, which the browser keeps as the last one a pattern matched (`RegExp.$_`). Checked by searching a snapshot of the page's memory for words that stood only in private text.
+- The rest of the build is under «All or nothing: a safer restore» in `app.md`.
+
 ## «Til notat» pressed again makes no copy (build 205, 0.78.1)
 - **What** (Svein Atle, 16 Dec 2026, phone check of 0.78.0): the button is easy to press several times without thinking, and each press made a new copy of the note.
 - **How:** `listToNote()` first looks for an ordinary (not private) note with the same title and the same text; if there is one, it opens that note with the message used for a shared note you already have (`noteHave`, «Du har allerede dette notatet.») and makes nothing. A list that has changed since (a new name, a tick, a new thing) no longer matches, so a new note is made; so is one after the earlier note was edited. No confirmation step was added.
@@ -70,7 +79,7 @@ Svein Atle 8 Dec 2026, phone check of 0.57.0: more note colours (red, perhaps wh
 
 ## Angre keeps the password lockout (build 90, 0.24.3)
 - From the read-only review of builds 72–89 (22 Nov, one low finding): Angre put back a copy of the whole `state`, the wrong-password counter `state.privFail` included, so five wrong passwords followed by Angre on any recent change gave five more free tries. Every Angre that restores a snapshot (`withUndo`, `settleTyped`, `addFlush`) now goes through `undoRestore(snap)`, which keeps the stricter of the two counters (the higher `n`, the later `until`). Not simply the current one: Glemt passordet deletes the counter with the private notes, and its Angre must bring both back.
-- **Rule:** never restore a `state` snapshot with `state = JSON.parse(snap)` directly; use `undoRestore()`. Anything new that limits tries or guards a secret must survive Angre the same way.
+- **Rule:** never restore a `state` snapshot with `state = JSON.parse(snap)` directly; use `undoRestore()`. (One exception from build 268: `allOrNothing()`, where nothing can happen between the copy and putting it back, and where `undoRestore()` would keep the private notes that have just come in.) Anything new that limits tries or guards a secret must survive Angre the same way.
 - Smoke test `Angre never resets the wrong-password wait (0.24.3)` in `privat` (fails on the old code at the rename step, and on the simpler fix at the Glemt passordet step). Its clock is paused (`page.clock.pauseAt`) so the 7 s Angre stays through five slow password checks; it waits for the toast to fade before tapping under it.
 
 ## The three crypto items from 17 Nov (build 91, 0.25.0)
