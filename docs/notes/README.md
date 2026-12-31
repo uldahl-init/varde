@@ -2,7 +2,7 @@
 
 How each feature works and why, by build. The rules are in `CLAUDE.md`; open only the file a task needs, or find a section with `grep -rn "## <title>" docs/notes`. Text moved from `CLAUDE.md` on 5 Dec 2026 and split by topic the same day, word for word. A new build adds its section to the file for its topic (newest first where the file is ordered that way).
 
-## `testing.md` – Smoke test and test history (101 KB)
+## `testing.md` – Smoke test and test history (102 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
@@ -36,7 +36,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Trip types in the accent colour, and a grip on category headings (build 128, 0.48.0)
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
-## `notes-tab.md` – Notater, private notes and encryption (32 KB)
+## `notes-tab.md` – Notater, private notes and encryption (36 KB)
+- A password that is changed, checked or left lying (build 269, 0.99.29)
 - The sender's name in an edit, and a received note that closes (build 268, 0.99.28)
 - «Til notat» pressed again makes no copy (build 205, 0.78.1)
 - A list into a note: «Til notat» (build 204, 0.78.0)
@@ -181,7 +182,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (60 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (62 KB)
+- A full phone says so every time (build 269, 0.99.29)
 - All or nothing: a safer restore (build 268, 0.99.28)
 - Lasting choices in the backup (build 263, 0.99.23)
 - Rediger and the sheets (build 260, 0.99.20)

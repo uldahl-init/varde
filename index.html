@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UpLEl1vnhUalHAzMV4TkPEbZjJV7lf9QmAbR52s3Ezo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-654PE5R9T3K6pgykCbY16crvOCXKa7Nq5/+D0vQaw5E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1743,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.28';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 268;         // raised on every commit, together with CACHE ('varde-b268') in sw.js
+const APP_VERSION = '0.99.29';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 269;         // raised on every commit, together with CACHE ('varde-b269') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1883,7 +1883,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     notePriv:'Make private', notePrivS:'Private', notePinS:'Pin', noteTapPh:'Tap to write', notePubl:'Remove private', privNote:'Private note', privNewT:'Create a password for private notes', privNewMsg:'One password opens all your private notes. They are encrypted on the phone, and the password is not stored anywhere.', privNewWarn:`Save the password in your password manager now. If you forget it, no one can open the private notes – not even ${APP_NAME}.`, privCreate:'Create password',
     pwLbl:'Password', pwAgain:'Type it again', pwShow:'Show', pwShort:'At least 8 characters.', pwWeak:'Weak: easy to guess. Three or four ordinary words that don’t belong together are stronger and easier to remember.', pwFair:'Fair. One more word makes it much stronger.', pwStrong:'Strong.', pwTip:'Tip: three or four ordinary words that don’t belong together are strong and easy to remember.', pwShortN:n=>`Too short: ${n} of 8 characters.`, pwDiff:'The passwords do not match.', pwWrong:'Wrong password.', pwBusy:'Unlocking …', pwWait:x=>`Too many wrong tries. Try again in ${x}.`, waitS:n=>`${n} seconds`, waitM:n=>`${n} minute${n === 1 ? '' : 's'}`,
     privUnlockT:'Unlock private notes', privUnlock:'Unlock', pwForgot:'Forgot the password?', pwForgotT:'Forgot the password?', pwForgotMsg:'The password cannot be recovered. You can delete the private notes and start again. Ordinary notes and lists are not affected.', privDelAll:'Delete private notes', privDeleted:'Private notes deleted', privField:'Private notes open outside Outdoor mode.', privMade:'The note is private and encrypted.',
-    privSec:'Private notes', privIsOpen:'Private notes are open.', privIsLocked:'Private notes are locked.', privOpenNote:'Private note, open', noteDelQ:'Delete the note?', noteDelMsg:'You can undo it straight afterwards, but not later.', privDelQ:'Delete the private note?', privDelMsg:'It can only be brought back from a backup.', privLockNow:'Lock now', privChange:'Change password', privNone:'No notes are private now, but the password has not been removed.', privRemove:'Remove password', privRemoveQ:'Remove the password?', privRemoveMsg:'There are no private notes now. If you make a note private later, you create a new password. Older backups with private notes still open with the old one.', privRemoved:'Password removed', privSecHint:'Locks again after 5 minutes without use, and after a minute in the background.', privChanged:'The password has been changed. Older backups still open with the old password.', noteShareLocked:`A locked note from ${APP_NAME}`, bkPrivOut:n=>`${n} private note${n > 1 ? 's' : ''} in the backup could not be read and ${n > 1 ? 'were' : 'was'} not added.`, bkPrivAsk:'The backup holds private notes. Type their password to include them.', noteImportPriv:'Add as a private note', noteImportPrivHint:'The note was locked with a password. As a private note it stays encrypted on this phone too.',
+    privSec:'Private notes', privIsOpen:'Private notes are open.', privIsLocked:'Private notes are locked.', privOpenNote:'Private note, open', noteDelQ:'Delete the note?', noteDelMsg:'You can undo it straight afterwards, but not later.', privDelQ:'Delete the private note?', privDelMsg:'It can only be brought back from a backup.', privLockNow:'Lock now', privChange:'Change password', privNone:'No notes are private now, but the password has not been removed.', privRemove:'Remove password', privRemoveQ:'Remove the password?', privRemoveMsg:'There are no private notes now. If you make a note private later, you create a new password. Older backups with private notes still open with the old one.', privRemoved:'Password removed', privSecHint:'Locks again after 5 minutes without use, and after a minute in the background.', privChanged:'The password has been changed. Older backups still open with the old password.', privSame:'The password has not been changed. The old one still applies.', privBad:'The note is damaged and cannot be read. An older backup may still have it whole.', noteShareLocked:`A locked note from ${APP_NAME}`, bkPrivOut:n=>`${n} private note${n > 1 ? 's' : ''} in the backup could not be read and ${n > 1 ? 'were' : 'was'} not added.`, bkPrivAsk:'The backup holds private notes. Type their password to include them.', noteImportPriv:'Add as a private note', noteImportPrivHint:'The note was locked with a password. As a private note it stays encrypted on this phone too.',
     shPw:'Password for the link (optional)', shPwHint:'Give the password another way than the link, for example in person.', shPwReq:'Password for the link', shPwReqHint:'A private note is only shared with a password.', lnkLockedT:'This note is locked with a password', lnkLockedMsg:'Type the password you got from the sender.', lnkOpen:'Open',
     bkPwOn:'Protect the backup with a password (optional)', bkPwHint:'The backup cannot be restored without the password. Private notes are always encrypted in the backup.', bkPwLock:'Lock the backup', bkPwDone:'The backup is locked with a password. Share, save or copy it now.', bkPwFirst:'Tap Lock the backup first, or turn the password off.',
     bkLockedMsg:'The backup is locked with a password', bkPrivOther:'The backup holds private notes with a different password. Type that password to include them.', bkSkipPriv:'Skip private ones', bkRPwOk:'Unlock and add', privAdded:n=>`${n} private note${n === 1 ? '' : 's'} added.`, privSkipped:'The private notes were not added.', privOwnPw:'The notes from the backup are open. Now choose your own password for private notes on this phone, not the one from the backup.', bkBig:n=>n === 1 ? '1 list was too large and was not added.' : `${n} lists were too large and were not added.`, shareBig:'The list in this link is too large to open.',
@@ -2154,7 +2154,7 @@ appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om $
     notePriv:'Gjør privat', notePrivS:'Privat', notePinS:'Fest', noteTapPh:'Trykk for å skrive', notePubl:'Fjern privat', privNote:'Privat notat', privNewT:'Lag passord for private notater', privNewMsg:'Ett passord åpner alle de private notatene. De krypteres på mobilen, og passordet lagres ikke noe sted.', privNewWarn:`Skriv passordet inn i passordbehandleren din nå. Glemmer du det, kan ingen åpne de private notatene – heller ikke ${APP_NAME}.`, privCreate:'Lag passord',
     pwLbl:'Passord', pwAgain:'Skriv det igjen', pwShow:'Vis', pwShort:'Minst 8 tegn.', pwWeak:'Svakt: lett å gjette. Tre eller fire vanlige ord som ikke hører sammen, er sterkere og lettere å huske.', pwFair:'Middels. Ett ord til gjør det mye sterkere.', pwStrong:'Sterkt.', pwTip:'Tips: tre eller fire vanlige ord som ikke hører sammen, er sterke og lette å huske.', pwShortN:n=>`For kort: ${n} av 8 tegn.`, pwDiff:'Passordene er ikke like.', pwWrong:'Feil passord.', pwBusy:'Låser opp …', pwWait:x=>`For mange feil forsøk. Prøv igjen om ${x}.`, waitS:n=>`${n} sekunder`, waitM:n=>`${n} ${n === 1 ? 'minutt' : 'minutter'}`,
     privUnlockT:'Lås opp private notater', privUnlock:'Lås opp', pwForgot:'Glemt passordet?', pwForgotT:'Glemt passordet?', pwForgotMsg:'Passordet kan ikke hentes fram. Du kan slette de private notatene og begynne på nytt. Vanlige notater og lister berøres ikke.', privDelAll:'Slett private notater', privDeleted:'Private notater slettet', privField:'Private notater åpnes utenfor Utemodus.', privMade:'Notatet er privat og kryptert.',
-    privSec:'Private notater', privIsOpen:'Private notater er åpne.', privIsLocked:'Private notater er låst.', privOpenNote:'Privat notat, åpent', noteDelQ:'Slette notatet?', noteDelMsg:'Du kan angre rett etterpå, men ikke senere.', privDelQ:'Slette det private notatet?', privDelMsg:'Det kan bare hentes tilbake fra en sikkerhetskopi.', privLockNow:'Lås nå', privChange:'Bytt passord', privNone:'Ingen notater er private nå, men passordet er ikke fjernet.', privRemove:'Fjern passordet', privRemoveQ:'Fjerne passordet?', privRemoveMsg:'Det finnes ingen private notater nå. Gjør du et notat privat senere, lager du et nytt passord. Eldre sikkerhetskopier med private notater åpnes fortsatt med det gamle.', privRemoved:'Passordet er fjernet', privSecHint:'Låses igjen etter 5 minutter uten bruk, og når appen har vært i bakgrunnen et minutt.', privChanged:'Passordet er byttet. Eldre sikkerhetskopier åpnes fortsatt med det gamle passordet.', noteShareLocked:`Et låst notat fra ${APP_NAME}`, bkPrivOut:n=>`${n} ${n > 1 ? 'private notater' : 'privat notat'} i kopien kunne ikke leses og ble ikke lagt til.`, bkPrivAsk:'Kopien har private notater. Skriv passordet deres for å ta dem med.', noteImportPriv:'Legg til som privat notat', noteImportPrivHint:'Notatet var låst med passord. Som privat notat blir det kryptert på denne mobilen også.',
+    privSec:'Private notater', privIsOpen:'Private notater er åpne.', privIsLocked:'Private notater er låst.', privOpenNote:'Privat notat, åpent', noteDelQ:'Slette notatet?', noteDelMsg:'Du kan angre rett etterpå, men ikke senere.', privDelQ:'Slette det private notatet?', privDelMsg:'Det kan bare hentes tilbake fra en sikkerhetskopi.', privLockNow:'Lås nå', privChange:'Bytt passord', privNone:'Ingen notater er private nå, men passordet er ikke fjernet.', privRemove:'Fjern passordet', privRemoveQ:'Fjerne passordet?', privRemoveMsg:'Det finnes ingen private notater nå. Gjør du et notat privat senere, lager du et nytt passord. Eldre sikkerhetskopier med private notater åpnes fortsatt med det gamle.', privRemoved:'Passordet er fjernet', privSecHint:'Låses igjen etter 5 minutter uten bruk, og når appen har vært i bakgrunnen et minutt.', privChanged:'Passordet er byttet. Eldre sikkerhetskopier åpnes fortsatt med det gamle passordet.', privSame:'Passordet er ikke byttet. Det gamle gjelder fortsatt.', privBad:'Notatet er skadet og kan ikke leses. Det kan ligge uskadet i en eldre sikkerhetskopi.', noteShareLocked:`Et låst notat fra ${APP_NAME}`, bkPrivOut:n=>`${n} ${n > 1 ? 'private notater' : 'privat notat'} i kopien kunne ikke leses og ble ikke lagt til.`, bkPrivAsk:'Kopien har private notater. Skriv passordet deres for å ta dem med.', noteImportPriv:'Legg til som privat notat', noteImportPrivHint:'Notatet var låst med passord. Som privat notat blir det kryptert på denne mobilen også.',
     shPw:'Passord for lenken (valgfritt)', shPwHint:'Gi passordet på en annen måte enn lenken, for eksempel muntlig.', shPwReq:'Passord for lenken', shPwReqHint:'Et privat notat deles bare med passord.', lnkLockedT:'Notatet er låst med passord', lnkLockedMsg:'Skriv passordet du fikk fra avsenderen.', lnkOpen:'Åpne',
     bkPwOn:'Beskytt sikkerhetskopien med passord (valgfritt)', bkPwHint:'Uten passordet kan ikke kopien gjenopprettes. Private notater er alltid kryptert i kopien.', bkPwLock:'Lås kopien', bkPwDone:'Kopien er låst med passord. Del, lagre eller kopier den nå.', bkPwFirst:'Trykk Lås kopien først, eller slå av passordet.',
     bkLockedMsg:'Sikkerhetskopien er låst med passord', bkPrivOther:'Kopien har private notater med et annet passord. Skriv det passordet for å ta dem med.', bkSkipPriv:'Hopp over private', bkRPwOk:'Lås opp og legg til', privAdded:n=>`${n} ${n === 1 ? 'privat notat' : 'private notater'} lagt til.`, privSkipped:'De private notatene ble ikke lagt til.', privOwnPw:'Notatene fra kopien er åpnet. Velg nå ditt eget passord for private notater på denne mobilen, ikke passordet fra kopien.', bkBig:n=>n === 1 ? '1 liste var for stor og ble ikke lagt til.' : `${n} lister var for store og ble ikke lagt til.`, shareBig:'Listen i lenken er for stor til å åpnes.',
@@ -2441,7 +2441,7 @@ function cloneList(src, keepDone){
    copy could be written (full storage), nothing is saved over KEY in this session (noSave) and the data is offered from
    KEY itself under Sikkerhetskopi. rescued: false, 'ok' or 'nocopy'. */
 const RESCUE_KEY = KEY + '-rescue';
-let rescued = false, saveWarned = false, noSave = false;
+let rescued = false, saveWarnT = 0, noSave = false;
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function shapeOk(s){
   if (!isObj(s) || !Array.isArray(s.lists) || !s.lists.every(isObj)) return false;
@@ -2462,17 +2462,19 @@ function load(){
 // never shows «Lagret ✓»; while noSave holds, nothing is written until the person chooses «Start med tom liste»
 let saveOk = true;
 let dcMemo = null, dcMaps = null;   // one drawing's counts and look-up maps (dcScope, further down)
-// quiet: the caller says itself that there was no room
+// quiet: the caller says itself that there was no room, or only what you see has changed (the page, a fold). Otherwise the
+// message comes at once, and again for as long as changes are lost, but at most once a minute
+const SAVE_WARN_MS = 60000;
 function persist(quiet){
   if (noSave){ saveOk = false; return false; }
   try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
-  catch(e){ saveOk = false; if (!quiet && !saveWarned){ saveWarned = true; setTimeout(() => showToast(t().saveFail), 0); } return false; }
+  catch(e){ saveOk = false; if (!quiet && Math.abs(Date.now() - saveWarnT) >= SAVE_WARN_MS){ saveWarnT = Date.now(); setTimeout(() => showToast(t().saveFail), 0); } return false; }
 }
 // Angre puts back a copy of the whole state, so any other change saved while it shows would be
 // rolled back with it. The Angre message therefore closes as soon as anything else is saved.
 function save(quiet){ dcForget(); groupSync(); bkTrack(); persist(quiet); undoEnd(); }   // a save inside a drawing forgets its counts
 // a fold only changes what you see, so it saves without closing Angre
-function saveView(){ bkTrack(); persist(); }
+function saveView(){ bkTrack(); persist(true); }
 /* All or nothing, for everything that comes from outside: a backup, the private notes in it, a received list or note, and lines
    pasted in Rediger. A copy of it all is kept first. If the content stops add() on the way, or the phone has no room for the
    result, everything is put back as it was; otherwise what did not fit would stay in memory, and every later save would fail
@@ -2484,7 +2486,7 @@ function allOrNothing(add){
   const snap = JSON.stringify(state);
   let why = '';
   try { add(); stdCache = null; save(true); if (!saveOk) why = 'full'; } catch(e){ why = 'bad'; }
-  if (why){ state = JSON.parse(snap); stdCache = null; persist(); render(); }
+  if (why){ state = JSON.parse(snap); stdCache = null; persist(true); render(); }
   return why;
 }
 // bad: the words for a link that cannot be read; without it the content came from a file
@@ -2659,10 +2661,23 @@ function bkPlanClean(k, src){
   return out;
 }
 const bkIs = o => !!o && Array.isArray(o.lists);   // parsed text that is a backup
+// the private notes in a backup, and whether they have this phone's own private password (the same key)
+const bkPriv = o => Array.isArray(o.notes) ? o.notes.filter(n => n && n.priv && b64ok(n.iv) && b64ok(n.ct)) : [];
+const bkOwnKey = fp => !!(fp && state.priv && state.priv.salt === fp.salt && state.priv.wrap === fp.wrap);
+// With the same key and the notes open, each is opened before anything goes in: one that is damaged stays out and is counted, and
+// the others are open like the rest. Gives a Map from the note in the file to what it holds (null = cannot be read), or null when
+// the notes are locked: then they go in as they are, and nothing can be known about them
+async function bkTryOwn(o){
+  const key = privKey, out = new Map();
+  if (!key || !bkOwnKey(privClean(o.priv))) return null;
+  for (const n of bkPriv(o)) out.set(n, await noteOpenWith(key, {iv:n.iv, ct:n.ct, ck:b64ok(n.ck) ? n.ck : undefined, rcv:n.rcv}));
+  return privKey === key ? out : null;
+}
 // Adds what is new in a backup; never overwrites. Returns counts. Wrong content can stop it anywhere, so it runs inside
 // allOrNothing(). A file may hold any number of things, so what is here already is found through sets, not one search for each.
-function bkRestore(obj){
-  const a = {l:0, n:0, w:0, k:0, p:0, s:0, big:0, pv:0};
+// own: from bkTryOwn(). a.open = the private notes that went in and are open: [id, what it holds]
+function bkRestore(obj, own){
+  const a = {l:0, n:0, w:0, k:0, p:0, s:0, big:0, pv:0, open:[]};
   const empty = !hasOwnContent();   // nothing of the user's own here before this restore
   const have = new Map((state.lists || []).map(L => [JSON.stringify(listSig(L)), L.id]));   // what is in a list, and its id here
   const ids = new Map(), added = [];   // a list's id in the file and here; the lists this restore adds
@@ -2682,21 +2697,26 @@ function bkRestore(obj){
   added.forEach(([l, c]) => bkTrips(l.modes, c.modes, tripId));
   // private notes come as they are (encrypted). A phone with no private password takes the file's; the same
   // password adds them at once; another password leaves them in a.pend for the restore sheet to ask for it.
-  const pn = Array.isArray(obj.notes) ? obj.notes.filter(n => n && n.priv && b64ok(n.iv) && b64ok(n.ct)) : [], fp = privClean(obj.priv);
+  const pn = bkPriv(obj), fp = privClean(obj.priv);
   // private notes that are damaged, or that this phone cannot open, are counted so the message can say so
   a.pv = (Array.isArray(obj.notes) ? obj.notes.filter(n => n && n.priv).length : 0) - (fp && CRYPTO_OK ? pn.length : 0);
   if (pn.length && fp && CRYPTO_OK){
     const clean = pn.map(n => { const c = noteMeta({id:uid(), title:'', text:'', t:+n.t || Date.now(), priv:1, iv:n.iv, ct:n.ct}, n); if (b64ok(n.ck)) c.ck = n.ck; return c; });
     // the file's key is never taken over; without the same key here, the file's password is asked for
-    if (state.priv && state.priv.salt === fp.salt && state.priv.wrap === fp.wrap){
+    if (bkOwnKey(fp)){
       const cts = new Set(state.notes.filter(x => x.priv).map(x => x.ct));   // duplicates through a set
-      clean.forEach(n => { if (!cts.has(n.ct)){ cts.add(n.ct); state.notes.push(n); a.n++; } });
+      clean.forEach((n, i) => {
+        const o = own && own.get(pn[i]);
+        if (own && !o){ a.pv++; return; }   // damaged
+        if (!cts.has(n.ct)){ cts.add(n.ct); state.notes.push(n); a.n++; if (o) a.open.push([n.id, o]); }
+      });
     } else a.pend = {priv:fp, notes:clean};
   }
   // the notes already here are found through two sets (id, and title with text), not one search per note
   const nIds = new Set(), nSig = new Set(), sigOf = (ti, tx) => JSON.stringify([ti, tx]);
   state.notes.forEach(x => { if (!x.priv){ nIds.add(x.id); nSig.add(sigOf(x.title, x.text)); } });
-  inList.concat(Array.isArray(obj.notes) ? obj.notes : []).forEach(n => {
+  // the notepad's own first: of two that are alike, the one with a pin, a colour and a sender is kept
+  (Array.isArray(obj.notes) ? obj.notes : []).concat(inList).forEach(n => {
     if (!n || n.priv || typeof n.text !== 'string' || nIds.has(n.id) || nSig.has(sigOf(n.title, n.text))) return;
     // a fresh id, never the one from the file (ids go into HTML attributes)
     const nn = noteMeta({id:uid(), title:String(n.title || ''), text:n.text, t:+n.t || Date.now()}, n);
@@ -3307,7 +3327,7 @@ function rowsMorph(fn, tapped){
 function render(){
   dcScope(renderPage);
   const ln = state.lastNav;
-  if (!ln || ln.tab !== tab || ln.view !== view){ state.lastNav = {tab, view}; persist(); }
+  if (!ln || ln.tab !== tab || ln.view !== view){ state.lastNav = {tab, view}; persist(true); }
 }
 function renderPage(){
   titleWas = titleNow; titleNow = false;
@@ -5462,12 +5482,14 @@ function renderNotes(){
   let n = view && view.indexOf('note:') === 0 ? state.notes.find(x => x.id === view.slice(5)) : null;
   if (view && !n) view = null;
   if (noteEdit && (!n || n.id !== noteEdit.id || state.field)) noteEdit = null;
-  // a locked private note shows only the lock, «Privat notat» and the date
+  // a locked private note shows only the lock, «Privat notat» and the date. One that is still locked when the notes are open is
+  // damaged: it says so, and has no «Lås opp», which could do nothing
   if (n && !noteView(n)){
     noteEdit = null;
     let h = `${backBtn(T.backNotes)}
       <article class="note-full priv-locked"><h2>${LOCK_IC}${T.privNote}</h2><p class="note-date">${noteDate(n.t)}</p></article>`;
-    h += state.field ? `<p class="tool-sub">${T.privField}</p>` : `<div class="row-btns">${CRYPTO_OK ? `<button class="btn primary" data-act="privOpen">${T.privUnlock}</button>` : ''}<button class="btn danger" data-act="delNote" data-id="${n.id}">${T.noteDel}</button></div>`;
+    if (privKey) h += `<p class="tool-sub">${T.privBad}</p>`;
+    h += state.field ? (privKey ? '' : `<p class="tool-sub">${T.privField}</p>`) : `<div class="row-btns">${CRYPTO_OK && !privKey ? `<button class="btn primary" data-act="privOpen">${T.privUnlock}</button>` : ''}<button class="btn danger" data-act="delNote" data-id="${n.id}">${T.noteDel}</button></div>`;
     main.innerHTML = h;
     return;
   }
@@ -5917,9 +5939,11 @@ async function receiveNote(code){
       unb64u(code.slice(1));
       let got = null, big = false;
       // a code that inflates past RX_BYTES closes the sheet and stops with noteBad, not «wrong password»
-      const pw = await pwSheet({title:T.lnkLockedT, msg:T.lnkLockedMsg, ok:T.lnkOpen, check: async x => {
-        try { got = await openLink(code, x); } catch(e){ if (e && e.message === 'big'){ big = true; return null; } throw e; }
-        return got ? null : T.pwWrong;
+      const pw = await pwSheet({title:T.lnkLockedT, msg:T.lnkLockedMsg, ok:T.lnkOpen, check: async (x, here) => {
+        let r;
+        try { r = await openLink(code, x); } catch(e){ if (e && e.message === 'big'){ big = true; return null; } throw e; }
+        got = here() ? r : null;
+        return r ? null : T.pwWrong;
       }});
       if (big) throw new Error('bad');
       if (!pw || !got) return;
@@ -5934,16 +5958,18 @@ async function receiveNote(code){
   if (!how) return;
   if (how === 'priv'){
     const made = !state.priv;
+    let late = false;
     if (made){
       const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
       if (!pw) return;
-      await privCreate(pw);
-    } else if (!(await privEnsure())) return;
+      late = await privCreate(pw);
+    } else if (!(await privEnsure(true))) return;
     const now = Date.now(), nn = {id:uid(), title:'', text:'', t:now, rcv:{n:p.n, t:now}};
     await noteSeal(nn, p.ti, p.tx);
     const why = privPut([nn], made, noteAddTop);
     if (why){ await infoBox(T.share, notAdded(why, T.noteBad)); return; }
     go('notes', 'note:' + nn.id); showToast(T.privMade);
+    if (late) privLock();
     return;
   }
   const old = state.notes.find(x => !x.priv && x.title === p.ti && x.text === p.tx);
@@ -6340,7 +6366,7 @@ function pwMeter(inp, box){
     box.dataset.l = l;
     box.querySelector('.pw-mt').textContent = !n ? T.pwTip : n < PW_MIN ? T.pwShortN(n) : [T.pwWeak, T.pwFair, T.pwStrong][l - 1];
   };
-  inp.addEventListener('input', up); up();
+  ['input', 'pwgone'].forEach(ev => inp.addEventListener(ev, up)); up();
 }
 const b64ok = s => typeof s === 'string' && s.length >= 8 && s.length < 4e6 && /^[A-Za-z0-9_-]+$/.test(s);
 async function pwKey(pw, salt, iter){
@@ -6372,24 +6398,41 @@ function privClean(p){
   if (!Number.isInteger(iter) || iter < 100000 || iter > 10000000 || !b64ok(p.salt) || !b64ok(p.iv) || !b64ok(p.wrap)) return null;
   return {v:p.v, kdf:'pbkdf2-sha256', iter, salt:p.salt, iv:p.iv, wrap:p.wrap};
 }
-async function privSetKey(raw){ privRaw = raw; privKey = await dkImport(raw); privTouch(); }
-// a new password gets a new data key; every private note is sealed again with it, all or nothing.
-// If a note could not be opened (damaged), the old key is kept and only wrapped again, so nothing is lost.
+// the notes are open from here; the key and its raw form are set together, with no wait between them
+function privSetKey(raw, key){ if (privRaw) privRaw.fill(0); privRaw = raw; privKey = key; privTouch(); }
+// Working out a password takes about a second. The phone can put the app to sleep in the middle of it and wake it hours later,
+// when somebody else may hold it: after the time that locks in the background, the answer opens nothing
+const privSlept = t0 => Date.now() - t0 >= PRIV_BG_MS;
+/* A new password gets a new data key, and every private note is sealed again with it, all or nothing: with no room for it, nothing
+   is changed. Returns '' when it is done and stored, else why not. A lock can come while the password is worked out. It empties
+   the key and the opened texts, so the work is done on copies, and the notes stay locked afterwards. If a note cannot be read
+   (damaged), or the notes are not the same any more after the wait, the old key is kept and only wrapped again, so nothing is lost. */
 async function privRekey(pw){
-  const all = state.notes.filter(n => n.priv);
-  if (!all.every(n => privOpen.has(n.id))){ state.priv = await privWrap(privRaw, pw); return; }
-  const raw = rnd(32), key = await dkImport(raw), sealed = [];
-  for (const n of all){ const o = privOpen.get(n.id), c = {}; await noteSeal(c, o.title, o.text, key, o.rn || ''); sealed.push([n, c]); }
-  const wrap = await privWrap(raw, pw);
-  sealed.forEach(([n, c]) => { n.iv = c.iv; n.ct = c.ct; n.ck = c.ck; if (n.rcv) n.rcv = {t:n.rcv.t}; });
-  state.priv = wrap;
-  if (privRaw) privRaw.fill(0);
-  await privSetKey(raw);
+  const t0 = Date.now(), p0 = state.priv, old = privRaw.slice(), all = state.notes.filter(n => n.priv).map(n => ({n, ct:n.ct, o:privOpen.get(n.id)}));
+  const raw = rnd(32), key = await dkImport(raw);
+  let fresh = all.every(x => x.o), wrap = null;
+  if (fresh){
+    for (const x of all){ x.c = {}; await noteSeal(x.c, x.o.title, x.o.text, key, x.o.rn || ''); }
+    wrap = await privWrap(raw, pw);
+    const now = state.notes.filter(n => n.priv);
+    fresh = now.length === all.length && now.every((n, i) => n === all[i].n && n.ct === all[i].ct);
+  }
+  if (!fresh) wrap = await privWrap(old, pw);
+  // the old key fits only while the password it was wrapped with is the one in use
+  const why = !state.priv || state.priv.wrap !== p0.wrap ? 'bad' : allOrNothing(() => {
+    if (fresh) all.forEach(({n, c}) => { n.iv = c.iv; n.ct = c.ct; n.ck = c.ck; if (n.rcv) n.rcv = {t:n.rcv.t}; });
+    state.priv = wrap;
+  });
+  old.fill(0);
+  if (fresh && !why && privKey) privSetKey(raw, key); else raw.fill(0);
+  if (privKey && privSlept(t0)) await privLock();
+  return why;
 }
+// makes this phone's private password. True when the phone slept in the middle: the caller locks when its own work is stored
 async function privCreate(pw){
-  const raw = rnd(32);
-  state.priv = await privWrap(raw, pw);
-  await privSetKey(raw); save();
+  const t0 = Date.now(), raw = rnd(32), wrap = await privWrap(raw, pw), key = await dkImport(raw);
+  state.priv = wrap; privSetKey(raw, key); save(true);   // the caller's own save follows, and says if there was no room
+  return privSlept(t0);
 }
 // the sender's name of a received note (rn) travels inside the encrypted part, and each note has its own random
 // tag (ck) checked with its text, so encrypted texts cannot be swapped between notes. Notes without ck open as before.
@@ -6424,16 +6467,20 @@ const noteView = n => {
   if (n.rcv) v.rcv = {n:o.rn || '', t:n.rcv.t};
   return v;
 };
-async function privUnlock(pw){
+// true when the password is right. here(): somebody still waits for the answer; if not, nothing is opened
+async function privUnlock(pw, here){
   if (!state.priv) return false;
   const raw = await privUnwrap(state.priv, pw);
   if (!raw) return false;
   if (state.priv.iter < PRIV_ITER || state.priv.v !== 2) state.priv = await privWrap(raw, pw);   // a raised round count, or v 1, is upgraded here
-  await privSetKey(raw);
+  const key = await dkImport(raw);
+  if (!here()){ raw.fill(0); return true; }
+  privSetKey(raw, key);
   privOpen.clear();
   for (const n of state.notes){
     if (!n.priv) continue;
-    const o = await noteOpenWith(privKey, n);
+    const o = await noteOpenWith(key, n);
+    if (privKey !== key) return true;   // locked while they were read: no more are opened
     if (!o) continue;
     privOpen.set(n.id, o);
     // older notes get their tag, and a sender's name stored in plain form moves inside
@@ -6443,11 +6490,11 @@ async function privUnlock(pw){
   return true;
 }
 // the key and every opened text leave memory, also what the last message holds: a note's title in its words, or a thrown-away
-// text in its Angre
+// text in its Angre, and the last text a pattern matched, which the browser keeps
 function privClose(){
   if (privRaw) privRaw.fill(0);
   privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer);
-  toastHide(); $('toast').textContent = '';
+  toastHide(); $('toast').textContent = ''; /^/.test('');
 }
 // something private is on the screen or could be: the notes are open, or a sheet shows one (also a received note that a link had
 // locked with a password, whether or not the private notes are open)
@@ -6467,9 +6514,17 @@ async function privLock(){
   save();
   if (tab === 'notes' || tab === 'list') render();
 }
+// Typed passwords that nobody sends do not wait for ever either. A box that opens something is emptied when the notes would lock; a
+// password that is being made has the five minutes also in the background (all), since it may be on its way into a password
+// manager. Never the password for a link (shPw): with its box empty, the note would go out without one
+function pwClear(all){
+  if (overlay.hidden) return;
+  panel.querySelectorAll(all ? 'input[autocomplete$="-password"]:not(#shPw)' : 'input[autocomplete="current-password"]').forEach(x => { if (x.value){ x.value = ''; x.dispatchEvent(new Event('pwgone')); } });
+}
 function privTouch(){ privLastT = Date.now(); }
-['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (privShown()) privTouch(); }, true));
-setInterval(() => { if (privShown() && Date.now() - privLastT > PRIV_IDLE_MS) privLock(); }, 5000);
+const privIdle = () => Date.now() - privLastT > PRIV_IDLE_MS;
+['pointerdown', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, privTouch, true));
+setInterval(() => { if (!privIdle()) return; pwClear(true); if (privShown()) privLock(); }, 5000);
 // the phone sending the app to the background saves an open note at once (the edit stays open)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
@@ -6481,10 +6536,12 @@ document.addEventListener('visibilitychange', () => {
 });
 // a minute in the background locks. The time is noted also when nothing private is open yet, since a password may be on its way
 // through the check, and the note then opens after the app was left
+const privAway = () => { pwClear(privIdle()); if (privShown()) privLock(); };
 document.addEventListener('visibilitychange', () => {
   clearTimeout(privBgTimer);
-  if (document.hidden){ privHiddenT = Date.now(); privBgTimer = setTimeout(() => { if (document.hidden && privShown()) privLock(); }, PRIV_BG_MS); return; }
-  if (privShown()){ if (privHiddenT && Date.now() - privHiddenT >= PRIV_BG_MS) privLock(); else privTouch(); }
+  if (document.hidden){ privHiddenT = Date.now(); privBgTimer = setTimeout(() => { if (document.hidden) privAway(); }, PRIV_BG_MS); return; }
+  if (privHiddenT && Date.now() - privHiddenT >= PRIV_BG_MS) privAway();
+  privTouch();
 });
 // Wrong tries: after PRIV_FREE_TRIES wrong passwords a 30 s wait, doubled for each further one, at most an hour.
 // Stored, so a restart does not reset it; a right password clears it.
@@ -6496,9 +6553,11 @@ function privFailed(){
   persist();
 }
 function fmtWait(ms){ const T = t(), s = Math.ceil(ms / 1000); return s < 90 ? T.waitS(s) : T.waitM(Math.ceil(s / 60)); }
-/* One sheet for every password: set (twice, at least PW_MIN), unlock, open a link, restore. check(pw) runs while the
-   sheet stays open and returns an error text, or null when the password is right. priv: opened private notes wait for the
-   password, so the sheet closes like they do (privLock). Resolves with the password, null, or 'forgot'. */
+/* One sheet for every password: set (twice, at least PW_MIN), unlock, open a link, restore. check(pw, here) runs while the
+   sheet stays open and returns an error text, or null when the password is right. here() is false when nobody waits for the
+   answer any more (the sheet has closed, or the phone has slept since the tap); then the password opens nothing. priv: opened
+   private notes wait for the password, so the sheet closes like they do (privLock). Resolves with the password, null, or
+   'forgot'. */
 function pwSheet(o){
   const T = t();
   return new Promise(res => {
@@ -6511,7 +6570,7 @@ function pwSheet(o){
       <p class="pw-st" id="pwSt" role="alert"></p>
       ${o.forgot ? `<p><button class="pw-forgot" data-s="forgot">${T.pwForgot}</button></p>` : ''}
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${esc(o.ok)}</button></div>`);
-    if (o.priv){ panel.dataset.priv = '1'; privTouch(); }
+    privTouch(); if (o.priv) panel.dataset.priv = '1';
     const p1 = $('pw1'), p2 = $('pw2'), st = $('pwSt'), okB = panel.querySelector('[data-s=ok]');
     let busy = false;
     if (o.twice) pwMeter(p1, $('pw1M'));
@@ -6525,10 +6584,12 @@ function pwSheet(o){
       else if (o.twice && a !== p2.value) err = T.pwDiff;
       if (!err && o.check){
         busy = true; okB.disabled = true; st.textContent = T.pwBusy;
-        try { err = await o.check(a); } catch(e){ err = T.pwWrong; }
+        const t0 = Date.now(), here = () => panel.contains(okB) && !privSlept(t0);
+        try { err = await o.check(a, here); } catch(e){ err = T.pwWrong; }
         busy = false;
         if (!panel.contains(okB)) return;   // the sheet was closed meanwhile
         okB.disabled = false;
+        if (!here()){ st.textContent = ''; pwClear(true); return; }
       }
       if (err){ st.textContent = err; p1.select(); return; }
       closeSheet(a);
@@ -6540,15 +6601,15 @@ function pwSheet(o){
     if (fg) fg.onclick = () => closeSheet('forgot');
   });
 }
-// Unlocks the private notes when needed; true when they are open. Never asks in Utemodus or Regnlås.
-async function privEnsure(){
+// Unlocks the private notes when needed; true when they are open. Never asks in Utemodus or Regnlås. priv: as in pwSheet
+async function privEnsure(priv){
   if (privKey) return true;
   if (!state.priv || !CRYPTO_OK || state.field || rainLocked) return false;
   const T = t();
-  const r = await pwSheet({title:T.privUnlockT, ok:T.privUnlock, forgot:true, check: async pw => {
+  const r = await pwSheet({title:T.privUnlockT, ok:T.privUnlock, forgot:true, priv, check: async (pw, here) => {
     let w = privWait();
     if (w) return T.pwWait(fmtWait(w));
-    if (await privUnlock(pw)) return null;
+    if (await privUnlock(pw, here)) return null;
     privFailed(); w = privWait();
     return w ? T.pwWait(fmtWait(w)) : T.pwWrong;
   }});
@@ -6663,7 +6724,7 @@ function privPut(notes, made, add){
   const why = allOrNothing(() => notes.forEach(add));
   if (why){
     notes.forEach(n => privOpen.delete(n.id));
-    if (made && !state.notes.some(n => n.priv)){ privClose(); delete state.priv; persist(); render(); }
+    if (made && !state.notes.some(n => n.priv)){ privClose(); delete state.priv; persist(true); render(); }
   }
   return why;
 }
@@ -8810,7 +8871,7 @@ main.addEventListener('toggle', e => {
   const fo = state.fo = state.fo || {}, k = d.dataset.fk;
   if (!!fo[k] === d.open) return;
   if (d.open) fo[k] = true; else delete fo[k];
-  persist();   // only what you see: no backup reminder for a fold
+  persist(true);   // only what you see: no backup reminder for a fold
 }, true);
 /* the position at a glance on Kompass: a ⌖ button beside the sun and moon buttons (fetches, like Oppdater posisjon)
    and a line saying how old the saved position is, in warning colour once it is older than POS_OLD_MS. Drawn as an icon,
@@ -9723,7 +9784,7 @@ function backupSheet(){
     if (r.live) $('rsFresh').onclick = async () => {
       if (!(await confirmBox(T.rescueFresh, T.rescueFreshQ, T.rescueFresh))) return backupSheet();
       try { localStorage.removeItem(KEY); } catch(e){}
-      noSave = false; saveWarned = false; save(); render();
+      noSave = false; saveWarnT = 0; save(); render();
       backupSheet();
     };
     if (!r.live) $('rsDel' + n).onclick = async () => {
@@ -9795,10 +9856,10 @@ function backupSheet(){
   const sayR = (msg, ok) => { rstatus.textContent = msg; rstatus.className = 'bk-msg' + (ok ? ' ok' : ''); rstatus.hidden = !msg; };
   // one password box for a locked backup and for private notes with another password
   let rPend = null;
-  const rBox = (msg, skip) => { $('bkRPwBox').hidden = !msg; $('bkRPwMsg').textContent = msg || ''; $('bkRPwSkip').hidden = !skip; $('bkRPwSt').textContent = ''; $('bkRPw').value = ''; if (msg) $('bkRPw').focus(); };
+  const rBox = (msg, skip) => { if (!panel.contains(rstatus)) return; $('bkRPwBox').hidden = !msg; $('bkRPwMsg').textContent = msg || ''; $('bkRPwSkip').hidden = !skip; $('bkRPwSt').textContent = ''; $('bkRPw').value = ''; if (msg) $('bkRPw').focus(); };
   // pasted text that starts like a backup but does not parse was cut off on the way (long texts often are)
   const looksCut = text => { const x = String(text || '').trim(); if (!/^\{\s*"app"\s*:\s*"trip-checklist"/.test(x)) return false; try { JSON.parse(x); return false; } catch(e){ return true; } };
-  const restore = (text, fromFile) => {
+  const restore = async (text, fromFile) => {
     // a backup is read as a backup first (a password backup's unlocked contents too), so a
     // share or note link written inside one of its notes or items never takes over the restore
     let o = null; try { o = JSON.parse(text); } catch(e){}
@@ -9815,8 +9876,9 @@ function backupSheet(){
     }
     if (!plain){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
     let a;
-    const why = allOrNothing(() => { a = bkRestore(o); });
+    const own = privKey && bkPriv(o).length ? await bkTryOwn(o) : null, why = allOrNothing(() => { a = bkRestore(o, own); });
     if (why){ sayR(notAdded(why), false); return; }   // a pasted text stays, for another try
+    a.open.forEach(([id, x]) => privOpen.set(id, x));
     $('bkIn').value = '';
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
     const pv = a.pv ? ' ' + T.bkPrivOut(a.pv) : '', big = (a.big ? ' ' + T.bkBig(a.big) : '') + pv;   // lists over the limits were left out
@@ -9829,18 +9891,18 @@ function backupSheet(){
   // after the sheet has closed: a short message when all the private notes are in, a box to read when they are not
   const tellPriv = r => { render(); if (r.ok) showToast(r.msg); else infoBox(T.restore, r.msg); };
   $('bkRPwOk').onclick = async () => {
-    const pw = $('bkRPw').value, st = $('bkRPwSt'), btn = $('bkRPwOk');
-    if (!rPend || !pw || btn.disabled) return;
+    const pw = $('bkRPw').value, st = $('bkRPwSt'), btn = $('bkRPwOk'), pend = rPend, t0 = Date.now();
+    if (!pend || !pw || btn.disabled) return;
     btn.disabled = true; st.textContent = T.pwBusy;
     try {
-      if (rPend.kind === 'enc'){
-        const inner = await bkUnseal(rPend.o, pw);
-        if (inner == null){ st.textContent = T.pwWrong; return; }
-        restore(inner); return;
-      }
-      const opened = await privAddForeign(rPend.p, pw);
-      if (!opened){ st.textContent = T.pwWrong; return; }
-      const lost = rPend.p.notes.length - opened.length;   // damaged in the file
+      const opened = pend.kind === 'enc' ? await bkUnseal(pend.o, pw) : await privAddForeign(pend.p, pw);
+      // the private notes were skipped, another backup was chosen or the sheet closed while the password was checked: the answer is
+      // for a backup nobody waits for any more
+      if (rPend !== pend || !panel.contains(btn)) return;
+      if (privSlept(t0)){ pwClear(true); return; }
+      if (opened == null){ st.textContent = T.pwWrong; return; }
+      if (pend.kind === 'enc'){ restore(opened); return; }
+      const lost = pend.p.notes.length - opened.length;   // damaged in the file
       rPend = null;
       if (!opened.length){ rBox(null); sayR(T.bkPrivOut(lost), false); return; }
       // the backup's password only opens its notes. With no private password here yet, this
@@ -9849,13 +9911,13 @@ function backupSheet(){
         closeSheet(null); render();
         const np = await pwSheet({title:T.privNewT, msg:T.privOwnPw, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
         if (!np || state.priv){ showToast(T.privSkipped); return; }
-        await privCreate(np);
-        tellPriv(await privStoreOpened(opened, lost, true)); return;
+        const late = await privCreate(np);
+        tellPriv(await privStoreOpened(opened, lost, true)); if (late) privLock(); return;
       }
       if (!privKey){
         // this phone's own private notes must be open to seal the new ones with its key
         closeSheet(null); render();
-        if (!(await privEnsure())){ showToast(T.privSkipped); return; }
+        if (!(await privEnsure(true))){ showToast(T.privSkipped); return; }
         tellPriv(await privStoreOpened(opened, lost)); return;
       }
       const r = await privStoreOpened(opened, lost); rBox(null); render(); sayR(r.msg, r.ok);
@@ -9929,7 +9991,7 @@ main.addEventListener('click', async e => {
   const gf = e.target.closest('[data-gfold]');
   if (gf){
     const k = gf.dataset.gfold, open = gf.getAttribute('aria-expanded') !== 'true';
-    state.gOpen = Object.assign({}, state.gOpen, {[k]: open}); save();
+    state.gOpen = Object.assign({}, state.gOpen, {[k]: open}); saveView();
     gf.setAttribute('aria-expanded', String(open));
     const body = $('gx-' + k); if (body) body.classList.toggle('gf-closed', !open);
     return;
@@ -10107,7 +10169,7 @@ main.addEventListener('click', async e => {
     selList = L.id; go('list', 'edit:' + L.id);
     return;
   }
-  if (act === 'fieldList'){ state.fieldList = !state.fieldList; save(); render(); return; }
+  if (act === 'fieldList'){ state.fieldList = !state.fieldList; saveView(); render(); return; }
   if ((act === 'fireGuests' || act === 'fireOn' || act === 'fireView') && state.field){ lockToast(t().fieldEditMsg, true); return; }   // Utemodus guard, as on the other switches (note from the #113 review)
   if (act === 'fireGuests'){ if (FG_MODES.indexOf(b.dataset.v) >= 0 && fireGuests() !== 'off'){ state.fireGuests = b.dataset.v; if (b.dataset.v !== 'off') state.fgLast = b.dataset.v; save(); render(); } return; }
   if (act === 'fireView'){ state.fireView = fireWood() ? '' : 'wood'; save(); render(); return; }
@@ -10194,15 +10256,20 @@ main.addEventListener('click', async e => {
   if (act === 'privLockNow'){ await privLock(); render(); return; }
   if (act === 'notePriv'){
     if (state.field || !CRYPTO_OK) return;
-    const id = b.dataset.id;
-    if (!state.priv){
+    const id = b.dataset.id, made = !state.priv;
+    let late = false;
+    if (made){
       const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate});
       if (!pw) return;
-      await privCreate(pw);
+      late = await privCreate(pw);
     } else if (!(await privEnsure())) return;
     const n = state.notes.find(x => x.id === id);
     if (!n || n.priv || !privKey) return;
-    await noteSeal(n, n.title, n.text); save(); render(); showToast(T.privMade);
+    // sealed in a copy first: with no room for it the note stays as it was, and is never called private when it is not
+    const c = Object.assign({}, n); await noteSeal(c, n.title, n.text);
+    const why = privPut([c], made, x => { Object.assign(n, x); });
+    render(); showToast(why ? T.saveFail : T.privMade);
+    if (late) privLock();
     return;
   }
   if (act === 'notePubl'){
@@ -10226,9 +10293,12 @@ main.addEventListener('click', async e => {
   }
   if (act === 'privChange'){
     if (state.field || !state.priv || !(await privEnsure())) return;
-    const pw = await pwSheet({title:T.privChange, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privChange});
-    if (!pw || !privRaw) return;
-    await privRekey(pw); save(); render(); showToast(T.privChanged);
+    // the sheet closes with the lock. What did not happen is said in a box, since the new password may be in a password manager already
+    const pw = await pwSheet({title:T.privChange, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privChange, priv:true});
+    if (!privKey){ await infoBox(T.privChange, T.privIsLocked + ' ' + T.privSame); return; }
+    if (!pw) return;
+    const why = await privRekey(pw); render();
+    if (why) await infoBox(T.privChange, (why === 'full' ? T.saveFail + ' ' : '') + T.privSame); else showToast(T.privChanged);
     return;
   }
   if (act === 'delNote'){

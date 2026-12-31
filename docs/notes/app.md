@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A full phone says so every time (build 269, 0.99.29)
+From the security review of build 268. Approved 31 Dec 2026.
+- **The fault:** `persist()` gave its message once while the app was open. A new page is stored too (`lastNav`), so it could use up the message at a moment when nothing was lost, and ticks made afterwards were gone at the next start.
+- **Now** the message comes again for as long as changes are lost, at most once a minute (`SAVE_WARN_MS`), and only for real changes. What only changes what you see saves quietly: the page (`render()`) and every fold (`saveView()`, now also Guider's groups and the list box in Utemodus, and the `toggle` listener).
+- **Angre the first time too:** «Lag egen kopi» and «Til notat» open a new page right after their message with Angre, and the page's own message took its place.
+- **A message that something is done comes only after it is stored.** «Bytt passord» and «Gjør privat» said it was done on a full phone, though it was not (see `notes-tab.md`). A standing rule from here, in CLAUDE.md under «All or nothing».
+- **A very old backup** with the same note in a list and in the notepad: the notepad's own goes in first, so its pin, colour and sender are kept.
+- Smoke tests: `full mobil 0.99.29`.
+
 ## All or nothing: a safer restore (build 268, 0.99.28)
 From the quarter-end review of 30 Dec 2026. Approved 31 Dec 2026.
 - **The fault:** `bkRestore()` put the content into `state` and saved afterwards. A backup with more than there is room for stayed in memory after «Kunne ikke lagre», so every later save in that session failed too, and new ticks and notes were gone at the next start. Content that throws, such as `{"text":{"toString":1,"valueOf":1}}`, stopped it halfway with no message, and the next save stored the half.
