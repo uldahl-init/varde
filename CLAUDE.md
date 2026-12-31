@@ -77,7 +77,7 @@ Safety texts are checked against official or scientific sources (SNL, Miljødire
 - **Content-Security-Policy** in a `<meta>` tag at the top of `<head>`: scripts only from the app plus the inline script by its SHA-256 hash; images `'self' data:`; no media, objects or frames. Inline event handlers (`onclick="…"`) do not run: use listeners.
 - **The hash must follow the script:** with a stale hash the app does not start at all. After editing the script run `node tools/csp-hash.js --write` (`npm run csp`); `node tools/csp-hash.js` only checks.
 - Received data is checked before anything is stored: at most 300 categories and 5,000 rows per list; for links also a code inflated to at most 1 MB and a note's text at most 100,000 characters. A backup has no other limits, so what is here already is found through sets, never one search per thing.
-- **All or nothing:** everything from outside (a backup, its private notes, a received list or note) goes in through `allOrNothing()`: all of it, or none of it and a message.
+- **All or nothing:** everything from outside (a backup, its private notes, a received list or note, lines pasted in Rediger) goes in through `allOrNothing()`: all of it, or none of it and a message.
 - **Imported data gets the app's own ids** from `uid()` (backups, share links, notes, Sekkvekt items), since ids are written into HTML attributes unescaped. Planner figures from a file pass through `bkPlanClean()`, which keeps only the calculators' own fields: a new one needs a standard value in `PLAN_STD`, or a backup drops it. Look-ups with imported keys use `own()`, never a plain `MODES[k]`. Any other stored or imported text goes through `esc()`.
 
 ## Structure of index.html

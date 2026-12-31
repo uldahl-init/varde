@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-J5sLWRFAtidjcX9hJQl5JyjhilHb29aQ6MD7TKsoDxc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UpLEl1vnhUalHAzMV4TkPEbZjJV7lf9QmAbR52s3Ezo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -2473,12 +2473,13 @@ function persist(quiet){
 function save(quiet){ dcForget(); groupSync(); bkTrack(); persist(quiet); undoEnd(); }   // a save inside a drawing forgets its counts
 // a fold only changes what you see, so it saves without closing Angre
 function saveView(){ bkTrack(); persist(); }
-/* All or nothing, for everything that comes from outside: a backup, the private notes in it, a received list or note. A copy of
-   it all is kept first. If the content stops add() on the way, or the phone has no room for the result, everything is put back as
-   it was; otherwise what did not fit would stay in memory, and every later save would fail with it. Returns '' when all of it is in
-   and stored, else 'full' (no room) or 'bad' (the content stopped it), which notAdded() turns into words. add() must not wait
-   for anything, or changes made in the meantime would be put back too. The copy goes straight back, not through undoRestore() as
-   with Angre: nothing else can have changed, and undoRestore() keeps private notes that have come in since. */
+/* All or nothing, for everything that comes from outside: a backup, the private notes in it, a received list or note, and lines
+   pasted in Rediger. A copy of it all is kept first. If the content stops add() on the way, or the phone has no room for the
+   result, everything is put back as it was; otherwise what did not fit would stay in memory, and every later save would fail
+   with it. Returns '' when all of it is in and stored, else 'full' (no room) or 'bad' (the content stopped it), which notAdded()
+   turns into words. add() must not wait for anything, or changes made in the meantime would be put back too. The copy goes
+   straight back, not through undoRestore() as with Angre: nothing else can have changed, and undoRestore() keeps private notes
+   that have come in since. */
 function allOrNothing(add){
   const snap = JSON.stringify(state);
   let why = '';
@@ -2665,10 +2666,13 @@ function bkRestore(obj){
   const empty = !hasOwnContent();   // nothing of the user's own here before this restore
   const have = new Map((state.lists || []).map(L => [JSON.stringify(listSig(L)), L.id]));   // what is in a list, and its id here
   const ids = new Map(), added = [];   // a list's id in the file and here; the lists this restore adds
+  const inList = [];   // notes that stood in a list, from before the notepad: they go in with the other notes, each only once
   obj.lists.forEach(l => {
     if (!l || typeof l.name !== 'string' || !Array.isArray(l.cats)) return;
     if (rxTooBig(l.cats, c => c && c.items)){ a.big++; return; }   // a list over the limits is left out
-    const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn; notesFromList(c);
+    const c = cloneList(l, true); c.tripType = !!l.tripType; c.sharedIn = !!l.sharedIn;
+    if (c.notes.trim()) inList.push({title:c.name, text:c.notes});
+    c.notes = '';
     if (!(obj.version >= 4)) legacyHeads(c);   // a backup from before 0.53.0 keeps its groups as headings
     const sig = JSON.stringify(listSig(c));
     if (!have.has(sig)){ have.set(sig, c.id); state.lists.push(c); added.push([l, c]); a.l++; }
@@ -2692,7 +2696,7 @@ function bkRestore(obj){
   // the notes already here are found through two sets (id, and title with text), not one search per note
   const nIds = new Set(), nSig = new Set(), sigOf = (ti, tx) => JSON.stringify([ti, tx]);
   state.notes.forEach(x => { if (!x.priv){ nIds.add(x.id); nSig.add(sigOf(x.title, x.text)); } });
-  if (Array.isArray(obj.notes)) obj.notes.forEach(n => {
+  inList.concat(Array.isArray(obj.notes) ? obj.notes : []).forEach(n => {
     if (!n || n.priv || typeof n.text !== 'string' || nIds.has(n.id) || nSig.has(sigOf(n.title, n.text))) return;
     // a fresh id, never the one from the file (ids go into HTML attributes)
     const nn = noteMeta({id:uid(), title:String(n.title || ''), text:n.text, t:+n.t || Date.now()}, n);
@@ -5931,7 +5935,7 @@ async function receiveNote(code){
   if (how === 'priv'){
     const made = !state.priv;
     if (made){
-      const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate});
+      const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
       if (!pw) return;
       await privCreate(pw);
     } else if (!(await privEnsure())) return;
@@ -6438,8 +6442,13 @@ async function privUnlock(pw){
   delete state.privFail; save();
   return true;
 }
-// the key and every opened text leave memory
-function privClose(){ if (privRaw) privRaw.fill(0); privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer); }
+// the key and every opened text leave memory, also what the last message holds: a note's title in its words, or a thrown-away
+// text in its Angre
+function privClose(){
+  if (privRaw) privRaw.fill(0);
+  privRaw = null; privKey = null; privOpen.clear(); clearTimeout(privBgTimer);
+  toastHide(); $('toast').textContent = '';
+}
 // something private is on the screen or could be: the notes are open, or a sheet shows one (also a received note that a link had
 // locked with a password, whether or not the private notes are open)
 const privSheet = () => !overlay.hidden && !!panel.dataset.priv, privShown = () => !!privKey || privSheet();
@@ -6470,10 +6479,12 @@ document.addEventListener('visibilitychange', () => {
   if (!overlay.hidden && panel.dataset.auto) dismissSheet();
   if (editing){ const d = addDraftsTake(); if (d){ main.querySelectorAll('input[data-add]').forEach(i => { i.value = ''; }); if (addFlush(d)) render(); } }
 });
+// a minute in the background locks. The time is noted also when nothing private is open yet, since a password may be on its way
+// through the check, and the note then opens after the app was left
 document.addEventListener('visibilitychange', () => {
-  if (!privShown()) return;
-  if (document.hidden){ privHiddenT = Date.now(); clearTimeout(privBgTimer); privBgTimer = setTimeout(() => { if (document.hidden) privLock(); }, PRIV_BG_MS); }
-  else { clearTimeout(privBgTimer); if (privHiddenT && Date.now() - privHiddenT >= PRIV_BG_MS) privLock(); else privTouch(); privHiddenT = 0; }
+  clearTimeout(privBgTimer);
+  if (document.hidden){ privHiddenT = Date.now(); privBgTimer = setTimeout(() => { if (document.hidden && privShown()) privLock(); }, PRIV_BG_MS); return; }
+  if (privShown()){ if (privHiddenT && Date.now() - privHiddenT >= PRIV_BG_MS) privLock(); else privTouch(); }
 });
 // Wrong tries: after PRIV_FREE_TRIES wrong passwords a 30 s wait, doubled for each further one, at most an hour.
 // Stored, so a restart does not reset it; a right password clears it.
@@ -6486,8 +6497,8 @@ function privFailed(){
 }
 function fmtWait(ms){ const T = t(), s = Math.ceil(ms / 1000); return s < 90 ? T.waitS(s) : T.waitM(Math.ceil(s / 60)); }
 /* One sheet for every password: set (twice, at least PW_MIN), unlock, open a link, restore. check(pw) runs while the
-   sheet stays open and returns an error text, or null when the password is right. Resolves with the password, null,
-   or 'forgot'. */
+   sheet stays open and returns an error text, or null when the password is right. priv: opened private notes wait for the
+   password, so the sheet closes like they do (privLock). Resolves with the password, null, or 'forgot'. */
 function pwSheet(o){
   const T = t();
   return new Promise(res => {
@@ -6500,6 +6511,7 @@ function pwSheet(o){
       <p class="pw-st" id="pwSt" role="alert"></p>
       ${o.forgot ? `<p><button class="pw-forgot" data-s="forgot">${T.pwForgot}</button></p>` : ''}
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button><button class="btn primary" data-s="ok">${esc(o.ok)}</button></div>`);
+    if (o.priv){ panel.dataset.priv = '1'; privTouch(); }
     const p1 = $('pw1'), p2 = $('pw2'), st = $('pwSt'), okB = panel.querySelector('[data-s=ok]');
     let busy = false;
     if (o.twice) pwMeter(p1, $('pw1M'));
@@ -6630,8 +6642,8 @@ async function privAddForeign(pend, pw){
   return out;
 }
 // Seals the opened notes again and puts them in, all or nothing; those that are here already are left out. made: the private
-// password was made for them just now. Returns what to say: {ok, msg}
-async function privStoreOpened(list, made){
+// password was made for them just now. lost: how many in the file could not be read. Returns what to say: {ok, msg}
+async function privStoreOpened(list, lost, made){
   const T = t(), sig = o => JSON.stringify([o.title, o.text]), have = new Set([...privOpen.values()].map(sig)), add = [];
   try {
     for (const {n, o} of list){
@@ -6643,7 +6655,7 @@ async function privStoreOpened(list, made){
     }
   } catch(e){ return {ok:false, msg:T.privSkipped}; }   // the private notes were locked meanwhile
   const why = add.length ? privPut(add, made, n => { state.notes.push(n); }) : '';
-  return why ? {ok:false, msg:notAdded(why)} : {ok:true, msg:T.privAdded(add.length)};
+  return why ? {ok:false, msg:notAdded(why)} : {ok:!lost, msg:T.privAdded(add.length) + (lost ? ' ' + T.bkPrivOut(lost) : '')};
 }
 // puts sealed notes from outside in, all or nothing. When they did not go in, their opened texts leave memory, and so does a
 // private password made only for them (made)
@@ -6651,7 +6663,7 @@ function privPut(notes, made, add){
   const why = allOrNothing(() => notes.forEach(add));
   if (why){
     notes.forEach(n => privOpen.delete(n.id));
-    if (made && !state.notes.some(n => n.priv)){ privClose(); delete state.priv; persist(); }
+    if (made && !state.notes.some(n => n.priv)){ privClose(); delete state.priv; persist(); render(); }
   }
   return why;
 }
@@ -9469,6 +9481,7 @@ function closeSheet(val){
   sheetOnDismiss = null;
   delete panel.dataset.priv; delete panel.dataset.newnote; delete panel.dataset.auto; delete panel.dataset.bkpop;
   panel.innerHTML = '';
+  /^/.test('');   // the browser keeps the last text a pattern matched, here the whole sheet; an empty one takes its place
   if (sheetResolve){ const r = sheetResolve; sheetResolve = null; r(val); }
   setTimeout(() => {
     if (overlay.hidden) sheetFocusBack();
@@ -9813,7 +9826,7 @@ function backupSheet(){
     sayR([got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big, true);
   };
   $('bkRPwSkip').onclick = () => { rPend = null; rBox(null); };
-  // after the sheet has closed: a short message when the private notes are in, a box to read when they are not
+  // after the sheet has closed: a short message when all the private notes are in, a box to read when they are not
   const tellPriv = r => { render(); if (r.ok) showToast(r.msg); else infoBox(T.restore, r.msg); };
   $('bkRPwOk').onclick = async () => {
     const pw = $('bkRPw').value, st = $('bkRPwSt'), btn = $('bkRPwOk');
@@ -9827,23 +9840,25 @@ function backupSheet(){
       }
       const opened = await privAddForeign(rPend.p, pw);
       if (!opened){ st.textContent = T.pwWrong; return; }
+      const lost = rPend.p.notes.length - opened.length;   // damaged in the file
       rPend = null;
+      if (!opened.length){ rBox(null); sayR(T.bkPrivOut(lost), false); return; }
       // the backup's password only opens its notes. With no private password here yet, this
       // phone's own is asked for now (twice, PW_MIN), and the notes are sealed under it; Avbryt leaves them out.
       if (!state.priv){
         closeSheet(null); render();
-        const np = await pwSheet({title:T.privNewT, msg:T.privOwnPw, warn:T.privNewWarn, twice:true, ok:T.privCreate});
+        const np = await pwSheet({title:T.privNewT, msg:T.privOwnPw, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
         if (!np || state.priv){ showToast(T.privSkipped); return; }
         await privCreate(np);
-        tellPriv(await privStoreOpened(opened, true)); return;
+        tellPriv(await privStoreOpened(opened, lost, true)); return;
       }
       if (!privKey){
         // this phone's own private notes must be open to seal the new ones with its key
         closeSheet(null); render();
         if (!(await privEnsure())){ showToast(T.privSkipped); return; }
-        tellPriv(await privStoreOpened(opened)); return;
+        tellPriv(await privStoreOpened(opened, lost)); return;
       }
-      const r = await privStoreOpened(opened); rBox(null); render(); sayR(r.msg, r.ok);
+      const r = await privStoreOpened(opened, lost); rBox(null); render(); sayR(r.msg, r.ok);
     } finally { if (panel.contains(btn)){ btn.disabled = false; if (st.textContent === T.pwBusy) st.textContent = ''; } }
   };
   $('bkRPw').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('bkRPwOk').click(); } });
@@ -10313,13 +10328,15 @@ main.addEventListener('paste', e => {
   e.preventDefault();
   const key = inp.dataset.add, {cat: c, under} = addKey(key);
   if (!c) return;
-  withUndo(t().addedN(lines.length), () => {
+  const snap = JSON.stringify(state), why = allOrNothing(() => {
     lines.forEach((ln, n) => {
       const it = {id:uid(), text:ln.text, done:false, sub:false, link:null, light:false};
       if (under) addAt(c, under, it);
       else { it.sub = ln.sub && (n > 0 || c.items.length > 0); c.items.push(it); }
     });
   });
+  if (!why) render();
+  toastShow(why ? notAdded(why) : t().addedN(lines.length), why ? null : () => undoRestore(snap), 7000);
   const again = main.querySelector(`[data-add="${key}"]`); if (again) again.focus();
 });
 /* ---------- the lists update (Rediger: the grip moves, the pencil edits, the add line adds) ----------
@@ -11011,8 +11028,8 @@ function showToast(msg){ toastShow(msg, null, 3000); }
 function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
   const snap = JSON.stringify(state);
-  fn(); stdCache = null; save(); render();
-  // when the change could not be stored, say so; Angre still takes it back
+  fn(); stdCache = null; save(true); render();
+  // when the change could not be stored, say so; Angre still takes it back. save() is quiet, or its own message would come instead
   toastShow(saveOk ? msg : t().saveFail, () => undoRestore(snap), 7000, ok);
 }
 /* Angre puts back the copy taken before the change, but never a milder wrong-password

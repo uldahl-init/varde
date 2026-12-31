@@ -175,6 +175,12 @@ async function phone(browser, opts){
 const seed = (p, st) => p.addInitScript(([key, s]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(s)); } catch(e){} }, [KEY, st]);
 async function seedGo(p, st){ await seed(p, st); await p.goto('./'); }
 async function startApp(p, st){ await seedGo(p, st); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); }
+// the app goes to the background, and comes back
+const setHidden = (p, h) => p.evaluate(h => {
+  Object.defineProperty(document, 'hidden', {configurable:true, get:() => h});
+  Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => h ? 'hidden' : 'visible'});
+  document.dispatchEvent(new Event('visibilitychange'));
+}, h);
 // loads the page again once a sheet that has just closed has taken its step back in the history; until then the step can stop it
 const reload = async p => { await p.waitForFunction(() => !(history.state && history.state.sheet)); await p.reload(); };
 
@@ -3448,6 +3454,13 @@ test.describe('privat', () => {
     return './#note=e' + Buffer.concat([Buffer.from([1, 0]), Buffer.from(salt), Buffer.from(e.iv), Buffer.from(e.ct)]).toString('base64url'); };
   const LINK_PW = 'lenke-passord-3';
 
+  // a backup from another phone with private notes under that phone's own password; `bad` of them are damaged
+  const privCopy = async (pw, notes, bad = 0) => {
+    const raw = rand(32), ws = rand(16), w = await gcm(await kdf(pw, ws), raw), key = await wc.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const list = await Promise.all(notes.map(async ([ti, tx], i) => { const e = await gcm(key, enc8(JSON.stringify({ti, tx}))), ct = Buffer.from(e.ct); if (i < bad) ct[0] ^= 1; return {id:'x' + i, t:1, priv:1, iv:b64(e.iv), ct:b64(ct), title:'', text:''}; }));
+    return JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes:list, priv:{v:1, kdf:'pbkdf2-sha256', iter:600000, salt:b64(ws), iv:b64(w.iv), wrap:b64(w.ct)}});
+  };
+
   test('a received private note keeps the sender\'s name through an edit, «Lås nå» and a reload (0.99.28)', async ({page}) => {
     const errors = watchErrors(page);
     await seed(page, {lists:[], introDone:true});
@@ -3493,23 +3506,17 @@ test.describe('privat', () => {
     await p.clock.runFor(70000);
     await shut(p); expect(e).toEqual([]);
     ({p, e} = await open());   // the link opens again
-    const setHidden = h => p.evaluate(h => {
-      Object.defineProperty(document, 'hidden', {configurable:true, get:() => h});
-      Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => h ? 'hidden' : 'visible'});
-      document.dispatchEvent(new Event('visibilitychange'));
-    }, h);
-    await setHidden(true); await p.clock.runFor(30000); await setHidden(false);
+    await setHidden(p, true); await p.clock.runFor(30000); await setHidden(p, false);
     await expect(p.locator('#overlay .sh-prev')).toBeVisible();
-    await setHidden(true); await p.clock.runFor(61000); await setHidden(false);
-    await shut(p); expect(e).toEqual([]);
+    await setHidden(p, true); await p.clock.runFor(61000);
+    await shut(p);   // at once, not only when the app comes back
+    await setHidden(p, false); await shut(p); expect(e).toEqual([]);
     await settle(p0, err); await ctx.close();
   });
 
   test('no room for private notes from a backup or from a link: nothing is added, and no password is left behind (0.99.28)', async ({browser}) => {
     const FULL = 'Ingenting ble lagt til, for det er ikke plass på mobilen. Listene og notatene dine er som før.', BIG = 'langt '.repeat(9000);
-    // a backup from another phone with one private note, under that phone's own password
-    const backup = async (pw, ti, tx) => { const raw = rand(32), ws = rand(16), w = await gcm(await kdf(pw, ws), raw), e = await gcm(await wc.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), enc8(JSON.stringify({ti, tx})));
-      return JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes:[{id:'x1', t:1, priv:1, iv:b64(e.iv), ct:b64(e.ct), title:'', text:''}], priv:{v:1, kdf:'pbkdf2-sha256', iter:600000, salt:b64(ws), iv:b64(w.iv), wrap:b64(w.ct)}}); };
+    const backup = (pw, ti, tx) => privCopy(pw, [[ti, tx]]);
     const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await startApp(p, {lists:[], introDone:true, bkLast:Date.now()});
     const mine = async () => { const st = await stored(p); return [!!st.priv, (st.notes || []).map(n => n.priv ? 'privat' : n.title)]; };
@@ -3541,6 +3548,15 @@ test.describe('privat', () => {
     expect(await mine()).toEqual([false, ['Etterpå']]);
     await p2.locator('#overlay [data-s="ok"]').click();
     expect(err2).toEqual([]); await p2.close();
+    // from Innstillinger: the page behind the box shows at once that there is no password
+    const p3 = await ctx.newPage(), err3 = watchErrors(p3);
+    await p3.goto('./'); await goTab(p3, 'list'); await p3.locator('#hdrSet').click(); await expect(p3.locator('#listName')).toContainText('Innstillinger');
+    await p3.goto('about:blank'); await p3.goto(await lockedLink(LINK_PW, 'Fra lenken', BIG, 'Per'));
+    await pwOk(p3, LINK_PW); await p3.locator('#overlay [data-s="priv"]').click();
+    await expect(p3.locator('#overlay h3')).toHaveText('Lag passord for private notater'); await pwOk(p3, PW, true);
+    await expect(p3.locator('#overlay')).toContainText(FULL);
+    await expect(p3.locator('#listName')).toContainText('Innstillinger'); await expect(p3.locator('#main [data-act="privRemove"]')).toHaveCount(0);
+    await p3.locator('#overlay [data-s="ok"]').click(); expect(err3).toEqual([]); await p3.close();
     // with room again the backup goes in
     await reload(p); await p.evaluate(() => localStorage.removeItem('fill'));
     await restore(first, 'det-andre-passordet');
@@ -3555,6 +3571,104 @@ test.describe('privat', () => {
     expect(await mine()).toEqual([true, ['Etterpå', 'privat']]);
     await p.locator('#overlay [data-s="cancel"]').click();
     await goTab(p, 'notes'); await expect(p.locator('#main .notes-ix')).toContainText('Fra kopien');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('«Lag passord for private notater» closes like the notes that wait behind it (0.99.28)', async ({browser}) => {
+    const {ctx, p:p0, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per');
+    await seedGo(p0, {lists:[], introDone:true, bkLast:Date.now()});
+    const head = p => p.locator('#overlay h3'), NEW = 'Lag passord for private notater';
+    // a note from a link, and the private notes of a backup; each in a new tab
+    const way = {
+      link: async p => { await p.goto(url); await pwOk(p, LINK_PW); await p.locator('#overlay [data-s="priv"]').click(); },
+      backup: async p => { await p.goto('./'); await goTab(p, 'list'); if (!(await p.locator('[data-la="backup"]').count())) await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await p.locator('#bkIn').fill(await privCopy('det-andre-passordet', [['Fra kopien', 'hemmelig']])); await p.locator('#bkRestore').click(); await p.locator('#bkRPw').fill('det-andre-passordet'); await p.locator('#bkRPwOk').click(); }
+    };
+    for (const k of ['link', 'backup']) for (const how of ['idle', 'away']){
+      const p = await ctx.newPage(), e = watchErrors(p), say = `${k}, ${how}`;
+      await p.clock.install(); await way[k](p); await expect(head(p), say).toHaveText(NEW);
+      if (how === 'idle'){
+        await p.clock.runFor(4 * 60000); await p.locator('#pw1').click();   // a touch starts the wait again
+        await p.clock.runFor(4 * 60000); await expect(head(p), say).toHaveText(NEW);
+        await p.clock.runFor(70000);
+      } else {
+        await setHidden(p, true); await p.clock.runFor(30000); await setHidden(p, false); await expect(head(p), say).toHaveText(NEW);
+        await setHidden(p, true); await p.clock.runFor(61000); await setHidden(p, false);
+      }
+      await expect(p.locator('#overlay'), say).toBeHidden();
+      const st = await stored(p); expect([st.notes || [], !!st.priv], say).toEqual([[], false]);
+      if (k === 'backup') await expect(p.locator('#toast'), say).toContainText('De private notatene ble ikke lagt til');
+      expect(e, say).toEqual([]); await p.close();
+    }
+    await settle(p0, err); await ctx.close();
+  });
+
+  test('the app is left while a password is checked: a long time away locks, a short one does not (0.99.28)', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per');
+    await p.clock.install(); await seedGo(p, {lists:[], introDone:true, bkLast:Date.now()});
+    await newNote(p, 'Skjult', 'hemmelig'); await makePrivate(p, PW, true);
+    // «Lås opp» is pressed and the app left in the same moment, before the check can be done; the note then opens behind the back.
+    // The time away passes with no clock running, as when the phone has put the app to sleep
+    const leave = async (p, pw, open, ms) => {
+      await p.locator('#pw1').fill(pw);
+      await p.evaluate(() => { document.querySelector('#panel [data-s="ok"]').click(); Object.defineProperty(document, 'hidden', {configurable:true, get:() => true}); Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => 'hidden'}); document.dispatchEvent(new Event('visibilitychange')); });
+      await expect(open).toBeVisible();
+      await p.clock.setSystemTime(await p.evaluate(ms => Date.now() + ms, ms)); await setHidden(p, false);
+    };
+    const note = p.locator('#main .note-body', {hasText:'hemmelig'}), locked = p.locator('#main [data-act="privOpen"]');
+    for (const [ms, shut] of [[30000, false], [3 * 3600000, true]]){
+      if (!(await locked.count())){ await goTab(p, 'list'); await p.locator('#hdrSet').click(); await p.locator('#main [data-act="privLockNow"]').click(); await goTab(p, 'notes'); if (await p.locator('#main .notes-ix .priv-locked').count()) await p.locator('#main .notes-ix .priv-locked').click(); }
+      await locked.click();
+      await leave(p, PW, note, ms);
+      if (shut){ await expect(locked).toBeVisible(); await expect(note).toHaveCount(0); } else { await p.waitForTimeout(300); await expect(note).toBeVisible(); }
+    }
+    for (const [ms, shut] of [[30000, false], [3 * 3600000, true]]){
+      const q = await ctx.newPage(), e = watchErrors(q), sheet = q.locator('#overlay .sh-prev', {hasText:'ved varden'});
+      await q.clock.install(); await q.goto(url); await leave(q, LINK_PW, sheet, ms);
+      if (shut) await expect(q.locator('#overlay')).toBeHidden(); else { await q.waitForTimeout(300); await expect(sheet).toBeVisible(); }
+      expect(e).toEqual([]); await q.close();
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('after «Lås nå», and after a received note, nothing private is left in the last message or in the browser\'s last match (0.99.28)', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
+    await seedGo(p, {lists:[], introDone:true, bkLast:Date.now()});
+    await newNote(p, 'Skjult', 'hemmelig'); await makePrivate(p, PW, true);
+    // a change thrown away: the text waits in the message's Angre
+    await p.locator('#main .note-body').click(); await p.locator('#neText').fill('hemmelig og mer'); await p.locator('#main [data-act="noteCancel"]').click();
+    await expect(p.locator('#toast')).toContainText('Endringene er forkastet'); await expect(p.locator('#toast button')).toHaveCount(1);
+    await goTab(p, 'list'); await p.locator('#hdrSet').click(); await p.locator('#main [data-act="privLockNow"]').click();
+    await expect(p.locator('#main')).toContainText('Private notater er låst.');
+    expect(await p.locator('#toast').evaluate(e => [e.hidden, e.childNodes.length])).toEqual([true, 0]);
+    // a received note: the browser keeps the last text a pattern matched, which must not be the closed sheet's
+    const q = await ctx.newPage(), err2 = watchErrors(q);
+    await q.goto(await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per')); await pwOk(q, LINK_PW);
+    await expect(q.locator('#overlay .sh-prev')).toContainText('ved varden'); expect(await q.evaluate(() => RegExp.$_)).toContain('ved varden');
+    await q.locator('#overlay [data-s="cancel"]').click(); await expect(q.locator('#overlay')).toBeHidden();
+    expect(await q.evaluate(() => RegExp.$_)).not.toContain('ved varden'); expect(err2).toEqual([]);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('private notes in a backup that cannot be read are counted, and with none left no password is asked for (0.99.28)', async ({browser}) => {
+    const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}}), OTHER = 'det-andre-passordet';
+    await startApp(p, {lists:[], introDone:true, bkLast:Date.now()});
+    const three = [['A', 'en'], ['B', 'to'], ['C', 'tre']], priv = async () => { const st = await stored(p); return [!!st.priv, (st.notes || []).length]; };
+    const restore = async text => { await goTab(p, 'list'); if (!(await p.locator('[data-la="backup"]').count())) await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await p.locator('#bkIn').fill(text); await p.locator('#bkRestore').click(); await p.locator('#bkRPw').fill(OTHER); await p.locator('#bkRPwOk').click(); };
+    // none can be read: the sheet says so, and stays
+    await restore(await privCopy(OTHER, three, 3));
+    await expect(p.locator('#bkRStatus')).toHaveText('3 private notater i kopien kunne ikke leses og ble ikke lagt til.');
+    await expect(p.locator('#bkRPwBox')).toBeHidden(); expect(await priv()).toEqual([false, 0]);
+    await p.locator('#overlay [data-s="cancel"]').click();
+    // one of three: the other two go in, and a box says that one is missing
+    await restore(await privCopy(OTHER, three, 1));
+    await expect(p.locator('#overlay h3')).toHaveText('Lag passord for private notater'); await pwOk(p, PW, true);
+    await expect(p.locator('#overlay')).toContainText('2 private notater lagt til. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.');
+    expect(await priv()).toEqual([true, 2]);
+    await p.locator('#overlay [data-s="ok"]').click();
+    // the private notes are open now: the sheet itself says it
+    await restore(await privCopy(OTHER, [['D', 'fire'], ['E', 'fem']], 1));
+    await expect(p.locator('#bkRStatus')).toHaveText('1 privat notat lagt til. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.');
+    expect(await priv()).toEqual([true, 3]);
     await settle(p, err); await ctx.close();
   });
 
@@ -17936,6 +18050,46 @@ test.describe('alt eller ingenting 0.99.28', () => {
     await p2.waitForTimeout(300);
     await goesOn(p2);
     await settle(p2, err2); expect(err).toEqual([]); await ctx.close();
+  });
+
+  test('lines pasted in Rediger with no room: none goes in, and later changes are kept; Angre is there the first time too', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    const paste = n => p.evaluate(n => { const i = document.querySelector('#main [data-add="c1"]'), dt = new DataTransfer(); dt.setData('text/plain', Array.from({length:n}, (_, k) => 'En ting med et langt navn, nummer ' + k).join('\n')); i.dispatchEvent(new ClipboardEvent('paste', {clipboardData:dt, bubbles:true, cancelable:true})); }, n);
+    await fillUp(p, 20000);
+    await p.locator('#main [data-act="editMain"]').click();
+    const sec = p.locator('#main section[data-cat="c1"]'); if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
+    await paste(300);
+    await expect(p.locator('#toast')).toHaveText(TX.no.full.replace(/\.$/, '')); await expect(p.locator('#toast button')).toHaveCount(0);
+    await expect(p.locator('#main li.item')).toHaveCount(2);
+    await expect(p.locator('#main [data-add="c1"]')).toBeFocused();
+    // the list's copy finds no room either: the message says so and has Angre, also the first time
+    await p.evaluate(() => localStorage.removeItem('fill')); await fillUp(p, 100);
+    await goTab(p, 'list'); await p.locator('#listBtn').click();
+    const dup = p.locator('#main [data-la="dup"][data-id="A"]'); if (!(await dup.isVisible())) await p.locator('#main [data-sel="A"]').click();
+    await dup.click(); await p.locator('#overlay [data-s="ok"]').click();
+    await expect(p.locator('#toast')).toContainText('Kunne ikke lagre'); await p.locator('#toast button').click();
+    await p.evaluate(() => localStorage.removeItem('fill')); await fillUp(p, 20000);
+    await goesOn(p);
+    // with room they go in, with one Angre
+    await p.evaluate(() => localStorage.removeItem('fill'));
+    if (await p.locator('#main [data-act="editMain"]').count()) await p.locator('#main [data-act="editMain"]').click();
+    if (await sec.evaluate(e => e.classList.contains('closed'))) await sec.locator('.cat-head').click();
+    await paste(300); await expect(p.locator('#main li.item')).toHaveCount(302); await expect(p.locator('#toast')).toContainText('Lagt til 300 ting');
+    await p.locator('#toast button').click(); await expect(p.locator('#main li.item')).toHaveCount(2);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a list\'s own note in a very old backup becomes one note, however often it is restored', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, 'no');
+    const old = JSON.stringify({app:'trip-checklist', version:2, lists:[Object.assign(list('Gammel', [{id:'x', text:'Øks'}]), {notes:'sto i listen'})]});
+    await sheet(p);
+    for (const say of ['Lagt til: 1 liste, 1 notat.', 'Alt i denne sikkerhetskopien finnes her fra før.', 'Alt i denne sikkerhetskopien finnes her fra før.']){
+      await p.locator('#bkIn').fill(old); await p.locator('#bkRestore').click();
+      await expect(p.locator('#bkRStatus')).toHaveText(say);
+      const st = await stored(p); expect([st.lists.map(l => l.name), st.notes.map(n => [n.title, n.text])]).toEqual([['Tur', 'Gammel'], [['Mitt', 'skrevet før'], ['Gammel', 'sto i listen']]]);
+      await p.waitForTimeout(100);
+    }
+    await settle(p, err); await ctx.close();
   });
 
   test('40,000 things and 5,000 own links are read without freezing the app, and only once', async ({browser}) => {

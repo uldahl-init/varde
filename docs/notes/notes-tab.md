@@ -6,7 +6,9 @@ Part of the Varde notes; index in `docs/notes/README.md`.
 From the quarter-end review of 30 Dec 2026.
 - **The sender's name** of a received private note (`rn`, encrypted with the text) was lost when the note was edited: `noteCommit()` showed the new text by replacing the note in `privOpen` with the title and the text only, and `noteSeal()` then found no name to seal. The name now follows. A name that is already lost cannot be brought back.
 - **A received note opened with a link's password** stayed on the screen after five minutes when the private notes were not open, since `privLock()` stopped at once without a key. `privShown()` (the notes are open, or a sheet marked `dataset.priv` is) now decides for the clock, the background and the lock; `askAddNote()` starts the clock. The link can be opened again.
-- `privClose()`: the key and the opened texts leave memory, in one place (the lock, Glemt passordet, Fjern passordet, and a password that is taken back).
+- **«Lag passord for private notater»** closes in the same way when opened private notes wait behind it, from a link or a backup (`pwSheet({priv:true})`). Before, it stayed open.
+- **The app left while a password is checked** (about a second): the time is noted every time the app is hidden, not only when something private is open already, so a note that opened behind the back is locked on return after a minute or more.
+- `privClose()`: the key and the opened texts leave memory, in one place (the lock, Glemt passordet, Fjern passordet, and a password that is taken back). It also empties the last message, which can hold a note's title or, in its Angre, a thrown-away text. `closeSheet()` lets go of the sheet's text, which the browser keeps as the last one a pattern matched (`RegExp.$_`). Checked by searching a snapshot of the page's memory for words that stood only in private text.
 - The rest of the build is under «All or nothing: a safer restore» in `app.md`.
 
 ## «Til notat» pressed again makes no copy (build 205, 0.78.1)
