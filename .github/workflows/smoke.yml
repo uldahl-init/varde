@@ -31,6 +31,14 @@ jobs:
       # The full suite checks it again.
       - name: CSP hash matches the inline script
         run: node tools/csp-hash.js
+      # Without a higher build number, phones that have the app installed never fetch the change (rule 1 in CLAUDE.md).
+      - name: The build number goes up when the app changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          node tools/build-up.js FETCH_HEAD
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test

@@ -17,7 +17,7 @@ Everything is stored only in the browser on your phone. There is no account and 
 
 ## Privacy
 
-The app makes no requests to other sites. Your position is only fetched when you tap the button, and it is never sent anywhere.
+The app makes no requests to other sites. Your position is fetched when you tap a position button and when you open Nødmodus, the emergency page. It stays on the phone unless you send it yourself, for example with the SMS button in Nødmodus. Lists and ordinary notes are stored unencrypted in the browser on your phone. Private notes are encrypted with your password, also in a backup. The backup file as a whole is encrypted only if you give it a password.
 
 ## Updates
 
