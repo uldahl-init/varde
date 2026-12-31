@@ -8,6 +8,7 @@ From the security review of build 268. Approved 31 Dec 2026.
 - **Now** the message comes again for as long as changes are lost, at most once a minute (`SAVE_WARN_MS`), and only for real changes. What only changes what you see saves quietly: the page (`render()`) and every fold (`saveView()`, now also Guider's groups and the list box in Utemodus, and the `toggle` listener).
 - **Angre the first time too:** «Lag egen kopi» and «Til notat» open a new page right after their message with Angre, and the page's own message took its place.
 - **A message that something is done comes only after it is stored.** «Bytt passord» and «Gjør privat» said it was done on a full phone, though it was not (see `notes-tab.md`). A standing rule from here, in CLAUDE.md under «All or nothing».
+- **A copy holds what is here when it is taken.** The backup sheet made its text when it opened, so a file made after a restore in the same sheet lacked what had just come in. On a new phone it was empty, while the sheet said «Filen er laget» and the reminder started over. `renew()` makes the text again when the copy is shared, saved, copied or locked. One that was locked before the restore opens again (`renewed()`) and waits for «Lås kopien», also when something was restored while it was being locked. (Found by the review of this build.)
 - **A very old backup** with the same note in a list and in the notepad: the notepad's own goes in first, so its pin, colour and sender are kept.
 - Smoke tests: `full mobil 0.99.29`.
 

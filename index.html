@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bwvxXzo2BlUOlgVcu5JluoGZ2cAvRcRPUPSkiG3c8q4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ftMwt0PWRAEk1URdloS7Qd/+sJE3I9QCthGYajZe3PM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -5330,7 +5330,8 @@ function noteCommit(ed){
     if (o && privKey && (ti || tx.trim()) && (ti !== o.title || tx !== o.text)){
       changed = true;
       privOpen.set(n.id, Object.assign({}, o, {title:ti, text:tx}));   // shown at once, the sender's name (rn) with it; the sealed copy follows
-      noteSeal(n, ti, tx).then(() => { n.t = Date.now(); save(); }).catch(() => {});
+      // «Lagret» has been said by now, so a failure here is told also within the minute after another message
+      noteSeal(n, ti, tx).then(() => { n.t = Date.now(); saveWarnT = 0; save(); }).catch(() => {});
     }
   } else if ((ti || tx.trim()) && (ti !== n.title || tx !== n.text)){ n.title = ti; n.text = tx; n.t = Date.now(); changed = true; }
   if (changed) save();
@@ -5957,13 +5958,15 @@ async function receiveNote(code){
   const how = await askAddNote(p, code[0] === 'e');
   if (!how) return;
   if (how === 'priv'){
-    const made = !state.priv;
-    let late = false;
+    await privMaking;
+    let made = !state.priv, late = false;
     if (made){
       const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate, priv:true});
       if (!pw) return;
       late = await privCreate(pw);
-    } else if (!(await privEnsure(true))) return;
+      if (late === null){ made = false; await infoBox(T.privNewT, T.privSame); }
+    }
+    if (!made && !(await privEnsure(true))) return;
     const now = Date.now(), nn = {id:uid(), title:'', text:'', t:now, rcv:{n:p.n, t:now}};
     await noteSeal(nn, p.ti, p.tx);
     const why = privPut([nn], made, noteAddTop);
@@ -6428,12 +6431,18 @@ async function privRekey(pw){
   if (privKey && privSlept(t0)) await privLock();
   return why;
 }
-// makes this phone's private password. True when the phone slept in the middle: the caller locks when its own work is stored
-async function privCreate(pw){
+/* Makes this phone's private password. It takes about a second, and the page can be tapped meanwhile. So privMaking holds the work
+   until it is done: a second tap on «Gjør privat» is not taken, and the others wait before they ask whether there is a password.
+   Private notes are sealed with the key of the one that is here, so it is never written over, also when Angre brought it back on
+   the way. Then the answer is null, and the new one came to nothing. True when the phone slept in the middle: the caller locks
+   when its own work is stored. */
+let privMaking = null;
+const privCreate = pw => (privMaking = (async () => {
   const t0 = Date.now(), raw = rnd(32), wrap = await privWrap(raw, pw), key = await dkImport(raw);
+  if (state.priv){ raw.fill(0); return null; }
   state.priv = wrap; privSetKey(raw, key); save(true);   // the caller's own save follows, and says if there was no room
   return privSlept(t0);
-}
+})().finally(() => { privMaking = null; }));
 // the sender's name of a received note (rn) travels inside the encrypted part, and each note has its own random
 // tag (ck) checked with its text, so encrypted texts cannot be swapped between notes. Notes without ck open as before.
 const noteBytes = (title, text, rn) => new TextEncoder().encode(JSON.stringify(rn ? {ti:title, tx:text, rn} : {ti:title, tx:text}));
@@ -6470,25 +6479,23 @@ const noteView = n => {
   if (n.rcv) v.rcv = {n:o.rn || '', t:n.rcv.t};
   return v;
 };
-// true when the password is right. here(): somebody still waits for the answer; if not, nothing is opened
+/* True when the password is right. Every note is read before any of them is opened, so that «Avbryt», or a phone that sleeps on the
+   way, opens none. here(): somebody still waits for the answer; if not, nothing is opened. */
 async function privUnlock(pw, here){
-  if (!state.priv) return false;
-  const raw = await privUnwrap(state.priv, pw);
+  const p = state.priv;
+  if (!p) return false;
+  const raw = await privUnwrap(p, pw);
   if (!raw) return false;
-  if (state.priv.iter < PRIV_ITER || state.priv.v !== 2) state.priv = await privWrap(raw, pw);   // a raised round count, or v 1, is upgraded here
-  const key = await dkImport(raw);
+  const newer = p.iter < PRIV_ITER || p.v !== 2 ? await privWrap(raw, pw) : p;   // a raised round count, or v 1, is upgraded here
+  const key = await dkImport(raw), got = new Map();
+  for (const n of state.notes) if (n.priv){ const o = await noteOpenWith(key, n); if (o) got.set(n.id, o); }
   if (!here()){ raw.fill(0); return true; }
-  privSetKey(raw, key);
-  privOpen.clear();
-  for (const n of state.notes){
-    if (!n.priv) continue;
-    const o = await noteOpenWith(key, n);
-    if (privKey !== key) return true;   // locked while they were read: no more are opened
-    if (!o) continue;
-    privOpen.set(n.id, o);
-    // older notes get their tag, and a sender's name stored in plain form moves inside
-    if (!n.ck || (n.rcv && n.rcv.n)) await noteSeal(n, o.title, o.text, privKey, o.rn || '');
-  }
+  // «Bytt passord» was done meanwhile: the answer is for the password before it, so this one is tried on the new one
+  if (!state.priv || state.priv.wrap !== p.wrap){ raw.fill(0); return privUnlock(pw, here); }
+  state.priv = newer; privSetKey(raw, key); privOpen.clear(); got.forEach((o, id) => privOpen.set(id, o));
+  // older notes get their tag, and a sender's name stored in plain form moves inside. A lock on the way does not stop it: the key
+  // is the right one, and what was read is not shown
+  for (const n of state.notes.filter(n => n.priv && got.has(n.id) && (!n.ck || (n.rcv && n.rcv.n)))){ const o = got.get(n.id); await noteSeal(n, o.title, o.text, key, o.rn || ''); }
   delete state.privFail; save();
   return true;
 }
@@ -6721,10 +6728,10 @@ async function privStoreOpened(list, lost, made){
   const why = add.length ? privPut(add, made, n => { state.notes.push(n); }) : '';
   return why ? {ok:false, msg:notAdded(why)} : {ok:!lost, msg:T.privAdded(add.length) + (lost ? ' ' + T.bkPrivOut(lost) : '')};
 }
-// puts sealed notes from outside in, all or nothing. When they did not go in, their opened texts leave memory, and so does a
-// private password made only for them (made)
+// puts sealed notes in, all or nothing, and only while there is a password that opens them. When they did not go in, their opened
+// texts leave memory, and so does a private password made only for them (made)
 function privPut(notes, made, add){
-  const why = allOrNothing(() => notes.forEach(add));
+  const why = state.priv ? allOrNothing(() => notes.forEach(add)) : 'bad';
   if (why){
     notes.forEach(n => privOpen.delete(n.id));
     if (made && !state.notes.some(n => n.priv)){ privClose(); delete state.priv; persist(true); render(); }
@@ -9743,8 +9750,8 @@ async function listAction(a, id){
 
 function backupSheet(){
   const T = t();
-  const plain = bkData(), rl = rescueList();
-  let data = plain, sealed = false;   // data becomes the locked copy after Lås kopien
+  const rl = rescueList();
+  let plain = bkData(), data = plain, sealed = false;   // data becomes the locked copy after Lås kopien
   const canShare = !!navigator.share;
   openSheet(`<h3>${T.backup}</h3>
     <div class="bk-warn"><p>${T.bkWarn}</p><p class="bk-how">${T.bkWarnHow}</p></div>
@@ -9806,21 +9813,28 @@ function backupSheet(){
   panel.querySelector('[data-s=cancel]').onclick = () => { closeSheet(null); render(); };
   // an optional password; the copy is locked first (Lås kopien), so Del still runs straight from the tap
   const pwOn = () => CRYPTO_OK && $('bkPwOn').checked;
-  const waitLock = () => { if (pwOn() && !sealed){ say(T.bkPwFirst, false); return true; } return false; };
-  const unseal = () => { sealed = false; data = plain; $('bkOut').value = plain; };
+  // the copy is made again when it is taken, since a restore in this same sheet adds to what is here. One that was locked before
+  // the restore lacks it too, so it opens again and waits for «Lås kopien»
+  const renew = () => { sealed = false; data = plain = bkData(); $('bkOut').value = data; };
+  const renewed = () => { if (!panel.contains(status)) return; if (sealed) say('', false); renew(); };
+  const waitLock = () => { if (sealed) return false; if (pwOn()){ say(T.bkPwFirst, false); return true; } renew(); return false; };
   if (CRYPTO_OK){
-    $('bkPwOn').onchange = e => { $('bkPwBox').hidden = !e.target.checked; unseal(); say('', false); if (e.target.checked) $('bkPw1').focus(); };
+    $('bkPwOn').onchange = e => { $('bkPwBox').hidden = !e.target.checked; renew(); say('', false); if (e.target.checked) $('bkPw1').focus(); };
     pwMeter($('bkPw1'), $('bkPw1M'));
     $('bkPwShow').onchange = e => { ['bkPw1', 'bkPw2'].forEach(id => { $(id).type = e.target.checked ? 'text' : 'password'; }); };
-    ['bkPw1', 'bkPw2'].forEach(id => $(id).addEventListener('input', () => { if (sealed){ unseal(); say('', false); } }));
+    ['bkPw1', 'bkPw2'].forEach(id => $(id).addEventListener('input', () => { if (sealed) renewed(); }));
     $('bkPwLock').onclick = async () => {
       const a = $('bkPw1').value, st = $('bkPwSt');
       if (pwLen(a) < PW_MIN){ st.textContent = T.pwShort; return; }
       if (a !== $('bkPw2').value){ st.textContent = T.pwDiff; return; }
-      st.textContent = ''; $('bkPwLock').disabled = true;
-      try { data = await bkSeal(plain, a); sealed = true; $('bkOut').value = data; say(T.bkPwDone, true); }
-      catch(e){ unseal(); say(T.bkManual, false); }
-      $('bkPwLock').disabled = false;
+      st.textContent = ''; const btn = $('bkPwLock'); btn.disabled = true; renew();
+      const was = plain;
+      let out = null; try { out = await bkSeal(was, a); } catch(e){}
+      if (!panel.contains(btn)) return;   // the sheet was closed meanwhile
+      btn.disabled = false;
+      if (!out){ say(T.bkManual, false); return; }
+      if (plain !== was) return;          // something was restored meanwhile: this copy lacks it
+      data = out; sealed = true; $('bkOut').value = data; say(T.bkPwDone, true);
     };
   }
   if (canShare) $('bkShare').onclick = async () => {
@@ -9857,7 +9871,8 @@ function backupSheet(){
   };
   const rstatus = $('bkRStatus');
   // closed while the private notes were tried or sealed: the answer comes as a message instead
-  const sayR = (msg, ok) => { if (!panel.contains(rstatus)){ if (msg) tellPriv({ok, msg}); return; } rstatus.textContent = msg; rstatus.className = 'bk-msg' + (ok ? ' ok' : ''); rstatus.hidden = !msg; };
+  // (all: all of it is in, so the message may go by itself; else it is a box to read)
+  const sayR = (msg, ok, all = ok) => { if (!panel.contains(rstatus)){ if (msg) tellPriv({ok:all, msg}); return; } rstatus.textContent = msg; rstatus.className = 'bk-msg' + (ok ? ' ok' : ''); rstatus.hidden = !msg; };
   // one password box for a locked backup and for private notes with another password
   let rPend = null;
   const rBox = (msg, skip) => { if (!panel.contains(rstatus)) return; $('bkRPwBox').hidden = !msg; $('bkRPwMsg').textContent = msg || ''; $('bkRPwSkip').hidden = !skip; $('bkRPwSt').textContent = ''; $('bkRPw').value = ''; if (msg) $('bkRPw').focus(); };
@@ -9880,7 +9895,7 @@ function backupSheet(){
     }
     if (!plain){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
     let a;
-    const own = privKey && bkPriv(o).length ? await bkTryOwn(o) : null, why = allOrNothing(() => { a = bkRestore(o, own); });
+    const own = privKey && bkPriv(o).length ? await bkTryOwn(o).catch(() => null) : null, why = allOrNothing(() => { a = bkRestore(o, own); });
     if (why){ sayR(notAdded(why), false); return; }   // a pasted text stays, for another try
     a.open.forEach(([id, x]) => privOpen.set(id, x));
     if (panel.contains(rstatus)) $('bkIn').value = '';
@@ -9888,8 +9903,8 @@ function backupSheet(){
     const pv = a.pv ? ' ' + T.bkPrivOut(a.pv) : '', big = (a.big ? ' ' + T.bkBig(a.big) : '') + pv;   // lists over the limits were left out
     const got = a.l || a.n || a.w || a.k || a.p;
     if (!got && !a.s){ sayR(a.big || a.pv ? big.trim() : a.pend ? '' : T.bkNothing, !(a.big || a.pv)); return; }
-    render();
-    sayR([got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big, true);
+    renewed(); render();
+    sayR([got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big, true, !big);
   };
   $('bkRPwSkip').onclick = () => { rPend = null; rBox(null); };
   // after the sheet has closed: a short message when all of it is in, a box to read when it is not
@@ -9900,6 +9915,7 @@ function backupSheet(){
     btn.disabled = true; st.textContent = T.pwBusy;
     try {
       const opened = pend.kind === 'enc' ? await bkUnseal(pend.o, pw) : await privAddForeign(pend.p, pw);
+      await privMaking;
       // the private notes were skipped, another backup was chosen or the sheet closed while the password was checked: the answer is
       // for a backup nobody waits for any more
       if (rPend !== pend || !panel.contains(btn)) return;
@@ -9924,7 +9940,7 @@ function backupSheet(){
         if (!(await privEnsure(true))){ showToast(T.privSkipped); return; }
         tellPriv(await privStoreOpened(opened, lost)); return;
       }
-      const r = await privStoreOpened(opened, lost); rBox(null); render(); sayR(r.msg, r.ok);
+      const r = await privStoreOpened(opened, lost); rBox(null); renewed(); render(); sayR(r.msg, r.ok);
     } finally { if (panel.contains(btn)){ btn.disabled = false; if (st.textContent === T.pwBusy) st.textContent = ''; } }
   };
   $('bkRPw').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('bkRPwOk').click(); } });
@@ -10259,13 +10275,14 @@ main.addEventListener('click', async e => {
   if (act === 'privOpen'){ await privEnsure(); render(); return; }
   if (act === 'privLockNow'){ await privLock(); render(); return; }
   if (act === 'notePriv'){
-    if (state.field || !CRYPTO_OK) return;
+    if (state.field || !CRYPTO_OK || privMaking) return;
     const id = b.dataset.id, made = !state.priv;
     let late = false;
     if (made){
       const pw = await pwSheet({title:T.privNewT, msg:T.privNewMsg, warn:T.privNewWarn, twice:true, ok:T.privCreate});
       if (!pw) return;
       late = await privCreate(pw);
+      if (late === null){ await infoBox(T.privNewT, T.privSame); return; }
     } else if (!(await privEnsure())) return;
     const n = state.notes.find(x => x.id === id);
     if (!n || n.priv || !privKey) return;
