@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ftMwt0PWRAEk1URdloS7Qd/+sJE3I9QCthGYajZe3PM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GX0ib1ezK8gnVBAQST3VNs8uYd0g2sjcTtyInwVO0Dg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -9813,27 +9813,28 @@ function backupSheet(){
   panel.querySelector('[data-s=cancel]').onclick = () => { closeSheet(null); render(); };
   // an optional password; the copy is locked first (Lås kopien), so Del still runs straight from the tap
   const pwOn = () => CRYPTO_OK && $('bkPwOn').checked;
-  // the copy is made again when it is taken, since a restore in this same sheet adds to what is here. One that was locked before
-  // the restore lacks it too, so it opens again and waits for «Lås kopien»
-  const renew = () => { sealed = false; data = plain = bkData(); $('bkOut').value = data; };
+  const unseal = () => { sealed = false; data = plain; $('bkOut').value = plain; };
+  // the copy is made again when it is taken, and after a restore in this same sheet, which adds to what is here. One that was locked
+  // before the restore lacks it too, so it opens again and waits for «Lås kopien»
+  const renew = () => { plain = bkData(); unseal(); };
   const renewed = () => { if (!panel.contains(status)) return; if (sealed) say('', false); renew(); };
   const waitLock = () => { if (sealed) return false; if (pwOn()){ say(T.bkPwFirst, false); return true; } renew(); return false; };
   if (CRYPTO_OK){
-    $('bkPwOn').onchange = e => { $('bkPwBox').hidden = !e.target.checked; renew(); say('', false); if (e.target.checked) $('bkPw1').focus(); };
+    $('bkPwOn').onchange = e => { $('bkPwBox').hidden = !e.target.checked; unseal(); say('', false); if (e.target.checked) $('bkPw1').focus(); };
     pwMeter($('bkPw1'), $('bkPw1M'));
     $('bkPwShow').onchange = e => { ['bkPw1', 'bkPw2'].forEach(id => { $(id).type = e.target.checked ? 'text' : 'password'; }); };
-    ['bkPw1', 'bkPw2'].forEach(id => $(id).addEventListener('input', () => { if (sealed) renewed(); }));
+    ['bkPw1', 'bkPw2'].forEach(id => $(id).addEventListener('input', () => { if (sealed){ unseal(); say('', false); } }));
     $('bkPwLock').onclick = async () => {
       const a = $('bkPw1').value, st = $('bkPwSt');
       if (pwLen(a) < PW_MIN){ st.textContent = T.pwShort; return; }
       if (a !== $('bkPw2').value){ st.textContent = T.pwDiff; return; }
-      st.textContent = ''; const btn = $('bkPwLock'); btn.disabled = true; renew();
-      const was = plain;
+      st.textContent = ''; const btn = $('bkPwLock'), was = plain; btn.disabled = true;
       let out = null; try { out = await bkSeal(was, a); } catch(e){}
       if (!panel.contains(btn)) return;   // the sheet was closed meanwhile
       btn.disabled = false;
       if (!out){ say(T.bkManual, false); return; }
-      if (plain !== was) return;          // something was restored meanwhile: this copy lacks it
+      // something was restored in that second, another password was typed or the password was turned off: this is not the copy asked for
+      if (plain !== was || !pwOn() || $('bkPw1').value !== a) return;
       data = out; sealed = true; $('bkOut').value = data; say(T.bkPwDone, true);
     };
   }

@@ -4027,6 +4027,11 @@ test.describe('privat', () => {
     // something is restored while the copy is being locked: it is not called locked. Then the sheet closes on the way
     await p.locator('#bkPw1').fill(COPY_PW + 'x'); await p.locator('#bkPw2').fill(COPY_PW + 'x'); await hold(p); await p.locator('#bkPwLock').click(); await held(p); await restore(list('Tredje')); await expect(rsay).toHaveText('Lagt til: 1 liste.'); await letGo(p);
     await expect(p.locator('#bkPwLock')).toBeEnabled(); await expect(say).toBeHidden(); expect((await out()).lists.map(l => l.name)).toEqual(['Første', 'Andre', 'Tredje']);
+    // the same when another password is typed, or the password is turned off, in the second it takes
+    for (const [what, act] of [['another password', () => p.locator('#bkPw1').fill(COPY_PW)], ['turned off', () => p.locator('#bkPwOn').uncheck()]]){
+      await hold(p); await p.locator('#bkPwLock').click(); await held(p); await act(); await letGo(p); await expect(p.locator('#bkPwLock'), what).toBeEnabled(); await expect(say, what).toBeHidden(); expect((await out()).enc, what).toBeUndefined();
+      await p.locator('#bkPwOn').check(); await p.locator('#bkPw1').fill(COPY_PW + 'x');
+    }
     await hold(p); await p.locator('#bkPwLock').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await letGo(p); await p.waitForTimeout(200);
     await settle(p, err); await ctx.close();
   });
