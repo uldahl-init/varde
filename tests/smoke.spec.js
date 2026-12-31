@@ -1394,11 +1394,12 @@ test.describe('datasikkerhet', () => {
     await settle(page, errors);
   });
 
-  test('a failed save shows a message once', async ({page}) => {
+  test('a failed save shows a message when a change is lost, not when only the page changes', async ({page}) => {
     const errors = watchErrors(page);
     await openApp(page);
     await page.evaluate(() => { const real = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if (k === 'outdoor-lists-v1') throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
-    await goTab(page, 'notes');
+    await goTab(page, 'notes'); await page.waitForTimeout(200); expect(await page.locator('#toast').isVisible()).toBe(false);
+    await goTab(page, 'list'); await page.locator('#main [data-act="foldAll"]').click(); await page.locator('#main li.item [data-act="toggleItem"]').first().click();
     await expect(page.locator('#toast')).toContainText('Kunne ikke lagre');
     await settle(page, errors);
   });
@@ -2776,6 +2777,8 @@ test.describe('regnlås og tilgjengelighet', () => {
       await p.locator('#main [data-act="back"]').click();
       await p.locator('#tabbar [data-tab="list"]').click(); await p.locator('#main [data-act="fieldToggle"]').click();
       await expect(p.locator('body')).not.toHaveClass(/\bhm-on\b/);   // the colours once the morph has ended
+      // and once the lights and their hint have faded in: on a busy runner they start later than the morph's clock
+      await p.waitForFunction(() => ['.sos-btn', '.field-tools', '.field-hint', '.field-sun'].every(s => [...document.querySelectorAll('#main > ' + s)].every(e => getComputedStyle(e).opacity === '1')));
       await check('utemodus');
       await ctx.close();
     }
@@ -3046,7 +3049,7 @@ test.describe('privat', () => {
   const wc = globalThis.crypto.subtle, enc8 = x => new TextEncoder().encode(x), b64 = u => Buffer.from(u).toString('base64url');
   const rand = n => globalThis.crypto.getRandomValues(new Uint8Array(n));
   const kdf = async (pw, salt) => wc.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:600000},
-    await wc.importKey('raw', enc8(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']), {name:'AES-GCM', length:256}, false, ['encrypt']);
+    await wc.importKey('raw', enc8(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']), {name:'AES-GCM', length:256}, false, ['encrypt', 'decrypt']);
   const gcm = async (key, bytes) => { const iv = rand(12); return {iv, ct:new Uint8Array(await wc.encrypt({name:'AES-GCM', iv}, key, bytes))}; };
 
   test('the strength line where a new password is chosen, shown from the start (0.25.0, 0.25.1)', async ({page, browser}) => {
@@ -3670,6 +3673,407 @@ test.describe('privat', () => {
     await expect(p.locator('#bkRStatus')).toHaveText('1 privat notat lagt til. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.');
     expect(await priv()).toEqual([true, 3]);
     await settle(p, err); await ctx.close();
+  });
+
+  /* ---------- the notes lock in the middle of something (0.99.29) ----------
+     One step of the encryption is held back until the test lets it go, so a lock, a sleeping phone or a tap can land in the
+     middle of it. nth: which of the coming ones, counted from now. Two different steps can be held at the same time. */
+  const gate = p => p.addInitScript(() => { const s = crypto.subtle, G = window.__gate = {left:{}, go:{}}; for (const f of ['deriveKey', 'decrypt', 'encrypt']){ const real = s[f].bind(s); s[f] = async (...a) => { const r = await real(...a); if (G.left[f] && --G.left[f] === 0) await new Promise(ok => { G.go[f] = ok; }); return r; }; } });
+  const hold = (p, f = 'deriveKey', nth = 1) => p.evaluate(([f, n]) => { window.__gate.left[f] = n; }, [f, nth]);
+  const held = (p, f = '') => p.waitForFunction(f => f ? !!window.__gate.go[f] : Object.keys(window.__gate.go).length > 0, f);
+  const letGo = (p, f = '') => p.evaluate(f => { const G = window.__gate, k = f || Object.keys(G.go)[0], go = G.go[k]; delete G.go[k]; go(); }, f);
+  // the phone puts the app to sleep and wakes it `ms` later; no clock runs meanwhile
+  const asleep = async (p, ms) => { await setHidden(p, true); await p.clock.setSystemTime(await p.evaluate(ms => Date.now() + ms, ms)); await setHidden(p, false); };
+  const HOURS = 3 * 3600000, OPEN = ti => ({hasText:ti});
+  const at = async (browser, st, opt = {}) => { const o = await phone(browser, {locale:opt.en ? 'en-GB' : 'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}}); if (opt.clock) await o.p.clock.install(); await gate(o.p); await seed(o.p, Object.assign({lists:[], introDone:true, lang:opt.en ? 'en' : 'no', bkLast:Date.now()}, st)); await o.p.goto(opt.url || './'); await expect(o.p.locator('#tabbar [data-tab]')).toHaveCount(5); return o; };
+  // this phone's own private notes, as the app stores them; `bad`: its text is damaged
+  const vault = async pw => {
+    const raw = rand(32), salt = rand(16), pr = {v:2, kdf:'pbkdf2-sha256', iter:600000, salt:b64(salt)}, dk = await wc.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const seal = async (key, bytes, aad) => { const iv = rand(12); return {iv:b64(iv), ct:new Uint8Array(await wc.encrypt({name:'AES-GCM', iv, additionalData:enc8(aad)}, key, bytes))}; };
+    const w = await seal(await kdf(pw, salt), raw, `varde-priv|2|${pr.kdf}|${pr.iter}|${pr.salt}`);
+    return {priv:Object.assign(pr, {iv:w.iv, wrap:b64(w.ct)}), note:async (ti, tx, bad) => { const ck = b64(rand(12)), e = await seal(dk, enc8(JSON.stringify({ti, tx})), 'varde-note|' + ck); if (bad) e.ct[0] ^= 1; return {id:'id-' + ti.replace(/\W/g, ''), t:1767000000000, priv:1, ck, iv:e.iv, ct:b64(e.ct), title:'', text:''}; }};
+  };
+  const own = async (n = ['Hytta', 'Bilen'], pw = PW) => { const v = await vault(pw); return {v, st:{priv:v.priv, notes:await Promise.all(n.map(ti => v.note(ti, 'tekst ' + ti)))}}; };
+  const file = (v, notes) => JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[], notes, priv:v.priv});
+  // a copy locked with a password, opened here
+  const openCopy = async (o, pw) => JSON.parse(Buffer.from(await wc.decrypt({name:'AES-GCM', iv:Buffer.from(o.iv, 'base64url'), additionalData:enc8([o.app, o.enc, o.kdf, o.iter, o.salt].join('|'))}, await kdf(pw, Buffer.from(o.salt, 'base64url')), Buffer.from(o.ct, 'base64url'))).toString('utf8'));
+  const titles = p => p.locator('#main .notes-ix .ix-t').allInnerTexts().then(a => a.map(x => x.trim()));
+  const LOCKED = 'Privat notat';
+  const toNotes = async p => { await goTab(p, 'notes'); if (await p.locator('#main [data-act="back"]').count()) await p.locator('#main [data-act="back"]').first().click(); await expect(p.locator('#main .notes-ix')).toBeVisible(); };
+  const unlock = async (p, pw = PW) => { await toNotes(p); await p.locator('#main .row-btns [data-act="privOpen"]').click(); await pwOk(p, pw); await expect(sheet(p)).toBeHidden(); await expect(p.locator('#main .row-btns [data-act="privLockNow"]')).toBeVisible(); };
+  const refused = async (p, pw) => { await toNotes(p); await p.locator('#main .row-btns [data-act="privOpen"]').click(); await pwOk(p, pw); await expect(p.locator('#pwSt')).toHaveText('Feil passord.'); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); };
+  const inSettings = async p => { await goTab(p, 'list'); await p.locator('#hdrSet').click(); await expect(p.locator('#main .priv-status')).toBeVisible(); };
+  const openBackup = async p => { await goTab(p, 'list'); if (!(await p.locator('[data-la="backup"]').count())) await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await expect(p.locator('#bkIn')).toBeVisible(); };
+  const bring = async (p, text) => { await openBackup(p); await p.locator('#bkIn').fill(text); await p.locator('#bkRestore').click(); };
+  const NEW_PW = 'helt-nytt-passord-4';
+  // «Bytt passord» in Innstillinger; wait: held back while the new password is worked out
+  const newPw = async (p, pw, wait) => { await p.locator('#main [data-act="privChange"]').click(); await expect(p.locator('#pw2')).toBeVisible(); if (wait) await hold(p); await pwOk(p, pw, true); if (wait) await held(p); };
+
+  test('«Bytt passord» with «Lås nå» in the middle: the new password opens every note that can be read, and the notes are locked (0.99.29)', async ({browser}) => {
+    // two whole notes; one of them damaged; and one that a backup with the same password brought back while the notes were open
+    for (const kind of ['whole', 'damaged', 'brought back']){
+      const {v, st} = await own(), extra = await v.note('Naustet', 'tekst');
+      if (kind === 'damaged') st.notes.unshift(await v.note('Ødelagt', 'tekst', true));
+      const {ctx, p, err} = await at(browser, st), want = {whole:['Hytta', 'Bilen'], damaged:[LOCKED, 'Hytta', 'Bilen'], 'brought back':['Hytta', 'Bilen', 'Naustet']}[kind];
+      await unlock(p);
+      if (kind === 'brought back'){ await bring(p, file(v, [extra])); await expect(p.locator('#bkRStatus'), kind).toHaveText('Lagt til: 1 notat.'); await p.locator('#overlay [data-s="cancel"]').click(); }
+      await inSettings(p); await newPw(p, NEW_PW, true);
+      await p.locator('#main [data-act="privLockNow"]').click(); await letGo(p);
+      await expect(p.locator('#toast'), kind).toContainText('Passordet er byttet');
+      await expect(p.locator('#main .priv-status'), kind).toHaveText('Private notater er låst.');
+      await reload(p); await refused(p, PW);
+      await unlock(p, NEW_PW); expect(await titles(p), kind).toEqual(want);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('«Bytt passord» with something else in the middle: a note that Angre brings back, or that is edited, can still be read, the old password opens nothing, and of two changes only one counts (0.99.29)', async ({browser}) => {
+    { // a private note is deleted, and brought back with Angre
+      const {st} = await own(), {ctx, p, err} = await at(browser, st); await unlock(p); await inSettings(p); await newPw(p, NEW_PW, true);
+      await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Bilen')).click(); await p.locator('#main [data-act="delNote"]').click(); await p.locator('#overlay [data-s="ok"]').click(); await p.locator('#toast button').click();
+      await expect.poll(async () => (await stored(p)).notes.length).toBe(2); await letGo(p);
+      await expect(p.locator('#toast')).toContainText('Passordet er byttet');
+      await reload(p); await refused(p, PW); await unlock(p, NEW_PW); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await settle(p, err); await ctx.close(); }
+    // an edit that is saved on the way, and one that is still being encrypted with the old key when the change is done
+    for (const late of [false, true]){
+      const {st} = await own(), {ctx, p, err} = await at(browser, st); await unlock(p); await inSettings(p); await newPw(p, NEW_PW, true);
+      await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Bilen')).click(); await p.locator('#main [data-act="editNote"]').first().click(); await p.locator('#main textarea').first().fill('endret tekst');
+      const ct = async () => (await stored(p)).notes[1].ct; let was = await ct(); if (late) await hold(p, 'encrypt'); await goTab(p, 'list');
+      if (late) await held(p, 'encrypt'); else await expect.poll(ct).not.toBe(was);
+      await letGo(p, 'deriveKey'); await expect(p.locator('#toast')).toContainText('Passordet er byttet');
+      if (late){ was = await ct(); await letGo(p, 'encrypt'); await expect.poll(ct).not.toBe(was); }
+      await reload(p); await refused(p, PW); await unlock(p, NEW_PW); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Bilen')).click(); await expect(p.locator('#main .note-body'), String(late)).toHaveText('endret tekst');
+      await settle(p, err); await ctx.close(); }
+    { // locked on the way, and opened with the old password: its answer comes after the change, when it is no longer right
+      const {st} = await own(), {ctx, p, err} = await at(browser, st); await unlock(p); await inSettings(p); await newPw(p, NEW_PW, true); await p.locator('#main [data-act="privLockNow"]').click();
+      await toNotes(p); await p.locator('#main .row-btns [data-act="privOpen"]').click(); await hold(p, 'decrypt'); await pwOk(p, PW); await held(p, 'decrypt'); await letGo(p, 'deriveKey');
+      await expect(p.locator('#toast')).toContainText('Passordet er byttet'); await letGo(p, 'decrypt');
+      await expect(p.locator('#pwSt')).toHaveText('Feil passord.'); expect(await titles(p)).toEqual([LOCKED, LOCKED]); await pwOk(p, NEW_PW); await expect(sheet(p)).toBeHidden(); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await settle(p, err); await ctx.close(); }
+    { // the machine sleeps with the app on the screen: the change is done, and the notes are locked at once
+      const {st} = await own(), {ctx, p, err} = await at(browser, st, {clock:true}); await unlock(p); await inSettings(p); await newPw(p, NEW_PW, true);
+      await p.clock.setSystemTime(await p.evaluate(ms => Date.now() + ms, HOURS)); await letGo(p);
+      await expect(p.locator('#toast')).toContainText('Passordet er byttet'); expect(await p.locator('#main .priv-status').textContent()).toBe('Private notater er låst.');
+      await unlock(p, NEW_PW); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await settle(p, err); await ctx.close(); }
+    { // a second change overtakes the first, which then comes to nothing and says so
+      const {st} = await own(), {ctx, p, err} = await at(browser, st); await unlock(p); await inSettings(p); await newPw(p, 'det-forste-byttet', true); await newPw(p, NEW_PW);
+      await expect(p.locator('#toast')).toContainText('Passordet er byttet'); await letGo(p);
+      await expect(p.locator('#panel p')).toHaveText('Passordet er ikke byttet. Det gamle gjelder fortsatt.'); await p.locator('#panel [data-s="ok"]').click(); await expect(sheet(p)).toBeHidden();
+      await reload(p); await refused(p, 'det-forste-byttet'); await unlock(p, NEW_PW); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await settle(p, err); await ctx.close(); }
+  });
+
+  test('«Bytt passord» that came to nothing says so: the notes locked first, or there was no room; the old password still opens them (0.99.29)', async ({browser}) => {
+    const TX = {no:{title:'Bytt passord', same:'Passordet er ikke byttet. Det gamle gjelder fortsatt.', lock:'Private notater er låst. ', full:'Kunne ikke lagre. Mobilen kan være full. Frigjør plass, og ta en sikkerhetskopi. '},
+      en:{title:'Change password', same:'The password has not been changed. The old one still applies.', lock:'Private notes are locked. ', full:'Could not save. The phone may be full. Free up space, and take a backup. '}};
+    for (const lang of ['no', 'en']){
+      const {st} = await own(), {ctx, p, err} = await at(browser, st, {clock:true, en:lang === 'en'}), X = TX[lang], box = p.locator('#panel');
+      const change = async () => { await inSettings(p); await p.locator('#main [data-act="privChange"]').click(); await expect(p.locator('#pw2')).toBeVisible(); };
+      await unlock(p); await change(); await fill2(p, NEW_PW, NEW_PW);
+      await setHidden(p, true); await p.clock.runFor(61000); await setHidden(p, false);   // away in a password manager, say
+      await expect(box.locator('h3')).toHaveText(X.title); await expect(box.locator('p')).toHaveText(X.lock + X.same); await expect(p.locator('#pw1')).toHaveCount(0);
+      await box.locator('[data-s="ok"]').click(); await expect(sheet(p)).toBeHidden();
+      // Avbryt says nothing
+      await unlock(p); await change(); await box.locator('[data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await expect(p.locator('#toast')).toBeHidden();
+      // no room: a change made just before could not be stored, so this cannot be either
+      await fillUp(p, 0); await newNote(p, 'Uten plass', 'langt '.repeat(200)); await p.clock.runFor(65000); await change(); await pwOk(p, NEW_PW, true);
+      await expect(box.locator('p')).toHaveText(X.full + X.same); await p.clock.runFor(50); expect(await p.locator('#toast').isVisible(), 'one message, not two').toBe(false);
+      await box.locator('[data-s="ok"]').click(); await expect(sheet(p)).toBeHidden();
+      await reload(p);
+      if (lang === 'no') await refused(p, NEW_PW);
+      await unlock(p); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('«Gjør privat» with no room for it: the note stays as it was, a message says so, and no password is left behind (0.99.29)', async ({browser}) => {
+    const {ctx, p, err} = await at(browser, {notes:[{id:'n1', title:'Vanlig', text:'står i klartekst', t:1}]});
+    await toNotes(p); await fillUp(p, 0);
+    const make = async first => { await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Vanlig')).click(); await p.locator('#main [data-act="notePriv"]').click(); if (first) await pwOk(p, PW, true); };
+    await make(true);
+    await expect(p.locator('#toast')).toContainText('Kunne ikke lagre'); await expect(p.locator('#main .note-full h2')).toHaveText('Vanlig'); await expect(p.locator('#main .note-full .lock-ic')).toHaveCount(0);
+    const st = await stored(p); expect([!!st.priv, st.notes.map(n => [!!n.priv, n.text])]).toEqual([false, [[false, 'står i klartekst']]]);
+    await goTab(p, 'list'); await p.locator('#hdrSet').click(); await expect(p.locator('#main .priv-status')).toHaveCount(0);
+    // with room it goes, and what is stored is encrypted
+    await p.evaluate(() => localStorage.removeItem('fill')); await toNotes(p); await make(true);
+    await expect(p.locator('#toast')).toContainText('privat og kryptert'); await expect.poll(() => p.evaluate(k => localStorage.getItem(k), KEY)).not.toContain('klartekst');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('an edit of a private note that there is no room for is told at once, also in the minute after another message (0.99.29)', async ({browser}) => {
+    const LONG = 'langt '.repeat(600), {st} = await own(['Hytta']), {ctx, p, err} = await at(browser, st), toast = p.locator('#toast'); await unlock(p); await fillUp(p, 2000);
+    // the first message, for an ordinary note, which is then deleted so that there is room for the rest again
+    await newNote(p, 'Uten plass', LONG); await expect(toast).toContainText('Kunne ikke lagre'); await p.locator('#main [data-act="delNote"]').click(); await p.locator('#overlay [data-s="ok"]').click(); await expect.poll(async () => (await stored(p)).notes.length).toBe(1); await expect(toast).not.toContainText('Kunne ikke lagre');
+    await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await p.locator('#main [data-act="editNote"]').first().click(); await p.locator('#main textarea').first().fill(LONG); await goTab(p, 'plan');
+    await expect(toast).toContainText('Kunne ikke lagre');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('«Gjør privat» with Angre in the middle: the note that is called private is private (0.99.29)', async ({browser}) => {
+    const {v, st} = await own(['Hytta']); st.notes.push({id:'n1', title:'Vanlig', text:'står i klartekst', t:1}, {id:'n2', title:'Slettes', text:'x', t:1});
+    const {ctx, p, err} = await at(browser, {priv:v.priv, notes:st.notes}), open = ti => p.locator('#main .notes-ix [data-act="openNote"]', OPEN(ti)).click(); await unlock(p);
+    await open('Slettes'); await p.locator('#main [data-act="delNote"]').click(); await p.locator('#overlay [data-s="ok"]').click(); await expect(p.locator('#toast button')).toBeVisible();
+    await open('Vanlig'); await hold(p, 'encrypt'); await p.locator('#main [data-act="notePriv"]').click(); await held(p); await p.locator('#toast button').click(); await expect.poll(async () => (await stored(p)).notes.length).toBe(3); await letGo(p);
+    await expect(p.locator('#toast')).toContainText('privat og kryptert'); await expect(p.locator('#main [data-act="notePubl"]')).toBeVisible();
+    const after = await stored(p); expect(after.notes.find(n => n.id === 'n1').priv).toBe(1); expect(JSON.stringify(after)).not.toContain('klartekst');
+    await settle(p, err); await ctx.close();
+  });
+
+  test('while the first private password is being made nobody makes another: a second tap is not taken, and a received note or a backup\'s notes wait for it (0.99.29)', async ({browser}) => {
+    const OTHER = 'det-andre-passordet', url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per'), copy = await privCopy(OTHER, [['Fra kopien', 'hemmelig']]);
+    for (const [kind, want] of [['a second tap', ['Vanlig']], ['a link', ['Møteplass', 'Vanlig']], ['a backup', ['Vanlig', 'Fra kopien']]]){
+      const {ctx, p, err} = await at(browser, {notes:[{id:'n1', title:'Vanlig', text:'tekst', t:1}]}), make = p.locator('#main [data-act="notePriv"]'); await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await make.click(); await expect(p.locator('#pw2')).toBeVisible();
+      await hold(p); await pwOk(p, PW, true); await held(p); await expect(sheet(p), kind).toBeHidden();
+      if (kind === 'a second tap') await make.click();
+      if (kind === 'a link'){ await bring(p, url); await pwOk(p, LINK_PW); await p.locator('#overlay [data-s="priv"]').click(); }   // a link that is pasted where a backup goes
+      if (kind === 'a backup'){ await bring(p, copy); await p.locator('#bkRPw').fill(OTHER); await p.locator('#bkRPwOk').click(); }
+      await p.waitForTimeout(400); await expect(p.locator('#pw2'), kind).toHaveCount(0); await letGo(p);
+      if (kind === 'a backup'){ await expect(p.locator('#bkRStatus')).toHaveText('1 privat notat lagt til.'); await p.locator('#overlay [data-s="cancel"]').click(); } else await expect(p.locator('#toast'), kind).toContainText('privat og kryptert');
+      await expect.poll(async () => (await stored(p)).notes.filter(n => n.priv).length, kind).toBe(want.length);
+      await reload(p); await unlock(p); expect(await titles(p), kind).toEqual(want);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('Angre brings back the old private notes while a new first password is being made: the new one comes to nothing and says so, and the old one opens them (0.99.29)', async ({browser}) => {
+    const url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per');
+    for (const kind of ['a note', 'a link']){
+      const {v, st} = await own(['Hytta']), {ctx, p, err} = await at(browser, {priv:v.priv, notes:[...st.notes, {id:'n1', title:'Vanlig', text:'tekst', t:1}]}); await toNotes(p);
+      await p.locator('#main .row-btns [data-act="privOpen"]').click(); await p.locator('#overlay [data-s="forgot"]').click(); await p.locator('#overlay [data-s="ok"]').click(); await expect(p.locator('#toast')).toContainText('Private notater slettet');
+      if (kind === 'a note'){ await p.locator('#main .notes-ix [data-act="openNote"]').click(); await p.locator('#main [data-act="notePriv"]').click(); }
+      else { await bring(p, url); await pwOk(p, LINK_PW); await p.locator('#overlay [data-s="priv"]').click(); }
+      await expect(p.locator('#pw2')).toBeVisible(); await hold(p); await pwOk(p, NEW_PW, true); await held(p); await p.locator('#toast button').click(); await expect.poll(async () => !!(await stored(p)).priv).toBe(true); await letGo(p);
+      await expect(p.locator('#panel h3'), kind).toHaveText('Lag passord for private notater'); await expect(p.locator('#panel p'), kind).toHaveText('Passordet er ikke byttet. Det gamle gjelder fortsatt.'); await p.locator('#panel [data-s="ok"]').click();
+      if (kind === 'a link'){ await expect(p.locator('#overlay h3')).toHaveText('Lås opp private notater'); await pwOk(p, PW); await expect(p.locator('#toast')).toContainText('privat og kryptert'); await reload(p); }
+      await refused(p, NEW_PW); await unlock(p); expect(await titles(p), kind).toEqual(kind === 'a link' ? ['Møteplass', 'Hytta', 'Vanlig'] : ['Hytta', 'Vanlig']);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('«Fjern passordet» while a note is being encrypted: the note stays as it was, since nothing would open it (0.99.29)', async ({browser}) => {
+    const {v} = await own([]), {ctx, p, err} = await at(browser, {priv:v.priv, notes:[{id:'n1', title:'Vanlig', text:'tekst', t:1}]}); await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await p.locator('#main [data-act="notePriv"]').click();
+    await hold(p, 'encrypt'); await pwOk(p, PW); await held(p); await goTab(p, 'list'); await p.locator('#hdrSet').click(); await p.locator('#main [data-act="privRemove"]').click(); await p.locator('#overlay [data-s="ok"]').click(); await expect.poll(async () => !!(await stored(p)).priv).toBe(false); await letGo(p);
+    await expect(p.locator('#toast')).toContainText('Kunne ikke lagre'); const n = (await stored(p)).notes[0]; expect([n.title, n.text, !!n.priv]).toEqual(['Vanlig', 'tekst', false]);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('the phone sleeps in the middle of a password check: the password opens nothing, and its box is empty (0.99.29)', async ({browser}) => {
+    const url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per'), OTHER = 'det-andre-passordet', copy = await privCopy(OTHER, [['Fra kopien', 'hemmelig']]);
+    const send = p => p.evaluate(() => document.querySelector('#panel [data-s="ok"]').click());
+    { // the own private notes; a short sleep still opens them
+      const {st} = await own(), {ctx, p, err} = await at(browser, st, {clock:true}); await toNotes(p);
+      for (const ms of [HOURS, 30000]){
+        if (!(await p.locator('#pw1').count())) await p.locator('#main .row-btns [data-act="privOpen"]').click();
+        await p.locator('#pw1').fill(PW); await hold(p); await send(p); await held(p); await asleep(p, ms); await letGo(p);
+        if (ms === HOURS){ await expect(p.locator('#pwSt')).toHaveText(''); await expect(p.locator('#pw1')).toHaveValue(''); expect(await titles(p)).toEqual([LOCKED, LOCKED]); expect((await stored(p)).privFail).toBeUndefined(); }
+        else { await expect(sheet(p)).toBeHidden(); expect(await titles(p)).toEqual(['Hytta', 'Bilen']); }
+      }
+      await settle(p, err); await ctx.close(); }
+    { // the first password, for an ordinary note: it becomes private, and is locked
+      const {ctx, p, err} = await at(browser, {notes:[{id:'n1', title:'Vanlig', text:'står i klartekst', t:1}]}, {clock:true}); await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await p.locator('#main [data-act="notePriv"]').click(); await expect(p.locator('#pw2')).toBeVisible();
+      await fill2(p, PW, PW); await hold(p); await send(p); await held(p); await asleep(p, HOURS); await letGo(p);
+      await expect(p.locator('#main .note-full h2')).toHaveText(LOCKED); await expect(p.locator('#main [data-act="privOpen"]')).toBeVisible(); expect(await p.evaluate(k => localStorage.getItem(k), KEY)).not.toContain('klartekst');
+      await p.locator('#main [data-act="privOpen"]').click(); await pwOk(p, PW); await expect(p.locator('#main .note-body')).toHaveText('står i klartekst');
+      await settle(p, err); await ctx.close(); }
+    { // a note from a link
+      const {ctx, p, err} = await at(browser, {}, {clock:true, url});
+      await p.locator('#pw1').fill(LINK_PW); await hold(p); await send(p); await held(p); await asleep(p, HOURS); await letGo(p);
+      await expect(p.locator('#pwSt')).toHaveText(''); await expect(p.locator('#pw1')).toHaveValue(''); await expect(p.locator('#overlay .sh-prev')).toHaveCount(0); expect(await p.content()).not.toContain('ved varden');
+      await pwOk(p, LINK_PW); await expect(p.locator('#overlay .sh-prev')).toContainText('ved varden');   // typed again, it opens
+      // added as a private note, with the sleep while the first password is made: it goes in, and is locked
+      await p.locator('#overlay [data-s="priv"]').click(); await expect(p.locator('#pw2')).toBeVisible(); await fill2(p, PW, PW); await hold(p); await send(p); await held(p); await asleep(p, HOURS); await letGo(p);
+      await expect(p.locator('#main .note-full h2')).toHaveText(LOCKED); await expect.poll(async () => (await stored(p)).notes.length).toBe(1);
+      await p.locator('#main [data-act="privOpen"]').click(); await pwOk(p, PW); await expect(p.locator('#main .note-body')).toHaveText('ved varden');
+      await settle(p, err); await ctx.close(); }
+    { // a backup's private notes, and the first password for them
+      const {ctx, p, err} = await at(browser, {}, {clock:true}); await bring(p, copy);
+      await p.locator('#bkRPw').fill(OTHER); await hold(p); await p.locator('#bkRPwOk').click(); await held(p); await asleep(p, HOURS); await letGo(p);
+      await expect(p.locator('#bkRPwOk')).toBeEnabled(); await expect(p.locator('#bkRPw')).toHaveValue(''); await expect(p.locator('#bkRPwSt')).toHaveText(''); await expect(p.locator('#overlay h3').first()).toHaveText('Sikkerhetskopi');
+      await p.locator('#bkRPw').fill(OTHER); await p.locator('#bkRPwOk').click(); await expect(p.locator('#overlay h3')).toHaveText('Lag passord for private notater');
+      await fill2(p, PW, PW); await hold(p); await send(p); await held(p); await asleep(p, HOURS); await letGo(p);
+      await toNotes(p); await expect(p.locator('#main .row-btns [data-act="privOpen"]')).toBeVisible(); expect(await titles(p)).toEqual([LOCKED]); await unlock(p); expect(await titles(p)).toEqual(['Fra kopien']);
+      await settle(p, err); await ctx.close(); }
+  });
+
+  test('a lock, or «Avbryt», while the notes are being opened leaves none of them open (0.99.29)', async ({browser}) => {
+    const {st} = await own(), {ctx, p, err} = await at(browser, st, {clock:true}); await toNotes(p);
+    const open = p.locator('#main .row-btns [data-act="privOpen"]');
+    // the first thing decrypted is the key, the second is the first note
+    await open.click(); await p.locator('#pw1').fill(PW); await hold(p, 'decrypt', 2); await p.locator('#overlay [data-s="ok"]').click(); await held(p); await asleep(p, 120000); await letGo(p);
+    await expect(p.locator('#pwSt')).toHaveText(''); expect(await titles(p)).toEqual([LOCKED, LOCKED]);
+    await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden();
+    for (const [step, nth] of [['deriveKey', 1], ['decrypt', 2]]){
+      await open.click(); await p.locator('#pw1').fill(PW); await hold(p, step, nth); await p.locator('#overlay [data-s="ok"]').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); expect(await titles(p), step).toEqual([LOCKED, LOCKED]); await letGo(p); await p.waitForTimeout(300);
+      await goTab(p, 'guide'); await toNotes(p); expect(await titles(p), step).toEqual([LOCKED, LOCKED]); await expect(open).toBeVisible();
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a password that is typed and never sent does not wait for ever (0.99.29)', async ({browser}) => {
+    const MIN = 60000;
+    // «Lås opp»: emptied after a minute in the background, after five minutes without a touch, and after a long sleep; not before
+    { const {st} = await own(), {ctx, p, err} = await at(browser, st, {clock:true}), box = p.locator('#pw1'); await toNotes(p); await p.locator('#main .row-btns [data-act="privOpen"]').click();
+      await box.fill(PW); await setHidden(p, true); await p.clock.runFor(30000); await setHidden(p, false); await expect(box).toHaveValue(PW);
+      await setHidden(p, true); await p.clock.runFor(MIN + 1000); await expect(box).toHaveValue(''); await setHidden(p, false); await expect(sheet(p)).toBeVisible();
+      await box.fill(PW); await p.clock.runFor(4 * MIN); await expect(box).toHaveValue(PW); await box.press('End'); await p.clock.runFor(4 * MIN); await expect(box).toHaveValue(PW); await p.clock.runFor(70000); await expect(box).toHaveValue('');
+      await box.press('End'); await p.clock.runFor(4 * MIN); await box.fill(PW); await p.clock.runFor(2 * MIN); await expect(box, 'filled in without a touch, as a password manager does').toHaveValue(PW);
+      await box.fill(PW); await asleep(p, HOURS); await expect(box).toHaveValue(''); await pwOk(p, PW); await expect(sheet(p)).toBeHidden(); expect(await titles(p)).toEqual(['Hytta', 'Bilen']);
+      await settle(p, err); await ctx.close(); }
+    // a password that is being made may be on its way into a password manager: five minutes, also in the background
+    { const {ctx, p, err} = await at(browser, {notes:[{id:'n1', title:'Vanlig', text:'tekst', t:1}]}, {clock:true}); await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await p.locator('#main [data-act="notePriv"]').click();
+      const both = async x => { await expect(p.locator('#pw1')).toHaveValue(x); await expect(p.locator('#pw2')).toHaveValue(x); };
+      await fill2(p, PW, PW); await expect(p.locator('#pw1M')).not.toContainText('Tips'); await setHidden(p, true); await p.clock.runFor(4 * MIN); await setHidden(p, false); await both(PW);
+      await asleep(p, 6 * MIN); await both(''); await expect(p.locator('#pw1M')).toContainText('Tips'); await expect(sheet(p)).toBeVisible();
+      await pwOk(p, PW, true); await expect(p.locator('#toast')).toContainText('privat og kryptert');
+      await settle(p, err); await ctx.close(); }
+    // the backup's boxes: the one that opens a copy, and the two for a new password. A copy that is locked already stays locked
+    { const {ctx, p, err} = await at(browser, {notes:[{id:'n1', title:'Vanlig', text:'tekst', t:1}]}, {clock:true}); await bring(p, await privCopy('det-andre-passordet', [['Fra kopien', 'hemmelig']]));
+      const a = p.locator('#bkRPw'), b = p.locator('#bkPw1'), c = p.locator('#bkPw2');
+      await a.fill('det-andre'); await p.locator('#bkPwOn').check(); await b.fill('kopi-passord-5'); await c.fill('kopi-passord-5');
+      await setHidden(p, true); await p.clock.runFor(2 * MIN); await setHidden(p, false); await expect(a).toHaveValue(''); await expect(b).toHaveValue('kopi-passord-5'); await expect(p.locator('#bkRPwBox')).toBeVisible();
+      await p.locator('#bkPwLock').click(); await expect(p.locator('#bkStatus')).toContainText('låst'); const sealed = await p.locator('#bkOut').inputValue(); expect(JSON.parse(sealed).enc).toBe(2);
+      await asleep(p, 6 * MIN); await expect(b).toHaveValue(''); await expect(c).toHaveValue(''); expect(await p.locator('#bkOut').inputValue()).toBe(sealed);
+      await settle(p, err); await ctx.close(); }
+    // the password for a link: with its box empty the note would go out without one, so it stays
+    { const {ctx, p, err} = await at(browser, {notes:[{id:'n1', title:'Vanlig', text:'tekst', t:1}]}, {clock:true}); await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await p.locator('#main [data-act="noteShare"]').click(); await p.locator('#panel [data-how="link"]').click();
+      await p.locator('#shPw').fill(LINK_PW); await p.clock.runFor(6 * MIN); await asleep(p, HOURS); await expect(p.locator('#shPw')).toHaveValue(LINK_PW);
+      await settle(p, err); await ctx.close(); }
+  });
+
+  test('a received note, or a backup\'s private notes, behind «Lås opp private notater» close like the notes themselves (0.99.29)', async ({browser}) => {
+    const url = await lockedLink(LINK_PW, 'Møteplass', 'ved varden', 'Per'), OTHER = 'det-andre-passordet', copy = await privCopy(OTHER, [['Fra kopien', 'hemmelig']]);
+    for (const kind of ['link', 'backup']) for (const how of ['idle', 'away']){
+      const {st} = await own(), {ctx, p, err} = await at(browser, st, {clock:true, url:kind === 'link' ? url : ''}), head = p.locator('#overlay h3'), say = `${kind}, ${how}`;
+      if (kind === 'link'){ await pwOk(p, LINK_PW); await p.locator('#overlay [data-s="priv"]').click(); } else { await bring(p, copy); await p.locator('#bkRPw').fill(OTHER); await p.locator('#bkRPwOk').click(); }
+      await expect(head, say).toHaveText('Lås opp private notater');
+      if (how === 'idle'){ await p.clock.runFor(4 * 60000); await expect(head, say).toHaveText('Lås opp private notater'); await p.clock.runFor(70000); } else { await setHidden(p, true); await p.clock.runFor(61000); await setHidden(p, false); }
+      await expect(sheet(p), say).toBeHidden(); expect((await stored(p)).notes.length, say).toBe(2);
+      if (kind === 'backup') await expect(p.locator('#toast'), say).toContainText('De private notatene ble ikke lagt til');
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('a tap while a backup\'s password is checked: the answer is dropped, and nothing goes wrong (0.99.29)', async ({browser}) => {
+    const OTHER = 'det-andre-passordet', first = await privCopy(OTHER, [['Første A', 'en'], ['Første B', 'to'], ['Første C', 'tre']]), second = await privCopy('et-tredje-passord', [['Andre', 'fire']]);
+    const {ctx, p, err} = await at(browser, {}), start = async () => { await bring(p, first); await p.locator('#bkRPw').fill(OTHER); await hold(p); await p.locator('#bkRPwOk').click(); await held(p); };
+    const none = async () => { await p.waitForTimeout(200); const st = await stored(p); expect([!!st.priv, (st.notes || []).length]).toEqual([false, 0]); };
+    await start(); await p.locator('#bkRPwSkip').click(); await letGo(p); await none(); await expect(p.locator('#bkRPwBox')).toBeHidden(); await expect(p.locator('#overlay h3').first()).toHaveText('Sikkerhetskopi'); await p.locator('#overlay [data-s="cancel"]').click();
+    await start(); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await letGo(p); await none(); await expect(sheet(p)).toBeHidden();
+    // another backup: its own password is asked for, and only its note goes in
+    await start(); await p.locator('#bkIn').fill(second); await p.locator('#bkRestore').click(); await letGo(p); await none();
+    await expect(p.locator('#bkRPwOk')).toBeEnabled(); await p.locator('#bkRPw').fill('et-tredje-passord'); await p.locator('#bkRPwOk').click(); await expect(p.locator('#overlay h3')).toHaveText('Lag passord for private notater'); await pwOk(p, PW, true);
+    await expect(p.locator('#toast')).toContainText('1 privat notat lagt til'); await toNotes(p); expect(await titles(p)).toEqual(['Andre']);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a backup with this phone\'s own password: a damaged note is counted while the notes are open, and the others are open at once (0.99.29)', async ({browser}) => {
+    const {v, st} = await own(['Hytta']), text = file(v, [st.notes[0], await v.note('Ødelagt', 'x', true), await v.note('Naustet', 'nøkkel over døra')]);
+    { const {ctx, p, err} = await at(browser, st); await unlock(p); await bring(p, text);
+      await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 1 notat. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.'); await p.locator('#overlay [data-s="cancel"]').click();
+      await toNotes(p); expect(await titles(p)).toEqual(['Hytta', 'Naustet']); await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Naustet')).click(); await expect(p.locator('#main .note-body')).toHaveText('nøkkel over døra');
+      // again: nothing new, and the damaged one is still mentioned
+      await bring(p, text); await expect(p.locator('#bkRStatus')).toHaveText('1 privat notat i kopien kunne ikke leses og ble ikke lagt til.'); expect((await stored(p)).notes.length).toBe(2);
+      await settle(p, err); await ctx.close(); }
+    // locked, nobody can know: they go in as they are. Once the notes are open the damaged one says so, and an older backup brings it back whole
+    for (const lang of ['no', 'en']){
+      const {ctx, p, err} = await at(browser, st, {en:lang === 'en'}), [ADDED, BAD, NOTE] = {no:['Lagt til: 2 notater.', 'Notatet er skadet og kan ikke leses. Det kan ligge uskadet i en eldre sikkerhetskopi.', LOCKED], en:['Added: 2 notes.', 'The note is damaged and cannot be read. An older backup may still have it whole.', 'Private note']}[lang], page = p.locator('#main');
+      await bring(p, text); await expect(p.locator('#bkRStatus')).toHaveText(ADDED); await p.locator('#overlay [data-s="cancel"]').click();
+      await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').nth(1).click(); await expect(page.locator('[data-act="privOpen"]')).toHaveCount(1); await expect(page).not.toContainText(BAD);   // locked: like any other
+      await unlock(p); expect(await titles(p)).toEqual(['Hytta', NOTE, 'Naustet']);
+      await p.locator('#main .notes-ix [data-act="openNote"]').nth(1).click(); await expect(page).toContainText(BAD); await expect(page.locator('[data-act="privOpen"]')).toHaveCount(0); await expect(page.locator('[data-act="delNote"]')).toHaveCount(1);
+      if (lang === 'no'){ await bring(p, file(v, [await v.note('Ødelagt', 'hel igjen')])); await p.locator('#overlay [data-s="cancel"]').click(); await toNotes(p); expect(await titles(p)).toEqual(['Hytta', NOTE, 'Naustet', 'Ødelagt']); }
+      await settle(p, err); await ctx.close(); }
+  });
+
+  test('a backup sheet that closes while the private notes in the backup are tried: the backup goes in, and a message says so (0.99.29)', async ({browser}) => {
+    const {v, st} = await own(['Hytta']), {ctx, p, err} = await at(browser, st); await unlock(p);
+    const text = JSON.stringify(Object.assign(JSON.parse(file(v, [st.notes[0], await v.note('Naustet', 'tekst')])), {lists:[{name:'Fra kopien', cats:[{name:'', items:[{text:'Telt'}]}]}]}));
+    await openBackup(p); await p.locator('#bkIn').fill(text); await hold(p, 'decrypt'); await p.locator('#bkRestore').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await letGo(p);
+    await expect(p.locator('#toast')).toContainText('Lagt til: 1 liste, 1 notat'); await expect(p.locator('#main')).toContainText('Fra kopien');
+    await toNotes(p); expect(await titles(p)).toEqual(['Hytta', 'Naustet']);
+    // something was left out: a box to read, which waits for OK
+    await openBackup(p); await p.locator('#bkIn').fill(file(v, [await v.note('Bua', 'x'), await v.note('Ødelagt', 'x', true)])); await hold(p, 'decrypt'); await p.locator('#bkRestore').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await letGo(p);
+    await expect(p.locator('#panel p')).toHaveText('Lagt til: 1 notat. 1 privat notat i kopien kunne ikke leses og ble ikke lagt til.'); await p.locator('#panel [data-s="ok"]').click();
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a backup that is tried when the notes lock goes in locked, and one that is made wrong on purpose is refused with a message (0.99.29)', async ({browser}) => {
+    const {v, st} = await own(['Hytta']), {ctx, p, err} = await at(browser, st, {clock:true}); await unlock(p);
+    await openBackup(p); await p.locator('#bkIn').fill(file(v, [await v.note('Naustet', 'tekst')])); await hold(p, 'decrypt'); await p.locator('#bkRestore').click(); await held(p); await setHidden(p, true); await p.clock.runFor(61000); await setHidden(p, false); await letGo(p);
+    await expect(p.locator('#bkRStatus')).toHaveText('Lagt til: 1 notat.'); await p.locator('#overlay [data-s="cancel"]').click(); await toNotes(p); expect(await titles(p)).toEqual([LOCKED, LOCKED]);
+    await unlock(p); expect(await titles(p)).toEqual(['Hytta', 'Naustet']);
+    // the round count is a thing that cannot be read as a number
+    const wrong = JSON.parse(file(v, [await v.note('Bua', 'x')])); wrong.priv = Object.assign({}, wrong.priv, {iter:{valueOf:1, toString:1}}); await bring(p, JSON.stringify(wrong));
+    await expect(p.locator('#bkRStatus')).toContainText('Ingenting ble lagt til'); expect((await stored(p)).notes.length).toBe(2);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a copy that is taken after a restore, in the same sheet, holds what was restored; one that was locked before it must be locked again (0.99.29)', async ({browser}) => {
+    const OTHER = 'det-andre-passordet', COPY_PW = 'kopi-passord-5', {st} = await own(['Hytta']), {ctx, p, err} = await at(browser, st); await unlock(p); await openBackup(p);
+    const say = p.locator('#bkStatus'), rsay = p.locator('#bkRStatus'), out = async () => JSON.parse(await p.locator('#bkOut').inputValue()), restore = async o => { await p.locator('#bkIn').fill(typeof o === 'string' ? o : JSON.stringify(o)); await p.locator('#bkRestore').click(); };
+    const save = async () => { const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#bkSave').click()]); return JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8')); }, list = name => ({app:'trip-checklist', version:4, t:1, lists:[{name, cats:[{name:'Ting', items:[{text:'Telt'}]}]}], notes:[]});
+    await restore(list('Første')); await expect(rsay).toHaveText('Lagt til: 1 liste.');
+    const now = await p.evaluate(() => Date.now()), first = await save(); expect(first.lists.map(l => l.name)).toEqual(['Første']); expect(first.t, 'made when it is taken').toBeGreaterThanOrEqual(now); await expect(say).toContainText('Filen er laget');
+    // locked with a password: a restore that adds nothing leaves it locked; one that adds something opens it, and «Lås kopien» comes first
+    const lock = async () => { await p.locator('#bkPwLock').click(); await expect(say).toContainText('Kopien er låst'); expect((await out()).enc).toBe(2); };
+    await p.locator('#bkPwOn').check(); await p.locator('#bkPw1').fill(COPY_PW); await p.locator('#bkPw2').fill(COPY_PW); await lock();
+    await restore(list('Første')); await expect(rsay).toHaveText('Alt i denne sikkerhetskopien finnes her fra før.'); await expect(say).toContainText('Kopien er låst'); expect((await out()).enc).toBe(2);
+    for (const [what, go, n] of [['a list', () => restore(list('Andre')), 1], ['private notes', async () => { await restore(await privCopy(OTHER, [['Fra kopien', 'hemmelig']])); await p.locator('#bkRPw').fill(OTHER); await p.locator('#bkRPwOk').click(); await expect(rsay).toHaveText('1 privat notat lagt til.'); }, 2]]){
+      await go(); await expect(say, what).toBeHidden(); const o = await out(); expect([o.lists.map(l => l.name), o.notes.length], what).toEqual([['Første', 'Andre'], n]);
+      await p.locator('#bkSave').click(); await expect(say, what).toHaveText('Trykk Lås kopien først, eller slå av passordet.'); await lock();
+    }
+    expect((await save()).enc).toBe(2);
+    // something is restored while the copy is being locked: it is not called locked. Then the sheet closes on the way
+    await p.locator('#bkPw1').fill(COPY_PW + 'x'); await p.locator('#bkPw2').fill(COPY_PW + 'x'); await hold(p); await p.locator('#bkPwLock').click(); await held(p); await restore(list('Tredje')); await expect(rsay).toHaveText('Lagt til: 1 liste.'); await letGo(p);
+    await expect(p.locator('#bkPwLock')).toBeEnabled(); await expect(say).toBeHidden(); expect((await out()).lists.map(l => l.name)).toEqual(['Første', 'Andre', 'Tredje']);
+    // the same when another password is typed, in one box or the other, or the password is turned off, in the second it takes
+    const names = (...n) => ({app:'trip-checklist', version:4, t:1, lists:[], notes:[], noteColors:n});
+    for (const [what, act] of [['another password', () => p.locator('#bkPw1').fill(COPY_PW)], ['another in the second box', () => p.locator('#bkPw2').fill(COPY_PW)], ['turned off', () => p.locator('#bkPwOn').uncheck()], ['colour names alone', () => restore(names('Fiske'))]]){
+      await hold(p); await p.locator('#bkPwLock').click(); await held(p); await act(); await letGo(p); await expect(p.locator('#bkPwLock'), what).toBeEnabled(); await expect(say, what).toBeHidden(); expect((await out()).enc, what).toBeUndefined();
+      await p.locator('#bkPwOn').check(); for (const id of ['#bkPw1', '#bkPw2']) await p.locator(id).fill(COPY_PW + 'x');
+    }
+    // colour names alone, after the copy was locked: the restore has nothing to tell, but the copy lacks them
+    await lock(); await restore(names('Fiske', 'Turer')); await expect(rsay).toHaveText('Alt i denne sikkerhetskopien finnes her fra før.');
+    await p.locator('#bkSave').click(); await expect(say).toHaveText('Trykk Lås kopien først, eller slå av passordet.'); await lock();
+    expect((await openCopy(await save(), COPY_PW + 'x')).noteColors.slice(0, 3)).toEqual(['Fiske', 'Turer', '']);
+    await hold(p); await p.locator('#bkPwLock').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await letGo(p); await p.waitForTimeout(200);
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const what of ['«Bytt passord»', '«Gjør privat»', 'a slow restore']) test(`a locked copy holds what is here when it is taken: ${what} is done while the sheet is open, before the copy is locked or after (0.99.29)`, async ({browser}) => {
+    const COPY_PW = 'kopi-passord-5', {v, st} = await own(['Hytta']);
+    const [start, go, done] = {
+      '«Bytt passord»': [st, async p => { await unlock(p); await inSettings(p); await newPw(p, NEW_PW, true); }, 'Passordet er byttet'],
+      '«Gjør privat»': [{notes:[{id:'n1', title:'Kode', text:'hemmelig', t:1767000000000}]}, async p => { await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await hold(p); await p.locator('#main [data-act="notePriv"]').click(); await pwOk(p, PW, true); await held(p); }, 'privat og kryptert'],
+      'a slow restore': [st, async p => { await unlock(p); await openBackup(p); await p.locator('#bkIn').fill(file(v, [await v.note('Naustet', 'tekst')])); await hold(p, 'decrypt'); await p.locator('#bkRestore').click(); await held(p); await p.locator('#overlay [data-s="cancel"]').click(); }, 'Lagt til: 1 notat']
+    }[what];
+    for (const when of ['before', 'after']){
+      const {ctx, p, err} = await at(browser, start), say = p.locator('#bkStatus'), lock = async () => { await p.locator('#bkPwLock').click(); await expect(say, when).toContainText('Kopien er låst'); };
+      await go(p); await expect(sheet(p)).toBeHidden(); await openBackup(p); await p.locator('#bkPwOn').check(); for (const id of ['#bkPw1', '#bkPw2']) await p.locator(id).fill(COPY_PW);
+      if (when === 'after') await lock();
+      await letGo(p); await expect(p.locator('#toast'), when).toContainText(done);
+      if (when === 'after'){ await p.locator('#bkSave').click(); await expect(say, when).toHaveText('Trykk Lås kopien først, eller slå av passordet.'); }
+      await lock(); const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#bkSave').click()]);
+      // everything that is stored now is in the copy, so its private notes open with the password they have now
+      const c = await openCopy(JSON.parse(fs.readFileSync(await dl.path(), 'utf8')), COPY_PW), now = await stored(p);
+      for (const k of ['lists', 'notes', 'priv']) expect(c[k], `${when}: ${k}`).toEqual(now[k]);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('after the automatic lock the browser does not keep the note that was on the screen (0.99.29)', async ({browser}) => {
+    // the browser keeps the last text a pattern matched in; a text with an & is one, since the app writes it as &amp;
+    const TEXT = 'nøkkel & kart', last = p => p.evaluate(() => RegExp.$_);
+    for (const where of ['note', 'plan']){
+      const v = await vault(PW), {ctx, p, err} = await at(browser, {priv:v.priv, notes:[await v.note('Hytta', TEXT)]}, {clock:true});
+      await unlock(p); await p.locator('#main .notes-ix [data-act="openNote"]').click(); await expect(p.locator('#main .note-body')).toHaveText(TEXT);
+      if (where === 'plan') await goTab(p, 'plan');
+      expect(await last(p), where).toContain(TEXT); await p.clock.runFor(6 * 60000); expect(await last(p), where).not.toContain('nøkkel');
+      await settle(p, err); await ctx.close();
+    }
   });
 
   test('Utemodus and Regnlås never ask for the password', async ({browser}) => {
@@ -18135,6 +18539,77 @@ test.describe('alt eller ingenting 0.99.28', () => {
     await expect(p2.locator('#bkRStatus')).toContainText('tallene i Planlegg');
     expect(pick(await stored(p2))).toEqual(set);
     await settle(p, err); await ctx.close(); await settle(p2, err2); await c2.close();
+  });
+});
+
+/* ---------- a full phone, and a very old backup ----------
+   Nothing is mocked: the storage is really filled up (fillUp()), and the app is given more than there is room for. */
+test.describe('full mobil 0.99.29', () => {
+  const stored = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY), FAIL = 'Kunne ikke lagre';
+  const ST = () => ({v:2, introDone:true, lang:'no', headMig:1, noteOrder:1, bkLast:Date.now(), std:{done:{}, modes:{}, light:{}, open:{}}, main:'A', notes:[], lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[{id:'c1', name:'Sekk', open:true, items:Array.from({length:6}, (_, i) => ({id:'i' + i, text:'Ting ' + i, done:false}))}]}]});
+  const open = async browser => { const o = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}}); await o.p.clock.install(); await startApp(o.p, ST()); return o; };
+  const longNote = async p => { await goTab(p, 'notes'); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteTitle').fill('Uten plass'); await p.locator('#noteText').fill('langt '.repeat(300)); await p.locator('#overlay [data-s="ok"]').click(); };
+
+  test('the message comes when a change is lost, not when only the page changes, and again after a minute', async ({browser}) => {
+    const {ctx, p, err} = await open(browser), toast = p.locator('#toast'), fold = p.locator('#main section[data-cat="c1"] .cat-head'), closed = () => p.locator('#main section[data-cat="c1"]').evaluate(e => e.classList.contains('closed'));
+    await fillUp(p, 0);
+    // asked at once, since an assertion that waits also passes when the message has come and gone
+    const silent = async what => { await p.clock.runFor(50); expect(await toast.isVisible(), what).toBe(false); };
+    for (const k of ['notes', 'plan', 'guide', 'compass', 'list']){ await goTab(p, k); await silent(k); }
+    await longNote(p); await expect(toast).toContainText(FAIL); await p.clock.runFor(70000); await expect(toast).toBeHidden();
+    // folds: a group in Guider, a section in a guide, a category on Pakkliste, and the list box in Utemodus
+    await goTab(p, 'guide'); await openRow(p, 'firstaid'); await silent('a group in Guider'); await p.locator('#main details > summary').first().click(); await silent('a section in a guide');
+    await goTab(p, 'list'); if (await closed()) await fold.click(); await fold.click(); await fold.click(); await silent('a category');
+    // the first tick, more than a minute after the message, says it again; one a few seconds later does not; and so on
+    const tick = async i => { await p.locator(`#main li.item[data-item="i${i}"] [data-act="toggleItem"]`).click(); await p.clock.runFor(50); const said = await toast.isVisible(); await p.clock.runFor(5000); return said; };
+    expect([await tick(0), await tick(1)]).toEqual([true, false]); await p.clock.runFor(60000); expect([await tick(2), await tick(3)]).toEqual([true, false]);
+    await p.locator('#main [data-act="fieldToggle"]').click(); await p.clock.runFor(70000); await expect(toast).toBeHidden(); await p.locator('#main [data-act="fieldList"]').first().click(); await silent('the list box in Utemodus'); await p.locator('#main [data-act="fieldToggle"]').click(); await p.clock.runFor(5000);
+    // with room again the next tick stores them all, and says nothing
+    await p.evaluate(() => localStorage.removeItem('fill')); await p.locator('#main li.item[data-item="i0"] [data-act="toggleItem"]').click(); await silent('room again');
+    const st = await stored(p); expect([st.lists[0].cats[0].items.map(i => !!i.done), st.notes.map(n => n.title)]).toEqual([[false, true, true, true, false, false], ['Uten plass']]);
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const [what, act, id] of [['«Lag egen kopi»', 'copy', 'std'], ['«Til notat»', 'toNote', 'A']]) test(`${what} with no room has Angre the first time too`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser), n = async () => { const [l, m] = await p.evaluate(() => [document.querySelectorAll('#main .listcard, #main [data-sel]').length, 0]); return l; };
+    await fillUp(p, 0); await goTab(p, 'list'); await p.locator('#listBtn').click(); await expect(p.locator('#main [data-sel="A"]')).toBeVisible();
+    const before = await n(), b = p.locator(`#main [data-la="${act}"][data-id="${id}"]`); if (!(await b.isVisible())) await p.locator(`#main [data-sel="${id}"]`).click(); await b.click();
+    if (act === 'copy'){ await expect(p.locator('#askInput')).toBeVisible(); await p.locator('#overlay [data-s="ok"]').click(); }
+    await expect(p.locator('#main [data-act="back"]').first()).toBeVisible(); await p.clock.runFor(100);
+    await expect(p.locator('#toast')).toContainText(FAIL); await p.locator('#toast button').click();
+    const st = await stored(p); expect([st.lists.map(l => l.name), st.notes.length]).toEqual([['Tur'], 0]);
+    await goTab(p, 'notes'); await expect(p.locator('#main .notes-ix')).toHaveCount(0); await goTab(p, 'list'); await p.locator('#listBtn').click(); await expect(p.locator('#main [data-sel="A"]')).toBeVisible(); expect(await n()).toBe(before);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('an answer that comes after the backup sheet has closed never takes away what is being typed', async ({browser}) => {
+    // the file is read slowly, as one from a cloud drive can be; meanwhile the sheet is closed and something else is being typed
+    const tooBig = JSON.stringify({app:'trip-checklist', version:4, t:1, lists:[{name:'For stor', cats:Array.from({length:301}, (_, i) => ({name:'k' + i, items:[]}))}], notes:[]}), link = '#note=j' + Buffer.from(JSON.stringify({v:1, k:'note', ti:'Fra lenken', tx:'tekst', n:''})).toString('base64url');
+    const typing = {
+      'a new note': async p => { await goTab(p, 'notes'); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteText').fill('halvferdig'); return st => st.notes.some(n => n.text === 'halvferdig'); },
+      'the name of a list': async p => { await p.locator('#main [data-la="new"]').click(); await p.locator('#overlay .choices button').first().click(); await expect(p.locator('#askInput')).toBeFocused(); await p.locator('#askInput').fill('Ny tur'); return st => st.lists.some(l => l.name === 'Ny tur'); }
+    };
+    for (const [file, said] of [[tooBig, '1 liste var for stor og ble ikke lagt til.'], [link, 'Legg til i notatene dine?']]) for (const [what, type] of Object.entries(typing)){
+      const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}}), name = `${what}, ${said}`; await startApp(p, ST());
+      await p.evaluate(() => { const read = FileReader.prototype.readAsText; FileReader.prototype.readAsText = function(f){ window.__read = () => read.call(this, f); }; });
+      await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click(); await p.locator('#bkFileIn').setInputFiles({name:'kopi.txt', mimeType:'text/plain', buffer:Buffer.from(file)}); await p.waitForFunction(() => !!window.__read);
+      await p.locator('#overlay [data-s="cancel"]').click(); await expect(p.locator('#overlay')).toBeHidden();
+      const kept = await type(p); expect(kept(await stored(p)), name).toBe(false);
+      await p.evaluate(() => window.__read()); await expect(p.locator('#panel'), name).toContainText(said); expect(kept(await stored(p)), name).toBe(true);
+      await p.locator('#overlay [data-s="ok"], #overlay [data-s="cancel"]').first().click(); await expect(p.locator('#overlay')).toBeHidden(); expect(kept(await stored(p)), name).toBe(true);
+      await settle(p, err); await ctx.close();
+    }
+  });
+
+  test('a very old backup with the same note in a list and in the notepad keeps the notepad\'s pin, colour and sender', async ({browser}) => {
+    const {ctx, p, err} = await open(browser);
+    await goTab(p, 'list'); await p.locator('#listBtn').click(); await p.locator('[data-la="backup"]').click();
+    const text = JSON.stringify({app:'trip-checklist', version:2, t:1, lists:[{id:'x', name:'Gammel', notes:'sto i listen', cats:[{id:'c', name:'Ting', items:[{id:'i', text:'Øks'}]}]}, {id:'y', name:'Bare i listen', notes:'uten make', cats:[]}], notes:[{id:'n', title:'Gammel', text:'sto i listen', t:5, pin:true, c:3, rcv:{n:'Kari', t:5}}]});
+    for (const say of ['Lagt til: 2 lister, 2 notater.', 'Alt i denne sikkerhetskopien finnes her fra før.']){
+      await p.locator('#bkIn').fill(text); await p.locator('#bkRestore').click(); await expect(p.locator('#bkRStatus')).toHaveText(say);
+      expect((await stored(p)).notes.map(({title, text, pin, c, rcv}) => [title, text, !!pin, c || 0, (rcv || {}).n || ''])).toEqual([['Gammel', 'sto i listen', true, 3, 'Kari'], ['Bare i listen', 'uten make', false, 0, '']]);
+    }
+    await settle(p, err); await ctx.close();
   });
 });
 

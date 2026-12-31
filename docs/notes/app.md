@@ -2,6 +2,17 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## A full phone says so every time (build 269, 0.99.29)
+From the security review of build 268. Approved 31 Dec 2026.
+- **The fault:** `persist()` gave its message once while the app was open. A new page is stored too (`lastNav`), so it could use up the message at a moment when nothing was lost, and ticks made afterwards were gone at the next start.
+- **Now** the message comes again for as long as changes are lost, at most once a minute (`SAVE_WARN_MS`), and only for real changes. What only changes what you see saves quietly: the page (`render()`) and every fold (`saveView()`, now also Guider's groups and the list box in Utemodus, and the `toggle` listener).
+- **Angre the first time too:** «Lag egen kopi» and «Til notat» open a new page right after their message with Angre, and the page's own message took its place.
+- **A message that something is done comes only after it is stored.** «Bytt passord» and «Gjør privat» said it was done on a full phone, though it was not (see `notes-tab.md`). A standing rule from here, in CLAUDE.md under «All or nothing».
+- **A copy holds what is here when it is taken.** The backup sheet made its text when it opened, so a file made after a restore in the same sheet lacked what had just come in. On a new phone it was empty, while the sheet said «Filen er laget» and the reminder started over. `renew()` makes the text again after a restore, and when the copy is shared, saved or copied. One that is locked cannot be made again without its password, so `isNow()` compares the text that was locked with what is here, apart from the time it was made. When something has changed, the copy opens again (`renewed()`) and waits for «Lås kopien»: a restore in the same sheet, something from outside it that is done while it is open («Bytt passord», «Gjør privat», a slow restore from an earlier sheet), or colour names alone, which the restore has no words for. Locking takes about a second: if something changes, another password is typed in one of the boxes or the password is turned off meanwhile, the copy is not called locked. (Found by the two reviews of this build.)
+- **A late answer never takes away what is being typed.** A restore goes on when its sheet is closed, and a file from a cloud drive can take its time. When the answer is a box to read (`infoBox()`), or the file holds a link, the typing sheet that is open by then closes as with ✕, so a half-written note or a new name is saved first. (The box was new in this build; the link took the text away before it too.)
+- **A very old backup** with the same note in a list and in the notepad: the notepad's own goes in first, so its pin, colour and sender are kept.
+- Smoke tests: `full mobil 0.99.29`.
+
 ## All or nothing: a safer restore (build 268, 0.99.28)
 From the quarter-end review of 30 Dec 2026. Approved 31 Dec 2026.
 - **The fault:** `bkRestore()` put the content into `state` and saved afterwards. A backup with more than there is room for stayed in memory after «Kunne ikke lagre», so every later save in that session failed too, and new ticks and notes were gone at the next start. Content that throws, such as `{"text":{"toString":1,"valueOf":1}}`, stopped it halfway with no message, and the next save stored the half.
