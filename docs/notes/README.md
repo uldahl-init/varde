@@ -2,7 +2,7 @@
 
 How each feature works and why, by build. The rules are in `CLAUDE.md`; open only the file a task needs, or find a section with `grep -rn "## <title>" docs/notes`. Text moved from `CLAUDE.md` on 5 Dec 2026 and split by topic the same day, word for word. A new build adds its section to the file for its topic (newest first where the file is ordered that way).
 
-## `testing.md` – Smoke test and test history (104 KB)
+## `testing.md` – Smoke test and test history (106 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
@@ -37,6 +37,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
 ## `notes-tab.md` – Notater, private notes and encryption (39 KB)
+- «Gjør privat» while the note is being changed, and private notes in two windows (build 270, 0.99.30)
 - A password that is changed, checked or left lying (build 269, 0.99.29)
 - The sender's name in an edit, and a received note that closes (build 268, 0.99.28)
 - «Til notat» pressed again makes no copy (build 205, 0.78.1)
@@ -143,7 +144,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - A new guide, Posisjon og koordinater, after Kart og kompass: the numbers in Nødmodus, three formats, reading them out, AML, UTM (with a new section in Kart og kompass), satellite SOS in Mobilen på tur (build 194, 0.73.0)
 - Word links and afterglow (build 111, 0.37.0)
 
-## `look.md` – Look and feel: skins, light, folds, messages (80 KB)
+## `look.md` – Look and feel: skins, light, folds, messages (81 KB)
+- Fainter seeds in Sommereng's header in light mode (build 270, 0.99.30)
 - The fire in the forest: a second Bål, chosen with a switch in Innstillinger, an old stone ring among the trees with its own sound; the first one untouched (build 266, 0.99.26)
 - The quiet backgrounds behind the pages: one drawing per look instead of a tile, the grey text on them, the way back to an old one (build 265, 0.99.25)
 - The looks as places in full screen: eight drawn places by day and by night, with a sound that follows the picture; the originals kept in design/looks-original/ (build 264, 0.99.24)
@@ -182,7 +184,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (64 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (69 KB)
+- The app open in more than one window (build 270, 0.99.30)
 - A full phone says so every time (build 269, 0.99.29)
 - All or nothing: a safer restore (build 268, 0.99.28)
 - Lasting choices in the backup (build 263, 0.99.23)

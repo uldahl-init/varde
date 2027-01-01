@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G8tjzOg+ES6GFcmZCf6e/eCTloI7kuf18MLrX+nBcuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OygRJlaGdcVTHrrBFWujB58UO/cBPnyIRnwzpTv4mzE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1743,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.29';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 269;         // raised on every commit, together with CACHE ('varde-b269') in sw.js
+const APP_VERSION = '0.99.30';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 270;         // raised on every commit, together with CACHE ('varde-b270') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1836,9 +1836,10 @@ const UI = {
     bkShare:'Share', bkSave:'Save as file', bkShared:'Backup shared.', bkSaved:'File made. Look in your downloads.', bkShow:'Show the backup as text',
     bkCopy:'Copy', bkCopied:'Backup copied. Paste it somewhere safe, for example in an e-mail to yourself.', bkManual:'Select the text and copy it manually.', bkShareFail:'Sharing did not work on this phone. Use Save as file or Copy instead.', bkDoneShare:'Shared', bkDoneSave:'Saved', bkDoneCopy:'Copied', restore:'Restore',
     bkPaste:'Paste a backup or a shared link here', bkFile:'Choose file', bkAdd:'Add from the text', bkCut:'The text seems to have been cut off. Use Choose file to read the backup straight from the file.', bkRestoreNote:'Restoring adds what is missing and never overwrites anything.',
-    bkAddedAll:a=>'Added: ' + [a.l && `${a.l} list${a.l>1?'s':''}`, a.n && `${a.n} note${a.n>1?'s':''}`, a.w && `${a.w} in Pack weight`, a.k && `${a.k} link${a.k>1?'s':''}`, a.p && 'the figures in Plan'].filter(Boolean).join(', ') + '.',
+    bkAddedAll:a=>'Added: ' + [a.l && `${a.l} list${a.l>1?'s':''}`, a.n && `${a.n} note${a.n>1?'s':''}`, a.w && `${a.w} in Pack weight`, a.k && `${a.k} link${a.k>1?'s':''}`, a.p && 'the figures in Plan', a.c && 'colour names'].filter(Boolean).join(', ') + '.',
     bkNothing:'Everything in this backup is already here.',
     addFull:'Nothing was added: there is no room on the phone. Your lists and notes are as before.', addBad:'Nothing was added: the file is damaged. Your lists and notes are as before.',
+    otherWin:'Loaded changes from another window',
     saveFail:'Could not save. The phone may be full. Free up space, and take a backup.',
     rescueQ:'Saved data could not be read', rescueMsg:'The app has started with an empty list. A copy of the old data is kept on this phone. If you have a backup, restore it under Back up or restore.',
     rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing for now. Under Back up or restore, copy the data, then choose «Start with an empty list». Deleting older copies there can also free up space', rescueFresh:'Start with an empty list', rescueFreshQ:'The data that could not be read is deleted from this phone, and the app saves again. Have you copied it?', rescueDelQ:'Delete the copy of the data that could not be read?',
@@ -2107,9 +2108,10 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     bkShare:'Del', bkSave:'Lagre som fil', bkShared:'Sikkerhetskopien er delt.', bkSaved:'Filen er laget. Se i nedlastingene dine.', bkShow:'Vis sikkerhetskopien som tekst',
     bkCopy:'Kopier', bkCopied:'Sikkerhetskopien er kopiert. Lim den inn et trygt sted, for eksempel i en e-post til deg selv.', bkManual:'Merk teksten og kopier den manuelt.', bkShareFail:'Deling virket ikke på denne mobilen. Bruk Lagre som fil eller Kopier i stedet.', bkDoneShare:'Delt', bkDoneSave:'Lagret', bkDoneCopy:'Kopiert', restore:'Gjenopprett',
     bkPaste:'Lim inn en sikkerhetskopi eller en delt lenke her', bkFile:'Velg fil', bkAdd:'Legg til fra teksten', bkCut:'Teksten ser ut til å være kuttet av underveis. Bruk Velg fil og hent sikkerhetskopien rett fra filen.', bkRestoreNote:'Gjenoppretting legger til det som mangler, og overskriver aldri noe.',
-    bkAddedAll:a=>'Lagt til: ' + [a.l && `${a.l} ${a.l>1?'lister':'liste'}`, a.n && `${a.n} ${a.n>1?'notater':'notat'}`, a.w && `${a.w} i Sekkvekt`, a.k && `${a.k} ${a.k>1?'lenker':'lenke'}`, a.p && 'tallene i Planlegg'].filter(Boolean).join(', ') + '.',
+    bkAddedAll:a=>'Lagt til: ' + [a.l && `${a.l} ${a.l>1?'lister':'liste'}`, a.n && `${a.n} ${a.n>1?'notater':'notat'}`, a.w && `${a.w} i Sekkvekt`, a.k && `${a.k} ${a.k>1?'lenker':'lenke'}`, a.p && 'tallene i Planlegg', a.c && 'navn på farger'].filter(Boolean).join(', ') + '.',
     bkNothing:'Alt i denne sikkerhetskopien finnes her fra før.',
     addFull:'Ingenting ble lagt til, for det er ikke plass på mobilen. Listene og notatene dine er som før.', addBad:'Ingenting ble lagt til, for filen er skadet. Listene og notatene dine er som før.',
+    otherWin:'Hentet endringer fra et annet vindu',
     saveFail:'Kunne ikke lagre. Mobilen kan være full. Frigjør plass, og ta en sikkerhetskopi.',
     rescueQ:'Lagrede data kunne ikke leses', rescueMsg:'Appen har startet med tom liste. En kopi av de gamle dataene er tatt vare på på denne mobilen. Har du en sikkerhetskopi, gjenoppretter du den under Sikkerhetskopi.',
     rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting foreløpig. Under Sikkerhetskopi kopierer du dataene og velger så «Start med tom liste». Å slette eldre kopier der kan også frigjøre plass', rescueFresh:'Start med tom liste', rescueFreshQ:'Dataene som ikke kunne leses, slettes fra denne mobilen, og appen lagrer igjen. Har du kopiert dem?', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
@@ -2441,7 +2443,7 @@ function cloneList(src, keepDone){
    copy could be written (full storage), nothing is saved over KEY in this session (noSave) and the data is offered from
    KEY itself under Sikkerhetskopi. rescued: false, 'ok' or 'nocopy'. */
 const RESCUE_KEY = KEY + '-rescue';
-let rescued = false, saveWarnT = 0, noSave = false;
+let rescued = false, saveWarnT = 0, noSave = false, winSeen = null;   // winSeen: the stored text this window last read or wrote
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function shapeOk(s){
   if (!isObj(s) || !Array.isArray(s.lists) || !s.lists.every(isObj)) return false;
@@ -2452,6 +2454,7 @@ function shapeOk(s){
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){ return null; }
+  winSeen = raw;
   if (raw == null) return null;
   try { const s = JSON.parse(raw); if (shapeOk(s)) return s; } catch(e){}
   try { localStorage.setItem(RESCUE_KEY + '-' + Date.now(), raw); rescued = 'ok'; }
@@ -2466,8 +2469,12 @@ let dcMemo = null, dcMaps = null;   // one drawing's counts and look-up maps (dc
 // message comes at once, and again for as long as changes are lost, but at most once a minute
 const SAVE_WARN_MS = 60000;
 function persist(quiet){
+  // another window may have stored something since. While the app is still starting it cannot come in, and then nothing is stored
+  // over it either: the end of the start does that (winReady)
+  if (!winReady && winNews() !== null) return true;
+  takeNewest();
   if (noSave){ saveOk = false; return false; }
-  try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
+  try { const text = JSON.stringify(state); localStorage.setItem(KEY, text); winSeen = text; saveOk = true; return true; }
   catch(e){ saveOk = false; if (!quiet && Math.abs(Date.now() - saveWarnT) >= SAVE_WARN_MS){ saveWarnT = Date.now(); setTimeout(() => showToast(t().saveFail), 0); } return false; }
 }
 // Angre puts back a copy of the whole state, so any other change saved while it shows would be
@@ -2483,12 +2490,152 @@ function saveView(){ bkTrack(); persist(true); }
    straight back, not through undoRestore() as with Angre: nothing else can have changed, and undoRestore() keeps private notes
    that have come in since. */
 function allOrNothing(add){
-  const snap = JSON.stringify(state);
+  const snap = JSON.stringify(state), had = winSeen;   // had: so that what another window stored on the way is taken in again
   let why = '';
   try { add(); stdCache = null; save(true); if (!saveOk) why = 'full'; } catch(e){ why = 'bad'; }
-  if (why){ state = JSON.parse(snap); stdCache = null; persist(true); render(); }
+  if (why){ state = JSON.parse(snap); winSeen = had; stdCache = null; persist(true); render(); }
   return why;
 }
+/* ---------- the app open in more than one window ----------
+   The installed app and a tab in the browser share one store, and each window has its own copy of everything in memory. So a
+   window takes in what another one has stored: when you come back to it, when the other one stores while both are on the screen
+   (winLook()), and always before it stores anything itself (persist()). What was changed there comes in, and what has just been changed here stays; if the
+   same thing was changed in both, the one saved last is kept. Two rules for what is stored: a thing in a row needs an id (a link its
+   address), since that is how it is told from the others, and values that only make sense together go in WIN_WHOLE. */
+// how this window stands, never taken from another: two windows that took each other's page would go on storing without end
+const WIN_OWN = ['lastNav', 'hiddenAt', 'sosOpen', 'sosHue', 'fieldList', 'gOpen', 'tgOpen', 'fo', 'cLast'];
+// taken whole or not at all: half of one password's wrap, or the latitude of one position with the longitude of another, is worth nothing
+const WIN_WHOLE = ['priv', 'privFail', 'pos', 'icsAt'];
+const sameJ = (x, y) => x === y || JSON.stringify(x) === JSON.stringify(y);
+const rowKey = y => typeof y.id === 'string' ? y.id : typeof y.u === 'string' ? y.u : '';
+const keyed = x => Array.isArray(x) && x.every(y => isObj(y) && rowKey(y)) && new Set(x.map(rowKey)).size === x.length;
+/* a: what is here now, was: what this window last had from the store, b: what is stored now; gives what is right from here on. The
+   objects that are here are kept and changed in place, since an open sheet may hold on to one of them, also when its thing has been
+   moved to another category there. x: where every row stands (winPlaces()) here, before and there, left(id): a row as it was here
+   before anything came in, and pw: where the private password was changed, 'here' or 'there', since only the notes from there are
+   sealed with the key that is in use; else '' */
+function takeIn(a, was, b, x){
+  const at = (o, k) => own(o, k) ? o[k] : undefined;
+  if (isObj(a) && isObj(b)){
+    if (a.priv === 1 || b.priv === 1){   // a private note is whole too, and where only one of the two is private, it is that one
+      if (x.pw ? x.pw === 'there' : a.priv !== 1 || sameJ(a, was)){ Object.keys(a).forEach(k => { delete a[k]; }); Object.assign(a, b); }
+      return a;
+    }
+    const w = isObj(was) ? was : {};
+    new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
+      if (k === '__proto__') return;
+      const p = at(a, k), q = at(w, k), r = at(b, k), v = !WIN_WHOLE.includes(k) ? takeIn(p, q, r, x) : sameJ(p, q) || (k === 'priv' && x.pw === 'there') ? r : p;
+      if (v === undefined) delete a[k]; else a[k] = v;
+    });
+    return a;
+  }
+  if (keyed(a) && keyed(b)){
+    const ids = l => l.map(rowKey).join('\n'), map = l => new Map(l.map(y => [rowKey(y), y])), W = map(keyed(was) ? was : []), A = map(a), B = map(b), out = [];
+    // one that only stands here: without what was moved out of it there
+    const alone = y => { ['cats', 'items'].forEach(k => { if (Array.isArray(y[k])) y[k] = y[k].filter(z => !x.there.has(z.id) || (x.was.get(z.id) || {}).at !== y.id).map(alone); }); return y; };
+    // one that stands here, put together with what it is there, wherever that is
+    const both = (y, k) => { const o = x.was.get(k), t = B.get(k) || (o && (x.there.get(k) || {}).o); return t ? takeIn(y, W.get(k) || (o || {}).o, t, x) : alone(y); };
+    // one that is new there; things from here can have been moved into it
+    const fresh = y => { const k = ['cats', 'items'].find(k => Array.isArray(y[k])), e = k && Object.assign({}, y, {[k]:[]}); return e ? takeIn(e, e, y, x) : y; };
+    if (keyed(was) && ids(b) === ids(was)) a.forEach(y => out.push(both(y, rowKey(y))));   // nothing added, moved or deleted there: the order here stays
+    else {
+      B.forEach((y, k) => {
+        const m = x.here.get(k), o = x.was.get(k);
+        if (A.has(k)) out.push(both(A.get(k), k));
+        else if (W.has(k)) return;   // deleted here, or moved
+        else if (!m) out.push(fresh(y));
+        else if (o && o.at === m.at) out.push(takeIn(m.o, o.o, y, x));   // moved there; one that was moved here as well stays where it was put here
+      });
+      // what the store lacks is kept when it is new here, was changed here, or is a note that is being written in
+      a.forEach((y, n) => { const k = rowKey(y); if (!B.has(k) && (!W.has(k) || (noteEdit && noteEdit.id === k) || (!x.there.has(k) && !sameJ(x.left(k) || y, W.get(k))))) out.splice(Math.min(n, out.length), 0, both(y, k)); });
+    }
+    a.length = 0; out.forEach(y => a.push(y));
+    return a;
+  }
+  return sameJ(a, was) ? b : a;   // nothing was changed here: theirs
+}
+// every list, category, thing and note: {o: itself, at: the id of what it stands in}
+const winPlaces = s => new Map([...(s.lists || []).flatMap(L => [[L.id, {o:L}], ...L.cats.flatMap(c => [[c.id, {o:c, at:L.id}], ...c.items.map(i => [i.id, {o:i, at:c.id}])])]), ...(s.notes || []).map(n => [n.id, {o:n}])]);
+// winReady: the app has started; winN: how many times something came in; winDue: it is not on the page yet; winSay: it is to be told when
+// it is; winT: the next look; winAsked: the stored text that winPriv() has looked at
+let winReady = false, winN = 0, winDue = false, winSay = false, winT = 0, winAsked = null;
+// what another window has stored and this one has not taken in yet, or null
+const winNews = () => { try { const raw = localStorage.getItem(KEY); return raw === winSeen ? null : raw; } catch(e){ return null; } };
+/* Takes in what another window has stored since. True when more had changed than how that window stands. What cannot be read is left
+   alone, and if anything fails on the way, all is as it was: then what is here is stored, as with one window. */
+function takeNewest(){
+  const raw = winReady ? winNews() : null;
+  if (raw === null) return false;
+  const keep = JSON.stringify(state), had = winSeen;
+  try {
+    const s = JSON.parse(raw);
+    if (!shapeOk(s) || s.v !== state.v) return false;
+    let was = null; try { was = JSON.parse(winSeen); } catch(e){}
+    const wrap = y => (y.priv || {}).wrap, lock = wrap(state), other = s.born !== state.born;
+    if (noSave || !shapeOk(was)) was = JSON.parse(keep);   // this window could not read its own start, so it has nothing to keep
+    // another mark, or none: a version from before the mark wrote it without the newest, or the store was begun afresh since it could
+    // not be read. What is missing there was not deleted there, so nothing here goes
+    else if (other){ was = {}; if (s.born) state.born = s.born; else s.born = state.born; }
+    const pw = wrap(s) === lock ? '' : (other ? lock : wrap(s) === wrap(was)) ? 'here' : 'there';
+    // Nødmodus in the other window stays noted, so that it opens there again if the phone closes it; not while it is being opened here
+    if (sosEl.hidden && !!state.sosOpen === !!was.sosOpen) ['sosOpen', 'sosHue'].forEach(k => { if (own(s, k)) state[k] = s[k]; else delete state[k]; });
+    const folds = new Map(state.lists.flatMap(L => L.cats.map(c => [c.id, c.open])));
+    [s, was].forEach(x => {
+      WIN_OWN.forEach(k => { if (own(state, k)) x[k] = state[k]; else delete x[k]; });
+      if (isObj(x.std)) x.std.open = state.std.open;
+      (x.lists || []).forEach(L => L.cats.forEach(c => { if (folds.has(c.id)) c.open = folds.get(c.id); }));
+    });
+    const before = JSON.stringify(state), sealed = () => JSON.stringify(state.notes.filter(n => n.priv).map(n => [n.id, n.ct])), sealed0 = sealed();
+    let old = null; const left = id => ((old = old || winPlaces(JSON.parse(before))).get(id) || {}).o;
+    takeIn(state, was, s, {here:winPlaces(state), was:winPlaces(was), there:winPlaces(s), left, pw});
+    if (!shapeOk(state)) throw new Error('shape');
+    winSeen = raw; noSave = false;
+    if (JSON.stringify(state) === before) return false;
+    winN++; stdCache = null; dcForget(); groupSync(); rainLocked = !!(state.field && state.rainLocked);
+    undoEnd();   // Angre would put back a copy from before it
+    // private notes that were changed there are locked here. One that is being written in is encrypted and kept first (privLock()), but
+    // not with the key of a password that is no longer in use, since nothing could open it then
+    if (privKey && wrap(state) !== lock){ privClose(); if (privSheet()) closeSheet(null); }
+    else if (privKey && sealed() !== sealed0) setTimeout(privLock, 0);
+    // the note that is being written in is locked now: what is typed waits until it is opened again (held), and the lock shows at once
+    if (noteEdit && !privKey && (state.notes.find(n => n.id === noteEdit.id) || {}).priv){ noteEdit.held = true; if (document.activeElement) document.activeElement.blur(); }
+    winDue = true; clearTimeout(winT); winT = setTimeout(winLook, 0);
+    return true;
+  } catch(e){ state = JSON.parse(keep); winSeen = had; stdCache = null; return false; }
+}
+// something is open on top of the page or being written in it: a sheet, the introduction, a light or a place in full screen, Nødmodus, a
+// field, a row under the finger. Then the page is neither drawn again nor loaded again with an update
+const inField = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+const winBusy = () => !!sortDrag || !overlay.hidden || !$('intro').hidden || !!slMode || !sosEl.hidden || inField();
+// is anything private changed in this text? Asked once for each text
+function winPriv(raw){
+  if (raw === winAsked) return false;
+  winAsked = raw; const of = s => JSON.stringify([(s.priv || {}).wrap, (s.notes || []).filter(n => n.priv).map(n => [n.id, n.ct])]);
+  try { return of(JSON.parse(raw)) !== of(state); } catch(e){ return false; }
+}
+/* What another window has stored comes in and goes on the page together, so that what you see is always what is in memory. Both wait
+   while the window is busy: a sheet works on the rows it was opened for, and a row under the finger is found by its place in the
+   list. What was done there is put together with theirs when it is stored. Anything private comes in at once, since a new password
+   in another window must lock the notes here too. */
+function winLook(){
+  if (!winReady || document.hidden) return;
+  const raw = winNews();
+  if (raw !== null && (!winBusy() || winPriv(raw))) takeNewest();
+  clearTimeout(winT);
+  if (winBusy() && (winDue || winNews() !== null)){ winT = setTimeout(winLook, 500); return; }
+  if (winDue){ winDue = false; render(); updateWake(); if (winSay) showToast(t().otherWin); }
+  winSay = false;
+}
+window.addEventListener('storage', e => { if (e.key === KEY) winLook(); });
+window.addEventListener('pageshow', e => { if (e.persisted) winLook(); });
+// This stands before the other listeners for the same event, so that they find the newest. The message comes only when you come back: with
+// both windows on the screen it would come at every tick. A cursor that was left in a field does not hold it up, since what was written
+// there was stored when the window was left; a note that is being written in does (noteEdit)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  winSay = true; if (inField() && overlay.hidden && !noteEdit && (winDue || winNews() !== null)) document.activeElement.blur();
+  winLook();
+});
 // bad: the words for a link that cannot be read; without it the content came from a file
 const notAdded = (why, bad) => why === 'full' ? t().addFull : bad || t().addBad;
 function undoEnd(){ const el = document.getElementById('toast'); if (el && el.classList.contains('ud')){ toastHeld = null; toastHide(); } }
@@ -2630,6 +2777,7 @@ function bkTrips(src, modes, idOf){
 }
 const stdUsed = S => !!S && (Object.keys(S.done || {}).length > 0 || Object.keys(S.light || {}).length > 0 || Object.values(S.modes || {}).some(Boolean));
 function bkData(){
+  takeNewest();   // a copy holds what another window has stored too
   const plan = {};
   BK_PLAN.forEach(k => { if (state[k]) plan[k] = state[k]; });
   return JSON.stringify(Object.assign({app:'trip-checklist', version:4, t:Date.now(), lists:state.lists, notes:state.notes, noteColors:state.noteColors || [],
@@ -2677,7 +2825,7 @@ async function bkTryOwn(o){
 // allOrNothing(). A file may hold any number of things, so what is here already is found through sets, not one search for each.
 // own: from bkTryOwn(). a.open = the private notes that went in and are open: [id, what it holds]
 function bkRestore(obj, own){
-  const a = {l:0, n:0, w:0, k:0, p:0, s:0, big:0, pv:0, open:[]};
+  const a = {l:0, n:0, w:0, k:0, p:0, c:0, s:0, big:0, pv:0, open:[]};
   const empty = !hasOwnContent();   // nothing of the user's own here before this restore
   const have = new Map((state.lists || []).map(L => [JSON.stringify(listSig(L)), L.id]));   // what is in a list, and its id here
   const ids = new Map(), added = [];   // a list's id in the file and here; the lists this restore adds
@@ -2723,7 +2871,7 @@ function bkRestore(obj, own){
     state.notes.push(nn); nIds.add(nn.id); nSig.add(sigOf(nn.title, nn.text)); a.n++;
   });
   // colour names: only fill names that are empty here, never overwrite
-  if (Array.isArray(obj.noteColors)) obj.noteColors.slice(0, NC_N).forEach((nm, k) => { if (typeof nm === 'string' && nm.trim() && !state.noteColors[k]) state.noteColors[k] = nm.trim().slice(0, 20); });
+  if (Array.isArray(obj.noteColors)) obj.noteColors.slice(0, NC_N).forEach((nm, k) => { if (typeof nm === 'string' && nm.trim() && !state.noteColors[k]){ state.noteColors[k] = nm.trim().slice(0, 20); a.c = 1; } });
   if (obj.packW && Array.isArray(obj.packW.items)){
     const pw = packW(), wIds = new Set(), wSig = new Set(), sig = x => JSON.stringify([x.name, x.g, x.cat, !!x.cons, !!x.dog]);
     pw.items.forEach(x => { wIds.add(x.id); wSig.add(sig(x)); });
@@ -2891,6 +3039,8 @@ if (!state.noteOrder){
 // seven colours; a list of five (or any other length) keeps its names and is padded or cut to seven
 if (!Array.isArray(state.noteColors)) state.noteColors = [];
 state.noteColors = Array.from({length:NC_N}, (_, k) => typeof state.noteColors[k] === 'string' ? state.noteColors[k] : '');
+// the mark that tells which store this is (see takeNewest()); stored at once, so that two windows never make one each
+if (!state.born){ state.born = uid(); persist(true); }
 /* the start state. A fresh start (first use, or the window was closed: swiped away or the phone restarted)
    opens Pakkliste with every category folded and the Utemodus list row folded. Ticks, trip types and modes stay.
    A marker in sessionStorage tells it apart from coming back: the browser keeps it through a reload (the update
@@ -5486,7 +5636,7 @@ function renderNotes(){
   // a locked private note shows only the lock, «Privat notat» and the date. One that is still locked when the notes are open is
   // damaged: it says so, and has no «Lås opp», which could do nothing
   if (n && !noteView(n)){
-    noteEdit = null;
+    if (noteEdit && !noteEdit.held) noteEdit = null;   // held: another window locked it while it was being written in (takeNewest())
     let h = `${backBtn(T.backNotes)}
       <article class="note-full priv-locked"><h2>${LOCK_IC}${T.privNote}</h2><p class="note-date">${noteDate(n.t)}</p></article>`;
     if (privKey) h += `<p class="tool-sub">${T.privBad}</p>`;
@@ -5499,6 +5649,7 @@ function renderNotes(){
     const tags = noteTags(n), rcv = (n.rcv ? ' rcv' : '') + (n.c ? ` has-nc nc-${n.c}` : ''), pin = (n.pin ? `<span role="img" aria-label="${esc(T.notePinned)}">${PIN_IC}</span>` : '') + (n.priv ? `<span role="img" aria-label="${esc(T.privOpenNote)}">${LOCK_OPEN_IC}</span>` : '');
     let h = `${backBtn(T.backNotes)}`;
     if (noteEdit){
+      delete noteEdit.held;
       h += `<article class="note-full note-edit${rcv}"><input type="text" id="neTitle" class="ne-title" placeholder="${esc(T.noteTitlePh)}" value="${esc(noteEdit.title)}">
         <p class="note-date">${noteDate(n.t)}</p>${tags ? `<p class="note-tags">${tags}</p>` : ''}
         <textarea class="plain ne-text" id="neText" placeholder="${esc(T.noteTextPh)}">${esc(noteEdit.text)}</textarea>
@@ -9902,13 +10053,15 @@ function backupSheet(){
     }
     if (!plain){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
     let a;
-    const own = privKey && bkPriv(o).length ? await bkTryOwn(o).catch(() => null) : null, why = allOrNothing(() => { a = bkRestore(o, own); });
+    const own = privKey && bkPriv(o).length ? await bkTryOwn(o).catch(() => null) : null;
+    takeNewest();   // what another window has brought back is here already
+    const why = allOrNothing(() => { a = bkRestore(o, own); });
     if (why){ sayR(notAdded(why), false); return; }   // a pasted text stays, for another try
     a.open.forEach(([id, x]) => privOpen.set(id, x));
     if (panel.contains(rstatus)) $('bkIn').value = '';
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
     const pv = a.pv ? ' ' + T.bkPrivOut(a.pv) : '', big = (a.big ? ' ' + T.bkBig(a.big) : '') + pv;   // lists over the limits were left out
-    const got = a.l || a.n || a.w || a.k || a.p;
+    const got = a.l || a.n || a.w || a.k || a.p || a.c;
     if (!got && !a.s){ sayR(a.big || a.pv ? big.trim() : a.pend ? '' : T.bkNothing, !(a.big || a.pv)); return; }
     renewed(); render();
     sayR([got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big, true, !big);
@@ -10291,11 +10444,11 @@ main.addEventListener('click', async e => {
       late = await privCreate(pw);
       if (late === null){ await infoBox(T.privNewT, T.privSame); return; }
     } else if (!(await privEnsure())) return;
-    const n = state.notes.find(x => x.id === id);
+    const find = () => state.notes.find(x => x.id === id); let n = find(), c, was;
     if (!n || n.priv || !privKey) return;
     // sealed in a copy first: with no room for it the note stays as it was, and is never called private when it is not. The note is
-    // looked up again, since Angre puts back a copy of everything
-    const c = Object.assign({}, n); await noteSeal(c, n.title, n.text);
+    // looked up again, since Angre puts back a copy of everything; one that was changed meanwhile is sealed once more as it is now
+    do { was = JSON.stringify(n); c = Object.assign({}, n); await noteSeal(c, n.title, n.text); n = find(); } while (n && !n.priv && privKey && JSON.stringify(n) !== was);
     const why = privPut([c], made, x => { Object.assign(state.notes.find(y => y.id === id), x); });
     render(); showToast(why ? T.saveFail : T.privMade);
     if (late) privLock();
@@ -10375,6 +10528,8 @@ main.addEventListener('click', async e => {
   const cat = catEl ? findCat(catEl.dataset.cat) : null;
   const itemEl = b.closest('[data-item]');
   const item = cat && itemEl ? cat.items.find(i => i.id === itemEl.dataset.item) : null;
+  // the row is gone: another window took it away, and the page is not drawn yet (winLook())
+  if ((catEl && !cat) || (itemEl && !item)){ render(); return; }
 
   // Velg in Rediger (never stored; one Rediger page at a time)
   if (act === 'selToggle'){ if (!editing) return; selIds = selIds ? null : {view, ids:new Set()}; render(); return; }
@@ -10427,7 +10582,7 @@ main.addEventListener('paste', e => {
   e.preventDefault();
   const key = inp.dataset.add, {cat: c, under} = addKey(key);
   if (!c) return;
-  const snap = JSON.stringify(state), why = allOrNothing(() => {
+  const snap = JSON.stringify(state), n0 = winN, why = allOrNothing(() => {
     lines.forEach((ln, n) => {
       const it = {id:uid(), text:ln.text, done:false, sub:false, link:null, light:false};
       if (under) addAt(c, under, it);
@@ -10435,7 +10590,7 @@ main.addEventListener('paste', e => {
     });
   });
   if (!why) render();
-  toastShow(why ? notAdded(why) : t().addedN(lines.length), why ? null : () => undoRestore(snap), 7000);
+  toastShow(why ? notAdded(why) : t().addedN(lines.length), why || n0 !== winN ? null : () => undoRestore(snap), 7000);
   const again = main.querySelector(`[data-add="${key}"]`); if (again) again.focus();
 });
 /* ---------- the lists update (Rediger: the grip moves, the pencil edits, the add line adds) ----------
@@ -10811,7 +10966,7 @@ async function editCatSheet(L, cat){
 }
 // Rekkefølge: the categories by name, moved by the arrows or by dragging the grip; Angre for the whole round
 async function catOrderSheet(L){
-  const T = t(), snap = JSON.stringify(state), before = L.cats.map(c => c.id).join();
+  const T = t(), snap = JSON.stringify(state), n0 = winN, before = L.cats.map(c => c.id).join();
   // every category of the list's own, «Ting» included; inner categories follow the rows that open them
   const ord = () => topCats(L), put = a => { L.cats = a.concat(L.cats.filter(c => !a.includes(c))); save(); draw(); };
   const draw = () => {
@@ -10848,7 +11003,7 @@ async function catOrderSheet(L){
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
   });
   render();
-  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, () => undoRestore(snap), 7000);
+  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, n0 === winN ? () => undoRestore(snap) : null, 7000);
 }
 /* an add line's key is the category id, or «category id|subheading id» for the line that ends a group;
    addAt() puts a new thing last in the category, or last in that group as a sub-item */
@@ -11126,10 +11281,11 @@ function savedToast(){ if (!saveOk){ toastShow(t().saveFail, null, 4000); return
 function showToast(msg){ toastShow(msg, null, 3000); }
 function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
-  const snap = JSON.stringify(state);
+  const snap = JSON.stringify(state), n = winN;
   fn(); stdCache = null; save(true); render();
-  // when the change could not be stored, say so; Angre still takes it back. save() is quiet, or its own message would come instead
-  toastShow(saveOk ? msg : t().saveFail, () => undoRestore(snap), 7000, ok);
+  // when the change could not be stored, say so; Angre still takes it back. save() is quiet, or its own message would come instead.
+  // If something came in from another window meanwhile, the copy lacks it, and there is no Angre
+  toastShow(saveOk ? msg : t().saveFail, n === winN ? () => undoRestore(snap) : null, 7000, ok);
 }
 /* Angre puts back the copy taken before the change, but never a milder wrong-password
    counter. It keeps the stricter of the two (higher count, later wait), so Angre cannot reset the lockout; not simply the
@@ -13543,20 +13699,19 @@ const startChecks = async () => { await checkShared(); bkRemindPop(); };   // th
   if (!state.introDone) showIntro(0, startChecks); else startChecks();
 })();
 if (state.sosOpen) openSos(); // closed while in Nødmodus → opens in Nødmodus again, no time limit
+winReady = true; if (winNews() !== null) persist(true);   // another window stored something while this one started
 // v32: ask the browser to keep the data when space runs low (installed app only; nothing is sent anywhere)
 try {
   if (navigator.storage && navigator.storage.persist && (matchMedia('(display-mode: standalone)').matches || navigator.standalone))
     navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
 } catch(e){}
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloading = false;
+  // a tab from the very first visit has none yet: the first one that comes is the version it runs already, later ones are updates
+  let hadController = !!navigator.serviceWorker.controller, reloading = false;
   // a new version takes over: reload once so it is in use straight away
   // wait while a sheet, the introduction, the full-screen light or a text field is in use, then reload on the page you were on
-  // an open Nødmodus counts as busy too, so an update never reloads the page in an emergency
-  const busy = () => !!sortDrag || !overlay.hidden || !$('intro').hidden || !!slMode || !sosEl.hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-  const reloadWhenSafe = () => { if (document.visibilityState === 'visible' && busy()){ setTimeout(reloadWhenSafe, 1500); return; } location.reload(); };
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; reloadWhenSafe(); });
+  const reloadWhenSafe = () => { if (document.visibilityState === 'visible' && winBusy()){ setTimeout(reloadWhenSafe, 1500); return; } location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController){ hadController = true; return; } if (reloading) return; reloading = true; reloadWhenSafe(); });
   let swReg = null, lastCheck = 0;
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => { swReg = r; lastCheck = Date.now(); return r.update(); }).catch(() => {}); });
   // Android often keeps the app in memory, so also look for a new version when it comes back to the front with a connection
@@ -15045,7 +15200,8 @@ const air = [], seed = (x, y, s) => ({x, y, s: s || rnd(8, 13) * U, vx: rnd(3, 8
 for (let i = 0; i < 6; i++) air.push(seed(rnd(0, 1) * W, 90 + (i + R()) / 6 * B * .5)); air.push(seed(W * .6, 52), seed(W * .16, 30, 8));
 let next = 106, SP = null;
 return {
-  cap: [[.17, .125, .26], [.17, .125, .26]], res: 2, fps: t => CL.some(c => t - c.g0 < 11) ? 16 : 8, cue(){ next = 0; },   // more pictures only while a stem sways; cue: a breath of wind
+  // a seed can drift behind the count in the header, so in light mode it is faint enough there for the count to keep 4.5:1
+  cap: [[.17, .125, .26], [.17, .125, dark ? .26 : .15]], res: 2, fps: t => CL.some(c => t - c.g0 < 11) ? 16 : 8, cue(){ next = 0; },   // more pictures only while a stem sways; cue: a breath of wind
   still(g, P){
     if (P.head) return; const k = P.k; g.strokeStyle = g.fillStyle = P.ink; g.lineCap = g.lineJoin = 'round';
     const l = P.fade(B - 210 * U, B, 0, .05 * k); g.fillStyle = l; g.fillRect(0, B - 210 * U, W, 220 * U); g.fillStyle = P.ink;

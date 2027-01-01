@@ -2,6 +2,12 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Fainter seeds in Sommereng's header in light mode (build 270, 0.99.30)
+Approved 1 Jan 2027, from a picture of both side by side.
+- **The fault:** a seed that drifted behind the count in the header («3 av 7 pakket») took its contrast down to 3.6:1 for a moment, in about 4 of 100 pictures. The smoke test takes one picture at the start, so it was seen only when a seed happened to be there.
+- **Now** what moves in the header, the seeds and the swaying stems, is fainter in light mode (the header's number in the second `cap`: 0.15 instead of 0.26), and the count stays above 4.6:1 all the time. Dark mode, and the page itself, are as before. The other looks were measured the same way, five minutes of each, and keep 4.5:1.
+- Smoke test: `småting 0.99.30` follows the header for five minutes.
+
 ## The fire in the forest (build 266, 0.99.26)
 Approved 30 Dec 2026, after a private test page with both fires in one copy of the app. The fire from before stays exactly as it was, and the forest is a choice beside it (Svein Atle). A new full screen for the first one was tried at the same time; it is on hold and not in the app (kept in the project notes, Ideas tab).
 - **The switch:** «Bål i skogen» / «Fire in the forest» in Innstillinger › Utemodus › Bål, above «Besøk ved bålet», off from the start; one sentence about it in Mobilen på tur › Utemodus i appen. `state.fireView` is `wood`, an empty string when it has been switched off here, or nothing when it has never been touched, so a restored backup (`BK_SET`) does not switch on what has been switched off. Start på nytt deletes it (`START_OVER_KEYS`). `data-act="fireView"` is locked in Regnlås and in Utemodus.
