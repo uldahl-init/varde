@@ -183,6 +183,9 @@ const setHidden = (p, h) => p.evaluate(h => {
 }, h);
 // loads the page again once a sheet that has just closed has taken its step back in the history; until then the step can stop it
 const reload = async p => { await p.waitForFunction(() => !(history.state && history.state.sheet)); await p.reload(); };
+// the page that stands on the screen. A test that stores a page and loads the app again checks that it came there, since a check of
+// how things look would often pass on another page too
+const shownPage = p => p.evaluate(() => [history.state.tab, history.state.view]);
 
 // almost no room left on the phone: something else on the address fills the storage, and `leave` characters are free
 const fillUp = (p, leave) => p.evaluate(leave => {
@@ -689,7 +692,7 @@ for (const L of LANGS){
       // (the app went to the background more than 15 minutes ago, so it is not a return)
       const p2 = await ctx.newPage();
       const err2 = watchErrors(p2);
-      await p2.addInitScript(k => { try { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = Date.now() - 16 * 60000; localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, KEY);
+      await p2.addInitScript(k => { try { localStorage.setItem(k + '-away', JSON.stringify({t:Date.now() - 16 * 60000})); } catch(e){} }, KEY);
       await p2.goto('./');
       await expect(p2.locator('#main [data-act="fieldList"]')).toHaveAttribute('aria-expanded', 'false');
       await p2.locator('#main [data-act="fieldList"]').click();
@@ -712,16 +715,19 @@ for (const L of LANGS){
     // Android may close the app in the background, which clears the session marker. Within
     // 15 minutes of going to the background the app returns to the page you were on; after that it is a fresh start.
     test('start state: return within 15 minutes', async ({browser}) => {
-      for (const [ago, back] of [[5, true], [16, false]]){
+      // the time has a key of its own, with the page that was left; before build 270 (0.99.30) it stood with everything else, and the first start after the update reads it there
+      for (const own of [true, false]) for (const [ago, back] of [[5, true], [16, false]]){
         const ctx = await newContext(browser, {locale: L.locale, serviceWorkers: 'block', viewport: {width: 390, height: 780}});
         const p = await ctx.newPage();
-        const err = watchErrors(p);
-        const st = {lists:[], hidePacked:false, introDone:true, lastNav:{tab:'guide', view:null}, hiddenAt: Date.now() - ago * 60000};
+        const err = watchErrors(p), t = Date.now() - ago * 60000;
+        const st = {lists:[], hidePacked:false, introDone:true, lastNav:{tab:own ? 'plan' : 'guide', view:null}, ...(own ? {} : {hiddenAt:t})};
         await seed(p, st);
+        if (own) await p.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY + '-away', JSON.stringify({t, tab:'guide', view:null})]);
         await p.goto('./');
         await expect(p.locator(`#tabbar [data-tab="${back ? 'guide' : 'list'}"]`), `${ago} minutes`).toHaveAttribute('aria-current', 'page');
         await p.waitForTimeout(200);
         expect(err, `no errors after ${ago} minutes`).toEqual([]);
+        await goTab(p, 'plan'); expect('hiddenAt' in await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY), `${ago} minutes`).toBe(false);
         await ctx.close();
       }
     });
@@ -1551,7 +1557,7 @@ test.describe('guider folds', () => {
     await goTab(page, 'guide');
     await expect(page.locator('#main [data-open="nightsky"]')).toBeVisible();
     // a new window, more than 15 minutes later, is a fresh start: folded again
-    await page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = 0; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
+    await page.evaluate(k => localStorage.removeItem(k + '-away'), KEY);
     const p2 = await page.context().newPage();
     await p2.goto('./');
     await p2.locator('#tabbar [data-tab="guide"]').click();
@@ -4127,6 +4133,14 @@ test.describe('privat', () => {
     await settle(p, err); expect(err2).toEqual([]); await ctx.close();
   });
 
+  test('a private note is written in here while its title is changed in another window: it locks, and both are kept (0.99.30)', async ({browser}) => {
+    const {st} = await own(), {ctx, p, err} = await at(browser, st), {p:q, err:err2} = await window2(ctx); await unlock(p); await unlock(q); await writeIn(p, 'Bilen', 'skrevet her');
+    await q.locator('#main .notes-ix [data-act="openNote"]', OPEN('Bilen')).click(); await q.locator('#main [data-act="editNote"][data-f="title"]').click(); await q.locator('#neTitle').fill('Bilen og hengeren'); await q.locator('#main [data-act="noteSave"]').click();
+    // what was typed here is stored with the lock, and that locks the notes there too
+    await expect(p.locator('#neText')).toHaveCount(0); await unlock(p); expect(await titles(p)).toEqual(['Hytta', 'Bilen og hengeren']); expect(await textOf(p, 'Bilen og hengeren')).toBe('skrevet her'); await expect(q.locator('#main .priv-locked')).toBeVisible();
+    await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+  });
+
   for (const where of ['in the same window', 'in another window']) test(`«Gjør privat»: a note that is changed ${where} while it is being encrypted is private as it is now (0.99.30)`, async ({browser}) => {
     const {st} = await own(); st.notes.unshift({id:'n1', title:'Åpen', text:'står her fra før', t:1}); const {ctx, p, err} = await at(browser, st); await unlock(p);
     const note = async () => (await stored(p)).notes.find(n => n.id === 'n1'), other = where === 'in another window' ? await window2(ctx) : null; await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Åpen')).click();
@@ -4136,6 +4150,109 @@ test.describe('privat', () => {
     await letGo(p, 'encrypt'); await expect.poll(async () => { const n = await note(); return [n.priv, n.title, n.text]; }).toEqual([1, '', '']); expect(JSON.stringify(await stored(p))).not.toContain('siste øyeblikk');
     await reload(p); await unlock(p); expect(await textOf(p, 'Åpen')).toBe('rettet i siste øyeblikk');
     await settle(p, err); if (other) expect(other.err).toEqual([]); await ctx.close();
+  });
+
+  test('the wait after five wrong passwords holds in a window where the password was already being asked for (0.99.30)', async ({browser}) => {
+    const {st} = await own(), {ctx, p, err} = await at(browser, st), {p:q, err:err2} = await window2(ctx), WAIT = /^For mange feil forsøk\. Prøv igjen om \d+ sekunder\.$/;
+    for (const w of [q, p]){ await toNotes(w); await w.locator('#main .row-btns [data-act="privOpen"]').click(); await expect(w.locator('#pw1')).toBeFocused(); }
+    for (let i = 1; i <= 5; i++){ await pwOk(p, 'galt-passord-' + i); await expect(p.locator('#pwSt')).toHaveText(i < 5 ? 'Feil passord.' : WAIT); }
+    const fail = (await stored(p)).privFail; expect(fail.n).toBe(5);
+    // neither a wrong password nor the right one is tried there, and the counter stays as it is
+    for (const pw of ['galt-passord-6', PW]){ await pwOk(q, pw); await expect(q.locator('#pwSt')).toHaveText(WAIT); expect((await stored(p)).privFail).toEqual(fail); }
+    // the window where the tries were made waits too, when it has asked for the password again
+    await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await p.waitForTimeout(700); await p.locator('#main .row-btns [data-act="privOpen"]').click(); await pwOk(p, PW); await expect(p.locator('#pwSt')).toHaveText(WAIT);
+    await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+  });
+
+  /* ---------- a note or a sheet that is left open here while something private is done in another window (0.99.30) ---------- */
+  const OTHER = 'Hentet endringer fra et annet vindu';
+  const makePriv = async (q, ti) => { const n = async () => (await stored(q)).notes.filter(x => x.priv).length, was = await n(); await toNotes(q); await q.locator('#main .notes-ix [data-act="openNote"]', OPEN(ti)).click(); await q.locator('#main [data-act="notePriv"]').click(); await expect.poll(n).toBe(was + 1); };
+  const writeDone = async (q, ti, text) => { await writeIn(q, ti, text); await q.locator('#main [data-act="noteSave"]').click(); await expect(q.locator('#toast')).toContainText('Lagret'); };
+  const leaks = (p, text) => p.evaluate(x => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]).includes(x), text);
+  const sheetNote = async (p, ti, text) => { await toNotes(p); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteTitle').fill(ti); await p.locator('#noteText').fill(text); };
+
+  for (const open of [true, false]) for (const more of [false, true]) test(`«Nytt notat» left open here while that note is made private in another window, the private notes ${open ? 'open' : 'locked'} here${more ? ', and more is typed here' : ''}: nothing of it is stored as plain text again (0.99.30)`, async ({browser}) => {
+    const {st} = await own(), {ctx, p, err} = await at(browser, st); if (open) await unlock(p); await sheetNote(p, 'Bankkort', 'koden er 4711'); await setHidden(p, true);
+    const {p:q, err:err2} = await window2(ctx); await unlock(q); if (more){ await setHidden(p, false); await p.locator('#noteText').fill('koden er 4711, og den andre 0815'); }
+    await makePriv(q, 'Bankkort'); expect(await leaks(q, '4711')).toBe(false);
+    // the sheet closes, since what stands in it may no longer be stored as it is
+    if (!more) await setHidden(p, false); await expect(sheet(p)).toBeHidden(); if (!more) await expect(p.locator('#toast')).toHaveText(OTHER);
+    if (more && !open){ await unlockHere(p, PW); await expect(p.locator('#neText')).toHaveValue('koden er 4711, og den andre 0815'); await p.locator('#main [data-act="noteSave"]').click(); await expect(p.locator('#toast')).toContainText('Lagret'); }
+    await expect.poll(async () => (await stored(p)).notes.map(n => [n.priv, n.title, n.text].join())).toEqual(['1,,', '1,,', '1,,']);
+    for (const h of [true, false]){ await setHidden(p, h); await p.waitForTimeout(100); expect(await leaks(p, '4711'), 'left and back').toBe(false); }
+    await reload(p); await unlock(p); expect(await textOf(p, 'Bankkort')).toBe(more ? 'koden er 4711, og den andre 0815' : 'koden er 4711');
+    await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+  });
+
+  for (const open of [true, false]) for (const sheet0 of [false, true]) test(`«Lagre» ${sheet0 ? 'in «Nytt notat» ' : ''}here in the moment the note is made private in another window: what was typed is kept, and never as plain text (the private notes ${open ? 'open' : 'locked'} here) (0.99.30)`, async ({browser}) => {
+    const {v, st} = await own(); if (!sheet0) st.notes.unshift({id:'n1', title:'Åpen', text:'gammel tekst', t:1}); const {ctx, p, err} = await at(browser, st); if (open) await unlock(p);
+    if (!sheet0) await writeIn(p, 'Åpen', 'koden er 4711'); else { await sheetNote(p, 'Åpen', 'gammel tekst'); await setHidden(p, true); await setHidden(p, false); await p.locator('#noteText').fill('koden er 4711'); }
+    const id = (await stored(p)).notes.find(n => n.title === 'Åpen').id, there = Object.assign(await v.note('Åpen', 'gammel tekst'), {id});
+    // what the other window stores, and the tap here in the same breath, so this window has not heard of it
+    await p.evaluate(([k, n, b]) => { const s = JSON.parse(localStorage.getItem(k)); s.notes = s.notes.map(x => x.id === n.id ? n : x); localStorage.setItem(k, JSON.stringify(s)); document.querySelector(b).click(); }, [KEY, there, sheet0 ? '#overlay [data-s="ok"]' : '#main [data-act="noteSave"]']); expect(await leaks(p, '4711')).toBe(false); await expect(p.locator('#main .priv-locked')).toBeVisible();
+    if (!open){ await unlockHere(p, PW); await expect(p.locator('#neText')).toHaveValue('koden er 4711'); await p.locator('#main [data-act="noteSave"]').click(); await expect(p.locator('#toast')).toContainText('Lagret'); }
+    await p.waitForTimeout(300); expect(await leaks(p, '4711')).toBe(false); await reload(p); await unlock(p); expect(await textOf(p, 'Åpen')).toBe('koden er 4711'); expect((await stored(p)).notes.map(n => n.priv)).toEqual([1, 1, 1]);
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const open of [true, false]) test(`a note that was left open here with nothing typed in it, then written in and made private in another window: it holds what was written there, and the message about it stays (the private notes ${open ? 'open' : 'locked'} here) (0.99.30)`, async ({browser}) => {
+    const {st} = await own(); st.notes.unshift({id:'n1', title:'Åpen', text:'gammel tekst', t:1}); const {ctx, p, err} = await at(browser, st); if (open) await unlock(p);
+    await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Åpen')).click(); await p.locator('#main [data-act="editNote"][data-f="text"]').click(); await expect(p.locator('#neText')).toBeFocused(); await setHidden(p, true);
+    const {p:q, err:err2} = await window2(ctx); await unlock(q); await writeDone(q, 'Åpen', 'ny og lang tekst derfra'); await makePriv(q, 'Åpen');
+    await setHidden(p, false); await expect(p.locator('#main .priv-locked')).toBeVisible(); await p.waitForTimeout(400); await expect(p.locator('#toast')).toHaveText(OTHER); await setHidden(p, true); await setHidden(p, false);
+    // opened on its own page, and the window left once more: the old text is nowhere to come back from
+    await unlockHere(p, PW); await expect(p.locator('#main .note-body')).toHaveText('ny og lang tekst derfra'); await setHidden(p, true); await setHidden(p, false); await p.waitForTimeout(200);
+    await reload(p); await unlock(p); expect(await textOf(p, 'Åpen')).toBe('ny og lang tekst derfra');
+    await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+  });
+
+  for (const top of ['a question', '«Nytt notat»']) test(`a new password in another window takes what is private off the page here at once, also behind ${top} (0.99.30)`, async ({browser}) => {
+    const {st} = await own(), {ctx, p, err} = await at(browser, st), {p:q, err:err2} = await window2(ctx); await unlock(p); await unlock(q);
+    if (top === 'a question'){ await p.locator('#main .notes-ix [data-act="openNote"]', OPEN('Hytta')).click(); await expect(p.locator('#main .note-body')).toHaveText('tekst Hytta'); await p.locator('#main [data-act="delNote"]').click(); }
+    else await p.locator('#main [data-act="newNote"]').click();
+    await expect(sheet(p)).toBeVisible(); await inSettings(q); await newPw(q, NEW_PW); await expect(q.locator('#toast')).toContainText('Passordet er byttet');
+    await expect(p.locator('#main .priv-locked').first()).toBeAttached(); await expect(p.locator('#main')).not.toContainText('Hytta'); await expect(sheet(p)).toBeVisible();
+    await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+  });
+
+  for (const what of ['a note is made private', 'more is written in a private note', 'a new note is made private', 'a note is made private and then more is written in one']) test(`«Bytt passord» is being worked out here while ${what} in another window: the new password opens all of it (0.99.30)`, async ({browser}) => {
+    const {st} = await own(); st.notes.unshift({id:'n1', title:'Åpen', text:'vanlig tekst', t:1}); const {ctx, p, err} = await at(browser, st), {p:q, err:err2} = await window2(ctx); await unlock(p); await unlock(q);
+    await inSettings(p); await newPw(p, NEW_PW, true); await setHidden(p, true); let ti = 'Åpen', tx = 'vanlig tekst';
+    const both = / and then /.test(what), more = /^more/.test(what); if (more) await writeDone(q, ti = 'Bilen', tx = 'skrevet der'); else { if (/new/.test(what)) await plain(q, ti = 'Ny der'), tx = 'tekst'; await makePriv(q, ti); }
+    // the first one means that the password is worked out once more, and the second one comes in the middle of that
+    if (both){ await hold(p); await letGo(p); await held(p); await writeDone(q, 'Bilen', 'skrevet der'); }
+    await letGo(p); await expect.poll(async () => (await stored(q)).priv.wrap, {timeout:20000}).not.toBe(st.priv.wrap); await setHidden(p, false);
+    await reload(q); await refused(q, PW); await unlock(q, NEW_PW); expect(await titles(q)).not.toContain(LOCKED); expect(await textOf(q, ti)).toBe(tx); expect(await textOf(q, 'Hytta')).toBe('tekst Hytta'); expect(await textOf(q, 'Bilen')).toBe(more || both ? 'skrevet der' : 'tekst Bilen');
+    const sealed = (await stored(q)).notes.filter(n => n.priv); expect(sealed.length).toBe(more ? 2 : 3); expect(sealed.filter(n => n.title || n.text)).toEqual([]);
+    await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+  });
+
+  test('«Glemt passordet» in another window: the private notes are gone here too, also one that was left open (0.99.30)', async ({browser}) => {
+    for (const typed of [false, true]){
+      const {st} = await own(); st.notes.push({id:'n1', title:'Åpen', text:'vanlig', t:1}); const {ctx, p, err} = await at(browser, st), {p:q, err:err2} = await window2(ctx); await unlock(p); await writeIn(p, 'Bilen', typed ? 'halvferdig' : 'tekst Bilen');
+      await toNotes(q); await q.locator('#main .row-btns [data-act="privOpen"]').click(); await expect(q.locator('#pw1')).toBeFocused(); await q.locator('#overlay [data-s="forgot"]').click(); await expect(sheet(q)).toContainText('Glemt passordet?'); await q.locator('#overlay [data-s="ok"]').click(); await expect(q.locator('#main')).not.toContainText(LOCKED);
+      await expect(p.locator('#neText')).toHaveCount(0); await toNotes(p); expect(await titles(p)).toEqual(['Åpen']); await setHidden(p, true); const s = await stored(q); expect([s.notes.map(n => n.title), s.priv]).toEqual([['Åpen'], undefined]);
+      await setHidden(p, false); await settle(p, err); expect(err2).toEqual([]); await ctx.close();
+    }
+  });
+
+  test('something private comes in at once, also under a sheet with rows: a thing goes to the category that is tapped, and the order sheet is drawn again first (0.99.30)', async ({browser}) => {
+    const {st} = await own(), item = (id, text) => ({id, text, done:false, sub:false}), cat = (id, name, items) => ({id, name, open:true, items});
+    Object.assign(st, {v:2, headMig:1, noteOrder:1, notesMoved:true, std:{done:{}, modes:{}, light:{}, open:{}}, main:'A', lists:[{id:'A', name:'Tur', notes:'', modes:{}, cats:[cat('c1', 'Sekk', [item('i0', 'Lue'), item('i1', 'Votter')]), cat('c2', 'Mat', [item('k0', 'Brød')]), cat('c3', 'Klær', [item('k1', 'Genser')])]}]});
+    const {ctx, p, err} = await at(browser, st), {p:q, err:err2} = await window2(ctx); await unlock(q); let n = 0;
+    const edit = async w => { await goTab(w, 'list'); if (!(await w.locator('#main [data-act="selToggle"]').count())) await w.locator('#main [data-act="editMain"]').click(); await expect(w.locator('#main [data-act="catOrder"]')).toBeVisible(); };
+    const order = async w => (await stored(w)).lists[0].cats.map(c => `${c.id}: ${c.items.map(i => i.id).join()}`), down = async (w, k) => { await w.locator(`#coList [data-down="${k}"]`).click(); }, secret = () => writeDone(q, 'Bilen', 'hemmelig ' + ++n);
+    const places = async i => { await p.locator(`#main li.item[data-item="${i}"] [data-act="renameItem"]`).click(); await expect(p.locator('#askInput')).toBeFocused(); await p.locator('#overlay [data-s="mc"]').click(); await expect(p.locator('#mcPlaces')).toContainText('Klær'); };
+    // the two last categories change places in the other window
+    await edit(p); await places('i1'); await edit(q); await q.locator('#main [data-act="catOrder"]').click(); await down(q, 1); await q.locator('#overlay [data-s="ok"]').click(); await secret(); await p.waitForTimeout(200);
+    await p.locator('#mcPlaces .mc-row', {hasText:'Mat'}).click(); await expect(sheet(p)).toBeHidden(); await expect.poll(() => order(q)).toEqual(['c1: i0', 'c3: k1', 'c2: k0,i1']);
+    // a category that is deleted there takes nothing in
+    await places('i0'); await edit(q); await q.locator('#main section[data-cat="c3"] [data-act="editCat"]').click(); await q.locator('#overlay [data-s="del"]').click(); await expect(q.locator('#askInput')).toHaveCount(0); await q.locator('#overlay [data-s="ok"]').click(); await expect.poll(() => order(q)).toEqual(['c1: i0', 'c2: k0,i1']); await secret(); await p.waitForTimeout(200);
+    await p.locator('#mcPlaces .mc-row', {hasText:'Klær'}).click(); await expect(p.locator('#toast')).toHaveText('Ingenting er flyttet'); await expect.poll(() => order(p)).toEqual(['c1: i0', 'c2: k0,i1']);
+    // «Rekkefølge»: the first tap after that draws the rows again, the next one moves
+    await edit(p); await p.locator('#main [data-act="catOrder"]').click(); await expect(p.locator('#coList .co-name').first()).toHaveText('Sekk'); await edit(q); await q.locator('#main [data-act="catOrder"]').click(); await down(q, 0); await q.locator('#overlay [data-s="ok"]').click(); await secret(); await p.waitForTimeout(200);
+    await down(p, 0); await expect(p.locator('#coList .co-name').first()).toHaveText('Mat'); expect(await order(p)).toEqual(['c2: k0,i1', 'c1: i0']); await down(p, 0); await expect.poll(() => order(q)).toEqual(['c1: i0', 'c2: k0,i1']);
+    await p.locator('#overlay [data-s="ok"]').click(); await settle(p, err); expect(err2).toEqual([]); await ctx.close();
   });
 
   test('Utemodus and Regnlås never ask for the password', async ({browser}) => {
@@ -6546,7 +6663,7 @@ test.describe('fold 0.44', () => {
     expect(await openCount(p)).toBe(0);
     // a fresh start (a new window, the app hidden more than 15 minutes ago) closes them all
     const p2 = await ctx.newPage(), e2 = watchErrors(p2);
-    await p2.addInitScript(k => { try { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = Date.now() - 16 * 60000; localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, KEY);
+    await p2.addInitScript(k => { try { localStorage.setItem(k + '-away', JSON.stringify({t:Date.now() - 16 * 60000})); } catch(e){} }, KEY);
     await p2.goto('./');
     await tabGo(p2, 'compass');
     await expect(p2.locator('#main details.fold').first()).toBeAttached();
@@ -7688,7 +7805,7 @@ test.describe('turtype-fold 0.52', () => {
     await head(p).click();
     // a fresh start (a new window long after the app went to the background) closes it again
     const p2 = await ctx.newPage(), err2 = watchErrors(p2);
-    await p2.addInitScript(k => { try { const s = JSON.parse(localStorage.getItem(k)); s.hiddenAt = Date.now() - 16 * 60000; localStorage.setItem(k, JSON.stringify(s)); } catch(e){} }, KEY);
+    await p2.addInitScript(k => { try { localStorage.setItem(k + '-away', JSON.stringify({t:Date.now() - 16 * 60000})); } catch(e){} }, KEY);
     await p2.goto('./');
     await expect(head(p2)).toHaveAttribute('aria-expanded', 'false');
     await expect(grp(p2)).toBeHidden();
@@ -16976,13 +17093,13 @@ test.describe('nattlys og stor tekst 0.99.11', () => {
   // one page opened on its own, with every fold open; the state is stored before the app starts
   const start = async (browser, lang, opts) => {
     const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}, reducedMotion:'reduce', ...opts});
-    await p.addInitScript(key => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(key, s); sessionStorage.removeItem('put'); } }, KEY);
+    await p.addInitScript(key => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(key, s); localStorage.removeItem(key + '-away'); sessionStorage.removeItem('put'); } }, KEY);   // without -away, or the app comes back to the page it was on
     await seed(p, base(lang));
     await p.goto('./');
     const open = async (tab, view, look) => {
       await p.evaluate(s => sessionStorage.setItem('put', s), JSON.stringify({...base(lang), ...look, lastNav:{tab, view}}));
       await p.reload();
-      await expect(p.locator('#main')).not.toBeEmpty();
+      await expect(p.locator('#main')).not.toBeEmpty(); expect(await shownPage(p)).toEqual([tab, view]);
       for (let k = 0; k < 3; k++) await p.evaluate(() => document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }));
       await p.evaluate(() => document.fonts.ready);
       await p.waitForLoadState('networkidle');
@@ -17071,13 +17188,13 @@ test.describe('treffflater og guidekort 0.99.12', () => {
     std:{done:{}, modes:{}, light:{}, open:{'std:start':true, 'std:cook':true}}, lists:[], links:[], packW:{items:[]}, notes:[{id:'n1', title:'Tur', text:'Hei', t:Date.now(), c:2}]});
   const start = async (browser, lang, width) => {
     const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width, height:844}, reducedMotion:'reduce'});
-    await p.addInitScript(key => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(key, s); sessionStorage.removeItem('put'); } }, KEY);
+    await p.addInitScript(key => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(key, s); localStorage.removeItem(key + '-away'); sessionStorage.removeItem('put'); } }, KEY);   // without -away, or the app comes back to the page it was on
     await seed(p, base(lang));
     await p.goto('./');
     const open = async (tab, view, look) => {
       await p.evaluate(s => sessionStorage.setItem('put', s), JSON.stringify({...base(lang), ...look, lastNav:{tab, view}}));
       await p.reload();
-      await expect(p.locator('#main')).not.toBeEmpty();
+      await expect(p.locator('#main')).not.toBeEmpty(); expect(await shownPage(p)).toEqual([tab, view]);
       for (let k = 0; k < 3; k++) await p.evaluate(() => document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }));
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(120);
@@ -17210,10 +17327,10 @@ test.describe('ordvalg 0.99.13', () => {
     const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:844}});
     const open = async (tab, view) => {
       await p.evaluate(([k, tab, view, lang]) => { const s = JSON.parse(localStorage.getItem(k) || '{}'); sessionStorage.setItem('put', JSON.stringify({...s, v:2, lang, introDone:true, lists:[], pos:{lat:58.97, lon:5.73, t:Date.now()}, lastNav:{tab, view}})); }, [KEY, tab, view, lang]);
-      await p.reload(); await expect(p.locator('#main details').first()).toBeAttached();
+      await p.reload(); await expect(p.locator('#main details').first()).toBeAttached(); expect(await shownPage(p)).toEqual([tab, view]);
       await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; }));
     };
-    await p.addInitScript(k => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(k, s); sessionStorage.removeItem('put'); } }, KEY);
+    await p.addInitScript(k => { const s = sessionStorage.getItem('put'); if (s){ localStorage.setItem(k, s); localStorage.removeItem(k + '-away'); sessionStorage.removeItem('put'); } }, KEY);
     await p.goto('./');
     const longest = () => p.evaluate(() => Math.max(...[...document.querySelectorAll('#main details p, #main details li')].map(e => e.textContent.trim().split(/\s+/).length)));
     await open('list', 'manual');
@@ -17677,11 +17794,11 @@ test.describe('utseendene 0.99.21', () => {
   const open = async (browser, st) => {
     const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}, reducedMotion:'reduce'});
     // a fresh start opens Pakkliste, a reload the last page: so the state is stored again and the page reloaded
-    await p.addInitScript(key => { const x = sessionStorage.getItem('put'); if (x){ localStorage.setItem(key, x); sessionStorage.removeItem('put'); } }, KEY);
+    await p.addInitScript(key => { const x = sessionStorage.getItem('put'); if (x){ localStorage.setItem(key, x); localStorage.removeItem(key + '-away'); sessionStorage.removeItem('put'); } }, KEY);
     await startApp(p, {...base, ...st});
     await p.evaluate(x => sessionStorage.setItem('put', x), JSON.stringify({...base, ...st}));
     await p.reload();
-    await expect(p.locator('#main')).not.toBeEmpty();
+    await expect(p.locator('#main')).not.toBeEmpty(); if (st.lastNav) expect(await shownPage(p)).toEqual([st.lastNav.tab, st.lastNav.view]);
     await p.evaluate(() => { for (let k = 0; k < 3; k++) document.querySelectorAll('#main details:not([open])').forEach(d => { d.open = true; }); });
     const look = (skin, dark) => p.evaluate(([k, d]) => { document.body.setAttribute('data-skin', k); document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); }, [skin, dark]);
     return {ctx, p, err, look};
@@ -18835,11 +18952,11 @@ test.describe('flere vinduer 0.99.30', () => {
     await w.end();
   });
 
-  test('back in a window where the cursor was left in a field the newest is there at once; a note that is being written in waits until it is done', async ({browser}) => {
+  test('back in a window where the cursor was left in a field the newest is there at once; a note that is being written in is left alone', async ({browser}) => {
     const w = await two(browser, {away:true, at:async a => { await rediger(a); await a.locator('#main input[data-add="c1"]').focus(); }}), {a, b} = w;
     await note(b, 'Ny der'); await tick(b, 'i0'); let x = await back(a); expect(x.said).toBe(MSG.no); await expect(row(a, 'i0')).toHaveClass(/\bdone\b/); await expect(a.locator('#main [data-act="selToggle"]')).toBeVisible();
     await openNote(a, 'n1'); await a.locator('#main [data-act="editNote"][data-f="text"]').click(); await a.locator('#neText').fill('ikke ferdig'); await hold(a, '#neText'); await setHidden(a, true); await expect(toast(a)).toBeHidden({timeout:10000}); await note(b, 'Enda en');
-    x = await back(a); expect(x.said).toBe(''); await a.waitForTimeout(700); expect(await leftAlone(a)).toBe(true); await a.locator('#main [data-act="noteSave"]').click();
+    x = await back(a); expect(x.said).toBe(MSG.no); await a.waitForTimeout(700); expect(await leftAlone(a)).toBe(true); await a.locator('#main [data-act="noteSave"]').click();
     await home(a, 'notes'); expect(await shown(a)).toEqual(['Enda en', 'Ny der', 'Første', 'Andre']); expect((await stored(b)).notes.find(n => n.id === 'n1').text).toBe('ikke ferdig');
     await w.end();
   });
@@ -18906,8 +19023,10 @@ test.describe('flere vinduer 0.99.30', () => {
   test('a store that was begun afresh, or was written by an older version, takes nothing from the window that has everything', async ({browser}) => {
     const w = await two(browser, {clock:true}), {ctx, a, b} = w, all = ['Ny der', 'Første', 'Andre']; await note(b, 'Ny der'); await expect.poll(async () => { await home(a, 'notes'); return shown(a); }).toEqual(all);
     // as a version from before the mark writes it: without the newest, and without the mark
-    await b.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); delete s.born; s.notes = s.notes.filter(n => n.title !== 'Ny der'); s.lists[0].cats[0].items[4].done = true; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
-    await tick(a, 'i1'); let st = await stored(a); expect([await titles(a), !!st.born]).toEqual([all, true]);
+    const older = () => b.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); delete s.born; s.notes = s.notes.filter(n => n.title !== 'Ny der'); s.lists[0].cats[0].items[4].done = true; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
+    // it is enough that the window that has everything is left
+    await older(); await a.waitForTimeout(150); expect(await titles(a)).toEqual(['Første', 'Andre']); await setHidden(a, true); expect([await titles(a), !!(await stored(a)).born]).toEqual([all, true]); await setHidden(a, false);
+    await older(); await tick(a, 'i1'); let st = await stored(a); expect([await titles(a), !!st.born]).toEqual([all, true]);
     // the store cannot be read: a third window begins with nothing, and says so; when this one is used, everything is there in both
     await a.evaluate(k => localStorage.setItem(k, '{"v":2,"lists":[{"id":"A"'), KEY); const c = await more(ctx); await expect(c.p.locator('#panel')).toContainText('kunne ikke leses'); expect((await stored(c.p)).lists).toEqual([]);
     await tick(a, 'i2'); st = await stored(a); expect([await titles(a), st.lists.map(l => l.name)]).toEqual([all, ['Tur', 'Hytta']]); expect(thing(st, 'i1').done && thing(st, 'i2').done).toBe(true);
@@ -18935,6 +19054,132 @@ test.describe('flere vinduer 0.99.30', () => {
     await p.addInitScript(k => { const g = Storage.prototype.getItem; let n = 0; Storage.prototype.getItem = function(x){ const r = g.call(this, x); if (x === k && r && !n++){ const s = JSON.parse(r); s.notes.unshift({id:'ny', title:'Ny der', text:'x', t:3}); localStorage.setItem(k, JSON.stringify(s)); } return r; }; }, KEY);
     await p.goto('./'); await ready(p); expect(await titles(p)).toEqual(['Ny der', 'Første', 'Andre']); expect((await stored(p)).born).toBeTruthy(); await goTab(p, 'notes'); expect(await shown(p)).toEqual(['Ny der', 'Første', 'Andre']);
     await settle(p, err); await ctx.close();
+  });
+
+  /* ---------- what is left open in one window while the same thing is changed in the other ---------- */
+  const write = async (p, tx) => { await p.locator('#main [data-act="editNote"][data-f="text"]').click(); await expect(p.locator('#neText')).toBeFocused(); if (tx !== undefined) await p.locator('#neText').fill(tx); };
+  const save = async p => { await p.locator('#main [data-act="noteSave"]').click(); await expect(p.locator('#neText')).toHaveCount(0); };
+  const theNote = async (p, id = 'n1') => (await stored(p)).notes.find(n => n.id === id), idOf = async (p, ti) => (await stored(p)).notes.find(n => n.title === ti).id;
+  const draft = async (p, ti, tx) => { await home(p, 'notes'); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteTitle').fill(ti); await p.locator('#noteText').fill(tx); };
+
+  for (const typed of [false, true]) test(`a note that was left open ${typed ? 'with something typed in it' : 'with nothing typed in it'} shows what has been written in it in the other window, and takes nothing of it away`, async ({browser}) => {
+    const w = await two(browser, {at:async a => { await openNote(a, 'n1'); await write(a, typed ? 'skrevet her' : undefined); if (!typed){ await a.locator('#neTitle').fill('Første '); await a.locator('#neText').focus(); } }, away:true}), {a, b} = w, was = typed ? 'skrevet her' : 'står her fra før';
+    await openNote(b, 'n1'); await write(b, was + ', og mer der'); if (!typed) await b.locator('#neTitle').fill('Første der'); await save(b);
+    // the cursor stays in the field, which shows the newest. A space at the end of the title does not count as typed
+    expect((await back(a)).said).toBe(MSG.no); await expect(a.locator('#neTitle')).toHaveValue(typed ? 'Første' : 'Første der'); await expect(a.locator('#neText')).toHaveValue(was + ', og mer der'); await expect(a.locator('#neText')).toBeFocused();
+    for (const leave of [p => setHidden(p, true), async p => { await setHidden(p, false); await p.locator('#main [data-act="noteCancel"]').click(); }]){ await leave(a); expect(await theNote(a)).toMatchObject({title:typed ? 'Første' : 'Første der', text:was + ', og mer der'}); }
+    await expect(a.locator('#main .note-body')).toHaveText(was + ', og mer der'); await w.end();
+  });
+
+  test('side by side: the text is written here and the title there, and both are kept; a colour chosen there shows here', async ({browser}) => {
+    const w = await two(browser), {a, b} = w, dot = (p, c) => p.locator(`#main .nc-dot[data-act="noteC"][data-c="${c}"]`);
+    await openNote(a, 'n1'); await write(a, 'teksten herfra'); await openNote(b, 'n1'); await b.locator('#main [data-act="editNote"][data-f="title"]').click(); await b.locator('#neTitle').fill('Tittelen derfra'); await dot(b, 3).click(); await save(b);
+    await expect(a.locator('#neTitle')).toHaveValue('Tittelen derfra'); await expect(dot(a, 3)).toHaveAttribute('aria-pressed', 'true'); await expect(a.locator('#neText')).toHaveValue('teksten herfra'); await save(a);
+    expect(await theNote(b)).toMatchObject({title:'Tittelen derfra', text:'teksten herfra', c:3}); await expect(b.locator('#main .note-full')).toContainText('teksten herfra');
+    await w.end();
+  });
+
+  for (const how of ['left', 'Lagre', 'Avbryt', 'a tap outside', 'more typed']) test(`«Nytt notat» left open here while the note is written on in the other window: ${how}`, async ({browser}) => {
+    const w = await two(browser, {at:a => draft(a, 'Tur', 'begynt her'), away:true}), {a, b} = w, all = 'begynt her, og mye mer der', now = async () => (await stored(a)).notes.filter(n => n.title === 'Tur').map(n => n.text);
+    await openNote(b, await idOf(b, 'Tur')); await write(b, all); await save(b); await back(a); await expect(a.locator('#noteText')).toHaveValue(all);
+    if (how === 'left') await setHidden(a, true);
+    else if (how === 'a tap outside') await a.mouse.click(195, 8);
+    else if (how === 'more typed'){ await a.locator('#noteText').fill(all + ' og litt til her'); await a.locator('#overlay [data-s="ok"]').click(); }
+    else await a.locator(`#overlay [data-s="${how === 'Lagre' ? 'ok' : 'cancel'}"]`).click();
+    if (how !== 'left') await expect(a.locator('#overlay')).toBeHidden(); expect(await now()).toEqual([how === 'more typed' ? all + ' og litt til her' : all]);
+    // «Avbryt» had nothing to throw away, so it offers no Angre
+    if (how === 'Avbryt') await expect(a.locator('#toast button')).toHaveCount(0);
+    await w.end();
+  });
+
+  for (const place of ['in its place', 'in «Nytt notat»']) test(`a note is saved or left here, ${place}, in the very moment it is changed or deleted in the other window: only what was typed here is stored, and a deleted one stays deleted`, async ({browser}) => {
+    const sheet = place !== 'in its place', field = sheet ? '#noteText' : '#neText';
+    // both in the same breath, so this window has not heard of it. f: what is changed there, or nothing when it is deleted
+    const both = (a, f, left) => a.evaluate(([k, f, left, save]) => {
+      const s = JSON.parse(localStorage.getItem(k)); if (f) Object.assign(s.notes[0], f); else s.notes.shift(); localStorage.setItem(k, JSON.stringify(s));
+      if (!left) return document.querySelector(save).click();
+      for (const [x, v] of [['hidden', true], ['visibilityState', 'hidden']]) Object.defineProperty(document, x, {configurable:true, get:() => v}); document.dispatchEvent(new Event('visibilitychange'));
+    }, [KEY, f, left, sheet ? '#overlay [data-s="ok"]' : '#main [data-act="noteSave"]']);
+    for (const [f, left] of [[{title:'Ny tittel der', c:3}, false], [{title:'Ny tittel der', c:3}, true], [null, true]]){
+      const w = await two(browser, {at:async a => { if (sheet) await draft(a, 'Tur', 'begynt her'); else { await openNote(a, 'n1'); await write(a); } }, away:true}), {a} = w, say = (f ? 'changed, ' : 'deleted, ') + (left ? 'left' : 'Lagre'); await back(a);
+      const rest = (await stored(a)).notes.slice(1).map(n => n.title), now = async () => { const n = (await stored(a)).notes; return [n.slice(0, -rest.length).map(x => [x.title, x.text, x.c]), n.slice(-rest.length).map(x => x.title)]; }, want = [f ? [['Ny tittel der', 'skrevet her', 3]] : [], rest];
+      if (f) await a.locator(field).fill('skrevet her'); await both(a, f, left);
+      await expect.poll(now, say).toEqual(want); if (left) await back(a); await a.waitForTimeout(200); expect(await now(), say).toEqual(want);
+      // and once more, with nothing typed here since: what was stored here the last time does not count as typed either
+      if (f && left){ await both(a, {title:'Enda en'}, true); await expect.poll(now, say).toEqual([[['Enda en', 'skrevet her', 3]], rest]); }
+      await w.end();
+    }
+  });
+
+  test('«Nytt notat»: «Avbryt» still takes the note away when nobody has touched it, and Angre brings it back; after more was written there, only what was typed here since goes', async ({browser}) => {
+    const w = await two(browser, {at:a => draft(a, 'Tur', 'begynt her'), away:true}), {a, b} = w, texts = async () => (await stored(a)).notes.map(n => n.text), cancel = () => a.locator('#overlay [data-s="cancel"]').click(), undo = async () => { await expect(toast(a)).toContainText('Endringene er forkastet'); await a.locator('#toast button').click(); };
+    await back(a); await cancel(); await expect.poll(texts).toEqual(['står her fra før', 'også']); await undo(); await expect.poll(texts).toEqual(['begynt her', 'står her fra før', 'også']);
+    await draft(a, 'Liste', 'egg'); await setHidden(a, true); await openNote(b, await idOf(b, 'Liste')); await write(b, 'egg, melk'); await save(b); await back(a); await a.locator('#noteText').fill('egg, melk, brød'); await cancel();
+    await expect.poll(async () => (await texts())[0]).toBe('egg, melk'); await undo(); await expect.poll(async () => (await texts())[0]).toBe('egg, melk, brød'); expect((await texts()).length).toBe(4);
+    await w.end();
+  });
+
+  test('side by side: Utemodus (and Regnlås) is switched on in the other window while a note is being written here: «Lagre» stores it, and «Avbryt» has Angre', async ({browser}) => {
+    for (const [how, rain] of [['noteSave', false], ['noteSave', true], ['noteCancel', false]]){
+      const w = await two(browser), {a, b} = w, say = how + (rain ? ' with Regnlås' : ''), text = async () => (await stored(a)).notes[0].text; await openNote(a, 'n1'); await write(a); await a.locator('#neText').fill('skrevet her');
+      await goTab(b, 'list'); await b.locator('#main [data-act="fieldToggle"]').click(); if (rain) await b.locator('#hdrLock').click(); await expect.poll(async () => { const s = await stored(b); return [!!s.field, !!s.rainLocked]; }, say).toEqual([true, rain]); await a.waitForTimeout(100); await expect(a.locator('#neText'), say).toHaveValue('skrevet her');
+      await a.locator(`#main [data-act="${how}"]`).click(); if (how === 'noteCancel'){ await expect(toast(a)).toContainText('Endringene er forkastet'); expect(await text()).toBe('står her fra før'); await toast(a).locator('button').click(); } else await expect(toast(a), say).toContainText('Lagret');
+      await expect.poll(text, say).toBe('skrevet her'); await expect(a.locator('#neText'), say).toHaveCount(0); await expect(a.locator('body'), say).toHaveClass(/\bfield\b/); await w.end();
+    }
+  });
+
+  test('a note that is deleted in the other window does not come back because it was left open here, unless something has been typed', async ({browser}) => {
+    for (const place of ['in place', 'in the sheet']) for (const typed of [false, true]){
+      const say = `${place}, ${typed ? 'typed' : 'nothing typed'}`, w = await two(browser, {at:async a => { if (place === 'in place'){ await openNote(a, 'n1'); await write(a); } else await draft(a, 'Ny', 'lagret her'); }, away:true}), {a, b} = w;
+      // typed after the other window was opened, so that it is not stored yet
+      if (typed){ await back(a); await a.evaluate(() => window.addEventListener('storage', e => e.stopImmediatePropagation(), true)); await a.locator(place === 'in place' ? '#neText' : '#noteText').fill('skrevet etterpå'); }
+      await delNote(b, place === 'in place' ? 'n1' : await idOf(b, 'Ny')); const left = await titles(b); await expect(toast(b)).toContainText('slettet');
+      if (!typed){ await back(a); await expect(a.locator('#neText, #noteText')).toHaveCount(0); } await setHidden(a, true);
+      if (typed) await expect.poll(async () => (await stored(a)).notes.map(n => n.text), say).toContain('skrevet etterpå'); else { await b.waitForTimeout(200); expect(await titles(b), say).toEqual(left); }
+      await w.end();
+    }
+  });
+
+  test('side by side: a sheet where nothing is typed changes nothing when it closes, and only what has been typed is stored', async ({browser}) => {
+    // the private note: a change in it makes the other window take in everything at once, also while a sheet is open
+    const st = s => { s.packW = {unit:'g', items:[{id:'w1', name:'Telt', g:1000, cat:'Sove', cons:false, dog:false}]}; s.notes.push({id:'p1', priv:1, title:'', text:'', iv:'AAAA', ct:'AAAA', ck:'x', t:3}); };
+    const w = await two(browser, {st}), {a, b} = w, ok = p => p.locator('#overlay [data-s="ok"]').click(), typing = p => expect(p.locator('#askInput')).toBeFocused();
+    const priv = () => b.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.notes.find(n => n.priv).ct += 'AAAA'; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
+    const thingSheet = async p => { await rediger(p); await row(p, 'i1').locator('[data-act="renameItem"]').click(); await typing(p); }, catSheet = async p => { await rediger(p); await p.locator('#main section[data-cat="c1"] [data-act="editCat"]').click(); await typing(p); };
+    const listSheet = async p => { await rediger(p); await p.locator('#main [data-la="rename"]').first().click(); await typing(p); }, weight = async p => { await goTab(p, 'plan'); await openRow(p, 'weight'); await p.locator('#main [data-act="wEdit"][data-id="w1"]').click(); await expect(p.locator('#wName')).toBeFocused(); };
+    const colours = async p => { await openNote(p, 'n2'); await write(p); await p.locator('#main [data-act="noteCNames"]').click(); await expect(p.locator('#panel [data-nc="1"]')).toBeVisible(); }, fill = sel => (p, v) => p.locator(sel).fill(String(v));
+    // the sheet, what is changed in it there (three times) and here, what is stored of the two, and the one from here before and after
+    const sheets = [
+      ['a thing', thingSheet, fill('#askInput'), ['Der 1', 'Der 2', 'Der 3'], () => a.locator('#eiSub').click(), async () => { const i = thing(await stored(a), 'i1'); return [i.text, i.sub]; }, false, true],
+      ['a category', catSheet, fill('#askInput'), ['Der 1', 'Der 2', 'Der 3'], () => a.locator('#ecNote').fill('notatet herfra'), async () => { const c = (await stored(a)).lists[0].cats[0]; return [c.name, c.note || '']; }, '', 'notatet herfra'],
+      ['a list', listSheet, fill('#askInput'), ['Der 1', 'Der 2', 'Der 3'], null, async () => [(await stored(a)).lists[0].name, 0], 0, 0],
+      ['names of colours', colours, fill('#panel [data-nc="2"]'), ['Der 1', 'Der 2', 'Der 3'], () => a.locator('#panel [data-nc="1"]').fill('Her'), async () => { const c = (await stored(a)).noteColors; return [c[1], c[0]]; }, '', 'Her'],
+      ['a weight', weight, fill('#wG'), [1850, 1900, 1950], () => a.locator('#wName').fill('Telt herfra'), async () => { const x = (await stored(a)).packW.items[0]; return [x.g, x.name]; }, 'Telt', 'Telt herfra']
+    ];
+    for (const [what, open, there, vals, here, now, h0, h1] of sheets) for (const [n, how] of ['left', 'something else typed here', 'Lagre with nothing typed'].entries()){
+      if (n === 1 && !here) continue;
+      const say = `${what}: ${how}`; await open(a); await open(b); await there(b, vals[n]); await ok(b); await expect(b.locator('#overlay'), say).toBeHidden();
+      // left: the sheet closes by itself, and what came meanwhile comes in then. Else it is here already when the sheet closes
+      if (!n) await setHidden(a, true); else { await priv(); await a.waitForTimeout(150); if (n === 1) await here(); await ok(a); }
+      await expect.poll(now, say).toEqual([vals[n], n ? h1 : h0]); await a.waitForTimeout(100); expect(await now(), say).toEqual([vals[n], n ? h1 : h0]); if (!n) await setHidden(a, false); await expect(a.locator('#overlay'), say).toBeHidden();
+    }
+    await w.end();
+  });
+
+  test('a window that only is left stores nothing but when and where it was left, so it cannot wipe what is typed last in the other one', async ({browser}) => {
+    const before = p => p.addInitScript(() => { window.__w = []; const s = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ window.__w.push(k); return s.call(this, k, v); }; });
+    // «Lagre» in a sheet where nothing has been typed: what is stored stands there already, so nothing is written
+    const writes = p => p.evaluate(() => window.__w.splice(0)), at = async a => { await rediger(a); await row(a, 'i1').locator('[data-act="renameItem"]').click(); await expect(a.locator('#askInput')).toBeFocused(); await writes(a); await a.locator('#overlay [data-s="ok"]').click(); await expect(a.locator('#overlay')).toBeHidden(); await a.waitForTimeout(100); expect(await writes(a)).toEqual([]); };
+    const w = await two(browser, {before, at, st:s => Object.assign(s.notes[0], {pin:true, c:2})}), {ctx, a, b} = w;
+    // the pin is taken off and put on again there, so the same note stands there with its parts in another order
+    await setHidden(a, true); await openNote(b, 'n1'); for (const on of ['false', 'true']){ await b.locator('#main [data-act="notePin"]').click(); await expect(b.locator('#main [data-act="notePin"]')).toHaveAttribute('aria-pressed', on); } expect(Object.keys((await stored(b)).notes[0]).slice(-2)).toEqual(['c', 'pin']);
+    await setHidden(a, false); await writes(a); await setHidden(a, true); expect(await writes(a)).toEqual([KEY + '-away']); await setHidden(a, false);
+    await goTab(a, 'guide'); await note(b, 'Ny der'); await goTab(b, 'plan'); await a.waitForTimeout(200); await writes(a); await setHidden(a, true); expect(await writes(a)).toEqual([KEY + '-away']);
+    // the app was closed by the phone: it opens on the page that was left last, also when the other window has stored its own page since
+    const {p:c, err} = await more(ctx); await expect(c.locator('#tabbar [data-tab="guide"]')).toHaveAttribute('aria-current', 'page'); expect(err).toEqual([]);
+    // and a window that is loaded again comes back to its own page, not to the one that the other window stored last
+    await goTab(c, 'notes'); await goTab(b, 'compass'); await expect.poll(async () => (await stored(b)).lastNav.tab).toBe('compass'); await c.reload(); await ready(c); await expect(c.locator('#tabbar [data-tab="notes"]')).toHaveAttribute('aria-current', 'page'); expect(err).toEqual([]);
+    await w.end();
   });
 
   test('a tab from the very first visit loads itself again when an update comes', async ({browser}) => {

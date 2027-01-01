@@ -36,7 +36,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Trip types in the accent colour, and a grip on category headings (build 128, 0.48.0)
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
-## `notes-tab.md` – Notater, private notes and encryption (39 KB)
+## `notes-tab.md` – Notater, private notes and encryption (40 KB)
 - «Gjør privat» while the note is being changed, and private notes in two windows (build 270, 0.99.30)
 - A password that is changed, checked or left lying (build 269, 0.99.29)
 - The sender's name in an edit, and a received note that closes (build 268, 0.99.28)
@@ -184,7 +184,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (69 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (71 KB)
 - The app open in more than one window (build 270, 0.99.30)
 - A full phone says so every time (build 269, 0.99.29)
 - All or nothing: a safer restore (build 268, 0.99.28)
