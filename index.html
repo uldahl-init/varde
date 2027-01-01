@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5M5a+PAG3LQMWGn+6vc+RHEZnb4PRwoLccGE3j8f8AU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cxYKoicNEILruiNk+cvtiSNP2bgS8yJfL9X6XVMp0cw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -10739,7 +10739,9 @@ async function editItemSheet(L, cat, item){
     setTimeout(() => inp.select(), 40);
   });
   if (!r) return;
-  // against what the sheet showed when it was opened, since the thing may have been changed in another window meanwhile
+  // another window may have moved the thing meanwhile, or deleted it: what is done here goes for where it stands now, and what is gone stays gone
+  cat = L.cats.find(c => c.items.includes(item)); if (!cat) return render();
+  // against what the sheet showed when it was opened, since the thing may have been changed there too
   const changed = v => !!v && (v.text !== was.text || v.sub !== was.sub || v.head !== was.head);
   // a heading is never ticked, so turning «Overskrift» on takes away its tick
   const apply = v => {
@@ -10755,7 +10757,7 @@ async function editItemSheet(L, cat, item){
       const n = deepCount(gone[0], L).t;
       if (!await confirmBox(T.delBagQ(item.text), T.delBagMsg(item.text, n), T.del)) return;
     }
-    withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i !== item); L.cats = L.cats.filter(c => !gone.includes(c)); });
+    withUndo(T.itemDeleted, () => { L.cats.forEach(c => { c.items = c.items.filter(i => i !== item); }); L.cats = L.cats.filter(c => !gone.includes(c)); });
     return;
   }
   if (r.how === 'mc'){ if (changed(r.val)) apply(r.val); return moveCopySheet(L, cat, item); }
@@ -10823,7 +10825,7 @@ async function selDelete(){
   selIds = null;
   withUndo(T.selDeleted(items.length), () => {
     selOrphans(rows);
-    [...new Set(rows.map(r => r.cat))].forEach(c => { c.items = c.items.filter(i => !items.includes(i)); });
+    L.cats.forEach(c => { c.items = c.items.filter(i => !items.includes(i)); });
     L.cats = L.cats.filter(c => !gone.includes(c));
     L.cats.forEach(c => { c.items = c.items.filter(i => !(i.link && gone.some(g => g.id === i.link))); });
   });
@@ -10848,15 +10850,23 @@ function mcTree(L){
 async function moveCopySheet(L0, cat0, item, multi){
   const T = t(), isCat = !item && !multi;
   const lists = [L0].concat(state.lists.filter(x => x !== L0));
+  let move = true, block, keepSub, inside, h, parent, name;
+  const nothing = () => { render(); showToast(move ? T.nothingMoved : T.nothingCopied); };
+  // what is moved or copied, as it stands now: another window may have moved or deleted it while the sheet was open. False when it is gone.
   // multi = the rows chosen with Velg ({cat, i}, in order), possibly from several categories
-  const block = isCat ? null : multi ? multi.map(r => r.i) : itemBlock(cat0, item);
-  const srcCats = multi ? [...new Set(multi.map(r => r.cat))] : [cat0];
-  const keepSub = multi ? selKeep(multi) : (block || []).map((x, n) => n > 0);
-  const rows = isCat ? cat0.items : block;
-  const inside = bagsIn(L0, rows), h = itemsHeight(L0, rows) + (isCat ? 1 : 0);
-  const parent = isCat ? bagParent(L0, cat0) : null;
-  const name = isCat ? catLabel(cat0) : multi ? T.nThings(block.length) : item.text;
-  let move = true;
+  const look = () => {
+    const home = i => L0.cats.find(c => c.items.includes(i));
+    if (multi) multi = multi.map(({i}) => ({cat:home(i), i})).filter(r => r.cat); else if (item) cat0 = home(item);
+    if (!state.lists.includes(L0) || !(multi ? multi.length : L0.cats.includes(cat0))) return false;
+    block = isCat ? null : multi ? multi.map(r => r.i) : itemBlock(cat0, item);
+    keepSub = multi ? selKeep(multi) : (block || []).map((x, n) => n > 0);
+    const rows = isCat ? cat0.items : block;
+    inside = bagsIn(L0, rows); h = itemsHeight(L0, rows) + (isCat ? 1 : 0);
+    parent = isCat ? bagParent(L0, cat0) : null;
+    name = isCat ? catLabel(cat0) : multi ? T.nThings(block.length) : item.text;
+    return true;
+  };
+  if (!look()) return nothing();
   // a list's name: where a category becomes one of the list's own. For a thing it is a plain heading, and each
   // list has a row «Ting» of its own (made on the first thing that goes there)
   const listOk = L => isCat && !(move && L === L0 && !cat0.bag);
@@ -10908,6 +10918,7 @@ async function moveCopySheet(L0, cat0, item, multi){
   // «+ Ny liste» takes the place of «Lag egen liste av denne»: with Kopier the category becomes a new list
   // and stays where it is; with Flytt it moves out into the new list. The new list is named after the category.
   if (pick.nl && isCat){
+    if (!look()) return nothing();
     const nm = cat0.name || L0.name;
     withUndo(T.newListX(nm), () => {
       const c = plainCat(), nl = {id:uid(), name:nm, notes:'', modes:{}, cats:[c]};
@@ -10922,9 +10933,6 @@ async function moveCopySheet(L0, cat0, item, multi){
     });
     return true;
   }
-  // by its id, since the categories may have changed places in another window; what has been deleted there takes nothing in
-  const L = lists[pick.li], same = L === L0, target = pick.cid ? L.cats.find(c => c.id === pick.cid) : null;
-  if ((pick.cid && !target) || !state.lists.includes(L)){ render(); showToast(move ? T.nothingMoved : T.nothingCopied); return; }
   // «+ Ny kategori» asks for the name; the category is made inside the change, so Angre takes it away too
   // the name is part of the move, so typing does not save itself here: only Lagre or Enter with a
   // name goes on; any other way out moves or copies nothing and says so (plain information, no Angre)
@@ -10935,6 +10943,9 @@ async function moveCopySheet(L0, cat0, item, multi){
     if (!nwName){ showToast(move ? T.nothingMoved : T.nothingCopied); return; }
   }
   if (pick.nw && !nwName) return;
+  // the place by its id, since the categories may have changed places in another window; what has been deleted there takes nothing in
+  const L = lists[pick.li], same = L === L0, target = pick.cid ? L.cats.find(c => c.id === pick.cid) : null;
+  if (!look() || (pick.cid && !target) || !state.lists.includes(L)) return nothing();
   if (!nwName && (target ? catWhy(L, target) : isCat ? !listOk(L) : !(pick.lo && loOk(L)))) return;
   const where = target ? catLabel(target) : (nwName || (isCat ? '' : T.looseHead));
   const done = move ? T.movedX(name, L.name, where) : T.copiedX(name, L.name, where);
@@ -10948,7 +10959,7 @@ async function moveCopySheet(L0, cat0, item, multi){
       if (!c && nwName){ c = {id:uid(), name:nwName.slice(0, 100), note:'', mode:null, bag:false, open:false, items:[]}; L.cats.push(c); }
       if (!c) c = looseOf(L, true);
       if (move && multi) selOrphans(multi);
-      const drop = () => srcCats.forEach(sc => { sc.items = sc.items.filter(i => !block.includes(i)); });
+      const drop = () => L0.cats.forEach(x => { x.items = x.items.filter(i => !block.includes(i)); });
       if (move && same){
         drop();
         block.forEach((i, n) => { if (!keepSub[n]) i.sub = false; c.items.push(i); });
@@ -11010,7 +11021,8 @@ async function editCatSheet(L, cat){
     setTimeout(() => inp.select(), 40);
   });
   if (!r) return;
-  const changed = v => !!v && (v.name !== was.name || v.note !== was.note);   // as with a thing: against what the sheet showed
+  if (!L.cats.includes(cat)) return render();   // as with a thing: one that was deleted in another window stays gone
+  const changed = v => !!v && (v.name !== was.name || v.note !== was.note);   // against what the sheet showed
   const apply = v => { if (v.name !== was.name){ cat.name = v.name; bagNameSync(L, cat); } if (v.note !== was.note) cat.note = v.note; save(); render(); };
   if (r.how === 'del'){
     if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, deepCount(cat, L).t), T.delCat)){
@@ -13785,8 +13797,9 @@ const startChecks = async () => { await checkShared(); bkRemindPop(); };   // th
 })();
 if (state.sosOpen) openSos(); // closed while in Nødmodus → opens in Nødmodus again, no time limit
 winReady = true; if (winNews() !== null) persist(true);   // another window stored something while this one started
-// when the app is left, and last of all: what is here but missing in the store (an older version in another window took it away) is stored again
-document.addEventListener('visibilitychange', () => { if (document.hidden && winLack) persist(); });
+// when the app is left, and last of all: what is here but missing in the store is stored again. An older version in another window took it
+// away, or there was no room for it the last time
+document.addEventListener('visibilitychange', () => { if (document.hidden && (winLack || !saveOk)) persist(true); });
 // v32: ask the browser to keep the data when space runs low (installed app only; nothing is sent anywhere)
 try {
   if (navigator.storage && navigator.storage.persist && (matchMedia('(display-mode: standalone)').matches || navigator.standalone))

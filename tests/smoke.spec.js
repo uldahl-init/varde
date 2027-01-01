@@ -18730,6 +18730,13 @@ test.describe('full mobil 0.99.29', () => {
   const open = async browser => { const o = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:844}}); await o.p.clock.install(); await startApp(o.p, ST()); return o; };
   const longNote = async p => { await goTab(p, 'notes'); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteTitle').fill('Uten plass'); await p.locator('#noteText').fill('langt '.repeat(300)); await p.locator('#overlay [data-s="ok"]').click(); };
 
+  test('what there was no room for is stored when the app is left, once there is room again, with nothing else done in it (0.99.30)', async ({browser}) => {
+    const {ctx, p, err} = await open(browser), titles = async () => (await stored(p)).notes.map(n => n.title); await fillUp(p, 0);
+    await longNote(p); await expect(p.locator('#toast')).toContainText(FAIL); await setHidden(p, true); await p.clock.runFor(50); expect(await titles()).toEqual([]); await setHidden(p, false); await expect(p.locator('#toast')).toBeVisible();
+    await p.evaluate(() => localStorage.removeItem('fill')); await p.clock.runFor(70000); expect(await titles()).toEqual([]); await setHidden(p, true); expect(await titles()).toEqual(['Uten plass']);
+    await settle(p, err); await ctx.close();
+  });
+
   test('the message comes when a change is lost, not when only the page changes, and again after a minute', async ({browser}) => {
     const {ctx, p, err} = await open(browser), toast = p.locator('#toast'), fold = p.locator('#main section[data-cat="c1"] .cat-head'), closed = () => p.locator('#main section[data-cat="c1"]').evaluate(e => e.classList.contains('closed'));
     await fillUp(p, 0);
@@ -19164,6 +19171,42 @@ test.describe('flere vinduer 0.99.30', () => {
       await expect.poll(now, say).toEqual([vals[n], n ? h1 : h0]); await a.waitForTimeout(100); expect(await now(), say).toEqual([vals[n], n ? h1 : h0]); if (!n) await setHidden(a, false); await expect(a.locator('#overlay'), say).toBeHidden();
     }
     await w.end();
+  });
+
+  test('a thing or a category that is moved or deleted in the other window while a sheet for it is open here: it never stands in two places, and what is gone stays gone', async ({browser}) => {
+    // changed in the store together with a private note, so that it comes in here at once, also under the sheet
+    const there = (b, f) => b.evaluate(([k, f]) => {
+      const s = JSON.parse(localStorage.getItem(k)), L = s.lists[0]; s.notes.find(n => n.priv).ct += 'AAAA'; if (f.cat) L.cats = L.cats.filter(c => c.id !== f.cat);
+      if (f.id) for (const c of L.cats){ const k = c.items.findIndex(i => i.id === f.id); if (k >= 0){ const g = c.items.splice(k, f.n || 1); if (f.to) L.cats.find(c => c.id === f.to).items.push(...g); break; } }
+      localStorage.setItem(k, JSON.stringify(s));
+    }, [KEY, f]);
+    const pencil = async (a, i) => { await row(a, i).locator('[data-act="renameItem"]').click(); await expect(a.locator('#askInput')).toBeFocused(); }, catPen = async (a, c) => { await a.locator(`#main section[data-cat="${c}"] [data-act="editCat"]`).click(); await expect(a.locator('#askInput')).toBeFocused(); };
+    const btn = (a, k) => a.locator(`#overlay [data-s="${k}"]`).click(), places = a => expect(a.locator('#mcPlaces')).toContainText('Klær'), to = (a, name) => a.locator('#mcPlaces .mc-row', {hasText:name}).first().click(), nothing = a => expect(toast(a)).toHaveText('Ingenting er flyttet');
+    const sheet = async a => { await pencil(a, 'i1'); await btn(a, 'mc'); await places(a); }, MOVED = {id:'i1', to:'c2'}, REST = 'i2,i3,i4,i5';
+    const chosen = async a => { await a.locator('#main [data-act="selToggle"]').click(); for (const i of ['i0', 'i1']) await row(a, i).locator('[data-act="selItem"]').click(); await a.locator('[data-act="selMc"]').click(); await places(a); };
+    const cases = [
+      ['moved there, then moved here', sheet, MOVED, a => to(a, 'Klær'), ['i0,' + REST, 'k0', 'i1']],
+      ['moved there, and here to the same place', sheet, MOVED, a => to(a, 'Mat'), ['i0,' + REST, 'k0,i1', '']],
+      ['moved there, then moved here to a new category', sheet, MOVED, async a => { await a.locator('#mcPlaces .mc-new').first().click(); await expect(a.locator('#askInput')).toBeFocused(); await a.locator('#askInput').fill('Nytt'); await btn(a, 'ok'); }, ['i0,' + REST, 'k0', '', 'i1']],
+      ['moved there, then copied here', sheet, MOVED, async a => { await a.locator('#overlay [data-mc="copy"]').click(); await to(a, 'Klær'); }, ['i0,' + REST, 'k0,i1', '+1']],
+      ['moved there while the name was asked for, then moved here', async a => { await sheet(a); await a.locator('#mcPlaces .mc-new').first().click(); await expect(a.locator('#askInput')).toBeFocused(); }, MOVED, async a => { await a.locator('#askInput').fill('Nytt'); await btn(a, 'ok'); }, ['i0,' + REST, 'k0', '', 'i1']],
+      ['moved there, then moved from «Endre tingen» here', a => pencil(a, 'i1'), MOVED, async a => { await btn(a, 'mc'); await places(a); await to(a, 'Klær'); }, ['i0,' + REST, 'k0', 'i1']],
+      ['moved there, then deleted here', a => pencil(a, 'i1'), MOVED, a => btn(a, 'del'), ['i0,' + REST, 'k0', '']],
+      ['one of two chosen moved there, then both moved here', chosen, MOVED, a => to(a, 'Klær'), [REST, 'k0', 'i0,i1']],
+      ['one of two chosen deleted there, then both moved here', chosen, {id:'i1'}, a => to(a, 'Klær'), [REST, 'k0', 'i0']],
+      ['deleted there, then moved here', sheet, {id:'i1'}, async a => { await to(a, 'Klær'); await nothing(a); }, ['i0,' + REST, 'k0', '']],
+      ['a category deleted there, then moved to a new list here', async a => { await catPen(a, 'c2'); await btn(a, 'mc'); await places(a); }, {cat:'c2'}, async a => { await a.locator('#mcPlaces [data-nl]').click(); await nothing(a); }, ['i0,i1,' + REST, '']],
+      ['a category deleted there, then dissolved here', a => catPen(a, 'c2'), {cat:'c2'}, a => btn(a, 'ungroup'), ['i0,i1,' + REST, '']],
+      ['a thing with a sub-item moved there, then made a category here', a => pencil(a, 'i1'), {...MOVED, n:2}, a => btn(a, 'tocat'), ['i0,i3,i4,i5', 'k0', 'i2', ''], c => { c[0].items[2].sub = true; }],
+      // a bag among the chosen ones, since only then is there a question to answer first
+      ['one of two chosen moved there, then both deleted here', async a => { await a.locator('#main [data-act="selToggle"]').click(); for (const i of ['i1', 'i5']) await row(a, i).locator('[data-act="selItem"]').click(); await a.locator('[data-act="selDel"]').click(); await expect(a.locator('#overlay')).toBeVisible(); }, MOVED, a => btn(a, 'ok'), ['i0,i2,i3,i4', 'k0', ''], c => { c[0].items[5].link = 'pose'; c.push({id:'pose', name:'Pose', bag:true, open:false, items:[{id:'k9', text:'Lommelykt', done:false, sub:false}]}); }]
+    ];
+    for (const [say, open, f, act, want, more] of cases){
+      const w = await two(browser, {st:s => { s.lists[0].cats.push({id:'c4', name:'Klær', open:true, items:[]}); s.notes.push({id:'p1', priv:1, title:'', text:'', iv:'AAAA', ct:'AAAA', ck:'x', t:3}); if (more) more(s.lists[0].cats); }}), {a, b} = w;
+      const now = async () => (await stored(a)).lists[0].cats.map(c => c.items.map(i => /^[ik]\d$/.test(i.id) ? i.id : '+' + i.text.slice(-1)).join());
+      await rediger(a); await open(a); await there(b, f); await a.waitForTimeout(150); await act(a); await expect(a.locator('#overlay'), say).toBeHidden(); await a.waitForTimeout(150);
+      await expect.poll(now, say).toEqual(want); expect((await stored(a)).lists.length, say).toBe(2); await w.end();
+    }
   });
 
   test('a window that only is left stores nothing but when and where it was left, so it cannot wipe what is typed last in the other one', async ({browser}) => {
