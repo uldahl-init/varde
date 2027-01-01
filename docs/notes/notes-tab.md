@@ -2,6 +2,18 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## «Gjør privat» while the note is being changed, and private notes in two windows (build 270, 0.99.30)
+Approved 1 Jan 2027.
+- **The fault:** encrypting takes a few milliseconds. What was saved in the note in that moment, here or in another window, was lost: the private note held the text from before it, while the newest had just been said to be saved.
+- **Now** the note is looked up again when it is encrypted. If it has been changed meanwhile, it is encrypted once more as it is now, until nothing has changed on the way.
+- **In two windows:** see «The app open in more than one window» in `app.md`. Everywhere else the rules for private notes are the same: nothing typed in one is stored as plain text, and a lock closes the key and the opened texts.
+- **Found in the security review before the merge, and fixed in the same build:**
+  - «Nytt notat» that was left open here stored its text in clear again after the note had been made private in another window, inside a note that was shown as locked, and so in a backup too. Now nothing goes into a private note as plain text from the sheet (`draftFlush()`): the sheet closes, and what has been typed since waits behind the lock (`noteHold()`).
+  - After «Bytt passord» in another window, the notes were locked here, but the text still stood on the page behind an open sheet. Now the page is drawn at once.
+  - A note that was made private here while «Bytt passord» was being worked out in another window was encrypted with the key that was on its way out. Now the newest is taken in before the check at the end, also when the password is new (`privRekey()`), so that note gets the new key, or the password stays as it was.
+- **The wait after wrong passwords holds in every window.** Found in the security review of this build: with the password already being asked for in a second window, one wrong try there replaced the counter of the first one, and the 30 s wait was gone in both. Now the newest is taken in before a password is tried (`privEnsure()`), so a wait that another window has started holds there too.
+- Smoke tests: twenty-seven in `privat`, marked 0.99.30.
+
 ## A password that is changed, checked or left lying (build 269, 0.99.29)
 From the security review of build 268, and a check of its points against the code. Approved 31 Dec 2026, and so were the points that the review of this build added before the merge. The app is the same to look at; two texts are new (`privSame`, `privBad`).
 - **«Bytt passord» (`privRekey()`)** took about a second, and a lock in that second emptied the key it was about to wrap: the new password then opened nothing, and the old one was refused. It took a private note without an opened copy, either damaged or brought back by a backup while the notes were open. Now the work is done on copies (`old`, `all`), and what is stored goes in through `allOrNothing()`. After the wait it looks again: if a note cannot be read, or the notes are not the same objects with the same text (Angre brought one back, say), the old data key is kept and wrapped with the new password. If the password itself has been changed meanwhile, nothing is done (`'bad'`). A lock on the way stays: the key is set only while the notes are still open. An edit that is still being encrypted with the old key when the change is done is encrypted once more with the new one (`noteSeal()` looks at `state.priv.wrap` before and after).

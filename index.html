@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G8tjzOg+ES6GFcmZCf6e/eCTloI7kuf18MLrX+nBcuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cxYKoicNEILruiNk+cvtiSNP2bgS8yJfL9X6XVMp0cw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -1743,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.29';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 269;         // raised on every commit, together with CACHE ('varde-b269') in sw.js
+const APP_VERSION = '0.99.30';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 270;         // raised on every commit, together with CACHE ('varde-b270') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1836,9 +1836,10 @@ const UI = {
     bkShare:'Share', bkSave:'Save as file', bkShared:'Backup shared.', bkSaved:'File made. Look in your downloads.', bkShow:'Show the backup as text',
     bkCopy:'Copy', bkCopied:'Backup copied. Paste it somewhere safe, for example in an e-mail to yourself.', bkManual:'Select the text and copy it manually.', bkShareFail:'Sharing did not work on this phone. Use Save as file or Copy instead.', bkDoneShare:'Shared', bkDoneSave:'Saved', bkDoneCopy:'Copied', restore:'Restore',
     bkPaste:'Paste a backup or a shared link here', bkFile:'Choose file', bkAdd:'Add from the text', bkCut:'The text seems to have been cut off. Use Choose file to read the backup straight from the file.', bkRestoreNote:'Restoring adds what is missing and never overwrites anything.',
-    bkAddedAll:a=>'Added: ' + [a.l && `${a.l} list${a.l>1?'s':''}`, a.n && `${a.n} note${a.n>1?'s':''}`, a.w && `${a.w} in Pack weight`, a.k && `${a.k} link${a.k>1?'s':''}`, a.p && 'the figures in Plan'].filter(Boolean).join(', ') + '.',
+    bkAddedAll:a=>'Added: ' + [a.l && `${a.l} list${a.l>1?'s':''}`, a.n && `${a.n} note${a.n>1?'s':''}`, a.w && `${a.w} in Pack weight`, a.k && `${a.k} link${a.k>1?'s':''}`, a.p && 'the figures in Plan', a.c && 'colour names'].filter(Boolean).join(', ') + '.',
     bkNothing:'Everything in this backup is already here.',
     addFull:'Nothing was added: there is no room on the phone. Your lists and notes are as before.', addBad:'Nothing was added: the file is damaged. Your lists and notes are as before.',
+    otherWin:'Loaded changes from another window',
     saveFail:'Could not save. The phone may be full. Free up space, and take a backup.',
     rescueQ:'Saved data could not be read', rescueMsg:'The app has started with an empty list. A copy of the old data is kept on this phone. If you have a backup, restore it under Back up or restore.',
     rescueLbl:'Data that could not be read', rescueNote:'Kept on this phone, never sent anywhere. Copy it if someone is to look at it, or delete it when you no longer need it.', rescueDel:'Delete the copy', rescueFrom:d => `Copy from ${d}`, rescueNoCopy:'There was no room for a copy on this phone, so the app saves nothing for now. Under Back up or restore, copy the data, then choose «Start with an empty list». Deleting older copies there can also free up space', rescueFresh:'Start with an empty list', rescueFreshQ:'The data that could not be read is deleted from this phone, and the app saves again. Have you copied it?', rescueDelQ:'Delete the copy of the data that could not be read?',
@@ -2107,9 +2108,10 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
     bkShare:'Del', bkSave:'Lagre som fil', bkShared:'Sikkerhetskopien er delt.', bkSaved:'Filen er laget. Se i nedlastingene dine.', bkShow:'Vis sikkerhetskopien som tekst',
     bkCopy:'Kopier', bkCopied:'Sikkerhetskopien er kopiert. Lim den inn et trygt sted, for eksempel i en e-post til deg selv.', bkManual:'Merk teksten og kopier den manuelt.', bkShareFail:'Deling virket ikke på denne mobilen. Bruk Lagre som fil eller Kopier i stedet.', bkDoneShare:'Delt', bkDoneSave:'Lagret', bkDoneCopy:'Kopiert', restore:'Gjenopprett',
     bkPaste:'Lim inn en sikkerhetskopi eller en delt lenke her', bkFile:'Velg fil', bkAdd:'Legg til fra teksten', bkCut:'Teksten ser ut til å være kuttet av underveis. Bruk Velg fil og hent sikkerhetskopien rett fra filen.', bkRestoreNote:'Gjenoppretting legger til det som mangler, og overskriver aldri noe.',
-    bkAddedAll:a=>'Lagt til: ' + [a.l && `${a.l} ${a.l>1?'lister':'liste'}`, a.n && `${a.n} ${a.n>1?'notater':'notat'}`, a.w && `${a.w} i Sekkvekt`, a.k && `${a.k} ${a.k>1?'lenker':'lenke'}`, a.p && 'tallene i Planlegg'].filter(Boolean).join(', ') + '.',
+    bkAddedAll:a=>'Lagt til: ' + [a.l && `${a.l} ${a.l>1?'lister':'liste'}`, a.n && `${a.n} ${a.n>1?'notater':'notat'}`, a.w && `${a.w} i Sekkvekt`, a.k && `${a.k} ${a.k>1?'lenker':'lenke'}`, a.p && 'tallene i Planlegg', a.c && 'navn på farger'].filter(Boolean).join(', ') + '.',
     bkNothing:'Alt i denne sikkerhetskopien finnes her fra før.',
     addFull:'Ingenting ble lagt til, for det er ikke plass på mobilen. Listene og notatene dine er som før.', addBad:'Ingenting ble lagt til, for filen er skadet. Listene og notatene dine er som før.',
+    otherWin:'Hentet endringer fra et annet vindu',
     saveFail:'Kunne ikke lagre. Mobilen kan være full. Frigjør plass, og ta en sikkerhetskopi.',
     rescueQ:'Lagrede data kunne ikke leses', rescueMsg:'Appen har startet med tom liste. En kopi av de gamle dataene er tatt vare på på denne mobilen. Har du en sikkerhetskopi, gjenoppretter du den under Sikkerhetskopi.',
     rescueLbl:'Data som ikke kunne leses', rescueNote:'Ligger bare på denne mobilen og sendes ingen steder. Kopier den hvis noen skal se på den, eller slett den når du ikke trenger den.', rescueDel:'Slett kopien', rescueFrom:d => `Kopi fra ${d}`, rescueNoCopy:'Det var ikke plass til en kopi på denne mobilen, så appen lagrer ingenting foreløpig. Under Sikkerhetskopi kopierer du dataene og velger så «Start med tom liste». Å slette eldre kopier der kan også frigjøre plass', rescueFresh:'Start med tom liste', rescueFreshQ:'Dataene som ikke kunne leses, slettes fra denne mobilen, og appen lagrer igjen. Har du kopiert dem?', rescueDelQ:'Slette kopien av dataene som ikke kunne leses?',
@@ -2441,7 +2443,7 @@ function cloneList(src, keepDone){
    copy could be written (full storage), nothing is saved over KEY in this session (noSave) and the data is offered from
    KEY itself under Sikkerhetskopi. rescued: false, 'ok' or 'nocopy'. */
 const RESCUE_KEY = KEY + '-rescue';
-let rescued = false, saveWarnT = 0, noSave = false;
+let rescued = false, saveWarnT = 0, noSave = false, winSeen = null;   // winSeen: the stored text this window last read or wrote
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function shapeOk(s){
   if (!isObj(s) || !Array.isArray(s.lists) || !s.lists.every(isObj)) return false;
@@ -2452,6 +2454,7 @@ function shapeOk(s){
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){ return null; }
+  winSeen = raw;
   if (raw == null) return null;
   try { const s = JSON.parse(raw); if (shapeOk(s)) return s; } catch(e){}
   try { localStorage.setItem(RESCUE_KEY + '-' + Date.now(), raw); rescued = 'ok'; }
@@ -2466,8 +2469,13 @@ let dcMemo = null, dcMaps = null;   // one drawing's counts and look-up maps (dc
 // message comes at once, and again for as long as changes are lost, but at most once a minute
 const SAVE_WARN_MS = 60000;
 function persist(quiet){
+  // another window may have stored something since. While the app is still starting it cannot come in, and then nothing is stored
+  // over it either: the end of the start does that (winReady)
+  if (!winReady && winNews() !== null) return true;
+  takeNewest();
   if (noSave){ saveOk = false; return false; }
-  try { localStorage.setItem(KEY, JSON.stringify(state)); saveOk = true; return true; }
+  // not when it stands there already: a needless write could wipe what another window stores in the same moment
+  try { const text = JSON.stringify(state); if (localStorage.getItem(KEY) !== text) localStorage.setItem(KEY, text); winSeen = text; winLack = false; saveOk = true; return true; }
   catch(e){ saveOk = false; if (!quiet && Math.abs(Date.now() - saveWarnT) >= SAVE_WARN_MS){ saveWarnT = Date.now(); setTimeout(() => showToast(t().saveFail), 0); } return false; }
 }
 // Angre puts back a copy of the whole state, so any other change saved while it shows would be
@@ -2483,12 +2491,163 @@ function saveView(){ bkTrack(); persist(true); }
    straight back, not through undoRestore() as with Angre: nothing else can have changed, and undoRestore() keeps private notes
    that have come in since. */
 function allOrNothing(add){
-  const snap = JSON.stringify(state);
+  const snap = JSON.stringify(state), had = winSeen;   // had: so that what another window stored on the way is taken in again
   let why = '';
   try { add(); stdCache = null; save(true); if (!saveOk) why = 'full'; } catch(e){ why = 'bad'; }
-  if (why){ state = JSON.parse(snap); stdCache = null; persist(true); render(); }
+  if (why){ state = JSON.parse(snap); winSeen = had; stdCache = null; persist(true); render(); }
   return why;
 }
+/* ---------- the app open in more than one window ----------
+   The installed app and a tab in the browser share one store, and each window has its own copy of everything in memory. So a
+   window takes in what another one has stored: when you come back to it, when the other one stores while both are on the screen
+   (winLook()), and always before it stores anything itself (persist()). What was changed there comes in, and what has just been changed here stays; if the
+   same thing was changed in both, the one saved last is kept. Two rules for what is stored: a thing in a row needs an id (a link its
+   address), since that is how it is told from the others, and values that only make sense together go in WIN_WHOLE. */
+// how this window stands, never taken from another: two windows that took each other's page would go on storing without end
+const WIN_OWN = ['lastNav', 'hiddenAt', 'sosOpen', 'sosHue', 'fieldList', 'gOpen', 'tgOpen', 'fo', 'cLast'];
+// taken whole or not at all: half of one password's wrap, or the latitude of one position with the longitude of another, is worth nothing
+const WIN_WHOLE = ['priv', 'privFail', 'pos', 'icsAt'];
+const sameJ = (x, y) => x === y || JSON.stringify(x) === JSON.stringify(y);
+// the same content, whatever order it stands in
+const sameAs = (x, y) => x === y || (!!x && !!y && typeof x === 'object' && typeof y === 'object' && Array.isArray(x) === Array.isArray(y) && Object.keys(x).length === Object.keys(y).length && Object.keys(x).every(k => own(y, k) && sameAs(x[k], y[k])));
+const rowKey = y => typeof y.id === 'string' ? y.id : typeof y.u === 'string' ? y.u : '';
+const keyed = x => Array.isArray(x) && x.every(y => isObj(y) && rowKey(y)) && new Set(x.map(rowKey)).size === x.length;
+/* a: what is here now, was: what this window last had from the store, b: what is stored now; gives what is right from here on. The
+   objects that are here are kept and changed in place, since an open sheet may hold on to one of them, also when its thing has been
+   moved to another category there. x: where every row stands (winPlaces()) here, before and there, left(id): a row as it was here
+   before anything came in, and pw: where the private password was changed, 'here' or 'there', since only the notes from there are
+   sealed with the key that is in use; else '' */
+function takeIn(a, was, b, x){
+  const at = (o, k) => own(o, k) ? o[k] : undefined;
+  if (isObj(a) && isObj(b)){
+    if (a.priv === 1 || b.priv === 1){   // a private note is whole too, and where only one of the two is private, it is that one
+      if (x.pw ? x.pw === 'there' : a.priv !== 1 || sameJ(a, was)){ Object.keys(a).forEach(k => { delete a[k]; }); Object.assign(a, b); }
+      return a;
+    }
+    const w = isObj(was) ? was : {};
+    new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
+      if (k === '__proto__') return;
+      const p = at(a, k), q = at(w, k), r = at(b, k), v = !WIN_WHOLE.includes(k) ? takeIn(p, q, r, x) : sameJ(p, q) || (k === 'priv' && x.pw === 'there') ? r : p;
+      if (v === undefined) delete a[k]; else a[k] = v;
+    });
+    return a;
+  }
+  if (keyed(a) && keyed(b)){
+    const ids = l => l.map(rowKey).join('\n'), map = l => new Map(l.map(y => [rowKey(y), y])), W = map(keyed(was) ? was : []), A = map(a), B = map(b), out = [];
+    // one that only stands here: without what was moved out of it there
+    const alone = y => { ['cats', 'items'].forEach(k => { if (Array.isArray(y[k])) y[k] = y[k].filter(z => !x.there.has(z.id) || (x.was.get(z.id) || {}).at !== y.id).map(alone); }); return y; };
+    // one that stands here, put together with what it is there, wherever that is
+    const both = (y, k) => { const o = x.was.get(k), t = B.get(k) || (o && (x.there.get(k) || {}).o); return t ? takeIn(y, W.get(k) || (o || {}).o, t, x) : alone(y); };
+    // one that is new there; things from here can have been moved into it
+    const fresh = y => { const k = ['cats', 'items'].find(k => Array.isArray(y[k])), e = k && Object.assign({}, y, {[k]:[]}); return e ? takeIn(e, e, y, x) : y; };
+    if (keyed(was) && ids(b) === ids(was)) a.forEach(y => out.push(both(y, rowKey(y))));   // nothing added, moved or deleted there: the order here stays
+    else {
+      B.forEach((y, k) => {
+        const m = x.here.get(k), o = x.was.get(k);
+        if (A.has(k)) out.push(both(A.get(k), k));
+        else if (W.has(k)) return;   // deleted here, or moved
+        else if (!m) out.push(fresh(y));
+        else if (o && o.at === m.at) out.push(takeIn(m.o, o.o, y, x));   // moved there; one that was moved here as well stays where it was put here
+      });
+      // what the store lacks is kept when it is new here, was changed here, or is a note that something has just been typed in
+      a.forEach((y, n) => { const k = rowKey(y); if (!B.has(k) && (!W.has(k) || (noteEdit && noteEdit.id === k && nfNew(noteEdit, noteEdit.was) && !(y.priv && x.pw === 'there')) || (!x.there.has(k) && !sameJ(x.left(k) || y, W.get(k))))) out.splice(Math.min(n, out.length), 0, both(y, k)); });
+    }
+    a.length = 0; out.forEach(y => a.push(y));
+    return a;
+  }
+  return sameJ(a, was) ? b : a;   // nothing was changed here: theirs
+}
+// every list, category, thing and note: {o: itself, at: the id of what it stands in}
+const winPlaces = s => new Map([...(s.lists || []).flatMap(L => [[L.id, {o:L}], ...L.cats.flatMap(c => [[c.id, {o:c, at:L.id}], ...c.items.map(i => [i.id, {o:i, at:c.id}])])]), ...(s.notes || []).map(n => [n.id, {o:n}])]);
+// winReady: the app has started; winN: how many times something came in; winDue: it is not on the page yet; winSay: it is to be told when
+// it is; winT: the next look; winAsked: the stored text that winPriv() has looked at; winLocks: the private notes are being locked first;
+// winLack: something that is here is missing in the store
+let winReady = false, winN = 0, winDue = false, winSay = false, winT = 0, winAsked = null, winLocks = false, winLack = false;
+// what another window has stored and this one has not taken in yet, or null
+const winNews = () => { try { const raw = localStorage.getItem(KEY); return raw === winSeen ? null : raw; } catch(e){ return null; } };
+/* Takes in what another window has stored since. True when more had changed than how that window stands. What cannot be read is left
+   alone, and if anything fails on the way, all is as it was: then what is here is stored, as with one window. */
+function takeNewest(){
+  const raw = winReady ? winNews() : null;
+  if (raw === null) return false;
+  const keep = JSON.stringify(state), had = winSeen;
+  try {
+    const s = JSON.parse(raw);
+    if (!shapeOk(s) || s.v !== state.v) return false;
+    let was = null; try { was = JSON.parse(winSeen); } catch(e){}
+    const wrap = y => (y.priv || {}).wrap, lock = wrap(state), other = s.born !== state.born;
+    if (noSave || !shapeOk(was)) was = JSON.parse(keep);   // this window could not read its own start, so it has nothing to keep
+    // another mark, or none: a version from before the mark wrote it without the newest, or the store was begun afresh since it could
+    // not be read. What is missing there was not deleted there, so nothing here goes
+    else if (other){ was = {}; if (s.born) state.born = s.born; else s.born = state.born; }
+    const pw = wrap(s) === lock ? '' : (other ? lock : wrap(s) === wrap(was)) ? 'here' : 'there';
+    // Nødmodus in the other window stays noted, so that it opens there again if the phone closes it; not while it is being opened here
+    if (sosEl.hidden && !!state.sosOpen === !!was.sosOpen) ['sosOpen', 'sosHue'].forEach(k => { if (own(s, k)) state[k] = s[k]; else delete state[k]; });
+    const folds = new Map(state.lists.flatMap(L => L.cats.map(c => [c.id, c.open])));
+    [s, was].forEach(x => {
+      WIN_OWN.forEach(k => { if (own(state, k)) x[k] = state[k]; else delete x[k]; });
+      if (isObj(x.std)) x.std.open = state.std.open;
+      (x.lists || []).forEach(L => L.cats.forEach(c => { if (folds.has(c.id)) c.open = folds.get(c.id); }));
+    });
+    const before = JSON.stringify(state), sealed = () => JSON.stringify(state.notes.filter(n => n.priv).map(n => [n.id, n.ct])), sealed0 = sealed();
+    let old = null; const left = id => ((old = old || winPlaces(JSON.parse(before))).get(id) || {}).o;
+    takeIn(state, was, s, {here:winPlaces(state), was:winPlaces(was), there:winPlaces(s), left, pw});
+    if (!shapeOk(state)) throw new Error('shape');
+    winSeen = raw; noSave = false; winLack = !sameAs(state, s);
+    if (JSON.stringify(state) === before) return false;
+    winN++; stdCache = null; dcForget(); groupSync(); rainLocked = !!(state.field && state.rainLocked);
+    undoEnd();   // Angre would put back a copy from before it
+    // private notes that were changed there are locked here. One that is being written in is encrypted and kept first (privLock()), but
+    // not with the key of a password that is no longer in use, since nothing could open it then
+    const shut = !!privKey && wrap(state) !== lock;
+    if (shut){ privClose(); if (privSheet()) closeSheet(null); if (tab === 'notes') setTimeout(render, 0); }   // drawn at once, since a page behind an open sheet can show one
+    noteFollow();
+    // the message and the page wait for the lock, which takes away what stands on the screen
+    if (!shut && privKey && sealed() !== sealed0){ winLocks = true; setTimeout(() => privLock().finally(() => { winLocks = false; winLook(); }), 0); }
+    winDue = true; clearTimeout(winT); winT = setTimeout(winLook, 0);
+    return true;
+  } catch(e){ state = JSON.parse(keep); winSeen = had; stdCache = null; return false; }
+}
+// something is open on top of the page or being written in it: a sheet, the introduction, a light or a place in full screen, Nødmodus, a
+// field, a row under the finger. Then the page is neither drawn again nor loaded again with an update
+const inField = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+const winBusy = () => !!sortDrag || !overlay.hidden || !$('intro').hidden || !!slMode || !sosEl.hidden || inField();
+// a note is open for writing, in its place or in the sheet «Nytt notat», and nothing else is going on
+const winNote = () => !sortDrag && $('intro').hidden && !slMode && sosEl.hidden && (overlay.hidden ? !!noteEdit && /^ne(Title|Text)$/.test((document.activeElement || {}).id || '') : !!panel.dataset.newnote);
+// is anything private changed in this text? Asked once for each text
+function winPriv(raw){
+  if (raw === winAsked) return false;
+  winAsked = raw; const of = s => JSON.stringify([(s.priv || {}).wrap, (s.notes || []).filter(n => n.priv).map(n => [n.id, n.ct])]);
+  try { return of(JSON.parse(raw)) !== of(state); } catch(e){ return false; }
+}
+/* What another window has stored comes in and goes on the page together, so that what you see is always what is in memory. Both wait
+   while the window is busy: a sheet works on the rows it was opened for, and a row under the finger is found by its place in the
+   list. What was done there is put together with theirs when it is stored. Anything private comes in at once, since a new password
+   in another window must lock the notes here too. So does everything while a note is open for writing, since that works on no rows
+   and shows the newest itself (noteFollow()); only the page waits then. */
+function winLook(){
+  if (!winReady || document.hidden) return;
+  const raw = winNews();
+  if (raw !== null && (!winBusy() || winNote() || winPriv(raw))) takeNewest();
+  if (winLocks) return;   // the lock calls this again when it is done
+  clearTimeout(winT);
+  if (winBusy() && (winDue || winNews() !== null)){
+    if (winDue && winSay && overlay.hidden && winNote()){ winSay = false; showToast(t().otherWin); }
+    winT = setTimeout(winLook, 500); return;
+  }
+  if (winDue){ winDue = false; render(); updateWake(); if (winSay) showToast(t().otherWin); }
+  winSay = false;
+}
+window.addEventListener('storage', e => { if (e.key === KEY) winLook(); });
+window.addEventListener('pageshow', e => { if (e.persisted) winLook(); });
+// This stands before the other listeners for the same event, so that they find the newest. The message comes only when you come back: with
+// both windows on the screen it would come at every tick. A cursor that was left in a field does not hold it up, since what was written
+// there was stored when the window was left; only a note that is open for writing keeps its cursor (noteEdit)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  winSay = true; if (inField() && overlay.hidden && !noteEdit && (winDue || winNews() !== null)) document.activeElement.blur();
+  winLook();
+});
 // bad: the words for a link that cannot be read; without it the content came from a file
 const notAdded = (why, bad) => why === 'full' ? t().addFull : bad || t().addBad;
 function undoEnd(){ const el = document.getElementById('toast'); if (el && el.classList.contains('ud')){ toastHeld = null; toastHide(); } }
@@ -2630,6 +2789,7 @@ function bkTrips(src, modes, idOf){
 }
 const stdUsed = S => !!S && (Object.keys(S.done || {}).length > 0 || Object.keys(S.light || {}).length > 0 || Object.values(S.modes || {}).some(Boolean));
 function bkData(){
+  takeNewest();   // a copy holds what another window has stored too
   const plan = {};
   BK_PLAN.forEach(k => { if (state[k]) plan[k] = state[k]; });
   return JSON.stringify(Object.assign({app:'trip-checklist', version:4, t:Date.now(), lists:state.lists, notes:state.notes, noteColors:state.noteColors || [],
@@ -2677,7 +2837,7 @@ async function bkTryOwn(o){
 // allOrNothing(). A file may hold any number of things, so what is here already is found through sets, not one search for each.
 // own: from bkTryOwn(). a.open = the private notes that went in and are open: [id, what it holds]
 function bkRestore(obj, own){
-  const a = {l:0, n:0, w:0, k:0, p:0, s:0, big:0, pv:0, open:[]};
+  const a = {l:0, n:0, w:0, k:0, p:0, c:0, s:0, big:0, pv:0, open:[]};
   const empty = !hasOwnContent();   // nothing of the user's own here before this restore
   const have = new Map((state.lists || []).map(L => [JSON.stringify(listSig(L)), L.id]));   // what is in a list, and its id here
   const ids = new Map(), added = [];   // a list's id in the file and here; the lists this restore adds
@@ -2723,7 +2883,7 @@ function bkRestore(obj, own){
     state.notes.push(nn); nIds.add(nn.id); nSig.add(sigOf(nn.title, nn.text)); a.n++;
   });
   // colour names: only fill names that are empty here, never overwrite
-  if (Array.isArray(obj.noteColors)) obj.noteColors.slice(0, NC_N).forEach((nm, k) => { if (typeof nm === 'string' && nm.trim() && !state.noteColors[k]) state.noteColors[k] = nm.trim().slice(0, 20); });
+  if (Array.isArray(obj.noteColors)) obj.noteColors.slice(0, NC_N).forEach((nm, k) => { if (typeof nm === 'string' && nm.trim() && !state.noteColors[k]){ state.noteColors[k] = nm.trim().slice(0, 20); a.c = 1; } });
   if (obj.packW && Array.isArray(obj.packW.items)){
     const pw = packW(), wIds = new Set(), wSig = new Set(), sig = x => JSON.stringify([x.name, x.g, x.cat, !!x.cons, !!x.dog]);
     pw.items.forEach(x => { wIds.add(x.id); wSig.add(sig(x)); });
@@ -2891,21 +3051,26 @@ if (!state.noteOrder){
 // seven colours; a list of five (or any other length) keeps its names and is padded or cut to seven
 if (!Array.isArray(state.noteColors)) state.noteColors = [];
 state.noteColors = Array.from({length:NC_N}, (_, k) => typeof state.noteColors[k] === 'string' ? state.noteColors[k] : '');
+// the mark that tells which store this is (see takeNewest()); stored at once, so that two windows never make one each
+if (!state.born){ state.born = uid(); persist(true); }
 /* the start state. A fresh start (first use, or the window was closed: swiped away or the phone restarted)
    opens Pakkliste with every category folded and the Utemodus list row folded. Ticks, trip types and modes stay.
    A marker in sessionStorage tells it apart from coming back: the browser keeps it through a reload (the update
    reload) and when the app returns from the background, and clears it when the window is closed. */
 const SESSION_MARK = 'varde-open';
 /* Android may close the app in the background, and that clears the marker too. So within RETURN_MS of the
-   app going to the background (state.hiddenAt), a start without the marker still returns to the page you were on. */
-const RETURN_MS = 15 * 60000;
+   app going to the background, a start without the marker still returns to the page you were on. The time and the page have a key of
+   their own: two windows are often left in the same moment (the browser is closed, the screen goes off), and if each stored
+   everything again just for that, one could wipe what was typed last in the other. A window that loads itself again has just been
+   left too, so this is its own page, while lastNav can be another window's. state.hiddenAt: where the time stood before. */
+const RETURN_MS = 15 * 60000, AWAY_KEY = KEY + '-away';
 let freshStart = true;
 try { freshStart = !sessionStorage.getItem(SESSION_MARK); sessionStorage.setItem(SESSION_MARK, '1'); } catch(e){}
-if (freshStart && state.hiddenAt && Date.now() - state.hiddenAt < RETURN_MS) freshStart = false;
+{ let a = {t:state.hiddenAt || 0}; try { const x = JSON.parse(localStorage.getItem(AWAY_KEY)); if (isObj(x) && x.t > a.t) a = x; } catch(e){}
+  if (a.t && Date.now() - a.t < RETURN_MS){ freshStart = false; if (a.tab) state.lastNav = {tab:a.tab, view:a.view}; }
+  delete state.hiddenAt; }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'hidden') return;
-  state.hiddenAt = Date.now();
-  persist();
+  if (document.visibilityState === 'hidden') try { localStorage.setItem(AWAY_KEY, JSON.stringify(Object.assign({t:Date.now()}, state.lastNav))); } catch(e){}
 });
 /* Start på nytt resets everything that does not delete anything the user has added. These settings
    are deleted, so the app's defaults apply. Kept: lists, notes, noteColors, priv/privFail, links, packW, every Planlegg figure
@@ -5274,8 +5439,14 @@ function renderTextGuide(k){
 /* ---------- notes (v18) ---------- */
 /* Nytt notat saves itself. Back, ✕ or a tap outside the sheet saves (how 'auto'); only Avbryt throws the text away,
    with Angre. If the phone sends the app to the background, the note is written at once (draftFlush) and the sheet goes on
-   editing that same note, so nothing is lost if the phone closes the app. newDraft = {id} while the sheet is open. */
+   editing that same note, so nothing is lost if the phone closes the app. newDraft = {id, was, as} while the sheet is open; as:
+   the whole note as it was written from here. */
 let newDraft = null;
+/* The three fields of a note that is open for writing, here (newDraft) or in its place on the page (noteEdit). Each of the two keeps
+   what the fields held when they were opened or last stored (was). Only what is different from that has been typed here, and only
+   that is written: the rest may have been changed in another window meanwhile. */
+const NF = ['title', 'text', 'c'], nfOf = n => ({title:n.title, text:n.text, c:n.c || 0});
+const nfDiff = (v, was, k) => k === 'title' ? v.title.trim() !== was.title.trim() : v[k] !== was[k], nfNew = (v, was) => NF.some(k => nfDiff(v, was, k));
 function askNote(title){
   const T = t();
   return new Promise(res => {
@@ -5301,47 +5472,85 @@ function ncPick(cur, attr, extra, tail){
   return `<div class="nc-row" role="group" aria-label="${esc(T.noteColor)}"><span class="nc-label">${T.noteColor}</span>${[0].concat(ncKeys()).map(k => `<button class="nc-dot nc-${k}" ${extra || ''}data-${attr}="${k}" aria-pressed="${cur === k}" aria-label="${esc(k ? (ncName(k) || T.colorN(k)) : T.noColor)}" title="${esc(k ? (ncName(k) || T.colorN(k)) : T.noColor)}"></button>`).join('')}${tail || ''}</div>`;
 }
 function draftVals(){ const a = $('noteTitle'), b = $('noteText'), k = panel.querySelector('.nc-dot[data-nc][aria-pressed="true"]'); return {title:a ? a.value.trim() : '', text:b ? b.value : '', c:k ? +k.dataset.nc || 0 : 0}; }
-// writes the sheet's text into its note (made the first time there is text); an emptied draft removes the note again
-function draftFlush(d, v){
+// writes what has been typed in the sheet into its note (made the first time there is text); an emptied draft removes the note again.
+// done: the sheet has closed. Gives the note, or null
+function draftFlush(d, v, done){
+  const was = d.was && nfOf(d.was);   // what v was read against, since what comes in now can change d.was
+  takeNewest();
+  if (!(v.title || v.text.trim())){ draftDrop(d); return null; }
+  const typed = !was || nfNew(v, was);
   let n = d.id ? state.notes.find(x => x.id === d.id) : null;
-  if (!(v.title || v.text.trim())){
-    if (n){ state.notes = state.notes.filter(x => x.id !== n.id); save(); }
-    d.id = null; return null;
+  // made private in another window: nothing goes into it as plain text. What has been typed since waits on its page, until it is opened
+  if (n && n.priv){ if (done && typed) noteHold(d, v); return null; }
+  if (!typed && (n || !done)) return n;   // nothing new; a note that was deleted in another window stays deleted while the sheet is open
+  if (!n){ n = {id:uid(), title:v.title, text:v.text, t:Date.now()}; if (v.c) n.c = v.c; noteAddTop(n); d.id = n.id; }
+  else {
+    if (nfDiff(v, was, 'title') || nfDiff(v, was, 'text')) n.t = Date.now();
+    NF.forEach(k => { if (nfDiff(v, was, k)) n[k] = v[k]; }); if (!n.c) delete n.c;
   }
-  if (!n){ n = {id:uid(), title:v.title, text:v.text, t:Date.now()}; noteAddTop(n); d.id = n.id; }
-  else if (n.title !== v.title || n.text !== v.text){ n.title = v.title; n.text = v.text; n.t = Date.now(); }
-  if (v.c) n.c = v.c; else delete n.c;
-  save();
+  save(); d.was = nfOf(n); d.as = JSON.stringify(n);
   return n;
+}
+// takes the sheet's note away again, but not when something has been done with it in another window. True when it went
+function draftDrop(d){
+  const n = d.id ? state.notes.find(x => x.id === d.id) : null;
+  if (n && JSON.stringify(n) !== d.as) return false;
+  if (n){ state.notes = state.notes.filter(x => x !== n); save(); }
+  d.id = d.was = null; return !!n;
+}
+// what has been typed in the sheet of a note that is private now: it goes on in the note's own place, which shows the lock (held)
+function noteHold(d, v){ noteEdit = Object.assign(nfOf(v), {id:d.id, was:d.was, held:true}); go('notes', 'note:' + d.id); }
+/* Something has come in from another window, and a note is open for writing. Where nothing has been typed, the field shows what the
+   note holds now. If the note was deleted there, or made private, it closes here too, unless something has been typed: then a
+   deleted one is made again when it is stored, and a private one waits for the password (held). */
+function noteFollow(){
+  const d = newDraft, ed = noteEdit, find = id => state.notes.find(x => x.id === id);
+  const put = (v, was, n, show) => { const now = nfOf(n); NF.forEach(k => { if (!nfDiff(v, was, k) && now[k] !== v[k]){ was[k] = now[k]; show(k, now[k]); } }); };
+  const dots = (box, attr, c) => box.querySelectorAll(`.nc-dot[data-${attr}]`).forEach(x => x.setAttribute('aria-pressed', String((+x.dataset[attr] || 0) === c)));
+  if (d && d.id && !overlay.hidden && panel.dataset.newnote){
+    const n = find(d.id), v = draftVals();
+    if (n && !n.priv) put(v, d.was, n, (k, x) => { if (k === 'c') dots(panel, 'nc', x); else $(k === 'title' ? 'noteTitle' : 'noteText').value = x; });
+    // not in the middle of what is going on here, since a sheet closes
+    else if (n || !nfNew(v, d.was)) setTimeout(() => {
+      if (newDraft !== d || overlay.hidden || !panel.dataset.newnote) return;
+      const v = draftVals(); closeSheet(null);
+      if (n && nfNew(v, d.was)) noteHold(d, v);
+    }, 0);
+  }
+  if (ed){
+    const n = find(ed.id);
+    if (!n || (n.priv && !privKey)){
+      if (n && nfNew(ed, ed.was)) ed.held = true; else noteEdit = null;
+      if (document.activeElement) document.activeElement.blur();
+    }
+    else if (!n.priv) put(ed, ed.was, n, (k, x) => {
+      ed[k] = x; const f = $(k === 'title' ? 'neTitle' : 'neText');
+      if (k === 'c') dots(main, 'c', x); else if (f){ f.value = x; if (k === 'text') growArea(f); }
+    });
+  }
 }
 /* an edit in place saves itself when you leave it any way but Avbryt (back, a tab, the header): noteCommit()
    writes it, and «Lagret ✓» confirms it (no Angre; Avbryt is the way out). The background saves too and keeps the edit open.
-   Returns the note as it was before, or null when nothing changed. A private note is sealed again (plain text never
-   reaches state). */
+   True when something was changed. A private note is sealed again (plain text never reaches state). */
 function noteCommit(ed){
-  const n = ed && state.notes.find(x => x.id === ed.id);
-  if (!n) return null;
-  const old = {note:JSON.parse(JSON.stringify(n)), open:privOpen.get(n.id)};
-  const ti = ed.title.trim(), tx = ed.text;
+  if (!ed || !nfNew(ed, ed.was)) return false;
+  // what another window has done with the note counts first. noteEdit: a note that was deleted there is kept for what is typed in it
+  const open = noteEdit; noteEdit = ed; takeNewest(); noteEdit = open;
+  const n = state.notes.find(x => x.id === ed.id), o = n && (n.priv ? privKey && privOpen.get(n.id) : n);
+  if (!n) return false;
   let changed = false;
-  if ((ed.c || 0) !== (n.c || 0)){ if (ed.c) n.c = ed.c; else delete n.c; changed = true; }
-  if (n.priv){
-    const o = privOpen.get(n.id);
-    if (o && privKey && (ti || tx.trim()) && (ti !== o.title || tx !== o.text)){
-      changed = true;
+  if (nfDiff(ed, ed.was, 'c')){ if (ed.c !== (n.c || 0)){ if (ed.c) n.c = ed.c; else delete n.c; changed = true; } ed.was.c = ed.c; }
+  const ti = o && (nfDiff(ed, ed.was, 'title') ? ed.title.trim() : o.title), tx = o && (nfDiff(ed, ed.was, 'text') ? ed.text : o.text);
+  if (o && (ti || tx.trim()) && (ti !== o.title || tx !== o.text)){
+    changed = true; ed.was.title = ed.title; ed.was.text = ed.text;
+    if (n.priv){
       privOpen.set(n.id, Object.assign({}, o, {title:ti, text:tx}));   // shown at once, the sender's name (rn) with it; the sealed copy follows
       // «Lagret» has been said by now, so a failure here is told also within the minute after another message
       noteSeal(n, ti, tx).then(() => { n.t = Date.now(); saveWarnT = 0; save(); }).catch(() => {});
-    }
-  } else if ((ti || tx.trim()) && (ti !== n.title || tx !== n.text)){ n.title = ti; n.text = tx; n.t = Date.now(); changed = true; }
+    } else { n.title = ti; n.text = tx; n.t = Date.now(); }
+  }
   if (changed) save();
-  return changed ? old : null;
-}
-function noteChanged(ed){
-  const n = ed && state.notes.find(x => x.id === ed.id);
-  if (!n) return false;
-  const o = n.priv ? (privOpen.get(n.id) || {title:'', text:''}) : n;
-  return ed.title.trim() !== o.title || ed.text !== o.text || (ed.c || 0) !== (n.c || 0);
+  return changed;
 }
 function noteToast(msg, undo, ok){ toastShow(msg, undo, 7000, ok); }
 const noteDate = ms => { try { return new Date(ms).toLocaleDateString(locTag(), {day:'numeric', month:'short', year:'numeric'}); } catch(e){ return ''; } };
@@ -5486,7 +5695,7 @@ function renderNotes(){
   // a locked private note shows only the lock, «Privat notat» and the date. One that is still locked when the notes are open is
   // damaged: it says so, and has no «Lås opp», which could do nothing
   if (n && !noteView(n)){
-    noteEdit = null;
+    if (noteEdit && !noteEdit.held) noteEdit = null;   // held: another window locked it while it was being written in (takeNewest())
     let h = `${backBtn(T.backNotes)}
       <article class="note-full priv-locked"><h2>${LOCK_IC}${T.privNote}</h2><p class="note-date">${noteDate(n.t)}</p></article>`;
     if (privKey) h += `<p class="tool-sub">${T.privBad}</p>`;
@@ -5499,6 +5708,8 @@ function renderNotes(){
     const tags = noteTags(n), rcv = (n.rcv ? ' rcv' : '') + (n.c ? ` has-nc nc-${n.c}` : ''), pin = (n.pin ? `<span role="img" aria-label="${esc(T.notePinned)}">${PIN_IC}</span>` : '') + (n.priv ? `<span role="img" aria-label="${esc(T.privOpenNote)}">${LOCK_OPEN_IC}</span>` : '');
     let h = `${backBtn(T.backNotes)}`;
     if (noteEdit){
+      delete noteEdit.held;
+      NF.forEach(k => { if (!nfDiff(noteEdit, noteEdit.was, k)) noteEdit[k] = noteEdit.was[k] = nfOf(n)[k]; });   // what has not been touched is shown as it is now
       h += `<article class="note-full note-edit${rcv}"><input type="text" id="neTitle" class="ne-title" placeholder="${esc(T.noteTitlePh)}" value="${esc(noteEdit.title)}">
         <p class="note-date">${noteDate(n.t)}</p>${tags ? `<p class="note-tags">${tags}</p>` : ''}
         <textarea class="plain ne-text" id="neText" placeholder="${esc(T.noteTextPh)}">${esc(noteEdit.text)}</textarea>
@@ -5894,7 +6105,7 @@ async function shareNote(n0){
   if (how === 'text'){ shareAsText(n.title || T.untitled, noteText(n), !!n0.priv); return; }
   const r = await askShareNote(n, !!n0.priv);
   if (!r) return;
-  if (r === 'edit'){ noteEdit = {id:n.id, title:n.title, text:n.text, c:n.c || 0, focus:'text'}; render(); return; }
+  if (r === 'edit'){ noteEdit = Object.assign(nfOf(n), {id:n.id, was:nfOf(n), focus:'text'}); render(); return; }
   const pk = {v:1, k:'note', ti:n.title || '', tx:n.text || ''};
   if (r.name) pk.n = r.name;
   if (n0.priv && !r.pw) return;
@@ -6417,10 +6628,11 @@ async function privRekey(pw){
   if (fresh){
     for (const x of all){ x.c = {}; await noteSeal(x.c, x.o.title, x.o.text, key, x.o.rn || ''); }
     wrap = await privWrap(raw, pw);
+    takeNewest();   // another window can have made something private while the password was worked out, with the old key
     const now = state.notes.filter(n => n.priv);
     fresh = now.length === all.length && now.every((n, i) => n === all[i].n && n.ct === all[i].ct);
   }
-  if (!fresh) wrap = await privWrap(old, pw);
+  if (!fresh){ wrap = await privWrap(old, pw); takeNewest(); }
   // the old key fits only while the password it was wrapped with is the one in use
   const why = !state.priv || state.priv.wrap !== p0.wrap ? 'bad' : allOrNothing(() => {
     if (fresh) all.forEach(({n, c}) => { n.iv = c.iv; n.ct = c.ct; n.ck = c.ck; if (n.rcv) n.rcv = {t:n.rcv.t}; });
@@ -6511,12 +6723,16 @@ function privClose(){
 const privSheet = () => !overlay.hidden && !!panel.dataset.priv, privShown = () => !!privKey || privSheet();
 async function privLock(){
   if (!privKey && !privOpen.size){ if (privSheet()) closeSheet(null); return; }
-  // an open edit of a private note is saved (encrypted) first, so nothing is lost
+  // what has been typed in a private note is saved (encrypted) first, so nothing is lost. It goes on top of what the note holds now, since
+  // another window can have written in it, or just made it private
   const ed = noteEdit, n = ed && state.notes.find(x => x.id === ed.id);
   if (n && n.priv && privKey){
-    const o = privOpen.get(n.id) || {}, ti = ed.title.trim(), tx = ed.text;
-    try { if ((ti || tx.trim()) && (ti !== o.title || tx !== o.text)){ await noteSeal(n, ti, tx); n.t = Date.now(); } } catch(e){}
-    if ((ed.c || 0) !== (n.c || 0)){ if (ed.c) n.c = ed.c; else delete n.c; }
+    if (nfNew(ed, ed.was)) try {
+      const o = await noteOpenWith(privKey, n);
+      const ti = nfDiff(ed, ed.was, 'title') ? ed.title.trim() : o.title, tx = nfDiff(ed, ed.was, 'text') ? ed.text : o.text;
+      if ((ti || tx.trim()) && (ti !== o.title || tx !== o.text)){ await noteSeal(n, ti, tx, undefined, o.rn || ''); n.t = Date.now(); }
+      if (nfDiff(ed, ed.was, 'c')){ if (ed.c) n.c = ed.c; else delete n.c; }
+    } catch(e){}
     noteEdit = null;
   }
   privClose();
@@ -6617,6 +6833,7 @@ async function privEnsure(priv){
   if (!state.priv || !CRYPTO_OK || state.field || rainLocked) return false;
   const T = t();
   const r = await pwSheet({title:T.privUnlockT, ok:T.privUnlock, forgot:true, priv, check: async (pw, here) => {
+    takeNewest();   // a wait that wrong passwords in another window have started holds here too
     let w = privWait();
     if (w) return T.pwWait(fmtWait(w));
     if (await privUnlock(pw, here)) return null;
@@ -9441,9 +9658,10 @@ function askWeightItem(title, it){
       const v = num($('wG').value);
       return {name, g: isNaN(v) ? 0 : Math.max(0, w.unit === 'kg' ? v * 1000 : v), cat:$('wCat').value, cons:$('wCons').getAttribute('aria-pressed') === 'true', dog:$('wDogC').getAttribute('aria-pressed') === 'true'};
     };
-    panel.querySelector('[data-s=ok]').onclick = () => { const v = vals(); if (!v) return $('wName').focus(); closeSheet({how:'ok', val:v}); };
-    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:vals()});
-    sheetNoX(); sheetOnDismiss = () => ({how:'auto', val:vals()});
+    const was = vals() || {};   // what the sheet shows before anything is typed
+    panel.querySelector('[data-s=ok]').onclick = () => { const v = vals(); if (!v) return $('wName').focus(); closeSheet({how:'ok', val:v, was}); };
+    panel.querySelector('[data-s=cancel]').onclick = () => closeSheet({how:'cancel', val:vals(), was});
+    sheetNoX(); sheetOnDismiss = () => ({how:'auto', val:vals(), was});
     const d = panel.querySelector('[data-s=del]'); if (d) d.onclick = () => closeSheet({how:'delete'});
   });
 }
@@ -9482,8 +9700,9 @@ async function weightAction(act, id){
     const it = w.items.find(x => x.id === id); if (!it) return;
     const r = await askWeightItem(it.name, it);
     if (r && r.how === 'delete'){ withUndo(T.wDeleted, () => { const pw = packW(); pw.items = pw.items.filter(x => x.id !== id); }); return; }
-    const same = v => ['name', 'g', 'cat'].every(k => v[k] === it[k]) && !!v.cons === !!it.cons && !!v.dog === !!it.dog;
-    await settleTyped(r, v => !same(v), v => { const x = packW().items.find(y => y.id === id); if (x) Object.assign(x, v); save(); render(); });
+    // only what has been changed in the sheet: the rest may have been changed in another window meanwhile
+    const typed = v => Object.keys(v).filter(k => v[k] !== r.was[k]);
+    await settleTyped(r, v => !!typed(v).length, v => { const x = packW().items.find(y => y.id === id); if (x) typed(v).forEach(k => { x[k] = v[k]; }); save(); render(); });
   }
 }
 function top(){ try { window.scrollTo(0,0); } catch(e){} }
@@ -9692,7 +9911,7 @@ async function listAction(a, id){
   } else if (a === 'edit' && L){
     go('list', 'edit:' + L.id);
   } else if (a === 'rename' && L){
-    await askEdit(T.renameList, L.name, T.rename, false, v => { L.name = v; save(); render(); });
+    const was = L.name; await askEdit(T.renameList, was, T.rename, false, v => { if (v !== was) L.name = v; save(); render(); });
   } else if (a === 'dup' && L){
     await askCopy(T.copyName, L.name + T.copySuffix, T.duplicate, v => { const c = cloneList(L, false); c.name = v; c.tripType = false; state.lists.push(c); selList = c.id; });
   } else if (a === 'share' && L){
@@ -9902,13 +10121,15 @@ function backupSheet(){
     }
     if (!plain){ sayR(!fromFile && looksCut(text) ? T.bkCut : T.bkBad, false); return; }
     let a;
-    const own = privKey && bkPriv(o).length ? await bkTryOwn(o).catch(() => null) : null, why = allOrNothing(() => { a = bkRestore(o, own); });
+    const own = privKey && bkPriv(o).length ? await bkTryOwn(o).catch(() => null) : null;
+    takeNewest();   // what another window has brought back is here already
+    const why = allOrNothing(() => { a = bkRestore(o, own); });
     if (why){ sayR(notAdded(why), false); return; }   // a pasted text stays, for another try
     a.open.forEach(([id, x]) => privOpen.set(id, x));
     if (panel.contains(rstatus)) $('bkIn').value = '';
     if (a.pend){ rPend = {kind:'priv', p:a.pend}; rBox(state.priv ? T.bkPrivOther : T.bkPrivAsk, true); }
     const pv = a.pv ? ' ' + T.bkPrivOut(a.pv) : '', big = (a.big ? ' ' + T.bkBig(a.big) : '') + pv;   // lists over the limits were left out
-    const got = a.l || a.n || a.w || a.k || a.p;
+    const got = a.l || a.n || a.w || a.k || a.p || a.c;
     if (!got && !a.s){ sayR(a.big || a.pv ? big.trim() : a.pend ? '' : T.bkNothing, !(a.big || a.pv)); return; }
     renewed(); render();
     sayR([got && T.bkAddedAll(a), a.s && T.bkSet(!!got)].filter(Boolean).join(' ') + big, true, !big);
@@ -10215,12 +10436,14 @@ main.addEventListener('click', async e => {
     newDraft = null;
     if (!v || !d) return;
     if (v.how === 'cancel'){
-      // Avbryt throws it away (also a copy written when the app went to the background), with Angre
-      draftFlush(d, {title:'', text:''});
-      if (v.title || v.text.trim()){ render(); noteToast(T.noteDiscarded, () => { const nn = {id:uid(), title:v.title, text:v.text, t:Date.now()}; if (v.c) nn.c = v.c; noteAddTop(nn); save(); go('notes', 'note:' + nn.id); }); }
+      // Avbryt throws it away (also a copy written when the app went to the background), with Angre. A note that has been written more
+      // in, or used, in another window stays; then only what has been typed here since goes
+      takeNewest();
+      const more = !d.was || nfNew(v, d.was);
+      if ((draftDrop(d) || more) && (v.title || v.text.trim())){ render(); noteToast(T.noteDiscarded, () => { const nn = draftFlush(d, v, true); if (nn) go('notes', 'note:' + nn.id); }); }
       return;
     }
-    const nn = draftFlush(d, v);
+    const nn = draftFlush(d, v, true);
     if (!nn) return;
     if (v.how === 'ok'){ go('notes', 'note:' + nn.id); savedToast(); return; }
     // back or a tap outside: saved, and you stay where you were («Lagret ✓», no Angre)
@@ -10232,7 +10455,7 @@ main.addEventListener('click', async e => {
   if (act === 'editNote'){
     const n = noteView(state.notes.find(x => x.id === b.dataset.id) || {priv:1}); if (!n) return;
     if (window.getSelection && String(window.getSelection()).length) return;   // selecting text to copy is not a tap to edit
-    noteEdit = {id:n.id, title:n.title, text:n.text, c:n.c || 0, focus:b.dataset.f === 'title' ? 'title' : 'text'};
+    noteEdit = Object.assign(nfOf(n), {id:n.id, was:nfOf(n), focus:b.dataset.f === 'title' ? 'title' : 'text'});
     // a tap in the text puts the caret where you tapped, and that line stays where it was on the screen
     if (noteEdit.focus === 'text' && e.clientY){ const at = tapOffset(b, e.clientX, e.clientY); if (at != null){ noteEdit.at = at; noteEdit.atY = e.clientY; } }
     render(); return;
@@ -10240,10 +10463,14 @@ main.addEventListener('click', async e => {
   if (act === 'noteSave' || act === 'noteCancel'){
     const ed = noteEdit;
     noteEdit = null;
-    if (!ed || state.field){ render(); return; }
-    if (act === 'noteSave'){ const ch = noteCommit(ed); render(); if (ch) savedToast(); return; }
+    if (!ed){ render(); return; }   // also with Utemodus on: it can have been switched on in another window while this was being written
+    if (act === 'noteSave'){
+      const ch = noteCommit(ed), n = state.notes.find(x => x.id === ed.id);
+      if (!ch && n && n.priv && !noteView(n) && nfNew(ed, ed.was)) noteEdit = Object.assign(ed, {held:true});   // made private in another window in this very moment: it waits behind the lock
+      render(); if (ch) savedToast(); return;
+    }
     // Avbryt throws the changes away, with Angre (which saves them after all)
-    const lost = noteChanged(ed);
+    const lost = nfNew(ed, ed.was);
     render();
     if (lost) noteToast(T.noteDiscarded, () => { noteCommit(ed); render(); });
     return;
@@ -10259,9 +10486,9 @@ main.addEventListener('click', async e => {
     ncOpen = true; render(); ncArm(); return;
   }
   if (act === 'noteCNames'){
-    const r = await askColorNames();
-    const cur5 = ncKeys().map(ncName);
-    await settleTyped(r, v => v.some((x, i) => x !== cur5[i]), v => { state.noteColors = v; save(); render(); });
+    const was = ncKeys().map(ncName), r = await askColorNames();
+    // only the names that have been typed here, among those there are now
+    await settleTyped(r, v => v.some((x, i) => x !== was[i]), v => { takeNewest(); v.forEach((x, i) => { if (x !== was[i]) state.noteColors[i] = x; }); save(); render(); });
     return;
   }
   if (act === 'notePin'){
@@ -10291,11 +10518,11 @@ main.addEventListener('click', async e => {
       late = await privCreate(pw);
       if (late === null){ await infoBox(T.privNewT, T.privSame); return; }
     } else if (!(await privEnsure())) return;
-    const n = state.notes.find(x => x.id === id);
+    const find = () => state.notes.find(x => x.id === id); let n = find(), c, was;
     if (!n || n.priv || !privKey) return;
     // sealed in a copy first: with no room for it the note stays as it was, and is never called private when it is not. The note is
-    // looked up again, since Angre puts back a copy of everything
-    const c = Object.assign({}, n); await noteSeal(c, n.title, n.text);
+    // looked up again, since Angre puts back a copy of everything; one that was changed meanwhile is sealed once more as it is now
+    do { was = JSON.stringify(n); c = Object.assign({}, n); await noteSeal(c, n.title, n.text); n = find(); } while (n && !n.priv && privKey && JSON.stringify(n) !== was);
     const why = privPut([c], made, x => { Object.assign(state.notes.find(y => y.id === id), x); });
     render(); showToast(why ? T.saveFail : T.privMade);
     if (late) privLock();
@@ -10375,6 +10602,8 @@ main.addEventListener('click', async e => {
   const cat = catEl ? findCat(catEl.dataset.cat) : null;
   const itemEl = b.closest('[data-item]');
   const item = cat && itemEl ? cat.items.find(i => i.id === itemEl.dataset.item) : null;
+  // the row is gone: another window took it away, and the page is not drawn yet (winLook())
+  if ((catEl && !cat) || (itemEl && !item)){ render(); return; }
 
   // Velg in Rediger (never stored; one Rediger page at a time)
   if (act === 'selToggle'){ if (!editing) return; selIds = selIds ? null : {view, ids:new Set()}; render(); return; }
@@ -10427,7 +10656,7 @@ main.addEventListener('paste', e => {
   e.preventDefault();
   const key = inp.dataset.add, {cat: c, under} = addKey(key);
   if (!c) return;
-  const snap = JSON.stringify(state), why = allOrNothing(() => {
+  const snap = JSON.stringify(state), n0 = winN, why = allOrNothing(() => {
     lines.forEach((ln, n) => {
       const it = {id:uid(), text:ln.text, done:false, sub:false, link:null, light:false};
       if (under) addAt(c, under, it);
@@ -10435,7 +10664,7 @@ main.addEventListener('paste', e => {
     });
   });
   if (!why) render();
-  toastShow(why ? notAdded(why) : t().addedN(lines.length), why ? null : () => undoRestore(snap), 7000);
+  toastShow(why ? notAdded(why) : t().addedN(lines.length), why || n0 !== winN ? null : () => undoRestore(snap), 7000);
   const again = main.querySelector(`[data-add="${key}"]`); if (again) again.focus();
 });
 /* ---------- the lists update (Rediger: the grip moves, the pencil edits, the add line adds) ----------
@@ -10483,6 +10712,7 @@ async function editItemSheet(L, cat, item){
   // «Legg til under …» line is in the list («the add line adds»)
   const canSub = !bagsIn(L, [item]).length;
   const canCat = hasSubs && !cat.bag && !cat.mode;   // «Gjør til kategori» on a thing with sub-items in a list category
+  const was = {text:item.text.trim(), sub:!!item.sub, head:!!item.head};
   const r = await new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.editItemT)}</h3>
@@ -10509,9 +10739,17 @@ async function editItemSheet(L, cat, item){
     setTimeout(() => inp.select(), 40);
   });
   if (!r) return;
-  const changed = v => !!v && (v.text !== item.text || v.sub !== !!item.sub || v.head !== !!item.head);
+  // another window may have moved the thing meanwhile, or deleted it: what is done here goes for where it stands now, and what is gone stays gone
+  cat = L.cats.find(c => c.items.includes(item)); if (!cat) return render();
+  // against what the sheet showed when it was opened, since the thing may have been changed there too
+  const changed = v => !!v && (v.text !== was.text || v.sub !== was.sub || v.head !== was.head);
   // a heading is never ticked, so turning «Overskrift» on takes away its tick
-  const apply = v => { item.text = v.text; bagNameSync(L, null, item); item.sub = v.sub; if (v.head){ item.head = true; item.done = false; delete item.autoDone; } else delete item.head; save(); render(); };
+  const apply = v => {
+    if (v.text !== was.text){ item.text = v.text; bagNameSync(L, null, item); }
+    if (v.sub !== was.sub) item.sub = v.sub;
+    if (v.head !== was.head){ if (v.head){ item.head = true; item.done = false; delete item.autoDone; } else delete item.head; }
+    save(); render();
+  };
   if (r.how === 'del'){
     // a row that opens a category inside takes it and everything in it, so it asks first
     const gone = bagsIn(L, [item]);
@@ -10519,7 +10757,7 @@ async function editItemSheet(L, cat, item){
       const n = deepCount(gone[0], L).t;
       if (!await confirmBox(T.delBagQ(item.text), T.delBagMsg(item.text, n), T.del)) return;
     }
-    withUndo(T.itemDeleted, () => { cat.items = cat.items.filter(i => i !== item); L.cats = L.cats.filter(c => !gone.includes(c)); });
+    withUndo(T.itemDeleted, () => { L.cats.forEach(c => { c.items = c.items.filter(i => i !== item); }); L.cats = L.cats.filter(c => !gone.includes(c)); });
     return;
   }
   if (r.how === 'mc'){ if (changed(r.val)) apply(r.val); return moveCopySheet(L, cat, item); }
@@ -10587,7 +10825,7 @@ async function selDelete(){
   selIds = null;
   withUndo(T.selDeleted(items.length), () => {
     selOrphans(rows);
-    [...new Set(rows.map(r => r.cat))].forEach(c => { c.items = c.items.filter(i => !items.includes(i)); });
+    L.cats.forEach(c => { c.items = c.items.filter(i => !items.includes(i)); });
     L.cats = L.cats.filter(c => !gone.includes(c));
     L.cats.forEach(c => { c.items = c.items.filter(i => !(i.link && gone.some(g => g.id === i.link))); });
   });
@@ -10612,15 +10850,23 @@ function mcTree(L){
 async function moveCopySheet(L0, cat0, item, multi){
   const T = t(), isCat = !item && !multi;
   const lists = [L0].concat(state.lists.filter(x => x !== L0));
+  let move = true, block, keepSub, inside, h, parent, name;
+  const nothing = () => { render(); showToast(move ? T.nothingMoved : T.nothingCopied); };
+  // what is moved or copied, as it stands now: another window may have moved or deleted it while the sheet was open. False when it is gone.
   // multi = the rows chosen with Velg ({cat, i}, in order), possibly from several categories
-  const block = isCat ? null : multi ? multi.map(r => r.i) : itemBlock(cat0, item);
-  const srcCats = multi ? [...new Set(multi.map(r => r.cat))] : [cat0];
-  const keepSub = multi ? selKeep(multi) : (block || []).map((x, n) => n > 0);
-  const rows = isCat ? cat0.items : block;
-  const inside = bagsIn(L0, rows), h = itemsHeight(L0, rows) + (isCat ? 1 : 0);
-  const parent = isCat ? bagParent(L0, cat0) : null;
-  const name = isCat ? catLabel(cat0) : multi ? T.nThings(block.length) : item.text;
-  let move = true;
+  const look = () => {
+    const home = i => L0.cats.find(c => c.items.includes(i));
+    if (multi) multi = multi.map(({i}) => ({cat:home(i), i})).filter(r => r.cat); else if (item) cat0 = home(item);
+    if (!state.lists.includes(L0) || !(multi ? multi.length : L0.cats.includes(cat0))) return false;
+    block = isCat ? null : multi ? multi.map(r => r.i) : itemBlock(cat0, item);
+    keepSub = multi ? selKeep(multi) : (block || []).map((x, n) => n > 0);
+    const rows = isCat ? cat0.items : block;
+    inside = bagsIn(L0, rows); h = itemsHeight(L0, rows) + (isCat ? 1 : 0);
+    parent = isCat ? bagParent(L0, cat0) : null;
+    name = isCat ? catLabel(cat0) : multi ? T.nThings(block.length) : item.text;
+    return true;
+  };
+  if (!look()) return nothing();
   // a list's name: where a category becomes one of the list's own. For a thing it is a plain heading, and each
   // list has a row «Ting» of its own (made on the first thing that goes there)
   const listOk = L => isCat && !(move && L === L0 && !cat0.bag);
@@ -10651,7 +10897,7 @@ async function moveCopySheet(L0, cat0, item, multi){
       mcTree(L).forEach(({c, d}) => {
         if (!isCat && isLoose(c)) return;   // a thing has the «Ting» row above
         const why = catWhy(L, c);
-        h2 += `<button class="mc-row" data-li="${li}" data-ci="${L.cats.indexOf(c)}" style="--d:${d}"${why ? ' disabled' : ''}><span class="c-name">${esc(catLabel(c))}</span>${why ? `<span class="c-sub">${why}</span>` : ''}</button>`;
+        h2 += `<button class="mc-row" data-li="${li}" data-ci="${L.cats.indexOf(c)}" data-cid="${c.id}" style="--d:${d}"${why ? ' disabled' : ''}><span class="c-name">${esc(catLabel(c))}</span>${why ? `<span class="c-sub">${why}</span>` : ''}</button>`;
       });
       return h2;
     }).join('') + (isCat ? `<button class="mc-row mc-list mc-newlist" data-nl="1"><span class="c-name">+ ${esc(T.newList)}</span></button>` : '');
@@ -10665,13 +10911,14 @@ async function moveCopySheet(L0, cat0, item, multi){
       <div class="row"><button class="btn" data-s="cancel">${T.cancel}</button></div>`, true);
     draw();
     panel.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { move = b.dataset.mc === 'move'; draw(); });
-    $('mcPlaces').onclick = e => { const b = e.target.closest('.mc-row'); if (!b || b.disabled) return; if (b.dataset.nl){ closeSheet({nl:true}); return; } closeSheet({li:+b.dataset.li, ci: b.dataset.ci == null ? -1 : +b.dataset.ci, nw: !!b.dataset.nw, lo: !!b.dataset.lo}); };
+    $('mcPlaces').onclick = e => { const b = e.target.closest('.mc-row'); if (!b || b.disabled) return; if (b.dataset.nl){ closeSheet({nl:true}); return; } closeSheet({li:+b.dataset.li, cid: b.dataset.cid || '', nw: !!b.dataset.nw, lo: !!b.dataset.lo}); };
     panel.querySelector('[data-s=cancel]').onclick = () => closeSheet(null);
   });
   if (!pick) return;
   // «+ Ny liste» takes the place of «Lag egen liste av denne»: with Kopier the category becomes a new list
   // and stays where it is; with Flytt it moves out into the new list. The new list is named after the category.
   if (pick.nl && isCat){
+    if (!look()) return nothing();
     const nm = cat0.name || L0.name;
     withUndo(T.newListX(nm), () => {
       const c = plainCat(), nl = {id:uid(), name:nm, notes:'', modes:{}, cats:[c]};
@@ -10686,7 +10933,6 @@ async function moveCopySheet(L0, cat0, item, multi){
     });
     return true;
   }
-  const L = lists[pick.li], same = L === L0, target = pick.ci >= 0 ? L.cats[pick.ci] : null;
   // «+ Ny kategori» asks for the name; the category is made inside the change, so Angre takes it away too
   // the name is part of the move, so typing does not save itself here: only Lagre or Enter with a
   // name goes on; any other way out moves or copies nothing and says so (plain information, no Angre)
@@ -10697,6 +10943,9 @@ async function moveCopySheet(L0, cat0, item, multi){
     if (!nwName){ showToast(move ? T.nothingMoved : T.nothingCopied); return; }
   }
   if (pick.nw && !nwName) return;
+  // the place by its id, since the categories may have changed places in another window; what has been deleted there takes nothing in
+  const L = lists[pick.li], same = L === L0, target = pick.cid ? L.cats.find(c => c.id === pick.cid) : null;
+  if (!look() || (pick.cid && !target) || !state.lists.includes(L)) return nothing();
   if (!nwName && (target ? catWhy(L, target) : isCat ? !listOk(L) : !(pick.lo && loOk(L)))) return;
   const where = target ? catLabel(target) : (nwName || (isCat ? '' : T.looseHead));
   const done = move ? T.movedX(name, L.name, where) : T.copiedX(name, L.name, where);
@@ -10710,7 +10959,7 @@ async function moveCopySheet(L0, cat0, item, multi){
       if (!c && nwName){ c = {id:uid(), name:nwName.slice(0, 100), note:'', mode:null, bag:false, open:false, items:[]}; L.cats.push(c); }
       if (!c) c = looseOf(L, true);
       if (move && multi) selOrphans(multi);
-      const drop = () => srcCats.forEach(sc => { sc.items = sc.items.filter(i => !block.includes(i)); });
+      const drop = () => L0.cats.forEach(x => { x.items = x.items.filter(i => !block.includes(i)); });
       if (move && same){
         drop();
         block.forEach((i, n) => { if (!keepSub[n]) i.sub = false; c.items.push(i); });
@@ -10749,7 +10998,7 @@ async function editCatSheet(L, cat){
   const canMc = !cat.mode;
   // «Ting» (the unnamed category) is named here into an ordinary one; «Løs opp kategorien» puts a list
   // category's things in «Ting» (not on «Ting» itself, a trip type or a category inside another)
-  const ting = isLoose(cat), canUn = !ting && !cat.mode && !cat.bag;
+  const ting = isLoose(cat), canUn = !ting && !cat.mode && !cat.bag, was = {name:cat.name.trim(), note:(cat.note || '').trim()};
   const r = await new Promise(res => {
     sheetResolve = res;
     openSheet(`<h3>${esc(T.editCatT)}</h3>
@@ -10772,8 +11021,9 @@ async function editCatSheet(L, cat){
     setTimeout(() => inp.select(), 40);
   });
   if (!r) return;
-  const changed = v => !!v && (v.name !== cat.name || v.note !== (cat.note || ''));
-  const apply = v => { cat.name = v.name; cat.note = v.note; bagNameSync(L, cat); save(); render(); };
+  if (!L.cats.includes(cat)) return render();   // as with a thing: one that was deleted in another window stays gone
+  const changed = v => !!v && (v.name !== was.name || v.note !== was.note);   // against what the sheet showed
+  const apply = v => { if (v.name !== was.name){ cat.name = v.name; bagNameSync(L, cat); } if (v.note !== was.note) cat.note = v.note; save(); render(); };
   if (r.how === 'del'){
     if (await confirmBox(T.delCatQ, T.delCatMsg(cat.name, deepCount(cat, L).t), T.delCat)){
       // what lies inside goes with it, and so does the row that opened it
@@ -10811,11 +11061,12 @@ async function editCatSheet(L, cat){
 }
 // Rekkefølge: the categories by name, moved by the arrows or by dragging the grip; Angre for the whole round
 async function catOrderSheet(L){
-  const T = t(), snap = JSON.stringify(state), before = L.cats.map(c => c.id).join();
+  const T = t(), snap = JSON.stringify(state), n0 = winN, before = L.cats.map(c => c.id).join();
   // every category of the list's own, «Ting» included; inner categories follow the rows that open them
   const ord = () => topCats(L), put = a => { L.cats = a.concat(L.cats.filter(c => !a.includes(c))); save(); draw(); };
+  let at = winN;   // the rows are known by their place, so they are drawn again when something has come in from another window
   const draw = () => {
-    const a = ord();
+    const a = ord(); at = winN;
     $('coList').innerHTML = a.map((c, n) => { const mk = catMarks(c, false); return `<li class="co-row" data-n="${n}"><span class="grip co-grip" aria-hidden="true">${GRIP}</span><span class="co-name">${esc(catLabel(c))}${mk ? ` <small>${mk}</small>` : ''}</span>
       <button class="icon" data-up="${n}" aria-label="${esc(T.upX(catLabel(c)))}"${n ? '' : ' disabled'}>↑</button><button class="icon" data-down="${n}" aria-label="${esc(T.downX(catLabel(c)))}"${n < a.length - 1 ? '' : ' disabled'}>↓</button></li>`; }).join('');
   };
@@ -10826,7 +11077,7 @@ async function catOrderSheet(L){
       <div class="row"><button class="btn primary" data-s="ok">${T.doneEdit}</button></div>`, true);
     draw();
     const ul = $('coList');
-    ul.onclick = e => { const u = e.target.closest('[data-up]'), d = e.target.closest('[data-down]'); if (u) swap(+u.dataset.up, +u.dataset.up - 1); if (d) swap(+d.dataset.down, +d.dataset.down + 1); };
+    ul.onclick = e => { if (at !== winN) return draw(); const u = e.target.closest('[data-up]'), d = e.target.closest('[data-down]'); if (u) swap(+u.dataset.up, +u.dataset.up - 1); if (d) swap(+d.dataset.down, +d.dataset.down + 1); };
     // drag by the grip: the row follows the finger; letting go puts it where its middle is
     ul.addEventListener('pointerdown', e => {
       const g = e.target.closest('.co-grip'); if (!g) return;
@@ -10839,6 +11090,7 @@ async function catOrderSheet(L){
         row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', up); row.removeEventListener('pointercancel', up);
         row.style.transform = ''; row.classList.remove('lifted');
         if (ev.type === 'pointercancel') return;
+        if (at !== winN) return draw();
         const mid = mids[from] + (ev.clientY - y0);
         const a = ord(), to = Math.max(0, Math.min(a.length - 1, mids.filter((m, n) => n !== from && m < mid).length));
         if (to !== from){ const [x] = a.splice(from, 1); a.splice(to, 0, x); put(a); } else draw();
@@ -10848,7 +11100,7 @@ async function catOrderSheet(L){
     panel.querySelector('[data-s=ok]').onclick = () => closeSheet(true);
   });
   render();
-  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, () => undoRestore(snap), 7000);
+  if (L.cats.map(c => c.id).join() !== before) toastShow(T.orderChanged, n0 === winN ? () => undoRestore(snap) : null, 7000);
 }
 /* an add line's key is the category id, or «category id|subheading id» for the line that ends a group;
    addAt() puts a new thing last in the category, or last in that group as a sub-item */
@@ -11126,10 +11378,11 @@ function savedToast(){ if (!saveOk){ toastShow(t().saveFail, null, 4000); return
 function showToast(msg){ toastShow(msg, null, 3000); }
 function lockToast(msg, locked){ toastShow(msg, null, 3000, locked ? 'lock' : 'open'); }
 function withUndo(msg, fn, ok){
-  const snap = JSON.stringify(state);
+  const snap = JSON.stringify(state), n = winN;
   fn(); stdCache = null; save(true); render();
-  // when the change could not be stored, say so; Angre still takes it back. save() is quiet, or its own message would come instead
-  toastShow(saveOk ? msg : t().saveFail, () => undoRestore(snap), 7000, ok);
+  // when the change could not be stored, say so; Angre still takes it back. save() is quiet, or its own message would come instead.
+  // If something came in from another window meanwhile, the copy lacks it, and there is no Angre
+  toastShow(saveOk ? msg : t().saveFail, n === winN ? () => undoRestore(snap) : null, 7000, ok);
 }
 /* Angre puts back the copy taken before the change, but never a milder wrong-password
    counter. It keeps the stricter of the two (higher count, later wait), so Angre cannot reset the lockout; not simply the
@@ -13543,20 +13796,22 @@ const startChecks = async () => { await checkShared(); bkRemindPop(); };   // th
   if (!state.introDone) showIntro(0, startChecks); else startChecks();
 })();
 if (state.sosOpen) openSos(); // closed while in Nødmodus → opens in Nødmodus again, no time limit
+winReady = true; if (winNews() !== null) persist(true);   // another window stored something while this one started
+// when the app is left, and last of all: what is here but missing in the store is stored again. An older version in another window took it
+// away, or there was no room for it the last time
+document.addEventListener('visibilitychange', () => { if (document.hidden && (winLack || !saveOk)) persist(true); });
 // v32: ask the browser to keep the data when space runs low (installed app only; nothing is sent anywhere)
 try {
   if (navigator.storage && navigator.storage.persist && (matchMedia('(display-mode: standalone)').matches || navigator.standalone))
     navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
 } catch(e){}
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloading = false;
+  // a tab from the very first visit has none yet: the first one that comes is the version it runs already, later ones are updates
+  let hadController = !!navigator.serviceWorker.controller, reloading = false;
   // a new version takes over: reload once so it is in use straight away
   // wait while a sheet, the introduction, the full-screen light or a text field is in use, then reload on the page you were on
-  // an open Nødmodus counts as busy too, so an update never reloads the page in an emergency
-  const busy = () => !!sortDrag || !overlay.hidden || !$('intro').hidden || !!slMode || !sosEl.hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-  const reloadWhenSafe = () => { if (document.visibilityState === 'visible' && busy()){ setTimeout(reloadWhenSafe, 1500); return; } location.reload(); };
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; reloadWhenSafe(); });
+  const reloadWhenSafe = () => { if (document.visibilityState === 'visible' && winBusy()){ setTimeout(reloadWhenSafe, 1500); return; } location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController){ hadController = true; return; } if (reloading) return; reloading = true; reloadWhenSafe(); });
   let swReg = null, lastCheck = 0;
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => { swReg = r; lastCheck = Date.now(); return r.update(); }).catch(() => {}); });
   // Android often keeps the app in memory, so also look for a new version when it comes back to the front with a connection
@@ -15045,7 +15300,8 @@ const air = [], seed = (x, y, s) => ({x, y, s: s || rnd(8, 13) * U, vx: rnd(3, 8
 for (let i = 0; i < 6; i++) air.push(seed(rnd(0, 1) * W, 90 + (i + R()) / 6 * B * .5)); air.push(seed(W * .6, 52), seed(W * .16, 30, 8));
 let next = 106, SP = null;
 return {
-  cap: [[.17, .125, .26], [.17, .125, .26]], res: 2, fps: t => CL.some(c => t - c.g0 < 11) ? 16 : 8, cue(){ next = 0; },   // more pictures only while a stem sways; cue: a breath of wind
+  // a seed can drift behind the count in the header, so in light mode it is faint enough there for the count to keep 4.5:1
+  cap: [[.17, .125, .26], [.17, .125, dark ? .26 : .15]], res: 2, fps: t => CL.some(c => t - c.g0 < 11) ? 16 : 8, cue(){ next = 0; },   // more pictures only while a stem sways; cue: a breath of wind
   still(g, P){
     if (P.head) return; const k = P.k; g.strokeStyle = g.fillStyle = P.ink; g.lineCap = g.lineJoin = 'round';
     const l = P.fade(B - 210 * U, B, 0, .05 * k); g.fillStyle = l; g.fillRect(0, B - 210 * U, W, 220 * U); g.fillStyle = P.ink;
