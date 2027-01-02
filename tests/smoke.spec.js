@@ -4255,6 +4255,74 @@ test.describe('privat', () => {
     await p.locator('#overlay [data-s="ok"]').click(); await settle(p, err); expect(err2).toEqual([]); await ctx.close();
   });
 
+  /* ---------- text that waits behind the lock ----------
+     With both windows on the screen, a note can be locked from the other one while it is being written in here. What has been typed
+     then waits in memory, and goes when the page is left: the page says so, and «Lås opp» has the running light. */
+  test.describe('venter bak låsen 0.99.31', () => {
+    const WAITS = {no:'Det du skrev, er ikke lagret ennå. Lås opp før du går ut av notatet, ellers blir det borte.', en:'What you wrote is not saved yet. Unlock the note before you leave it, or the text will be lost.'};
+    const line = p => p.locator('#main p.tool-sub'), lit = p => p.locator('#main .runlight'), lockBtn = '#main .row-btns [data-act="privOpen"]';
+    // the page of the locked note says that text waits, in this language; without one it says nothing, and nothing is lit
+    const waits = async (p, lang, why = '') => { await expect(p.locator('#main .note-full.priv-locked'), why).toBeVisible(); await expect(line(p), why).toHaveText(lang ? [WAITS[lang]] : []); await expect(lit(p), why).toHaveCount(lang ? 1 : 0); if (lang) await expect(p.locator(lockBtn), why).toHaveClass(/\brunlight\b/); };
+    // an ordinary note here, the private ones open in the other window
+    const two = async (browser, opt) => { const {v, st} = await own(); st.notes.unshift({id:'n1', title:'Åpen', text:'gammel tekst', t:1}, {id:'n2', title:'', text:'uten tittel', t:1}); const {ctx, p, err} = await at(browser, st, opt), {p:q, err:err2} = await window2(ctx); await unlock(q); return {v, ctx, p, q, done:async () => { await settle(p, err); expect(err2).toEqual([]); await ctx.close(); }}; };
+    const back = p => p.locator('#main [data-act="back"]').first().click();
+
+    const WAYS = {
+      'the note is made private there': async (p, q) => { await writeIn(p, 'Åpen', 'skrevet her'); await makePriv(q, 'Åpen'); return {ti:'Åpen'}; },
+      'the note is made private there, with only a new title here': async (p, q) => { await writeIn(p, 'Åpen', 'gammel tekst'); await p.locator('#neTitle').fill('Ny tittel'); await makePriv(q, 'Åpen'); return {ti:'Ny tittel', tx:'gammel tekst'}; },
+      '«Nytt notat» is made private there': async (p, q) => { await sheetNote(p, 'Kode', 'først'); await setHidden(p, true); await setHidden(p, false); await p.locator('#noteText').fill('skrevet her'); await makePriv(q, 'Kode'); return {ti:'Kode'}; },
+      'the password is changed there': async (p, q) => { await unlock(p); await writeIn(p, 'Bilen', 'skrevet her'); await inSettings(q); await newPw(q, NEW_PW); return {ti:'Bilen', pw:NEW_PW}; }
+    };
+    for (const [way, go] of Object.entries(WAYS)) test(`${way}: the page says that the text waits, also after «Avbryt», and when it is opened the text is there and can be saved`, async ({browser}) => {
+      for (const save of ['«Lagre»', 'another tab']){
+        const {ctx, p, q, done} = await two(browser), {ti, tx = 'skrevet her', pw = PW} = await go(p, q); await waits(p, 'no', save); await expect(p.locator('#main')).not.toContainText('skrevet her');
+        await p.locator(lockBtn).click(); await expect(p.locator('#pw1')).toBeFocused(); await p.locator('#overlay [data-s="cancel"]').click(); await expect(sheet(p)).toBeHidden(); await waits(p, 'no', 'after «Avbryt»');
+        await unlockHere(p, pw); await expect(p.locator('#neText')).toHaveValue(tx); await expect(line(p)).toHaveCount(0); await expect(lit(p)).toHaveCount(0);
+        const notes = async () => JSON.stringify((await stored(p)).notes), was = await notes(); if (save === '«Lagre»') await p.locator('#main [data-act="noteSave"]').click(); else await goTab(p, 'plan');
+        await expect(p.locator('#toast')).toContainText('Lagret'); await expect.poll(notes).not.toBe(was); expect(await leaks(p, 'skrevet her')).toBe(false); expect(await textOf(p, ti)).toBe(tx);
+        await done();
+      }
+    });
+
+    test('in English, and with large text on a narrow phone nothing is wider than the screen', async ({browser}) => {
+      const {p, q, done} = await two(browser, {en:true}); await WAYS['the note is made private there'](p, q); await waits(p, 'en');
+      await p.setViewportSize({width:360, height:740}); await p.evaluate(() => { document.documentElement.style.fontSize = '150%'; }); expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      await done();
+    });
+
+    test('left before the notes are opened: the text is gone, and nothing says that it waits', async ({browser}) => {
+      for (const [how, leave] of Object.entries({'the back button':back, 'another tab':p => goTab(p, 'plan'), 'the phone’s back':p => p.goBack()})){
+        const {p, q, done} = await two(browser); await WAYS['the note is made private there'](p, q); await waits(p, 'no', how); await leave(p); await expect(p.locator('#main .note-full'), how).toHaveCount(0);
+        await toNotes(p); await p.locator('#main .notes-ix .priv-locked').first().click(); await waits(p, null, how); await unlock(p); expect(await textOf(p, 'Åpen'), how).toBe('gammel tekst'); await done();
+      }
+    });
+
+    test('the page says nothing when no text waits: nothing typed, only a colour, all of it deleted, a locked note on its own', async ({browser}) => {
+      const open = async (p, ti) => { await toNotes(p); await p.locator('#main .notes-ix [data-act="openNote"]', OPEN(ti)).click(); await p.locator('#main [data-act="editNote"][data-f="text"]').click(); await expect(p.locator('#neText')).toBeFocused(); };
+      for (const what of ['nothing typed', 'only a colour', 'all of it deleted', 'a locked note on its own']){
+        const {p, q, done} = await two(browser), ti = what === 'all of it deleted' ? 'uten tittel' : 'Åpen';
+        if (/own/.test(what)){ await toNotes(p); await p.locator('#main .notes-ix .priv-locked').first().click(); }
+        else { await open(p, ti); if (/colour/.test(what)) await p.locator('#main .nc-dot[data-c="3"]').click(); if (/deleted/.test(what)) await p.locator('#neText').fill(''); await makePriv(q, ti); }
+        await waits(p, null, what);
+        // the colour needs no password: it is stored when the page is left
+        if (/colour/.test(what)){ await back(p); await expect(p.locator('#toast')).toContainText('Lagret'); await expect.poll(async () => (await stored(p)).notes.find(n => n.id === 'n1').c).toBe(3); }
+        await done();
+      }
+    });
+
+    test('a damaged note and Utemodus have their own line, and nothing is lit there', async ({browser}) => {
+      for (const what of ['damaged', 'Utemodus']){
+        const {v, p, q, done} = await two(browser); await writeIn(p, 'Åpen', 'skrevet her');
+        if (what === 'damaged'){
+          const bad = Object.assign(await v.note('Åpen', 'gammel tekst', true), {id:'n1'}); await q.evaluate(([k, n]) => { const s = JSON.parse(localStorage.getItem(k)); s.notes = s.notes.map(x => x.id === n.id ? n : x); localStorage.setItem(k, JSON.stringify(s)); }, [KEY, bad]);
+          await waits(p, 'no'); await unlockHere(p, PW); await expect(p.locator(lockBtn)).toHaveCount(0);
+        } else { await makePriv(q, 'Åpen'); await waits(p, 'no'); await goTab(q, 'list'); await q.locator('#main [data-act="fieldToggle"]').click(); }
+        await expect(line(p), what).toHaveText([what === 'damaged' ? 'Notatet er skadet og kan ikke leses. Det kan ligge uskadet i en eldre sikkerhetskopi.' : 'Private notater åpnes utenfor Utemodus.']); await expect(lit(p), what).toHaveCount(0);
+        await done();
+      }
+    });
+  });
+
   test('Utemodus and Regnlås never ask for the password', async ({browser}) => {
     const {ctx, p, err} = await phone(browser, {locale:'nb-NO', serviceWorkers:'block', viewport:{width:390, height:780}});
     await seed(p, {lists:[], introDone:true});
