@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aSLIkNCeJjg1KZ1DpR7qhTKfqy3vHuBYq4GsJCGGLsw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NXIZOJTE6Z5I3pt23wjxKQTaM2PrC9QtB1saPOfp8kc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E7EBE8">
 <meta name="description" content="Pakkliste, planlegging og guider for friluftsliv. Virker uten nett.">
@@ -240,7 +240,7 @@ body.field .in-guides{min-height:48px;padding:8px 16px;border-width:2px}
 .calc-basis{margin:10px 0 0;color:var(--muted);font-size:.9rem}
 .calc-warn{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--warn);background:var(--bg);font-size:.95rem}
 /* supermoons and eclipses the day before and on the day, at the top of the first page */
-.sky-note{display:flex;align-items:stretch;gap:4px;margin:0 0 12px;border:1px solid var(--line);border-left:4px solid var(--lichen);border-radius:12px;background:var(--surface)}
+.sky-note{display:flex;align-items:stretch;gap:4px;margin:8px 0 12px;border:1px solid var(--line);border-left:4px solid var(--lichen);border-radius:12px;background:var(--surface)}
 .sky-note-txt{flex:1;min-height:48px;padding:10px 12px;text-align:left;font:inherit;font-size:.95rem;color:inherit;background:none;border:0;cursor:pointer}
 .sky-note-txt span{color:inherit;font-weight:600}   /* the › in the text colour (lichen is only 3.9:1 in the light Lett bris and Sommereng) */
 .sky-note-x{min-width:48px;font-size:1.1rem;color:var(--muted);background:none;border:0;cursor:pointer}
@@ -1743,8 +1743,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.
 // Notes under a subheading of the standard list: item id of the subheading -> UI key
 const SUB_NOTES = {'std:firstaid:tabletter':'medNote'};
 const APP_NAME = 'Varde';   // working name: change it here, in <head> and in manifest.webmanifest
-const APP_VERSION = '0.99.31';  // visible version: 0.x.y while testing, 1.0.0 with the final name
-const APP_BUILD = 271;         // raised on every commit, together with CACHE ('varde-b271') in sw.js
+const APP_VERSION = '0.99.32';  // visible version: 0.x.y while testing, 1.0.0 with the final name
+const APP_BUILD = 272;         // raised on every commit, together with CACHE ('varde-b272') in sw.js
 const KNOT_FILES = ['knots/bowline.svg', 'knots/taut-line.webp', 'knots/clove-hitch.svg', 'knots/sheet-bend.webp', 'knots/prusik.webp', 'knots/timber-hitch.webp', ['knots/figure-eight.svg', 'knots/figure-eight-loop.webp']];
 const KNOT_CREDITS = [
   {k:5, author:'Pearson Scott Foresman', file:'Timber Hitch (PSF).png', url:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', lic:'Public domain', licUrl:'https://commons.wikimedia.org/wiki/File:Timber_Hitch_(PSF).png', chg:'adaptedScaled'},
@@ -1860,7 +1860,7 @@ const UI = {
 appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP_NAME}`, aboutApp:`About ${APP_NAME}`, fg:{off:'Off', rare:'Rarely', some:'Now and then', often:'Often'}, landTxt:'The landscape at the bottom shows Rondeslottet seen from Tron.', photosTitle:'The pictures', photosTxt:'The pictures in the app are real photos, and several drawings are made from photos. All are by the app\'s maker unless stated otherwise.', tabCompass:'Compass', cStart:'Start compass', cHold:'Hold reading', cRelease:'Release', cSkyNow:'Sun and moon now', cRiseSet:'Sunrise and sunset', cMoonRS:'Moonrise and moonset', mwDsoL:'Galaxies and meteor radiants', mwPatL:'Constellations and names in the sky', stHlL:{off:'Highlight: off', planets:'Highlight: planets', stars:'Highlight: stars'}, cPosNone:ic => `No position. Tap ${ic} for sun, moon and true north.`, cPosAt:w => `Position from ${w}`, cPosToday:'today', cPosYday:'yesterday', cPosOld:(d, n) => `Position from ${d} · ${n} ${n === 1 ? 'day' : 'days'} old`, cFlat:'Held flat: shows the direction of the top of the screen', cUp:'Held upright: shows the direction you are looking',
     cTrue:d => `True north · declination ${d}`, cMagN:'Magnetic north · get your position for true north', cStars:'Stars and planets',
     stTitle:'Stars and planets', stNoPos:'The stars need your position. Get it on the Compass page, under The sky.', stDay:'The sun is up, so the stars cannot be seen. The ring still shows where they are.',
-    stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, eclTitle:'Eclipses', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonTonight:(a, b, m, k) => `Lunar eclipse tonight, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Compass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Compass first: eclipses and moonrise depend on where you are.', icsCal:`${APP_NAME} – the sky`, icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:`${APP_NAME}: the sky tomorrow`, icsSoon:`${APP_NAME}: in an hour`, seaN:['Spring equinox', 'Summer solstice', 'Autumn equinox', 'Winter solstice'], seaM:['March equinox', 'June solstice', 'September equinox', 'December solstice'], seaToday:(w, h) => `${w} at ${h}.`, seaAt:h => `Exact time: ${h}.`, seaTxt:{eq:'The sun rises due east and sets due west everywhere on Earth, and day and night are about the same length.', win:'The sun stands at its lowest in the sky, and the day is the shortest of the year. From here the days get longer.', sum:'The sun stands at its highest in the sky, and the day is the longest of the year. From here the days get shorter.', dec:'In the northern hemisphere the day is the shortest of the year, in the southern the longest.', jun:'In the northern hemisphere the day is the longest of the year, in the southern the shortest.'}, icsPlace:'For where you were when the file was made.', icsSecTxt:'Supermoons, the biggest meteor showers and eclipses where you are, up to 2040, with a reminder the day before and an hour before, and the equinoxes and solstices as all-day events. The times come from the saved position, so download again after a long trip.', icsFar:'You\'re far from where the calendar file was made. Download again.', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars and galaxies', stGrpMet:'Shooting stars', metNext:(n, a, b) => `Next: ${n}, the night of ${a}–${b}`, metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', mcNote:'Galaxy · companion of the Milky Way · needs a dark sky', starS:{m31:'Andromeda', lmc:'Large Magellanic', smc:'Small Magellanic'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stNone:'None of these are above the horizon right now.',
+    stTwi:'Twilight: the planets and the brightest stars show first. It is dark when the sun is 12° below the horizon.', stUp:'Above the horizon now', maFull:'The full moon through the year', maWhen:{hi:'when highest', rise:'as it rises'}, maCres:'The evening crescent, 45 minutes after sunset', maPl:{sn:'Southern Norway', eq:'Equator', au:'Australia'}, maUp:h => `${h}° up`, maBelow:'below the horizon', maPause:'Pause', maPlay:'Play', maFullOn:d => `Full moon ${d}`, fmKind:{super:'supermoon', micro:'micromoon'}, eclTitle:'Eclipses', eclSun:'Solar eclipse', eclMoon:'Lunar eclipse', eclTypes:{total:'total', annular:'annular', partial:'partial'}, eclKind:{sun:{partial:'Partial solar eclipse', annular:'Annular solar eclipse', total:'Total solar eclipse'}, moon:{partial:'Partial lunar eclipse', total:'Total lunar eclipse'}}, eclSunToday:(a, b, m, p) => `Solar eclipse today, ${a}–${b}, greatest at ${m} with ${p} % of the sun covered.`, eclSafe:'Never look straight at the sun without eclipse glasses.', eclMoonOn:(d, a, b, m, k) => `Lunar eclipse ${d}, ${a}–${b}, greatest at ${m} (${k}).`, eclNoPos:'Get a position on Compass to see the eclipses where you are.', eclNone:'No eclipses can be seen here before 2041.', skyPre:{eve:['Tonight', 'Tomorrow evening'], morn:['This morning', 'Tomorrow morning'], day:['Today', 'Tomorrow'], night:['Tonight', w => `${w} night`]}, skyWeek:['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], skySuper:n => `supermoon (${n})`, skyMet:(n, z, p) => `${n}, up to ${z} shooting stars an hour under a fully dark sky; ${p < 3 ? 'no Moon' : `the Moon is ${p} % lit`}.`, skyRise:(h, d) => `rises at ${h} in the ${d}`, skyUpAll:'the moon is up all night', skyNoRise:'the moon stays below the horizon here', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % of the sun covered. Remember eclipse glasses.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Hide until tomorrow', icsBtn:'Add to calendar', icsNote:'The file is made on the phone and sent nowhere. Open it, and the calendar adds the events. Some calendars use their own reminders instead of the app\'s.', icsNoPos:'Get a position on Compass first: eclipses and moonrise depend on where you are.', icsCal:`${APP_NAME} – the sky`, icsSuper:n => `Supermoon (${n})`, icsMet:n => `${n}: meteor shower`, icsGreatest:h => `Greatest at ${h}.`, icsRiseD:(h, d) => `The moon rises at ${h} in the ${d}.`, icsRemind:`${APP_NAME}: the sky tomorrow`, icsSoon:`${APP_NAME}: in an hour`, seaN:['Spring equinox', 'Summer solstice', 'Autumn equinox', 'Winter solstice'], seaM:['March equinox', 'June solstice', 'September equinox', 'December solstice'], seaToday:(w, h) => `${w} at ${h}.`, seaAt:h => `Exact time: ${h}.`, seaTxt:{eq:'The sun rises due east and sets due west everywhere on Earth, and day and night are about the same length.', win:'The sun stands at its lowest in the sky, and the day is the shortest of the year. From here the days get longer.', sum:'The sun stands at its highest in the sky, and the day is the longest of the year. From here the days get shorter.', dec:'In the northern hemisphere the day is the shortest of the year, in the southern the longest.', jun:'In the northern hemisphere the day is the longest of the year, in the southern the shortest.'}, icsPlace:'For where you were when the file was made.', icsZone:z => `Times in ${z}.`, icsSecTxt:'Supermoons, the biggest meteor showers and eclipses where you are, up to 2040, with a reminder the day before and an hour before, and the equinoxes and solstices as all-day events. The times come from the saved position, so download again after a long trip.', icsFar:'You\'re far from where the calendar file was made. Download again.', sunHigh:'Sun highest', sunLow:'Sun lowest', belowHz:'below the horizon', stGrpMP:'The moon and planets', stGrpSt:'Stars and galaxies', stGrpMet:'Shooting stars', metNext:(n, a, b) => `Next: ${n}, the night of ${a}–${b}`, metPeak:(d, h) => `peak ${d} around ${h}`, metRate:z => `up to ${z} an hour under a fully dark sky`, metMoon:p => `Moon ${p} % lit at the peak`, metDown:'radiant below the horizon now', m31Note:'Galaxy · 2.5 million light-years · needs a dark sky', mcNote:'Galaxy · companion of the Milky Way · needs a dark sky', starS:{m31:'Andromeda', lmc:'Large Magellanic', smc:'Small Magellanic'}, metNoMoon:'no Moon at the peak', stSortL:'Order', stSortB:'Brightest first', stSortH:'Highest first', stNav:'Navigation star · always on top', stNone:'None of these are above the horizon right now.',
     stLow:'low on the horizon', stHigh:'nearly overhead', stAlt:(h, f) => `${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`,
     mwName:'Milky Way', mwFrom:(a, b) => `from ${a} to ${b}`, gcName:'Centre of the Milky Way (Sagittarius)', gcBelow:'below the horizon now', gcHighest:(h, d) => `highest ${h}° up in the ${d}`, gcBarely:h => `only just clears the horizon here (highest ${h}°)`, gcNever:'never rises above the horizon here', mwTop:(d, h, f) => `highest in the ${d} · ${h}° up · about ${f} ${f === 1 ? 'fist' : 'fists'}`, mwTopHigh:'highest nearly overhead', mwLow:'The Milky Way lies low along the horizon now, and is hard to see.', mwMoon:'The moon is bright now, so the Milky Way is hard to see.',
     stNote:'<p>Directions are from true north. Start the compass, and tap the number to hold the direction; tap again to release. The sky turns about 15° an hour, and the page updates every minute. A fist at arm\'s length covers about 10°: count fists up from the horizon.</p><p>The ring shows only what is above the horizon, and only directions; heights are in the list. The moon in the middle shows its phase right now. Polaris has its own box above the list while it is above the horizon. The «Centre» mark on the ring is the centre of the [[g:milkyway|Milky Way]], when it is above the horizon; the band itself is on [[g:@mwsky|the Milky Way now]].</p><p>The round buttons: on the left, <b>Highlight</b> (planet and star) makes the planets or the stars stand out (the three brightest stars twinkle slowly), then turns off again; it always starts off. On the right, <b>Moonrise and moonset</b> (half moon with arrows) marks where the moon rises (arrow up) and sets (arrow down) on the chosen date, as the sun\'s marks on Compass; on from the start.</p><p>A light that is not on the ring may be a satellite or an aircraft: see [[g:nightsky#moving|Lights that move]].</p><p>Planets move slowly against [[g:nightsky|the stars]], so they are not on fixed star charts.</p>',
@@ -2132,7 +2132,7 @@ appearance:'Appearance', settings:'Settings', setTitle:`Settings and about ${APP
 appearance:'Utseende', settings:'Innstillinger', setTitle:`Innstillinger og om ${APP_NAME}`, aboutApp:`Om ${APP_NAME}`, fg:{off:'Av', rare:'Sjelden', some:'Av og til', often:'Ofte'}, photosTitle:'Bildene', landTxt:'Bakgrunnen nederst viser Rondeslottet sett fra Tron.', photosTxt:'Bildene i appen er ekte foto, og flere av tegningene er laget etter foto. Alle er tatt av utvikleren av appen, om ikke annet er oppgitt.', tabCompass:'Kompass', cStart:'Start kompasset', cHold:'Hold retningen', cRelease:'Slipp', cSkyNow:'Sol og måne nå', cRiseSet:'Soloppgang og solnedgang', cMoonRS:'Måneoppgang og månenedgang', mwDsoL:'Galakser og radianter for stjerneskudd', mwPatL:'Stjernebilder og navn på himmelen', stHlL:{off:'Fremhev: av', planets:'Fremhev: planetene', stars:'Fremhev: stjernene'}, cPosNone:ic => `Ingen posisjon. Trykk ${ic} for sol, måne og sann nord.`, cPosAt:w => `Posisjon hentet ${w}`, cPosToday:'i dag', cPosYday:'i går', cPosOld:(d, n) => `Posisjon fra ${d} · ${n} døgn gammel`, cFlat:'Holdt flatt: viser retningen til toppen av skjermen', cUp:'Holdt oppreist: viser retningen du ser',
     cTrue:d => `Sann nord · misvisning ${d}`, cMagN:'Magnetisk nord · hent posisjonen for sann nord', cStars:'Stjerner og planeter',
     stTitle:'Stjerner og planeter', stNoPos:'Stjernene trenger posisjonen din. Hent den på Kompass-siden, under Himmelen.', stDay:'Sola er oppe, så stjernene synes ikke. Ringen viser likevel hvor de står.',
-    stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, eclTitle:'Formørkelser', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonTonight:(a, b, m, k) => `Måneformørkelse i natt, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på mobilen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:`${APP_NAME} – himmelen`, icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:`${APP_NAME}: himmelen i morgen`, icsSoon:`${APP_NAME}: om en time`, seaN:['Vårjevndøgn', 'Sommersolverv', 'Høstjevndøgn', 'Vintersolverv'], seaM:['Jevndøgn i mars', 'Solverv i juni', 'Jevndøgn i september', 'Solverv i desember'], seaToday:(w, h) => `${w} kl. ${h}.`, seaAt:h => `Nøyaktig tid: kl. ${h}.`, seaTxt:{eq:'Sola står opp rett i øst og går ned rett i vest overalt på jorda, og dag og natt er omtrent like lange.', win:'Sola står lavest på himmelen, og dagen er årets korteste. Herfra blir dagene lengre.', sum:'Sola står høyest på himmelen, og dagen er årets lengste. Herfra blir dagene kortere.', dec:'På den nordlige halvkula er dagen årets korteste, på den sørlige årets lengste.', jun:'På den nordlige halvkula er dagen årets lengste, på den sørlige årets korteste.'}, icsPlace:'Gjelder der du var da filen ble laget.', icsSecTxt:'Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040, med påminnelse dagen før og en time før, og jevndøgn og solverv som heldagshendelser. Tidene regnes fra den lagrede posisjonen, så last ned på nytt etter en lang reise.', icsFar:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner og galakser', stGrpMet:'Stjerneskudd', metNext:(n, a, b) => `Neste: ${n}, natt til ${b}`, metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', mcNote:'Galakse · følgegalakse til Melkeveien · trenger mørk himmel', starS:{m31:'Andromeda', lmc:'Store magellanske', smc:'Lille magellanske'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stNone:'Ingen av disse står over horisonten akkurat nå.',
+    stTwi:'Skumring: planetene og de klareste stjernene kommer fram først. Det er mørkt når sola står 12° under horisonten.', stUp:'Over horisonten nå', maFull:'Fullmånen gjennom året', maWhen:{hi:'når den står høyest', rise:'når den står opp'}, maCres:'Månesigden om kvelden, 45 minutter etter solnedgang', maPl:{sn:'Sør-Norge', eq:'Ekvator', au:'Australia'}, maUp:h => `${h}° opp`, maBelow:'under horisonten', maPause:'Pause', maPlay:'Spill av', maFullOn:d => `Fullmåne ${d}`, fmKind:{super:'supermåne', micro:'minimåne'}, eclTitle:'Formørkelser', eclSun:'Solformørkelse', eclMoon:'Måneformørkelse', eclTypes:{total:'total', annular:'ringformet', partial:'delvis'}, eclKind:{sun:{partial:'Delvis solformørkelse', annular:'Ringformet solformørkelse', total:'Total solformørkelse'}, moon:{partial:'Delvis måneformørkelse', total:'Total måneformørkelse'}}, eclSunToday:(a, b, m, p) => `Solformørkelse i dag, ${a}–${b}, størst kl. ${m} med ${p} % av sola dekket.`, eclSafe:'Se aldri rett på sola uten solformørkelsesbriller.', eclMoonOn:(d, a, b, m, k) => `Måneformørkelse ${d}, ${a}–${b}, størst kl. ${m} (${k}).`, eclNoPos:'Hent posisjon på Kompass for å se formørkelsene der du er.', eclNone:'Ingen formørkelser kan sees her før 2041.', skyPre:{eve:['I kveld', 'I morgen kveld'], morn:['I dag tidlig', 'I morgen tidlig'], day:['I dag', 'I morgen'], night:['I natt', w => `Natt til ${w}`]}, skyWeek:['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], skySuper:n => `supermåne (${n})`, skyMet:(n, z, p) => `${n}, opptil ${z} stjerneskudd i timen under helt mørk himmel; ${p < 3 ? 'ingen måne' : `månen er ${p} % opplyst`}.`, skyRise:(h, d) => `opp kl. ${h} i ${d}`, skyUpAll:'månen er oppe hele natta', skyNoRise:'månen kommer ikke over horisonten her', skySun:(k, a, b, p) => `${k} ${a}–${b}, ${p} % av sola dekket. Husk solformørkelsesbriller.`, skyMoonE:(k, a, b) => `${k} ${a}–${b}.`, skyHideLbl:'Skjul til i morgen', icsBtn:'Legg i kalenderen', icsNote:'Filen lages på mobilen og sendes ingen steder. Åpne den, så legger kalenderen inn hendelsene. Noen kalendere bruker sine egne påminnelser i stedet for appens.', icsNoPos:'Hent posisjon på Kompass først: formørkelser og måneoppgang avhenger av hvor du er.', icsCal:`${APP_NAME} – himmelen`, icsSuper:n => `Supermåne (${n})`, icsMet:n => `${n}: stjerneskudd`, icsGreatest:h => `Størst kl. ${h}.`, icsRiseD:(h, d) => `Månen står opp kl. ${h} i ${d}.`, icsRemind:`${APP_NAME}: himmelen i morgen`, icsSoon:`${APP_NAME}: om en time`, seaN:['Vårjevndøgn', 'Sommersolverv', 'Høstjevndøgn', 'Vintersolverv'], seaM:['Jevndøgn i mars', 'Solverv i juni', 'Jevndøgn i september', 'Solverv i desember'], seaToday:(w, h) => `${w} kl. ${h}.`, seaAt:h => `Nøyaktig tid: kl. ${h}.`, seaTxt:{eq:'Sola står opp rett i øst og går ned rett i vest overalt på jorda, og dag og natt er omtrent like lange.', win:'Sola står lavest på himmelen, og dagen er årets korteste. Herfra blir dagene lengre.', sum:'Sola står høyest på himmelen, og dagen er årets lengste. Herfra blir dagene kortere.', dec:'På den nordlige halvkula er dagen årets korteste, på den sørlige årets lengste.', jun:'På den nordlige halvkula er dagen årets lengste, på den sørlige årets korteste.'}, icsPlace:'Gjelder der du var da filen ble laget.', icsZone:z => `Klokkeslett i ${z}.`, icsSecTxt:'Supermåner, de største meteorsvermene og formørkelser der du er, fram til 2040, med påminnelse dagen før og en time før, og jevndøgn og solverv som heldagshendelser. Tidene regnes fra den lagrede posisjonen, så last ned på nytt etter en lang reise.', icsFar:'Du er langt fra der kalenderfilen ble laget. Last ned på nytt.', sunHigh:'Sola høyest', sunLow:'Sola lavest', belowHz:'under horisonten', stGrpMP:'Månen og planetene', stGrpSt:'Stjerner og galakser', stGrpMet:'Stjerneskudd', metNext:(n, a, b) => `Neste: ${n}, natt til ${b}`, metPeak:(d, h) => `topp ${d} rundt kl. ${h}`, metRate:z => `opptil ${z} i timen under helt mørk himmel`, metMoon:p => `månen ${p} % opplyst ved toppen`, metDown:'radianten er under horisonten nå', m31Note:'Galakse · 2,5 millioner lysår · trenger mørk himmel', mcNote:'Galakse · følgegalakse til Melkeveien · trenger mørk himmel', starS:{m31:'Andromeda', lmc:'Store magellanske', smc:'Lille magellanske'}, metNoMoon:'ingen måne ved toppen', stSortL:'Rekkefølge', stSortB:'Lysest først', stSortH:'Høyest først', stNav:'Navigasjonsstjerne · står alltid øverst', stNone:'Ingen av disse står over horisonten akkurat nå.',
     stLow:'lavt over horisonten', stHigh:'nesten rett over deg', stAlt:(h, f) => `${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`,
     mwName:'Melkeveien', mwFrom:(a, b) => `fra ${a} til ${b}`, gcName:'Melkeveiens sentrum (Skytten)', gcBelow:'under horisonten nå', gcHighest:(h, d) => `høyest ${h}° opp i ${d}`, gcBarely:h => `kommer bare så vidt over horisonten her (høyest ${h}°)`, gcNever:'kommer aldri over horisonten her', mwTop:(d, h, f) => `høyest i ${d} · ${h}° opp · omtrent ${f} ${f === 1 ? 'knyttneve' : 'knyttnever'}`, mwTopHigh:'høyest nesten rett over deg', mwLow:'Melkeveien ligger lavt langs horisonten nå, og er vanskelig å se.', mwMoon:'Månen er lys nå, så Melkeveien er vanskelig å se.',
     stNote:'<p>Retningene er fra sant nord. Start kompasset, og trykk på tallet for å holde retningen; trykk igjen for å slippe. Himmelen dreier omtrent 15° i timen, og siden oppdateres hvert minutt. En knyttneve på strak arm dekker omtrent 10°: tell knyttnever opp fra horisonten.</p><p>Ringen viser bare det som står over horisonten, og bare retningene; høyden står i listen. Månen i midten viser fasen akkurat nå. Polarstjernen står i egen boks over listen så lenge den er over horisonten. Merket «Sentrum» på ringen er sentrum i [[g:milkyway|Melkeveien]], når det står over horisonten; selve båndet er i [[g:@mwsky|Melkeveien nå]].</p><p>De runde knappene: til venstre gjør <b>Fremhev</b> (planet og stjerne) planetene eller stjernene tydeligere (de tre klareste stjernene blinker sakte), og slår seg av igjen; den starter alltid av. Til høyre markerer <b>Måneoppgang og månenedgang</b> (halv måne med piler) hvor månen står opp (pil opp) og går ned (pil ned) på valgt dato, som solas merker på Kompass; den er på fra start.</p><p>Et lys som ikke står på ringen, kan være en satellitt eller et fly: se [[g:nightsky#moving|Lys som beveger seg]].</p><p>Planetene flytter seg sakte mellom [[g:nightsky|stjernene]], så de finnes ikke på faste stjernekart.</p>',
@@ -3489,7 +3489,9 @@ function rowsMorph(fn, tapped){
    or a relaunch within RETURN_MS */
 // Data changes are stored by save() where they happen; a redraw stores only a change of page (lastNav),
 // so a redraw never writes the whole state just to remember where you are.
+let drawnAt = 0;   // when the page was last drawn
 function render(){
+  drawnAt = Date.now();
   dcScope(renderPage);
   const ln = state.lastNav;
   if (!ln || ln.tab !== tab || ln.view !== view){ state.lastNav = {tab, view}; persist(true); }
@@ -6427,7 +6429,7 @@ function renderCompassMain(){
     <section class="pg-sec"><h2 class="sec-lbl">${T.cAbout}</h2><div class="manual guide">${T.cInfo.map(x => `<details><summary>${x[0]}</summary>${gLinks(x[1])}</details>`).join('')}</div></section>`;   // Kart og kompass is a word link in Nøyaktighet
   paintCompass();
   clearInterval(skyTimer);
-  skyTimer = setInterval(() => { const g = $('skyNow'); if (g){ g.innerHTML = skyNowMarks(); uprightMarks(); } else { clearInterval(skyTimer); skyTimer = null; } }, 60000);
+  skyTimer = setInterval(() => { const g = $('skyNow'); if (g){ g.innerHTML = skyNowMarks(); uprightMarks(); skyClock(); } else { clearInterval(skyTimer); skyTimer = null; } }, 60000);
 }
 // how far the screen has turned from the phone's own upright position: 0, 90, 180 or 270 (older iPhones only have window.orientation)
 function screenTurn(){
@@ -7679,6 +7681,23 @@ function seaFact(q){
   return (q === 1) === (p.lat >= 0) ? T.seaTxt.sum : T.seaTxt.win;
 }
 const utcDay = ms => new Date(ms).toISOString().slice(0, 10);   // every UID uses the UTC date of the event's moment
+// a night belongs to the evening it began, until this hour
+const NIGHT_END = 6;
+const dayBefore = ms => ymdOf(dayStartOf(ms) - 43200000);
+// the evening, the night or the morning a lunar eclipse belongs to
+function moonEclDay(x){
+  const h = new Date(x.from).getHours(), night = h < NIGHT_END;
+  return {anchor:night ? dayBefore(x.from) : ymdOf(x.from), part:night ? 'night' : h < 12 ? 'morn' : 'eve', end:x.to};
+}
+/* Which day an event belongs to, seen from `now`: rel 0 on the day, 1 the day before, -1 not now. For a night the day changes at NIGHT_END and not
+   at midnight, or «I natt» would be said of the next night, and the line would go in the middle of this one. An eclipse that began the evening
+   before stays until it is over, with the words for the night. `day` is the day the line stands for, and ✕ hides it for that day. */
+function skyDay(ev, now){
+  const date = ymdOf(now), yest = dayBefore(now), on = ev.anchor === yest && now < ev.end;
+  const back = on || (ev.part === 'night' && new Date(now).getHours() < NIGHT_END);
+  const day = back ? yest : date, next = back ? date : ymdOf(dayStartOf(now) + 129600000);
+  return {day, part:on ? 'night' : ev.part, rel:ev.anchor === day ? (now >= ev.end ? -1 : 0) : ev.anchor === next ? 1 : -1};
+}
 // the events from `from` to `to` (ms), in time order; eclipses only with a position
 function skyEvents(from, to){
   const p = state.pos, out = [], D = 86400000;
@@ -7696,23 +7715,21 @@ function skyEvents(from, to){
     }
     out.push(e);
   }
-  // the four strong meteor showers, on the night of the peak; with a position, only those seen there
+  // the strong meteor showers, on the night of the peak: those seen from the position, or from Oslo when there is none
+  const seen = p || MET_HOME;
   for (const sh of METEORS){
     if (sh.zhr < MET_STRONG) continue;
     for (let y = new Date(from).getFullYear() - 1; y <= new Date(to).getFullYear(); y++){
       const w = meteorYear(sh, y), n0 = meteorNight(w);
       if (n0 + 86400000 < from || n0 > to) continue;
-      if (p && !meteorSeen(sh, w, p.lat, p.lon)) continue;
+      if (!meteorSeen(sh, w, seen.lat, seen.lon)) continue;
       out.push({kind:'meteor', id:'met-' + sh.k + '-' + utcDay(w.peak), anchor:ymdOf(n0), part:'night', at:n0 + 22 * 3600000, sh, w});
     }
   }
   if (p) for (const x of eclHere(dayStartOf(from))){
     if (x.from > to) continue;
-    if (x.sun) out.push(Object.assign({kind:'solar', id:'sol-' + utcDay(x.max), anchor:ymdOf(x.from), part:'day', at:x.from}, {e:x}));
-    else {
-      const h = new Date(x.from).getHours(), night = h < 6;
-      out.push({kind:'lunar', id:'mane-' + utcDay(x.max), anchor:ymdOf(night ? x.from - D : x.from), part:night ? 'night' : h < 12 ? 'morn' : 'eve', at:x.from, e:x});
-    }
+    if (x.sun) out.push({kind:'solar', id:'sol-' + utcDay(x.max), anchor:ymdOf(x.from), part:'day', end:x.to, at:x.from, e:x});
+    else out.push(Object.assign({kind:'lunar', id:'mane-' + utcDay(x.max), at:x.from, e:x}, moonEclDay(x)));
   }
   // the equinoxes and solstices, everywhere (the position only picks the names), on the local date of the moment
   for (let y = new Date(from).getFullYear() - 1; y <= new Date(to).getFullYear(); y++) for (let q = 0; q < 4; q++){
@@ -7749,25 +7766,27 @@ function skyWhat(ev, rel){
 }
 // the lines for today and tomorrow, not hidden; skyNotes(true) also gives the hidden ones, marked hidden
 function skyNotes(all){
-  const T = t(), now = Date.now(), d0 = dayStartOf(now), today = ymdOf(now), tomorrow = ymdOf(d0 + 36 * 3600000), hide = state.skyHide || {};
+  const T = t(), now = Date.now(), d0 = dayStartOf(now), hide = state.skyHide || {};
   return skyEvents(d0 - 86400000, d0 + 3 * 86400000).map(ev => {
-    const rel = ev.anchor === today ? 0 : ev.anchor === tomorrow ? 1 : -1;
+    const {day, part, rel} = skyDay(ev, now);
     if (rel < 0) return null;
     const key = ev.id + ':' + rel;
-    const hidden = hide[key] === today || !!state.skyOff;
+    const hidden = hide[key] === day || !!state.skyOff;
     if (hidden && !all) return null;
-    let pre = T.skyPre[ev.part][rel];
+    let pre = T.skyPre[part][rel];
     if (typeof pre === 'function'){ const nx = new Date(ev.anchor + 'T12:00:00'); nx.setDate(nx.getDate() + (state.lang === 'no' ? 1 : 0)); pre = pre(T.skyWeek[nx.getDay()]); }
-    return {key, ev, hidden, text:pre + ': ' + skyWhat(ev, rel)};
+    return {key, day, ev, hidden, text:pre + ': ' + skyWhat(ev, rel)};
   }).filter(Boolean).sort((a, b) => (a.ev.kind === 'solar' ? 0 : 1) - (b.ev.kind === 'solar' ? 0 : 1) || a.ev.at - b.ev.at);
 }
 const skyGuideAttr = ev => ev.kind === 'season' ? 'data-guide="daydir"' : ev.kind === 'super' ? 'data-guide="nightsky" data-sec="moon"' : ev.kind === 'meteor' ? 'data-guide="nightsky" data-sec="meteors"' : 'data-guide="eclipses"';
 function skyNotesHtml(){
   const T = t();
   if (state.skyOff) return '';   // «Varsel på Pakkliste» off
+  let lit = state.field;   // the running light goes to one line at a time, the first of those for now
   return skyNotes().map(n => {
-    const g = skyGuideAttr(n.ev);
-    return `<div class="sky-note${state.field ? ' sm' : ''}${!state.field && /:0$/.test(n.key) ? ' runlight' : ''}"><button class="sky-note-txt" data-nav data-act="openGuide" ${g}>${esc(n.text)} <span aria-hidden="true">›</span></button><button class="sky-note-x" data-act="skyHide" data-k="${esc(n.key)}" aria-label="${esc(T.skyHideLbl)}">✕</button></div>`;
+    const g = skyGuideAttr(n.ev), run = !lit && /:0$/.test(n.key);
+    if (run) lit = true;
+    return `<div class="sky-note${state.field ? ' sm' : ''}${run ? ' runlight' : ''}"><button class="sky-note-txt" data-nav data-act="openGuide" ${g}>${esc(n.text)} <span aria-hidden="true">›</span></button><button class="sky-note-x" data-act="skyHide" data-k="${esc(n.key)}" data-d="${n.day}" aria-label="${esc(T.skyHideLbl)}">✕</button></div>`;
   }).join('');
 }
 // the calendar file (RFC 5545): CRLF lines folded at 75 octets, times in UTC, two reminders per event
@@ -7780,32 +7799,41 @@ function icsFold(line){
   out.push(cur);
   return out.join('\r\n');
 }
+// the last line of a description: what the event is reckoned for. Clock times in the text are the phone's own when the file is made, while the
+// calendar shows the event itself in the zone you are in, so with a time (`at`) the zone is named; the browser has the name in both languages
+function icsWhere(at){
+  const T = t(), z = at && new Intl.DateTimeFormat(locTag(), {timeZoneName:'long'}).formatToParts(at).find(x => x.type === 'timeZoneName');
+  return T.icsPlace + (z ? ' ' + T.icsZone(z.value) : '');
+}
+// SEQUENCE is what a calendar goes by first when it meets an event it has already (RFC 5546, 2.1.5), and then DTSTAMP: the minute the file was
+// made, so that a new file is always the newest, also from another phone
 function icsBuild(now){
-  const T = t(), H = 3600000, L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + APP_NAME + '//Himmelen//' + (state.lang === 'no' ? 'NO' : 'EN'), 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc(T.icsCal)];
+  const T = t(), H = 3600000, seq = 'SEQUENCE:' + Math.floor(now / 60000), cap = s => s.charAt(0).toUpperCase() + s.slice(1), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + APP_NAME + '//Himmelen//' + (state.lang === 'no' ? 'NO' : 'EN'), 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc(T.icsCal)];
   for (const ev of skyEvents(now, new Date(ECL_UNTIL, 11, 31, 23, 59).getTime())){
-    let start, end, sum, desc;
+    let start, end, sum, desc, clock = true;   // clock: the text has a time of day
     if (ev.kind === 'season'){   // an all-day event on the local date of the moment, no reminder
       const nx = new Date(ev.anchor + 'T12:00:00'); nx.setDate(nx.getDate() + 1);
-      L.push('BEGIN:VEVENT', 'UID:' + ev.id + '@varde', 'DTSTAMP:' + icsT(now), 'DTSTART;VALUE=DATE:' + ev.anchor.replace(/-/g, ''),
+      L.push('BEGIN:VEVENT', 'UID:' + ev.id + '@varde', 'DTSTAMP:' + icsT(now), seq, 'DTSTART;VALUE=DATE:' + ev.anchor.replace(/-/g, ''),
         'DTEND;VALUE=DATE:' + ymdOf(nx.getTime()).replace(/-/g, ''), 'SUMMARY:' + icsEsc(seaName(ev.q).name),
-        'DESCRIPTION:' + icsEsc(T.seaAt(hm(new Date(ev.at))) + '\n' + seaFact(ev.q) + '\n' + T.icsPlace), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+        'DESCRIPTION:' + icsEsc(T.seaAt(hm(new Date(ev.at))) + '\n' + seaFact(ev.q) + '\n' + icsWhere(ev.at)), 'TRANSP:TRANSPARENT', 'END:VEVENT');
       continue;
     }
     if (ev.kind === 'super'){
       start = ev.rise || new Date(ev.anchor + 'T20:00:00').getTime(); end = start + 2 * H;
       sum = T.icsSuper(ev.name);
-      desc = ev.rise ? T.icsRiseD(hm(new Date(ev.rise)), dir16(ev.az)) : state.pos ? (ev.upAll ? T.skyUpAll : T.skyNoRise) : '';
+      clock = !!ev.rise;
+      desc = clock ? T.icsRiseD(hm(new Date(ev.rise)), dir16(ev.az)) : state.pos ? cap(ev.upAll ? T.skyUpAll : T.skyNoRise) + '.' : '';
     } else if (ev.kind === 'meteor'){   // the night of the peak, 22:00 to 05:00
       start = ev.at; end = start + 7 * H;
-      sum = T.icsMet(T.starN['m_' + ev.sh.k]); desc = skyWhat(ev);
+      sum = T.icsMet(T.starN['m_' + ev.sh.k]); desc = skyWhat(ev); clock = false;
     } else {
       const x = ev.e; start = x.from; end = Math.max(x.to, x.from + 60000);
       sum = ev.kind === 'solar' ? `${T.eclKind.sun[x.type]}, ${eclPct(x)} %` : T.eclKind.moon[x.type];
-      desc = skyWhat(ev) + (ev.kind === 'lunar' ? ' ' + T.icsGreatest(hm(new Date(x.max))) : '');
+      desc = cap(skyWhat(ev)) + (ev.kind === 'lunar' ? ' ' + T.icsGreatest(hm(new Date(x.max))) : '');
     }
     const eve = new Date(ev.anchor + 'T18:00:00'); eve.setDate(eve.getDate() - 1);
-    L.push('BEGIN:VEVENT', 'UID:' + ev.id + '@varde', 'DTSTAMP:' + icsT(now), 'DTSTART:' + icsT(start), 'DTEND:' + icsT(end), 'SUMMARY:' + icsEsc(sum));
-    desc = (desc ? desc + '\n' : '') + T.icsPlace;   // every event says what it is based on
+    L.push('BEGIN:VEVENT', 'UID:' + ev.id + '@varde', 'DTSTAMP:' + icsT(now), seq, 'DTSTART:' + icsT(start), 'DTEND:' + icsT(end), 'SUMMARY:' + icsEsc(sum));
+    desc = (desc ? desc + '\n' : '') + icsWhere(clock && start);   // every event says what it is based on
     L.push('DESCRIPTION:' + icsEsc(desc));
     L.push('TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(T.icsRemind + ': ' + sum), 'TRIGGER;VALUE=DATE-TIME:' + icsT(eve.getTime()), 'END:VALARM',
@@ -8605,6 +8633,8 @@ const meteorNight = w => dayStartOf(w.peak - H12);
 // a strong shower counts where you are only if its radiant reaches 20° while the sun is 12° or more below the
 // horizon on the peak night (from Norway this leaves out the Eta Aquariids); checked every 20 minutes from noon to noon
 const MET_SEEN_ALT = 20, MET_DARK = -12;
+// without a position the app goes by Oslo: a shower that cannot be seen from Norway would send most of its users out for nothing
+const MET_HOME = {lat:59.91, lon:10.75};
 function meteorSeen(sh, w, lat, lon){
   const n0 = meteorNight(w);
   for (let ms = n0 + H12; ms <= n0 + 3 * H12; ms += 1200000){
@@ -9010,6 +9040,32 @@ function fieldSunTick(){
   fieldSunArm();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fsTimer) fieldSunTick(); });   // back from the background: up to date at once
+// The phone can keep the app in memory for days. Pakkliste (the line about the sky) and Kompass then show what they showed when it was left, so
+// they are drawn again when you come back. Not after a glance at another app, and not with anything open on top or a field in use
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - drawnAt > 60000 && !winBusy() && (tab === 'list' ? !view : main.querySelector('section.sky'))) render();
+});
+// the line for an eclipse on the day shown, with the same days and words as on Pakkliste. Today it goes when the eclipse is over; another date,
+// whose start is day0, shows all that belongs to it
+function eclDayHtml(sun, moon, day0){
+  const T = t(), now = day0 ? day0 + 43200000 : Date.now(), at = ms => hm(new Date(ms));
+  const on = d => { if (day0) d.end = undefined; const x = skyDay(d, now); return x.rel ? null : x; };
+  const s = sun && on({anchor:ymdOf(sun.from), part:'day', end:sun.to}), m = moon && on(moonEclDay(moon));
+  return (s ? `<p class="sun-big ecl-day">${T.eclSunToday(at(sun.from), at(sun.to), at(sun.max), eclPct(sun))}</p><p class="calc-warn">${T.eclSafe}</p>` : '') +
+    (m ? `<p class="sun-big ecl-day">${T.eclMoonOn(T.skyPre[m.part][0].toLowerCase(), at(moon.from), at(moon.to), at(moon.max), T.eclTypes[moon.type])}</p>` : '');
+}
+/* Kompass can stand open for hours. What is said about now follows the clock once a minute, with the marks on the dial: the sun's arc, the time
+   under it, an eclipse today and whether the Moon is up. Past midnight the whole page is another day's and is drawn again. A chosen date
+   stands still. */
+function skyClock(){
+  if (!$('skyArc') || (sunDate && sunDate !== today())) return;
+  if (ymdOf(drawnAt) !== today()){ if (!winBusy()) render(); return; }
+  const T = t(), p = state.pos, now = new Date(), sd = sunData(), ecl = eclHere(dayStartOf(now.getTime()));
+  $('skyArc').innerHTML = sunArc(sd, true);
+  $('skyLine').textContent = sunLine(sd, true);
+  $('skyEcl').innerHTML = eclDayHtml(ecl.find(e => e.sun), ecl.find(e => !e.sun), 0);
+  $('skyMoon').textContent = moonAlt(now, p.lat, p.lon) > moonH0(now) ? T.moonUp : T.moonDown;
+}
 function sunHtml(){
   const T = t(), isToday = !sunDate || sunDate === today(), now = Date.now(), date = sunDate || today();
   const ph = moonIllum(isToday ? new Date() : new Date(date + 'T12:00:00')), pi = phaseIndex(ph.phase);
@@ -9038,15 +9094,14 @@ function sunHtml(){
   const big = sunLine(sd, isToday);
   const up = isToday ? moonAlt(new Date(), p.lat, p.lon) > moonH0(new Date()) : null;
   // 1. at a glance
-  h += sunArc(sd, isToday);
-  if (big) h += `<p class="sun-big">${big}</p>`;
+  h += `<div id="skyArc">${sunArc(sd, isToday)}</div>`;
+  if (big) h += `<p class="sun-big" id="skyLine">${big}</p>`;
   // the next solar and lunar eclipse seen here, and a line on the day itself
   const ecl = eclHere(day0);
   const eSun = ecl.find(e => e.sun), eMoon = ecl.find(e => !e.sun);
-  if (eSun && eSun.max < day0 + 86400000) h += `<p class="sun-big ecl-day">${T.eclSunToday(hm(new Date(eSun.from)), hm(new Date(eSun.to)), hm(new Date(eSun.max)), eclPct(eSun))}</p><p class="calc-warn">${T.eclSafe}</p>`;
-  if (eMoon && eMoon.max >= day0 + 43200000 && eMoon.max < day0 + 129600000) h += `<p class="sun-big ecl-day">${T.eclMoonTonight(hm(new Date(eMoon.from)), hm(new Date(eMoon.to)), hm(new Date(eMoon.max)), T.eclTypes[eMoon.type])}</p>`;
+  h += `<div id="skyEcl">${eclDayHtml(eSun, eMoon, isToday ? 0 : day0)}</div>`;
   h += `<p class="calc-basis">${T.sunCaveat}</p>`;
-  h += `<div class="moon-row">${moonIcon(ph.phase, 44, south)}<div><b>${moonLink}</b>${up === null ? '' : `<span>${up ? T.moonUp : T.moonDown}</span>`}${nextTxt}</div></div>`;
+  h += `<div class="moon-row">${moonIcon(ph.phase, 44, south)}<div><b>${moonLink}</b>${up === null ? '' : `<span id="skyMoon">${up ? T.moonUp : T.moonDown}</span>`}${nextTxt}</div></div>`;
   // 2. details
   const dirOf = az => az === null ? '' : ` · ${T.cDirs[Math.round(az / 45) % 8]} ${Math.round(az)}°`;
   const rows = [];
@@ -10599,7 +10654,7 @@ main.addEventListener('click', async e => {
   }
   if (act === 'openGuide'){ glowMark(b); guideSec = b.dataset.sec || null; go('guide', 'tool:' + b.dataset.guide); return; }
   // hide a sky line until tomorrow (old entries are dropped), and the calendar file
-  if (act === 'skyHide'){ const td = ymdOf(Date.now()), h = {}; Object.entries(state.skyHide || {}).forEach(([k, v]) => { if (v === td) h[k] = v; }); h[b.dataset.k] = td; state.skyHide = h; persist(); render(); return; }
+  if (act === 'skyHide'){ const y = dayBefore(Date.now()), h = {}; Object.entries(state.skyHide || {}).forEach(([k, v]) => { if (v >= y) h[k] = v; }); h[b.dataset.k] = b.dataset.d; state.skyHide = h; persist(); render(); return; }   // yesterday's are kept: a line closed in the evening stays closed through the night
   if (act === 'skyIcs'){ icsDownload(); return; }
   if (act === 'lightToggle'){ if (state.listLock){ lockToast(T.lockedMsg, true); return; } const bg = findCat(view); if (bg){ setLight(bg, !bg.lightOnly); save(); render(); } return; }
   const catEl = b.closest('[data-cat]');

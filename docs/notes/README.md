@@ -2,7 +2,7 @@
 
 How each feature works and why, by build. The rules are in `CLAUDE.md`; open only the file a task needs, or find a section with `grep -rn "## <title>" docs/notes`. Text moved from `CLAUDE.md` on 5 Dec 2026 and split by topic the same day, word for word. A new build adds its section to the file for its topic (newest first where the file is ordered that way).
 
-## `testing.md` – Smoke test and test history (107 KB)
+## `testing.md` – Smoke test and test history (111 KB)
 - Faster smoke test, delete warning for every note, breath on mode change (build 84, 0.23.2)
 - Smoke test on GitHub: one retry (build 104)
 - Sky lines and the date: a fix and date-proof tests (build 159, 0.63.1)
@@ -36,7 +36,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Trip types in the accent colour, and a grip on category headings (build 128, 0.48.0)
 - The lists update: Rediger rebuilt, plain lists, copying (build 124, 0.45.0)
 
-## `notes-tab.md` – Notater, private notes and encryption (42 KB)
+## `notes-tab.md` – Notater, private notes and encryption (43 KB)
 - Text that waits behind the lock says so (build 271, 0.99.31)
 - «Gjør privat» while the note is being changed, and private notes in two windows (build 270, 0.99.30)
 - A password that is changed, checked or left lying (build 269, 0.99.29)
@@ -56,7 +56,8 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - Notes save themselves (build 81, 0.22.1)
 - Long notes while editing (build 110, 0.36.1)
 
-## `sky-compass.md` – Kompass, Himmelen and the sky guides (108 KB)
+## `sky-compass.md` – Kompass, Himmelen and the sky guides (112 KB)
+- The sky line follows the night, and an open page follows the day (build 272, 0.99.32)
 - A more exact Moon, and the names on the star ring (build 268, 0.99.28)
 - The compass held sideways (build 249, 0.99.9)
 - The corners glint first on all three modes (build 248, 0.99.8)
@@ -185,7 +186,7 @@ How each feature works and why, by build. The rules are in `CLAUDE.md`; open onl
 - One fold rule, «Om kompasset» in two, three heading levels, «sola» (build 122, 0.44.0)
 - Pinned notes move, the long-note scroll, one light colour, the title breath and running lights (build 121, 0.43.0)
 
-## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (71 KB)
+## `app.md` – App shell: start state, settings, Regnlås, testing rounds, maintenance (73 KB)
 - The app open in more than one window (build 270, 0.99.30)
 - A full phone says so every time (build 269, 0.99.29)
 - All or nothing: a safer restore (build 268, 0.99.28)
