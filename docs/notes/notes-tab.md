@@ -2,6 +2,15 @@
 
 Part of the Varde notes; index in `docs/notes/README.md`.
 
+## Text that waits behind the lock says so (build 271, 0.99.31)
+One of the two rare points that the security review of build 270 left to decide. Approved 2 Jan 2027.
+- **The fault:** with two windows on the screen, a note can be locked from the other one while it is being written in here: it is made private there, or the password is changed there. What has been typed cannot be stored then. It waits in memory (`noteEdit.held`) until the notes are opened on that page. The page showed only the lock, and when it was left first, the text was gone without a word, whether by the back button, another tab, the tab you are on, the phone's back or the app loaded again.
+- **Now** the page says «Det du skrev, er ikke lagret ennå. Lås opp før du går ut av notatet, ellers blir det borte.» (`T.privHeld`), in the place where a damaged note and Utemodus have their lines, and «Lås opp» has the running light. Nothing else is new: the text is kept, and lost, as before.
+- **Only when there is something to lose (`wait` in `renderNotes()`):** a title or a text that has been changed here. Not for a colour alone, which is stored without the password when the page is left, and not when all of it was deleted, since an empty note is never stored. A damaged note says only that it is damaged, since it has no «Lås opp».
+- **Left as it is:** Utemodus switched on in the other window, or an update that loads the app again in that very moment, still takes the text. Keeping it until the notes are opened, wherever you go in the app, was set aside: private text would stand in clear in memory for as long as the notes are locked.
+- **The other point was accepted, no fix:** a thing or a category that is moved to another list in one window while its name is changed in the other ends up in both lists. Nothing is lost, and one of them can be deleted.
+- Smoke tests: `venter bak låsen 0.99.31`, inside `privat`.
+
 ## «Gjør privat» while the note is being changed, and private notes in two windows (build 270, 0.99.30)
 Approved 1 Jan 2027.
 - **The fault:** encrypting takes a few milliseconds. What was saved in the note in that moment, here or in another window, was lost: the private note held the text from before it, while the newest had just been said to be saved.
