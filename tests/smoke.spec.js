@@ -2402,7 +2402,7 @@ test.describe('formørkelser 0.31', () => {
     return {ctx, p, err};
   };
   const TX = {no:{sun:'Solformørkelse', moon:'Måneformørkelse', sunRow:'2. aug. 2027 · 14 %', moonRow:'12. jan. 2028 · delvis · 05:13',
-      today:'Solformørkelse i dag, 10:31–11:55, størst kl. 11:13 med 14 % av sola dekket.', safe:'Se aldri rett på sola', tonight:'Måneformørkelse i natt, 16:07–19:36, størst kl. 17:52 (total).',
+      today:'Solformørkelse i dag, 10:31–11:55, størst kl. 11:13 med 14 % av sola dekket.', safe:'Se aldri rett på sola', tonight:'Måneformørkelse i kveld, 16:07–19:36, størst kl. 17:52 (total).',
       btn:'Formørkelser ›', title:'Formørkelser', first:'2. aug. 2027 · Delvis solformørkelse · 14 % · 10:31–11:55', nopos:'Hent posisjon på Kompass'},
     en:{sun:'Solar eclipse', moon:'Lunar eclipse', sunRow:'2 Aug 2027 · 14 %', moonRow:'12 Jan 2028 · partial · 05:13',
       today:'Solar eclipse today, 10:31–11:55, greatest at 11:13 with 14 % of the sun covered.', safe:'Never look straight at the sun', tonight:'Lunar eclipse tonight, 16:07–19:36, greatest at 17:52 (total).',
@@ -2614,9 +2614,10 @@ test.describe('himmelvarsel 0.32', () => {
       expect(e).toMatch(/UID:(super|sol|mane|met-[a-z]+)-\d{4}-\d\d-\d\d@varde/);
       expect(e).toMatch(/DTSTART:\d{8}T\d{6}Z/);
     }
-    expect(unf).toContain('UID:super-2026-12-24@varde\r\nDTSTAMP:20261223T100000Z\r\nDTSTART:20261224T135');
+    const seq = '\r\nSEQUENCE:' + Date.parse('2026-12-23T10:00:00Z') / 60000;
+    expect(unf).toContain('UID:super-2026-12-24@varde\r\nDTSTAMP:20261223T100000Z' + seq + '\r\nDTSTART:20261224T135');
     expect(unf).toContain('SUMMARY:Supermåne (Cold Moon)');
-    expect(unf).toContain('UID:sol-2027-08-02@varde\r\nDTSTAMP:20261223T100000Z\r\nDTSTART:20270802T083132Z');
+    expect(unf).toContain('UID:sol-2027-08-02@varde\r\nDTSTAMP:20261223T100000Z' + seq + '\r\nDTSTART:20270802T083132Z');
     expect(unf).toContain('SUMMARY:Delvis solformørkelse\\, 14 %');
     expect(unf).toContain('TRIGGER;VALUE=DATE-TIME:20261223T170000Z');
     expect(unf).toContain('UID:mane-2028-12-31@varde');
@@ -4168,18 +4169,19 @@ test.describe('privat', () => {
   const OTHER = 'Hentet endringer fra et annet vindu';
   const makePriv = async (q, ti) => { const n = async () => (await stored(q)).notes.filter(x => x.priv).length, was = await n(); await toNotes(q); await q.locator('#main .notes-ix [data-act="openNote"]', OPEN(ti)).click(); await q.locator('#main [data-act="notePriv"]').click(); await expect.poll(n).toBe(was + 1); };
   const writeDone = async (q, ti, text) => { await writeIn(q, ti, text); await q.locator('#main [data-act="noteSave"]').click(); await expect(q.locator('#toast')).toContainText('Lagret'); };
+  // look for words, never for digits alone: a time that is stored can hold them
   const leaks = (p, text) => p.evaluate(x => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]).includes(x), text);
   const sheetNote = async (p, ti, text) => { await toNotes(p); await p.locator('#main [data-act="newNote"]').click(); await expect(p.locator('#noteTitle')).toBeFocused(); await p.locator('#noteTitle').fill(ti); await p.locator('#noteText').fill(text); };
 
   for (const open of [true, false]) for (const more of [false, true]) test(`«Nytt notat» left open here while that note is made private in another window, the private notes ${open ? 'open' : 'locked'} here${more ? ', and more is typed here' : ''}: nothing of it is stored as plain text again (0.99.30)`, async ({browser}) => {
     const {st} = await own(), {ctx, p, err} = await at(browser, st); if (open) await unlock(p); await sheetNote(p, 'Bankkort', 'koden er 4711'); await setHidden(p, true);
     const {p:q, err:err2} = await window2(ctx); await unlock(q); if (more){ await setHidden(p, false); await p.locator('#noteText').fill('koden er 4711, og den andre 0815'); }
-    await makePriv(q, 'Bankkort'); expect(await leaks(q, '4711')).toBe(false);
+    await makePriv(q, 'Bankkort'); expect(await leaks(q, 'koden er')).toBe(false);
     // the sheet closes, since what stands in it may no longer be stored as it is
     if (!more) await setHidden(p, false); await expect(sheet(p)).toBeHidden(); if (!more) await expect(p.locator('#toast')).toHaveText(OTHER);
     if (more && !open){ await unlockHere(p, PW); await expect(p.locator('#neText')).toHaveValue('koden er 4711, og den andre 0815'); await p.locator('#main [data-act="noteSave"]').click(); await expect(p.locator('#toast')).toContainText('Lagret'); }
     await expect.poll(async () => (await stored(p)).notes.map(n => [n.priv, n.title, n.text].join())).toEqual(['1,,', '1,,', '1,,']);
-    for (const h of [true, false]){ await setHidden(p, h); await p.waitForTimeout(100); expect(await leaks(p, '4711'), 'left and back').toBe(false); }
+    for (const h of [true, false]){ await setHidden(p, h); await p.waitForTimeout(100); expect(await leaks(p, 'koden er'), 'left and back').toBe(false); }
     await reload(p); await unlock(p); expect(await textOf(p, 'Bankkort')).toBe(more ? 'koden er 4711, og den andre 0815' : 'koden er 4711');
     await settle(p, err); expect(err2).toEqual([]); await ctx.close();
   });
@@ -4189,9 +4191,9 @@ test.describe('privat', () => {
     if (!sheet0) await writeIn(p, 'Åpen', 'koden er 4711'); else { await sheetNote(p, 'Åpen', 'gammel tekst'); await setHidden(p, true); await setHidden(p, false); await p.locator('#noteText').fill('koden er 4711'); }
     const id = (await stored(p)).notes.find(n => n.title === 'Åpen').id, there = Object.assign(await v.note('Åpen', 'gammel tekst'), {id});
     // what the other window stores, and the tap here in the same breath, so this window has not heard of it
-    await p.evaluate(([k, n, b]) => { const s = JSON.parse(localStorage.getItem(k)); s.notes = s.notes.map(x => x.id === n.id ? n : x); localStorage.setItem(k, JSON.stringify(s)); document.querySelector(b).click(); }, [KEY, there, sheet0 ? '#overlay [data-s="ok"]' : '#main [data-act="noteSave"]']); expect(await leaks(p, '4711')).toBe(false); await expect(p.locator('#main .priv-locked')).toBeVisible();
+    await p.evaluate(([k, n, b]) => { const s = JSON.parse(localStorage.getItem(k)); s.notes = s.notes.map(x => x.id === n.id ? n : x); localStorage.setItem(k, JSON.stringify(s)); document.querySelector(b).click(); }, [KEY, there, sheet0 ? '#overlay [data-s="ok"]' : '#main [data-act="noteSave"]']); expect(await leaks(p, 'koden er')).toBe(false); await expect(p.locator('#main .priv-locked')).toBeVisible();
     if (!open){ await unlockHere(p, PW); await expect(p.locator('#neText')).toHaveValue('koden er 4711'); await p.locator('#main [data-act="noteSave"]').click(); await expect(p.locator('#toast')).toContainText('Lagret'); }
-    await p.waitForTimeout(300); expect(await leaks(p, '4711')).toBe(false); await reload(p); await unlock(p); expect(await textOf(p, 'Åpen')).toBe('koden er 4711'); expect((await stored(p)).notes.map(n => n.priv)).toEqual([1, 1, 1]);
+    await p.waitForTimeout(300); expect(await leaks(p, 'koden er')).toBe(false); await reload(p); await unlock(p); expect(await textOf(p, 'Åpen')).toBe('koden er 4711'); expect((await stored(p)).notes.map(n => n.priv)).toEqual([1, 1, 1]);
     await settle(p, err); await ctx.close();
   });
 
@@ -8236,7 +8238,7 @@ test.describe('kalender-blyant-morf 0.54', () => {
     expect(unf).toMatch(/UID:met-per-2027-08-1\d@varde/);
     expect(unf).toMatch(/UID:met-qua-2027-01-0\d@varde/);
     const events = unf.split('BEGIN:VEVENT').slice(1);
-    for (const e of events) expect(e).toMatch(/DESCRIPTION:[^\r]*Gjelder der du var da filen ble laget\.\r\n/);
+    for (const e of events) expect(e).toMatch(/DESCRIPTION:[^\r]*Gjelder der du var da filen ble laget\.( Klokkeslett i [^\r]+\.)?\r\n/);
     expect((await stored(p)).icsAt).toEqual({lat:58.97, lon:5.73});
     expect(err).toEqual([]); await ctx.close();
   });
@@ -14347,7 +14349,7 @@ test.describe('jevndøgn-solverv 0.89.0', () => {
     for (const e of sea){
       expect(e).not.toContain('VALARM');
       expect(e).toMatch(/DTSTART;VALUE=DATE:\d{8}\r\nDTEND;VALUE=DATE:\d{8}\r\n/);
-      expect(e).toMatch(/DESCRIPTION:Nøyaktig tid: kl\. \d\d:\d\d\.\\n[^\r]+\\nGjelder der du var da filen ble laget\.\r\n/);
+      expect(e).toMatch(/DESCRIPTION:Nøyaktig tid: kl\. \d\d:\d\d\.\\n[^\r]+\\nGjelder der du var da filen ble laget\. Klokkeslett i [^\r]+\.\r\n/);
     }
     const ev = (u, id) => events(u).find(e => e.includes('UID:' + id + '@varde'));
     expect(ev(unf, 'vsv-2027-12-22')).toContain('DTSTART;VALUE=DATE:20271222\r\nDTEND;VALUE=DATE:20271223\r\nSUMMARY:Vintersolverv\r\n');
@@ -14629,8 +14631,8 @@ test.describe('kompass 0.90.0', () => {
   });
 
   for (const lang of ['no', 'en']) test(`Melkeveien nå: Stjerneskudd with the calendar button, and «Neste» when no shower is on (${lang})`, async ({browser}) => {
-    const X = lang === 'no' ? {sec:'Stjerneskudd', gem:'Geminidene', ics:'Legg i kalenderen', next:'Neste: Perseidene, natt til 13. august', qua:'Neste: Kvadrantidene, natt til 4. januar', anyw:'Neste: Eta-akvaridene, natt til 7. mai'}
-      : {sec:'Shooting stars', gem:'Geminids', ics:'Add to calendar', next:'Next: Perseids, the night of 12–13 August', qua:'Next: Quadrantids, the night of 3–4 January', anyw:'Next: Eta Aquariids, the night of 6–7 May'};
+    const X = lang === 'no' ? {sec:'Stjerneskudd', gem:'Geminidene', ics:'Legg i kalenderen', next:'Neste: Perseidene, natt til 13. august', qua:'Neste: Kvadrantidene, natt til 4. januar', noPos:'Neste: Perseidene, natt til 13. august'}
+      : {sec:'Shooting stars', gem:'Geminids', ics:'Add to calendar', next:'Next: Perseids, the night of 12–13 August', qua:'Next: Quadrantids, the night of 3–4 January', noPos:'Next: Perseids, the night of 12–13 August'};
     const sec = p => p.locator('#main section.met-sec');
     const check = async (o, rows, line) => {
       const {ctx, p, err} = await open(browser, Object.assign({lang}, o));
@@ -14650,7 +14652,7 @@ test.describe('kompass 0.90.0', () => {
     await check({when:'2026-12-14T21:00:00Z'}, [X.gem], null);                      // the Geminids on (and the Ursids not yet)
     await check({when:'2027-02-10T21:00:00Z'}, [], X.next);                         // none on: the next strong one seen from Stavanger
     await check({when:'2026-12-27T12:00:00Z'}, [], X.qua);                          // between the Ursids and the Quadrantids
-    await check({when:'2027-02-10T21:00:00Z', pos:false}, [], X.anyw);             // no position: the next strong one anywhere
+    await check({when:'2027-02-10T21:00:00Z', pos:false}, [], X.noPos);            // no position: the next strong one seen from Oslo, so not the Eta Aquariids
   });
 });
 
@@ -19505,6 +19507,200 @@ test.describe('navnene på ringen 0.99.28', () => {
       for (const n of now){ const w = was.find(o => o.k === n.k); if (!w || !n.box !== !w.box || (n.box && Math.hypot(n.box[0] - w.box[0], n.box[1] - w.box[1]) > 8)) moved++; }
     }
     expect(moved).toBeLessThanOrEqual(1);
+    await settle(p, err); await ctx.close();
+  });
+});
+
+/* ---------- the sky line follows the night ----------
+   A night belongs to the evening it began and lasts until 06:00, on Pakkliste and on Kompass: «I natt» is never the next night, and the line stays
+   past midnight. A line about an eclipse goes when the eclipse is over. A line closed with ✕ stays closed through the night. Without a position
+   only showers that can be seen from Oslo. The calendar file names the time zone of its clock times, starts every text with a capital letter, and
+   has a higher number each time. Pakkliste and Kompass are drawn again when you come back to the app, and an open Kompass follows the clock. */
+test.describe('natta på himmelen 0.99.32', () => {
+  const OSLO = {lat:59.91, lon:10.75}, TROMSO = {lat:69.65, lon:18.96};
+  const open = async (browser, at, o) => {
+    o = o || {}; const lang = o.lang || 'no';
+    const {ctx, p, err} = await phone(browser, {locale:lang === 'no' ? 'nb-NO' : 'en-GB', serviceWorkers:'block', viewport:{width:390, height:780}, acceptDownloads:true, reducedMotion:'reduce'});
+    if (o.clock) await p.clock.install({time:new Date(at)}); else await p.clock.setFixedTime(new Date(at));
+    await startApp(p, Object.assign({lists:[], introDone:true, lang, bkLast:Date.parse(at)}, o.pos === null ? {} : {pos:Object.assign({t:Date.parse(at)}, o.pos || OSLO)}, o.st));
+    return {ctx, p, err};
+  };
+  const go = async (p, at) => { await p.clock.setFixedTime(new Date(at)); await p.reload(); await expect(p.locator('#tabbar [data-tab]')).toHaveCount(5); };
+  const LIST = n => ({v:2, std:{done:{}, modes:{}, light:{}, open:{}}, main:'l1', lists:[{id:'l1', name:'Min liste', notes:'', modes:{}, cats:[{id:'c1', name:'', items:Array.from({length:n}, (_, i) => ({id:'i' + i, text:'Ting ' + i, done:false}))}]}]});
+  const lines = async p => (await p.locator('#main .sky-note-txt').allTextContents()).map(x => x.replace(/ ›$/, ''));
+  const redrawn = p => p.evaluate(() => { const e = document.getElementById('main').firstElementChild, was = e.__old; e.__old = true; return !was; });   // asked once before, and then after
+  const away = async (p, at) => { await setHidden(p, true); await p.clock.setFixedTime(new Date(at)); await setHidden(p, false); await p.waitForTimeout(250); };
+
+  for (const lang of ['no', 'en']) test(`shooting stars: the line names the right night until 06:00, and stays to the end of it (${lang})`, async ({browser}) => {
+    // the Quadrantids, the night to Monday 4 January 2027, at their most at 04:25
+    const X = lang === 'no' ? ['Natt til mandag: Kvadrantidene', 'I natt: Kvadrantidene'] : ['Sunday night: Quadrantids', 'Tonight: Quadrantids'];
+    const {ctx, p, err} = await open(browser, '2027-01-01T12:00:00+01:00', {lang});
+    for (const [at, n] of [['02T00:30:00', -1], ['02T05:59:59', -1], ['02T06:00:00', 0], ['02T23:30:00', 0], ['03T00:30:00', 0], ['03T05:59:59', 0], ['03T06:00:00', 1], ['03T23:59:59', 1], ['04T00:00:00', 1], ['04T05:59:59', 1], ['04T06:00:00', -1], ['04T12:00:00', -1]]){
+      await go(p, `2027-01-${at}+01:00`);
+      expect((await lines(p)).map(x => x.split(',')[0]), at).toEqual(n < 0 ? [] : [X[n]]);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const lang of ['no', 'en']) test(`an eclipse: the same days and words on Pakkliste and Kompass, until it is over (${lang})`, async ({browser}) => {
+    const no = lang === 'no', M = {eve:no ? ['I kveld', 'i kveld'] : ['Tonight', 'tonight'], night:no ? ['I natt', 'i natt'] : ['Tonight', 'tonight']};
+    const moon = (w, span, max) => [`${M[w][0]}: ${no ? 'total måneformørkelse' : 'total lunar eclipse'} ${span}.`, `${no ? 'Måneformørkelse' : 'Lunar eclipse'} ${M[w][1]}, ${span}, ${no ? 'størst kl.' : 'greatest at'} ${max} (total).`];
+    const night = moon('night', '03:31–07:12', '05:22'), before = no ? 'Natt til tirsdag: total måneformørkelse 03:31–07:12.' : 'Monday night: total lunar eclipse 03:31–07:12.';
+    const sun = [no ? 'I dag: delvis solformørkelse 10:31–11:55, 14 % av sola dekket. Husk solformørkelsesbriller.' : 'Today: partial solar eclipse 10:31–11:55, 14 % of the sun covered. Remember eclipse glasses.',
+      no ? 'Solformørkelse i dag, 10:31–11:55, størst kl. 11:13 med 14 % av sola dekket.' : 'Solar eclipse today, 10:31–11:55, greatest at 11:13 with 14 % of the sun covered.'];
+    const {ctx, p, err} = await open(browser, '2027-01-01T12:00:00+01:00', {lang});
+    for (const [at, list, compass] of [
+      // in the small hours of Tuesday 26 June 2029, and not over before 07:12
+      ['2029-06-25T01:00:00+02:00', before, null], ['2029-06-25T05:59:59+02:00', before, null], ['2029-06-25T06:00:00+02:00', ...night], ['2029-06-26T00:01:00+02:00', ...night], ['2029-06-26T07:11:00+02:00', ...night], ['2029-06-26T07:13:00+02:00', null, null],
+      // from the evening of 20 December 2029 past midnight
+      ['2029-12-20T00:30:00+01:00', ...moon('eve', '21:55–01:29', '23:42')], ['2029-12-20T23:59:00+01:00', ...moon('eve', '21:55–01:29', '23:42')], ['2029-12-21T00:01:00+01:00', ...moon('night', '21:55–01:29', '23:42')], ['2029-12-21T01:31:00+01:00', null, null],
+      // over before the evening is: New Year's Eve 2028, and the sun's on 2 August 2027
+      ['2028-12-31T19:35:00+01:00', ...moon('eve', '16:07–19:36', '17:52')], ['2028-12-31T19:38:00+01:00', null, null], ['2027-08-02T11:54:00+02:00', ...sun], ['2027-08-02T11:57:00+02:00', null, null]]){
+      await go(p, at);
+      if (await p.locator('#tabbar [data-tab="list"][aria-current="page"]').count() === 0) await goTab(p, 'list');
+      expect((await lines(p)).filter(x => /formørkelse|eclipse/.test(x)), at + ' Pakkliste').toEqual(list ? [list] : []);
+      await goTab(p, 'compass');
+      expect(await p.locator('#main .ecl-day').allTextContents(), at + ' Kompass').toEqual(compass ? [compass] : []);
+      await expect(p.locator('#skyEcl .calc-warn')).toHaveCount(compass === sun[1] ? 1 : 0);   // never look straight at the sun
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a date chosen on Kompass shows the eclipse that belongs to it, whatever the time is now', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-01-02T23:30:00+01:00'), day = p.locator('#main .ecl-day');
+    await goTab(p, 'compass'); await openSky(p);
+    for (const [date, txt] of [['2029-06-25', /^Måneformørkelse i natt, 03:31/], ['2029-06-26', null], ['2028-12-31', /^Måneformørkelse i kveld, 16:07/], ['2029-12-21', null], ['2027-08-02', /^Solformørkelse i dag, 10:31/]]){
+      await p.locator('#main input[type="date"]').fill(date);
+      if (txt) await expect(day).toHaveText(txt); else await expect(day).toHaveCount(0);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  test('closed with ✕: the line stays closed through the night, and the next one is new', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-01-02T20:00:00+01:00'), x = p.locator('#main .sky-note-x');
+    await expect(x).toHaveCount(1); await x.click(); await expect(x).toHaveCount(0);
+    for (const at of ['03T00:30:00', '03T05:59:00']){ await go(p, `2027-01-${at}+01:00`); await expect(x, at).toHaveCount(0); }
+    await go(p, '2027-01-03T06:01:00+01:00'); await expect(p.locator('#main .sky-note-txt')).toHaveText(/^I natt: Kvadrantidene/);
+    await go(p, '2027-01-03T23:00:00+01:00'); await x.click(); await expect(x).toHaveCount(0);
+    for (const at of ['04T00:30:00', '04T05:59:00']){ await go(p, `2027-01-${at}+01:00`); await expect(x, at).toHaveCount(0); }
+    await p.locator('#hdrSet').click(); await expect(p.locator('#main .sky-hidden')).toHaveText(/^I natt: Kvadrantidene/);   // it can still be read there
+    await ctx.close(); expect(err).toEqual([]);
+    // closed after midnight: the line stands for the evening before, and goes too
+    for (const [at, then, n] of [['2027-01-03T00:30:00+01:00', '2027-01-03T06:01:00+01:00', 1], ['2027-01-04T00:30:00+01:00', '2027-01-04T05:30:00+01:00', 0]]){
+      const o = await open(browser, at), c = o.p.locator('#main .sky-note-x'); await c.click(); await expect(c, at).toHaveCount(0);
+      await go(o.p, at.replace('00:30', '02:00')); await expect(c).toHaveCount(0); await go(o.p, then); await expect(c, then).toHaveCount(n);
+      await o.ctx.close(); expect(o.err).toEqual([]);
+    }
+    // two lines in the same night: to close the other one after midnight does not bring back the first
+    const o = await open(browser, '2028-01-11T23:00:00+01:00'), q = o.p, note = re => q.locator('#main .sky-note', {hasText:re});
+    await expect(q.locator('#main .sky-note')).toHaveCount(2); await note(/måneformørkelse/).locator('.sky-note-x').click(); await expect(note(/måneformørkelse/)).toHaveCount(0);
+    await go(q, '2028-01-12T00:30:00+01:00'); expect((await lines(q)).map(l => l.split(':')[0])).toEqual(['I kveld']);
+    await note(/supermåne/).locator('.sky-note-x').click(); await expect(q.locator('#main .sky-note')).toHaveCount(0);
+    await settle(q, o.err); await o.ctx.close();
+  });
+
+  test('without a position: only showers that can be seen from Oslo', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-01-03T12:00:00+01:00', {pos:null});
+    for (const [at, name] of [['2027-01-03T12:00:00+01:00', 'Kvadrantidene'], ['2027-05-05T12:00:00+02:00', null], ['2027-05-06T12:00:00+02:00', null], ['2027-08-12T12:00:00+02:00', 'Perseidene'], ['2027-12-14T12:00:00+01:00', 'Geminidene']]){
+      await go(p, at); expect((await lines(p)).map(x => x.split(',')[0]), at).toEqual(name ? ['I natt: ' + name] : []);
+    }
+    await settle(p, err); await ctx.close();
+  });
+
+  const file = async p => {
+    await p.locator('#hdrSet').click();
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#main .ics-set [data-act="skyIcs"]').click()]), g = (e, k) => (e.match(new RegExp('\\r\\n' + k + '[^:\\r]*:([^\\r]*)')) || [])[1];
+    return fs.readFileSync(await dl.path(), 'utf8').replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1).map(e => ({id:g(e, 'UID'), seq:+g(e, 'SEQUENCE'), start:g(e, 'DTSTART'), text:g(e, 'DESCRIPTION').replace(/\\,/g, ',').split('\\n')}));
+  };
+  for (const [lang, pos, name] of [['no', OSLO, 'Oslo'], ['no', TROMSO, 'Tromsø'], ['en', TROMSO, 'Tromsø']]) test(`the calendar file from ${name}: the time zone where a text has a clock time, and a capital letter (${lang})`, async ({browser}) => {
+    const no = lang === 'no', {ctx, p, err} = await open(browser, '2027-01-02T12:00:00+01:00', {lang, pos}), ev = await file(p); expect(ev.length).toBeGreaterThan(100);
+    // what the browser calls the zone on the day of each event, summer and winter
+    const zone = await p.evaluate(([l, days]) => days.map(d => new Intl.DateTimeFormat(l, {timeZoneName:'long'}).formatToParts(new Date(d + 'T12:00:00Z')).find(x => x.type === 'timeZoneName').value), [no ? 'nb-NO' : 'en-GB', ev.map(e => e.start.replace(/^(....)(..)(..).*/, '$1-$2-$3'))]);
+    expect(new Set(zone).size).toBe(2);
+    const place = no ? 'Gjelder der du var da filen ble laget.' : 'For where you were when the file was made.', seen = {};
+    ev.forEach((e, i) => {
+      const clock = /\d\d:\d\d/.test(e.text.slice(0, -1).join(' ')); seen[e.id.split('-')[0] + (clock ? '' : ' without')] = 1;
+      expect(e.text[e.text.length - 1], e.id).toBe(clock ? `${place} ${no ? 'Klokkeslett i' : 'Times in'} ${zone[i]}.` : place);
+      expect(e.text[0], e.id).toMatch(/^[A-ZÅÆØ].*\.$/);
+    });
+    // every kind is there; only shooting stars, and in Tromsø a Moon that is up all night or never, are without a clock time
+    expect(Object.keys(seen).sort()).toEqual((name === 'Oslo' ? ['hjd', 'mane', 'met without', 'sol', 'ssv', 'super', 'vjd', 'vsv'] : ['hjd', 'mane', 'met without', 'sol', 'ssv', 'super', 'super without', 'vjd', 'vsv']));
+    if (name !== 'Oslo') expect([...new Set(ev.filter(e => /^super/.test(e.id) && e.text.length === 2 && !/\d\d:/.test(e.text[0])).map(e => e.text[0]))].sort()).toEqual(no ? ['Månen er oppe hele natta.', 'Månen kommer ikke over horisonten her.'] : ['The moon is up all night.', 'The moon stays below the horizon here.']);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('a calendar file made later has a higher number, and the same ids', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-01-02T12:00:00+01:00'), a = await file(p);
+    expect([...new Set(a.map(e => e.seq))]).toEqual([Date.parse('2027-01-02T12:00:00+01:00') / 60000]);
+    await go(p, '2027-01-02T12:01:30+01:00'); const b = await file(p);
+    expect([...new Set(b.map(e => e.seq))]).toEqual([a[0].seq + 1]); expect(b.map(e => e.id)).toEqual(a.map(e => e.id));
+    expect(b[0].seq).toBeLessThan(2 ** 31);   // as large as the standard allows
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const field of [false, true]) test(`back in the app the day after: the line is right at once, and the page stays where it was${field ? ' (Utemodus)' : ''}`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-01-03T20:00:00+01:00', {st:Object.assign({field}, LIST(60))}), first = async () => (await lines(p)).map(x => x.split(',')[0]);
+    if (field) await p.locator('#main [data-act="fieldList"]').click();   // the list starts folded there
+    await expect(p.locator('#main .item')).toHaveCount(60); await p.evaluate(() => scrollTo(0, 600)); const y = await p.evaluate(() => scrollY); expect(y).toBe(600);
+    expect(await redrawn(p)).toBe(true); expect(await first()).toEqual(['I natt: Kvadrantidene']);
+    await away(p, '2027-01-03T20:00:40+01:00'); expect(await redrawn(p), 'only a glance at another app').toBe(false);
+    await away(p, '2027-01-04T01:00:00+01:00'); expect(await redrawn(p)).toBe(true); expect(await first()).toEqual(['I natt: Kvadrantidene']); expect(await p.evaluate(() => scrollY)).toBe(y);
+    await away(p, '2027-01-04T10:00:00+01:00'); expect(await first()).toEqual([]); expect(await p.evaluate(() => scrollY)).toBe(y);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('back in the app: the page is left alone under a sheet, in Nødmodus and while a field is in use', async ({browser}) => {
+    const T0 = '2027-01-03T20:00:00+01:00', T1 = '2027-01-04T10:00:00+01:00';
+    let {ctx, p, err} = await open(browser, T0, {st:Object.assign({field:true}, LIST(1))}); await p.locator('#main [data-la="share"]').click(); await expect(p.locator('#overlay')).toBeVisible();
+    await redrawn(p); await away(p, T1); expect(await redrawn(p), 'a sheet').toBe(false); await expect(p.locator('#overlay')).toBeVisible(); await settle(p, err); await ctx.close();
+    ({ctx, p, err} = await open(browser, T0, {st:{field:true, sosOpen:true}})); await expect(p.locator('#sos')).toBeVisible();
+    await redrawn(p); await away(p, T1); expect(await redrawn(p), 'Nødmodus').toBe(false); await settle(p, err); await ctx.close();
+    ({ctx, p, err} = await open(browser, T0)); await goTab(p, 'compass'); await openSky(p); await p.locator('#main input[type="date"]').focus();
+    await redrawn(p); await away(p, T1); expect(await redrawn(p), 'a field').toBe(false); await settle(p, err); await ctx.close();
+  });
+
+  test('back on Kompass the next morning: the sun and the Moon of today, with the folds and a chosen date as they were', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-01-03T20:00:00+01:00'), big = p.locator('#skyLine'), date = p.locator('#main input[type="date"]');
+    await goTab(p, 'compass'); await openSky(p); await expect(big).toHaveText('Sola har gått ned'); const folds = await p.locator('#main details[open]').count(); expect(folds).toBeGreaterThan(0);
+    await away(p, '2027-01-04T07:00:00+01:00'); await expect(big).toHaveText(/^Soloppgang om 2 t \d+ min$/); await expect(p.locator('#main details[open]')).toHaveCount(folds);
+    await date.fill('2027-06-21'); await date.blur(); await expect(big).toHaveCount(0); const arc = await p.locator('#skyArc text').allTextContents();
+    await away(p, '2027-01-05T07:00:00+01:00'); await expect(date).toHaveValue('2027-06-21'); expect(await p.locator('#skyArc text').allTextContents()).toEqual(arc);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('Kompass left open follows the clock: the time to sunrise, the sun on its arc, the Moon and an eclipse', async ({browser}) => {
+    let {ctx, p, err} = await open(browser, '2027-01-04T08:40:30+01:00', {clock:true}); const big = () => p.locator('#skyLine').textContent(), min = async () => +/(\d+) min$/.exec(await big())[1];
+    await goTab(p, 'compass'); const a = await min(); await p.clock.runFor(20 * 60000); expect(await min()).toBe(a - 20); await expect(p.locator('#skyArc circle')).toHaveCount(0); expect(await redrawn(p)).toBe(true);
+    await p.clock.runFor(30 * 60000); expect(await big()).toMatch(/^Solnedgang om/); await expect(p.locator('#skyArc circle')).toHaveCount(2); expect(await redrawn(p), 'nothing else is drawn again').toBe(false);
+    await settle(p, err); await ctx.close();
+    // the full Moon of 22 January rises at 15:54
+    ({ctx, p, err} = await open(browser, '2027-01-22T15:45:00+01:00', {clock:true})); await goTab(p, 'compass'); await expect(p.locator('#skyMoon')).toHaveText('Månen er under horisonten');
+    await p.clock.runFor(12 * 60000); await expect(p.locator('#skyMoon')).toHaveText('Månen er oppe'); await settle(p, err); await ctx.close();
+    // an eclipse that ends at 19:36
+    ({ctx, p, err} = await open(browser, '2028-12-31T19:30:00+01:00', {clock:true})); await goTab(p, 'compass'); await expect(p.locator('#main .ecl-day')).toHaveCount(1);
+    await p.clock.runFor(9 * 60000); await expect(p.locator('#main .ecl-day')).toHaveCount(0); await settle(p, err); await ctx.close();
+  });
+
+  for (const date of [null, '2027-06-21']) test(`Kompass left open past midnight: ${date ? 'a chosen date stands still' : 'the whole page is drawn for the new day'}`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2027-03-04T23:57:00+01:00', {clock:true}), sun = () => p.locator('#skyArc').innerHTML(), pick = p.locator('#main input[type="date"]');
+    await goTab(p, 'compass'); if (date){ await openSky(p); await pick.fill(date); await pick.blur(); await expect(p.locator('#skyLine')).toHaveCount(0); }
+    await redrawn(p); const was = await sun();
+    await p.clock.runFor(2 * 60000); expect(await redrawn(p)).toBe(false);
+    await p.clock.runFor(3 * 60000); expect(await redrawn(p), 'after midnight').toBe(!date); if (date) expect(await sun()).toBe(was); else expect(await sun()).not.toBe(was);
+    await settle(p, err); await ctx.close();
+  });
+
+  test('two lines for the same night: only the first has the running light, and the next gets it when the first is closed', async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2028-01-11T20:00:00+01:00'), all = p.locator('#main .sky-note'), lit = p.locator('#main .sky-note.runlight');
+    await expect(all).toHaveCount(2); await expect(lit).toHaveCount(1); await expect(lit).toContainText('I natt: delvis måneformørkelse');   // the other one is for tomorrow
+    await go(p, '2028-01-12T01:00:00+01:00'); await expect(all).toHaveCount(2); await expect(lit).toHaveCount(1); await expect(lit).toContainText('I natt: delvis måneformørkelse');
+    await lit.locator('.sky-note-x').click(); await expect(all).toHaveCount(1); await expect(lit).toContainText('I kveld: supermåne');
+    await settle(p, err); await ctx.close();
+  });
+
+  for (const field of [false, true]) test(`the line has room for its light under the header${field ? ' (Utemodus)' : ''}`, async ({browser}) => {
+    const {ctx, p, err} = await open(browser, '2028-01-12T01:00:00+01:00', {st:{field}});
+    expect(await p.evaluate(() => { const n = [...document.querySelectorAll('#main .sky-note')].map(e => e.getBoundingClientRect()); return [n.length, n[0].top - document.querySelector('header.top').getBoundingClientRect().bottom, n[1].top - n[0].bottom]; })).toEqual([2, 12, 12]);
     await settle(p, err); await ctx.close();
   });
 });
